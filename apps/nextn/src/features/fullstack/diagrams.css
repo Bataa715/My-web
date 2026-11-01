@@ -1,0 +1,622 @@
+/* ==========================================================================
+   Үе 2 — интерактив диаграмууд (.fs-root дотор)
+   ========================================================================== */
+.fs-root {
+  .dg {
+    margin: 18px 0;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-weight: 600;
+  }
+  .dg-loading {
+    padding: 28px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+  .dg-title {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--blue);
+  }
+  .dg-stage {
+    padding: 12px;
+    overflow-x: auto;
+  }
+  .dg-stage svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* Өргөн диаграм нарийн дэлгэцэд жижиг үсгээр шахагдахгүй — дотроо хэвтээ гүйлгэнэ */
+  .dg-stage > svg {
+    min-width: 540px;
+  }
+  .dg-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--line-soft);
+    background: var(--surface-2);
+  }
+  .dg-cap {
+    margin: 0;
+    padding: 10px 14px 12px;
+    border-top: 1px solid var(--line-soft);
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--text);
+    min-height: 3.2em;
+  }
+  .dg-count {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .dg-segwrap {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .dg-seglabel {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .dg-seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: 1px solid var(--line);
+  }
+  .dg-seg button {
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--surface);
+    color: var(--text);
+    border-right: 1px solid var(--line-soft);
+  }
+  .dg-seg button:last-child {
+    border-right: 0;
+  }
+  .dg-seg button.on {
+    background: #111;
+    color: #fff;
+  }
+  .dg-seg button:hover:not(.on) {
+    background: var(--surface-3);
+  }
+  .dg-btn {
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 12px;
+    font-weight: 700;
+    min-height: 32px;
+  }
+  .dg-btn.primary {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+  .dg-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .dg-btn:hover:not(:disabled) {
+    filter: brightness(0.94);
+  }
+  .dg-focus:focus-visible rect {
+    stroke: var(--blue);
+    stroke-width: 3;
+  }
+  .dg-split {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+  .dg-split > * {
+    flex: 1 1 240px;
+    min-width: 0;
+  }
+  .dg-code {
+    margin: 0;
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-soft);
+    font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text);
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+  .dg-code span {
+    display: block;
+  }
+  .dg-code .hl {
+    background: color-mix(in srgb, var(--blue) 16%, transparent);
+    box-shadow: -3px 0 0 var(--blue);
+  }
+  .dg-range {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+    min-width: 130px;
+  }
+  .dg-range input {
+    accent-color: var(--blue);
+    width: 100%;
+  }
+  .dg-flexbox {
+    display: flex;
+    gap: 8px;
+    min-height: 190px;
+    padding: 10px;
+    border: 2px dashed var(--line);
+    background: var(--surface-2);
+  }
+  .dg-flexitem {
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    color: #1d1d1d;
+    border: 1px solid rgba(0, 0, 0, 0.4);
+  }
+  .dg-evwrap {
+    all: unset;
+    cursor: pointer;
+    display: block;
+    flex: 1 1 220px;
+  }
+  .dg-evwrap:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+  }
+  .dg-evbox {
+    position: relative;
+    border: 2px solid var(--line);
+    background: var(--surface);
+    transition: background 0.25s, border-color 0.25s;
+  }
+  .dg-evbox.on {
+    background: color-mix(in srgb, var(--blue) 18%, var(--surface));
+    border-color: var(--blue);
+  }
+  .dg-evlabel {
+    position: absolute;
+    top: 2px;
+    left: 6px;
+    font-size: 10px;
+    font-family: ui-monospace, monospace;
+    color: var(--text-dim);
+  }
+  .dg-evbox .dg-evbox .dg-evbox {
+    min-height: 34px;
+    margin-top: 12px;
+  }
+  .dg-log {
+    margin: 0;
+    padding: 10px 12px 10px 26px;
+    border: 1px solid var(--line-soft);
+    background: var(--surface-2);
+    font-size: 13px;
+    line-height: 1.7;
+    min-height: 120px;
+  }
+  .dg-arr {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+  }
+  .dg-arrrow {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    min-height: 40px;
+  }
+  .dg-cell {
+    min-width: 40px;
+    padding: 8px 10px;
+    text-align: center;
+    font-weight: 800;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    transition: opacity 0.25s;
+  }
+  .dg-cell.skip {
+    opacity: 0.35;
+    text-decoration: line-through;
+  }
+  .dg-cell.pass {
+    border-color: var(--green);
+  }
+  .dg-cell.out {
+    background: #111;
+    color: #fff;
+    border-color: #111;
+  }
+  .dg-arrow {
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .dg-arrow code,
+  .dg-res {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  .dg-res {
+    font-weight: 800;
+    font-size: 15px;
+  }
+  .dg-status {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+    gap: 6px;
+  }
+  .dg-status button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 10px 6px;
+    border: 1.5px solid var(--line-soft);
+    background: var(--surface);
+  }
+  .dg-status button b {
+    font-size: 17px;
+    color: var(--c);
+  }
+  .dg-status button small {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-align: center;
+  }
+  .dg-status button.on {
+    border-color: var(--c);
+    background: color-mix(in srgb, var(--c) 10%, var(--surface));
+    box-shadow: 3px 3px 0 var(--c);
+  }
+  .dg-codes {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+  }
+  .dg-codes li {
+    padding: 7px 10px;
+    border-left: 4px solid var(--c);
+    background: var(--surface-2);
+    font-size: 13.5px;
+  }
+  .dg-codes b {
+    color: var(--c);
+    margin-right: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .dg-rest {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .dg-rest button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1.5px solid var(--line-soft);
+    background: var(--surface);
+    text-align: left;
+  }
+  .dg-rest button.on {
+    border-color: var(--line);
+    background: var(--surface-2);
+    box-shadow: 3px 3px 0 var(--blue);
+  }
+  .dg-rest b {
+    min-width: 54px;
+  }
+  .dg-method {
+    padding: 2px 8px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    min-width: 60px;
+    text-align: center;
+  }
+  .dg-tests {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .dg-tests li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1.5px solid var(--line-soft);
+    font-size: 13px;
+  }
+  .dg-tests li code {
+    flex: 1;
+    min-width: 0;
+    word-break: break-all;
+  }
+  .dg-tests li.pass {
+    border-color: var(--green);
+    background: color-mix(in srgb, var(--green) 9%, var(--surface));
+  }
+  .dg-tests li.fail {
+    border-color: var(--red);
+    background: color-mix(in srgb, var(--red) 9%, var(--surface));
+  }
+  .dg-summary {
+    margin-top: 10px;
+    padding: 9px 12px;
+    font-weight: 800;
+    font-size: 13.5px;
+  }
+  .dg-summary.pass {
+    background: color-mix(in srgb, var(--green) 14%, var(--surface));
+    color: var(--green-dark);
+  }
+  .dg-summary.fail {
+    background: color-mix(in srgb, var(--red) 12%, var(--surface));
+    color: var(--red-dark);
+  }
+  .dg-stack {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+    max-width: 420px;
+  }
+  .dg-stack li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    font-size: 13px;
+    margin-inline: calc(var(--i) * 6px);
+  }
+  .dg-stack li span {
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+  .dg-stack li b {
+    font-size: 14.5px;
+  }
+  .dg-var {
+    flex: 0 0 150px;
+    display: grid;
+    place-items: center;
+    gap: 2px;
+    padding: 16px 12px;
+    border: 2px solid var(--line);
+    background: var(--surface-2);
+    position: relative;
+  }
+  .dg-var b {
+    font-size: 30px;
+    font-variant-numeric: tabular-nums;
+  }
+  .dg-vname {
+    position: absolute;
+    top: -11px;
+    left: 10px;
+    padding: 0 6px;
+    background: #111;
+    color: #fff;
+    font-size: 11px;
+    font-family: ui-monospace, monospace;
+  }
+  .dg-vtype {
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fs-root .dg *,
+  .fs-root .dg *::before {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Курсын ертөнц: banner, chips, mascot
+   ========================================================================== */
+.fs-root {
+  .course-chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 4px 0 10px;
+    margin: 0 -2px;
+    scrollbar-width: thin;
+  }
+  .course-chip {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 1.5px solid hsl(var(--hue) 45% 38%);
+    background: hsl(var(--hue) 70% 94%);
+    color: #111;
+    font-size: 12.5px;
+  }
+  .course-chip small {
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .course-chip:hover {
+    background: hsl(var(--hue) 70% 88%);
+  }
+  .course-banner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 34px 0 6px;
+    padding: 16px;
+    border: 1px solid #111;
+    border-left: 8px solid hsl(var(--hue) 70% 45%);
+    background: linear-gradient(100deg, hsl(var(--hue) 80% 92%), var(--surface) 70%);
+    scroll-margin-top: 76px;
+  }
+  .cb-mascot {
+    flex: 0 0 auto;
+    width: 62px;
+    height: 62px;
+    display: grid;
+    place-items: center;
+    font-size: 38px;
+    background: #fff;
+    border: 2px solid #111;
+    border-radius: 50%;
+    animation: fs-bob 3.2s ease-in-out infinite;
+  }
+  .cb-text {
+    flex: 1;
+    min-width: 0;
+  }
+  .cb-world {
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: hsl(var(--hue) 60% 32%);
+  }
+  .cb-title {
+    font-size: 21px;
+    font-weight: 900;
+    line-height: 1.15;
+  }
+  .cb-line {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: var(--text-dim);
+    line-height: 1.45;
+  }
+  .cb-prog {
+    flex: 0 0 74px;
+    text-align: right;
+    font-size: 13px;
+  }
+  .cb-prog .bar {
+    margin-top: 4px;
+  }
+  .rider-mascot {
+    position: absolute;
+    right: -26px;
+    top: -8px;
+    font-size: 20px;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+  }
+  .mascot-say {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    text-align: left;
+  }
+  .ms-face {
+    flex: 0 0 auto;
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    background: hsl(var(--hue) 80% 90%);
+    border: 2px solid #111;
+    border-radius: 50%;
+  }
+  .ms-bubble {
+    position: relative;
+    padding: 8px 12px;
+    background: #fff;
+    border: 1.5px solid #111;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .ms-bubble::before {
+    content: '';
+    position: absolute;
+    left: -7px;
+    top: 14px;
+    width: 12px;
+    height: 12px;
+    background: #fff;
+    border-left: 1.5px solid #111;
+    border-bottom: 1.5px solid #111;
+    transform: rotate(45deg);
+  }
+}
+@keyframes fs-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fs-root .cb-mascot {
+    animation: none;
+  }
+}
+@media (max-width: 420px) {
+  .fs-root .course-banner {
+    flex-wrap: wrap;
+  }
+  .fs-root .cb-prog {
+    flex: 1 1 100%;
+    text-align: left;
+  }
+}
+
+/* Цайвар загварын үлдэгдэл: хуучин харанхуй загварт цагаан байсан тод (bold) бичиг, жагсаалт */
+.fs-root {
+  .reader b,
+  .reader strong {
+    color: #111;
+  }
+  .reader-p,
+  .reader-list li,
+  .reader-ol li,
+  .reader-table td,
+  .term-desc,
+  .recap li {
+    color: #2b2a27;
+  }
+  .recap li b {
+    color: #14532d;
+  }
+  .reader-p code,
+  .reader-list code,
+  .reader-ol code,
+  .term-desc code,
+  .recap code {
+    background: rgba(17, 17, 17, 0.07);
+    color: #8a3f06;
+  }
+}

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { UNITS } from '../data/curriculum.js'
+import { COURSES, COURSE_BY_UNIT, mascotLine } from '../data/courses.js'
 import { useStore } from '../state/store.jsx'
 import { sfx } from '../lib/sound.js'
 
@@ -63,6 +64,7 @@ export default function JourneyMap({ onOpen }) {
   const containerRef = useRef(null)
   const nodeRefs = useRef({})
   const [riderY, setRiderY] = useState(null)
+  const riderCourse = COURSE_BY_UNIT[currentLesson?.unitId]
 
   useLayoutEffect(() => {
     const el = nodeRefs.current[currentLesson?.id]
@@ -95,6 +97,26 @@ export default function JourneyMap({ onOpen }) {
         </div>
       </div>
 
+      <nav className="course-chips" aria-label="Курсууд">
+        {COURSES.map((c) => {
+          const lessons = UNITS.filter((u) => c.units.includes(u.id)).flatMap((u) => u.lessons)
+          const done = lessons.filter((l) => state.completed[l.id]).length
+          return (
+            <button
+              key={c.id}
+              className="course-chip"
+              style={{ '--hue': c.hue }}
+              onClick={() => document.getElementById(`course-${c.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              aria-label={`${c.title}: ${done}/${lessons.length}`}
+            >
+              <span aria-hidden>{c.mascot}</span>
+              <b>{c.title}</b>
+              <small>{done}/{lessons.length}</small>
+            </button>
+          )
+        })}
+      </nav>
+
       {riderY !== null && (
         <motion.div
           ref={riderRef}
@@ -111,14 +133,43 @@ export default function JourneyMap({ onOpen }) {
           >
             🏍️
           </motion.span>
+          {riderCourse && (
+            <span className="rider-mascot" aria-hidden title={riderCourse.mascotName}>
+              {riderCourse.mascot}
+            </span>
+          )}
         </motion.div>
       )}
 
       {UNITS.map((unit) => {
         const done = unit.lessons.filter((l) => state.completed[l.id]).length
         const pct = Math.round((done / unit.lessons.length) * 100)
+        const course = COURSE_BY_UNIT[unit.id]
+        const firstOfCourse = course && course.units[0] === unit.id
+        const courseLessons = course ? UNITS.filter((u) => course.units.includes(u.id)).flatMap((u) => u.lessons) : []
+        const courseDone = courseLessons.filter((l) => state.completed[l.id]).length
         return (
           <section key={unit.id}>
+            {firstOfCourse && (
+              <div className="course-banner" id={`course-${course.id}`} style={{ '--hue': course.hue }}>
+                <div className="cb-mascot" aria-hidden>
+                  {course.mascot}
+                </div>
+                <div className="cb-text">
+                  <div className="cb-world">{course.world}</div>
+                  <div className="cb-title">{course.title}</div>
+                  <p className="cb-line">«{mascotLine(course, unit.id)}» — {course.mascotName}</p>
+                </div>
+                <div className="cb-prog" aria-label={`Курсийн явц ${courseDone}/${courseLessons.length}`}>
+                  <b>
+                    {courseDone}/{courseLessons.length}
+                  </b>
+                  <div className="bar thin">
+                    <div className="bar-fill" style={{ width: `${Math.round((courseDone / Math.max(1, courseLessons.length)) * 100)}%` }} />
+                  </div>
+                </div>
+              </div>
+            )}
             <div className="unit-header" style={{ '--hue': unit.hue }}>
               <div className="u-town">{unit.town}</div>
               <div className="u-title">{unit.title}</div>

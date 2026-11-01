@@ -1,0 +1,26 @@
+// Хичээл → диаграм. `after` = аль section-ий ДАРАА гарахыг заана (-1 = lead догол мөрийн дараа).
+// Нэмэлтээр teach.sections[i].diagram = 'id' (эсвэл { id, props }) гэж шууд зааж болно.
+export const DIAGRAM_MAP = {
+  u2l2: [{ id: 'sdlc-cycle', after: -1 }],
+  u5l2: [{ id: 'v-model', after: 0 }],
+  u5l3: [{ id: 'methodology', props: { mode: 'agile' }, after: 0 }],
+  u5l4: [{ id: 'methodology', after: -1 }],
+  u7l1: [{ id: 'client-server', after: -1 }],
+  u9l1: [{ id: 'git-flow', after: 0 }],
+  u9l2: [{ id: 'pipeline', after: 0 }],
+  u10l2: [{ id: 'stack-layers', after: 0 }],
+  u15l2: [{ id: 'architecture', after: 0 }],
+  u16l1: [{ id: 'pipeline', props: { mode: 'env' }, after: 0 }],
+  u21l2: [{ id: 'dom-tree', after: 0 }],
+  u22l3: [{ id: 'box-model', after: 0 }],
+  u22l4: [{ id: 'flex-demo', after: 0 }],
+  u23l2: [{ id: 'variable-box', after: 0 }],
+  u23l6: [{ id: 'array-methods', after: 0 }],
+  u24l2: [{ id: 'event-bubble', after: 0 }],
+  u24l3: [{ id: 'dom-tree', after: -1 }],
+  u25l2: [{ id: 'rest-crud', after: 0 }],
+  u25l4: [{ id: 'unit-test', after: 0 }],
+  u26l2: [{ id: 'flask-flow', after: 0 }],
+  u26l3: [{ id: 'flask-flow', after: -1 }],
+  u26l5: [{ id: 'http-status', after: 0 }],
+}

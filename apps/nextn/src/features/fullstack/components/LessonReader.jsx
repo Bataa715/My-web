@@ -1,5 +1,8 @@
 import { motion } from 'framer-motion'
 import Md from './Md.jsx'
+import Diagram from './Diagram.jsx'
+import { DIAGRAM_MAP } from '../data/diagramMap.js'
+import { COURSE_BY_UNIT, mascotLine } from '../data/courses.js'
 
 /**
  * Хичээлийн бүрэн эх — уншихад зориулсан байрлуулалт.
@@ -15,6 +18,16 @@ export default function LessonReader({ lesson, compact = false }) {
   const t = lesson.teach
   if (!t) return null
 
+  // section.diagram + data/diagramMap.js-ээр заасан диаграмууд
+  const mapped = DIAGRAM_MAP[lesson.id] || []
+  const diagramsAfter = (idx, section) => {
+    const out = mapped.filter((d) => d.after === idx)
+    const inline = section?.diagram ? [typeof section.diagram === 'string' ? { id: section.diagram } : section.diagram] : []
+    return [...inline, ...out].map((d, k) => <Diagram key={`${idx}-${d.id}-${k}`} id={d.id} props={d.props} />)
+  }
+
+  const course = COURSE_BY_UNIT[lesson.unit?.id || lesson.unitId]
+
   const Wrap = compact ? 'div' : motion.div
   const wrapProps = compact ? {} : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.3 } }
 
@@ -26,6 +39,16 @@ export default function LessonReader({ lesson, compact = false }) {
           <div className="eyebrow">{lesson.unit?.town}</div>
           <h1 className="h1" style={{ fontSize: 26 }}>{lesson.title}</h1>
           <p className="sub">{lesson.subtitle}</p>
+          {course && (
+            <div className="mascot-say" style={{ '--hue': course.hue }}>
+              <span className="ms-face" aria-hidden>
+                {course.mascot}
+              </span>
+              <span className="ms-bubble">
+                <b>{course.mascotName}:</b> {mascotLine(course, lesson.id)}
+              </span>
+            </div>
+          )}
         </header>
       )}
 
@@ -34,6 +57,8 @@ export default function LessonReader({ lesson, compact = false }) {
           <Md text={t.lead} />
         </p>
       )}
+
+      {diagramsAfter(-1)}
 
       {t.sections?.map((s, i) => (
         <section className="reader-section" key={i}>
@@ -105,6 +130,8 @@ export default function LessonReader({ lesson, compact = false }) {
               </span>
             </div>
           )}
+
+          {diagramsAfter(i, s)}
         </section>
       ))}
 
