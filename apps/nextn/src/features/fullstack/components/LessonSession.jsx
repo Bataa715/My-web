@@ -123,6 +123,7 @@ export default function LessonSession({ lesson, onExit }) {
     if (lesson.id === 'u21b1') dispatch({ type: 'unlock', id: 'html1' })
     if (lesson.id === 'u22b1') dispatch({ type: 'unlock', id: 'css1' })
     if (lesson.id === 'u24b1') dispatch({ type: 'unlock', id: 'webcourse' })
+    if (lesson.id === 'u26b1') dispatch({ type: 'unlock', id: 'pycourse' })
     if (perfect) dispatch({ type: 'unlock', id: 'perfect' })
     if (maxCombo >= 10) dispatch({ type: 'unlock', id: 'combo10' })
     const h = new Date().getHours()

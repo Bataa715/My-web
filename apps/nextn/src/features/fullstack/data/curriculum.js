@@ -24,8 +24,10 @@ import u21 from './units/u21.js'
 import u22 from './units/u22.js'
 import u23 from './units/u23.js'
 import u24 from './units/u24.js'
+import u25 from './units/u25.js'
+import u26 from './units/u26.js'
 
-export const UNITS = [u1, u2, u3, u3b, u4, u5, u5b, u6, u7, u8, u9, u10, u11, u12, u13, u14, u15, u16, u17, u18, u19, u20, u21, u22, u23, u24]
+export const UNITS = [u1, u2, u3, u3b, u4, u5, u5b, u6, u7, u8, u9, u10, u11, u12, u13, u14, u15, u16, u17, u18, u19, u20, u21, u22, u23, u24, u25, u26]
 
 // Хичээлүүдийг замын дараалалд нь тэгшлэн жагсаана
 export const PATH = UNITS.flatMap((u, ui) =>
@@ -80,6 +82,7 @@ export const ACHIEVEMENTS = [
   { id: 'finish', icon: '🎓', title: 'Аяллын төгсгөл', desc: 'Курсийн эцсийн шалгалтыг дав' },
   { id: 'html1', icon: '🧱', title: 'HTML-ийн эзэн', desc: 'HTML · Модуль 1-ийн шалгалтыг дав' },
   { id: 'css1', icon: '🎨', title: 'Загварын мастер', desc: 'CSS · Модуль 2-ын шалгалтыг дав' },
+  { id: 'pycourse', icon: '⚗️', title: 'Flask-ийн ахмад', desc: 'Python & Flask курсийн эцсийн шалгалтыг дав' },
   { id: 'webcourse', icon: '🌉', title: 'Вэбийн гурвал', desc: 'HTML, CSS, JavaScript курсийн эцсийн шалгалтыг дав' },
   { id: 'allcode', icon: '🤖', title: 'Бүх кодыг бичив', desc: 'Кодын бүх зогсоолыг дуусга' },
   { id: 'night', icon: '🌙', title: 'Шөнийн жолооч', desc: '00:00–05:00 цагт хичээл дуусга' },
