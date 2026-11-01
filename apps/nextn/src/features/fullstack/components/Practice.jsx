@@ -97,7 +97,30 @@ export default function Practice({ onOpen }) {
     [state.mistakes],
   )
 
+  // Spaced repetition: хугацаа нь болсон (1/3/7 хоног) асуултууд
+  const dueSrs = useMemo(() => {
+    const now = Date.now()
+    return Object.entries(state.srs)
+      .filter(([, v]) => v.due <= now)
+      .map(([key, v]) => {
+        const lesson = LESSON_BY_ID[v.lessonId]
+        const ex = lesson?.exercises?.[v.exerciseIndex]
+        return ex ? tagged(lesson, ex, v.exerciseIndex) : null
+      })
+      .filter(Boolean)
+  }, [state.srs])
+
   const cards = [
+    {
+      id: 'srs',
+      icon: '🧠',
+      title: 'Хугацаат давталт',
+      desc: dueSrs.length
+        ? `${dueSrs.length} асуулт давтах цаг болсон (1·3·7 хоног)`
+        : `Одоогоор давтах зүйл алга${Object.keys(state.srs).length ? ` · ${Object.keys(state.srs).length} төлөвлөгдсөн` : ''}`,
+      disabled: dueSrs.length === 0,
+      build: () => buildMix(dueSrs, Math.min(12, dueSrs.length), 'Хугацаат давталт', '🧠', 'Мартахаас өмнө'),
+    },
     {
       id: 'mistakes',
       icon: '🩹',

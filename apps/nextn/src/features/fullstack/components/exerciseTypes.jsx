@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, Reorder } from 'framer-motion'
 import Md from './Md.jsx'
 import { sfx } from '../lib/sound.js'
+import { useHint, BrokeNote } from './useHint.jsx'
 import { shuffled } from '../lib/shuffle.js'
 import { matchCommand, runLiveChecks, shuffleLines, isLineOrderCorrect, isPredictCorrect } from '../lib/exercises.js'
 
@@ -126,8 +127,9 @@ function LiveHtml({ ex, value, onChange, locked }) {
   const v = value || { source: ex.starter, passed: false, ran: false }
   const frame = useRef(null)
   const [results, setResults] = useState(null)
-  const [showHint, setShowHint] = useState(false)
-  const [showSolution, setShowSolution] = useState(false)
+  const hint = useHint()
+  const showHint = hint.isOpen('hint')
+  const showSolution = hint.isOpen('solution')
 
   const run = () => {
     // srcDoc шинэчлэгдэх завсарлага өгч байж DOM-оор шалгана
@@ -181,18 +183,24 @@ function LiveHtml({ ex, value, onChange, locked }) {
         <button className="btn btn-blue" onClick={run} disabled={locked}>
           ▶ Шалгах
         </button>
-        <button className="btn btn-ghost" onClick={() => setShowHint((s) => !s)}>
-          💡 Сануулга
+        <button className="btn btn-ghost" onClick={() => hint.toggle('hint')}>
+          💡 Сануулга{hint.cost('hint')}
         </button>
         <button className="btn btn-ghost" onClick={() => onChange({ ...v, source: ex.starter, passed: false, ran: false })}>
           ↺ Дахин эхлэх
         </button>
         {results && !v.passed && (
-          <button className="btn btn-ghost" onClick={() => setShowSolution((s) => !s)}>
-            👀 Хариу
+          <button
+            className="btn btn-ghost"
+            disabled={!hint.canOpenSolution}
+            title={hint.canOpenSolution ? undefined : 'Эхлээд сануулга аваарай'}
+            onClick={() => hint.toggle('solution')}
+          >
+            👀 Хариу{hint.cost('solution')}
           </button>
         )}
       </div>
+      <BrokeNote show={hint.broke} />
       {showHint && (
         <div className="hint-box">
           <Md text={ex.hint} />
@@ -224,7 +232,9 @@ function LiveHtml({ ex, value, onChange, locked }) {
 function TerminalEx({ ex, value, onChange, locked }) {
   const v = value || { done: 0, history: [], misses: 0 }
   const [input, setInput] = useState('')
-  const [showHint, setShowHint] = useState(false)
+  const hint = useHint()
+  const hk = `hint:${v.done}`
+  const showHint = hint.isOpen(hk)
   const endRef = useRef(null)
   const step = ex.steps[v.done]
 
@@ -238,7 +248,6 @@ function TerminalEx({ ex, value, onChange, locked }) {
     if (matchCommand(input, step.accept, step)) {
       sfx.correct()
       onChange({ done: v.done + 1, history: [...v.history, { cmd: input, out: step.output || '', ok: true }], misses: v.misses })
-      setShowHint(false)
     } else {
       sfx.wrong()
       onChange({
@@ -298,11 +307,12 @@ function TerminalEx({ ex, value, onChange, locked }) {
           </span>{' '}
           <Md text={step.task} />
           <div className="code-actions" style={{ marginTop: 8 }}>
-            <button className="btn btn-ghost" onClick={() => setShowHint((s) => !s)}>
-              💡 Сануулга
+            <button className="btn btn-ghost" onClick={() => hint.toggle(hk)}>
+              💡 Сануулга{hint.cost(hk)}
             </button>
             {v.misses > 0 && <span className="pill red">{v.misses} алдаа</span>}
           </div>
+          <BrokeNote show={hint.broke} />
           {showHint && (
             <div className="hint-box">
               <Md text={step.hint || `Жишээ: \`${step.accept.find((a) => typeof a === 'string') || ''}\``} />

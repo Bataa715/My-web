@@ -9,6 +9,9 @@ import { useStore } from '../state/store.jsx'
 import { XP_PER_EXERCISE, XP_LESSON_BONUS, levelFor } from '../data/curriculum.js'
 import { comboMultiplier } from '../data/game.js'
 import { HeartsStat, OutOfHearts } from './Hearts.jsx'
+import { bossFor, CHEST_TIERS } from '../data/rewards.js'
+
+const BOSS_HP = 5 // тулааны үеийн таны амь (дэлхийн зүрхнээс тусдаа)
 
 const HANDS_ON = new Set(['code', 'livehtml', 'terminal', 'codeorder'])
 const PRAISE = ['Гоё!', 'Яг таарлаа!', 'Сайхан!', 'Мундаг шүү!', 'Зөв дөө!', 'Замаа олж байна!']
@@ -31,6 +34,9 @@ export default function LessonSession({ lesson, onExit }) {
   const [pop, setPop] = useState(null) // { key, gain, mult } — XP-ийн хөвөх анимэйшн
   const [gate, setGate] = useState(null) // 'start' | 'next' — амь дууссан үеийн цонх
   const [levelUp, setLevelUp] = useState(null)
+  const [playerHp, setPlayerHp] = useState(BOSS_HP)
+  const [hitKey, setHitKey] = useState(0) // boss цохиулах анимэйшний түлхүүр
+  const [hurtKey, setHurtKey] = useState(0)
   const xpBefore = useRef(state.xp)
 
   const total = queue.length
@@ -41,6 +47,10 @@ export default function LessonSession({ lesson, onExit }) {
   const progress = total === 0 ? 1 : pos / total
 
   const isBoss = lesson.kind === 'boss'
+  const battle = isBoss && !lesson.ephemeral
+  const boss = battle ? bossFor(lesson.id) : null
+  const bossMax = lesson.exercises.length
+  const bossLeft = Math.max(0, bossMax - right)
   // Амь зөвхөн замын энгийн хичээлд хасагдана (дасгалын горим, шалгалт тулаанд биш)
   const usesHearts = !lesson.ephemeral && !isBoss
 
@@ -79,14 +89,21 @@ export default function LessonSession({ lesson, onExit }) {
       const gain = (XP_PER_EXERCISE + (HANDS_ON.has(ex.t) ? 10 : 0)) * mult
       setXp((x) => x + gain)
       setPop({ key: Date.now(), gain, mult })
-      dispatch({ type: 'answer', correct: true, combo: nextCombo })
+      dispatch({ type: 'answer', correct: true, combo: nextCombo, hands: HANDS_ON.has(ex.t) })
+      if (mistakeKey) dispatch({ type: 'srsPass', key: mistakeKey })
+      if (battle) setHitKey((k) => k + 1)
     } else {
       sfx.wrong()
       setCombo(0)
       setWrong((w) => w + 1)
       dispatch({ type: 'answer', correct: false, combo: 0 })
       if (usesHearts) dispatch({ type: 'loseHeart' })
+      if (battle) {
+        setPlayerHp((h) => Math.max(0, h - 1))
+        setHurtKey((k) => k + 1)
+      }
       if (mistakeKey) {
+        dispatch({ type: 'srsFail', key: mistakeKey, lessonId: ex.srcLesson || lesson.id, exerciseIndex: ex.srcIndex ?? exIndex })
         dispatch({
           type: 'addMistake',
           entry: {
@@ -108,7 +125,27 @@ export default function LessonSession({ lesson, onExit }) {
       setGate('next')
       return
     }
+    if (battle && !checked?.correct && playerHp <= 0) {
+      setChecked(null)
+      setPhase('defeat')
+      return
+    }
     doAdvance()
+  }
+
+  // Ялагдсаны дараа дахин тулаалах: амь хасагдахгүй, XP олгогдохгүй
+  const retryBattle = () => {
+    setQueue(lesson.exercises.map((_, i) => i))
+    setPos(0)
+    setValues(lesson.exercises.map(emptyValue))
+    setChecked(null)
+    setCombo(0)
+    setRight(0)
+    setWrong(0)
+    setRequeued(new Set())
+    setXp(0)
+    setPlayerHp(BOSS_HP)
+    setPhase('quiz')
   }
 
   const doAdvance = () => {
@@ -139,7 +176,7 @@ export default function LessonSession({ lesson, onExit }) {
     const totalXp = xp + bonus + perfectBonus
     const gems = lesson.kind === 'boss' ? 60 : perfect ? 15 : 8
 
-    dispatch({ type: 'finishLesson', lessonId: lesson.id, xp: totalXp, perfect, gems, ephemeral: Boolean(lesson.ephemeral) })
+    dispatch({ type: 'finishLesson', lessonId: lesson.id, xp: totalXp, perfect, gems, ephemeral: Boolean(lesson.ephemeral), boss: battle })
 
     // тэмдгүүд
     if (!lesson.ephemeral) {
@@ -247,10 +284,44 @@ export default function LessonSession({ lesson, onExit }) {
     )
   }
 
+  /* ------------------------------------------------------------- defeat */
+
+  if (phase === 'defeat') {
+    return (
+      <div className="lesson-shell">
+        <div className="lesson-body">
+          <motion.div className="complete" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
+            <div className="complete-emoji" aria-hidden>
+              💀
+            </div>
+            <h1 className="h1">Ялагдлаа…</h1>
+            <p className="sub">
+              {boss.emoji} {boss.name}: «{boss.taunt}»
+            </p>
+            <p className="sub mt-16">
+              Боссын амь {bossLeft}/{bossMax} үлдсэн. Дахин оролдоход зүрх хасагдахгүй — хичээлээ эргэж уншаад ир.
+            </p>
+          </motion.div>
+        </div>
+        <div className="feedback no">
+          <div className="feedback-inner">
+            <button className="btn btn-ghost btn-lg" onClick={onExit}>
+              Гарах
+            </button>
+            <button className="btn btn-red btn-lg fb-cta" onClick={retryBattle} autoFocus>
+              ⚔️ Дахин тулаалах
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   /* --------------------------------------------------------------- done */
 
   if (phase === 'done') {
     const acc = Math.round((right / Math.max(1, right + wrong)) * 100)
+    const chestTier = lesson.ephemeral ? null : isBoss ? 'silver' : wrong === 0 ? 'wood' : null
     return (
       <div className="lesson-shell">
         <div className="lesson-body">
@@ -261,9 +332,11 @@ export default function LessonSession({ lesson, onExit }) {
               animate={{ rotate: 0, y: 0 }}
               transition={{ type: 'spring', stiffness: 220, damping: 12 }}
             >
-              {wrong === 0 ? '🏆' : '🏍️'}
+              {battle || wrong === 0 ? '🏆' : '🏍️'}
             </motion.div>
-            <h1 className="h1">{wrong === 0 ? 'Төгс давлаа!' : 'Зогсоол дуусгалаа!'}</h1>
+            <h1 className="h1">
+              {battle ? `${boss.name} ялагдлаа!` : wrong === 0 ? 'Төгс давлаа!' : 'Зогсоол дуусгалаа!'}
+            </h1>
             <p className="sub">
               {lesson.unit.town} · {lesson.title}
             </p>
@@ -294,6 +367,23 @@ export default function LessonSession({ lesson, onExit }) {
                 <div className="value">{maxCombo}</div>
               </div>
             </div>
+
+            {chestTier && (
+              <motion.div
+                className="chest-earned"
+                initial={{ opacity: 0, scale: 0.6, rotate: -8 }}
+                animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                transition={{ delay: 0.5, type: 'spring', stiffness: 220, damping: 12 }}
+                role="status"
+              >
+                <span className="chest-ico" aria-hidden>
+                  {CHEST_TIERS[chestTier].icon}
+                </span>
+                <span>
+                  <b>{CHEST_TIERS[chestTier].name}</b> олдлоо! «Цуглуулга» хэсгээс нээнэ.
+                </span>
+              </motion.div>
+            )}
 
             {wrong > 0 && (
               <p className="sub mt-16">
@@ -343,6 +433,43 @@ export default function LessonSession({ lesson, onExit }) {
           </button>
         )}
       </div>
+
+      {battle && (
+        <div className="boss-hud" aria-label={`${boss.name}: ${bossLeft} / ${bossMax} амь`}>
+          <motion.div
+            key={`b${hitKey}`}
+            className="boss-face"
+            initial={hitKey ? { x: -10, rotate: -8, filter: 'brightness(2)' } : false}
+            animate={{ x: 0, rotate: 0, filter: 'brightness(1)' }}
+            transition={{ type: 'spring', stiffness: 500, damping: 14 }}
+            aria-hidden
+          >
+            {boss.emoji}
+          </motion.div>
+          <div className="boss-info">
+            <div className="boss-name">{boss.name}</div>
+            <div className="boss-bar" role="progressbar" aria-valuemin={0} aria-valuemax={bossMax} aria-valuenow={bossLeft}>
+              <motion.div
+                className="boss-bar-fill"
+                animate={{ width: `${(bossLeft / bossMax) * 100}%` }}
+                transition={{ type: 'spring', stiffness: 180, damping: 22 }}
+              />
+            </div>
+          </div>
+          <motion.div
+            key={`h${hurtKey}`}
+            className="boss-me"
+            initial={hurtKey ? { x: 8, filter: 'brightness(0.6)' } : false}
+            animate={{ x: 0, filter: 'brightness(1)' }}
+            transition={{ type: 'spring', stiffness: 500, damping: 14 }}
+            aria-label={`Таны амь ${playerHp}`}
+          >
+            {Array.from({ length: BOSS_HP }, (_, i) => (
+              <span key={i}>{i < playerHp ? '❤️' : '🖤'}</span>
+            ))}
+          </motion.div>
+        </div>
+      )}
 
       <AnimatePresence>
         {combo >= 3 && !checked && (
@@ -441,7 +568,17 @@ export default function LessonSession({ lesson, onExit }) {
                       <b>Зөв хариулт:</b> {correctText(ex)}
                     </div>
                   )}
-                  {ex.why && <Md text={ex.why} />}
+                  {ex.why && (
+                    <motion.div
+                      className="why-box"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.18, duration: 0.3 }}
+                    >
+                      <span className="why-label">🧠 Яагаад?</span>
+                      <Md text={ex.why} />
+                    </motion.div>
+                  )}
                 </div>
               </div>
               <button

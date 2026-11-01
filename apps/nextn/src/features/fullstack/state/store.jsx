@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useReducer } from 'react'
 import { PATH, ACHIEVEMENTS } from '../data/curriculum.js'
 import { MAX_HEARTS, HEART_REGEN_MS, GEMS_PER_HEART, GEMS_REFILL_ALL } from '../data/game.js'
+import { questsForDay, questProgress, SRS_DAYS, DAY_MS } from '../data/rewards.js'
 
 /**
  * Явцын хадгалалт.
@@ -83,10 +84,27 @@ export function refillHearts(s, now = Date.now()) {
   return { ...s, hearts, heartsAt: hearts >= MAX_HEARTS ? now : s.heartsAt + gained * HEART_REGEN_MS }
 }
 
+/** Шинэ өдөр: өдрийн XP шинэчлэгдэж, даалгаврууд солигдоно */
 function rollDay(s) {
   const d = today()
-  if (s.todayDay === d) return s
-  return { ...s, todayDay: d, todayXp: 0 }
+  let out = s
+  if (s.todayDay !== d) out = { ...s, todayDay: d, todayXp: 0 }
+  if (out.quests.day !== d) out = { ...out, quests: { day: d, list: questsForDay(d), progress: {}, claimed: {} } }
+  return out
+}
+
+const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+
+function addChest(s, tier, from) {
+  return { ...s, chests: [...s.chests, { id: uid(), tier, at: Date.now(), from }] }
+}
+
+/** Даалгаврын тоолуур: combo нь дээд утга, бусад нь нийлбэр */
+function addProgress(s, metric, n) {
+  const cur = s.quests.progress[metric] || 0
+  const next = metric === 'combo' ? Math.max(cur, n) : cur + n
+  if (next === cur) return s
+  return { ...s, quests: { ...s.quests, progress: { ...s.quests.progress, [metric]: next } } }
 }
 
 function bump(map, day, key, n = 1) {
@@ -117,8 +135,14 @@ function reducer(state, action) {
     case 'answer': {
       const d = today()
       const key = action.correct ? 'c' : 'w'
+      let q = rollDay(state)
+      if (action.correct) {
+        q = addProgress(q, 'correct', 1)
+        q = addProgress(q, 'combo', action.combo || 0)
+        if (action.hands) q = addProgress(q, 'code', 1)
+      }
       return {
-        ...state,
+        ...q,
         stats: bump(state.stats, d, key),
         lifetime: {
           ...state.lifetime,
@@ -127,6 +151,22 @@ function reducer(state, action) {
           bestCombo: Math.max(state.lifetime.bestCombo, action.combo || 0),
         },
       }
+    }
+
+    /** Алдсан асуултыг 1 → 3 → 7 хоногийн дараа дахин асууна */
+    case 'srsFail': {
+      const prev = state.srs[action.key]
+      const entry = { step: 0, due: Date.now() + SRS_DAYS[0] * DAY_MS, lessonId: action.lessonId, exerciseIndex: action.exerciseIndex }
+      return { ...state, srs: { ...state.srs, [action.key]: { ...prev, ...entry } } }
+    }
+    case 'srsPass': {
+      const cur = state.srs[action.key]
+      if (!cur || cur.due > Date.now()) return state // хугацаа болоогүй бол ахихгүй
+      const step = cur.step + 1
+      const srs = { ...state.srs }
+      if (step >= SRS_DAYS.length) delete srs[action.key]
+      else srs[action.key] = { ...cur, step, due: Date.now() + SRS_DAYS[step] * DAY_MS }
+      return { ...state, srs }
     }
 
     case 'loseHeart': {
@@ -156,7 +196,7 @@ function reducer(state, action) {
     }
 
     case 'finishLesson': {
-      const { lessonId, xp, perfect, gems, ephemeral } = action
+      const { lessonId, xp, perfect, gems, ephemeral, boss } = action
       let s = rollDay(state)
       const d = today()
 
@@ -183,6 +223,13 @@ function reducer(state, action) {
 
       const history = { ...s.history, [d]: (s.history[d] || 0) + xp }
 
+      s = addProgress(s, 'xp', xp)
+      s = addProgress(s, 'lessons', 1)
+      if (perfect) s = addProgress(s, 'perfect', 1)
+      // Шагнал: алдаагүй хичээл → модон, boss → мөнгөн сандаг (давтлагад олгохгүй)
+      if (!ephemeral && boss) s = addChest(s, 'silver', 'boss')
+      else if (!ephemeral && perfect) s = addChest(s, 'wood', 'perfect')
+
       return {
         ...s,
         xp: s.xp + xp,
@@ -196,6 +243,28 @@ function reducer(state, action) {
       }
     }
 
+    case 'claimQuest': {
+      const s = rollDay(state)
+      const q = s.quests.list.find((x) => x.id === action.id)
+      if (!q || s.quests.claimed[q.id] || questProgress(q, s.quests.progress) < q.goal) return s
+      let out = { ...s, gems: s.gems + q.gems, quests: { ...s.quests, claimed: { ...s.quests.claimed, [q.id]: true } } }
+      if (out.quests.list.every((x) => out.quests.claimed[x.id])) out = addChest(out, 'gold', 'quests')
+      return out
+    }
+
+    /** Сандаг нээх: үр дүнг (result) дуудагч тооцоолно, reducer цэвэр хэвээр */
+    case 'openChest': {
+      if (!state.chests.some((c) => c.id === action.id)) return state
+      const cards = { ...state.cards }
+      for (const k of action.result.cards) cards[k] = { n: (cards[k]?.n || 0) + 1, at: cards[k]?.at || Date.now() }
+      return {
+        ...state,
+        chests: state.chests.filter((c) => c.id !== action.id),
+        gems: state.gems + action.result.gems,
+        cards,
+      }
+    }
+
     case 'unlock': {
       if (state.achievements[action.id]) return state
       return { ...state, achievements: { ...state.achievements, [action.id]: Date.now() }, gems: state.gems + 15 }
@@ -205,10 +274,10 @@ function reducer(state, action) {
       return { ...state, dailyGoal: action.goal }
 
     case 'reset':
-      return { ...makeInitial(), name: state.name, soundOn: state.soundOn }
+      return rollDay({ ...makeInitial(), name: state.name, soundOn: state.soundOn })
 
     case 'hydrate':
-      return migrateState(action.state)
+      return rollDay(migrateState(action.state))
 
     default:
       return state
@@ -231,7 +300,7 @@ function load() {
   } catch {
     /* эвдэрсэн JSON — шинээр эхэлнэ, гэхдээ v1 түлхүүр хөндөгдөхгүй */
   }
-  return makeInitial()
+  return rollDay(makeInitial())
 }
 
 const Ctx = createContext(null)

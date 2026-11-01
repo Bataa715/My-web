@@ -5,6 +5,7 @@ import { runChallenge } from '../lib/runner.js'
 import { sfx } from '../lib/sound.js'
 import { shuffledDistinct, shuffledBank, orderSeed, bankSeed, matchSeed } from '../lib/shuffle.js'
 import { NEW_TYPES } from './exerciseTypes.jsx'
+import { useHint, BrokeNote } from './useHint.jsx'
 
 const KEYS = ['A', 'B', 'C', 'D', 'E', 'F']
 
@@ -377,8 +378,9 @@ function Match({ ex, value, onChange, locked }) {
 function CodeEx({ ex, value, onChange, locked }) {
   const v = value || { source: ex.starter, passed: false, ran: false }
   const [out, setOut] = useState(null)
-  const [showHint, setShowHint] = useState(false)
-  const [showSolution, setShowSolution] = useState(false)
+  const hint = useHint()
+  const showHint = hint.isOpen('hint')
+  const showSolution = hint.isOpen('solution')
   const taRef = useRef(null)
 
   const run = () => {
@@ -436,15 +438,20 @@ function CodeEx({ ex, value, onChange, locked }) {
         <button className="btn btn-blue" onClick={run} disabled={locked}>
           ▶ Ажиллуулах
         </button>
-        <button className="btn btn-ghost" onClick={() => setShowHint((s) => !s)}>
-          💡 Сануулга
+        <button className="btn btn-ghost" onClick={() => hint.toggle('hint')}>
+          💡 Сануулга{hint.cost('hint')}
         </button>
         <button className="btn btn-ghost" onClick={() => onChange({ ...v, source: ex.starter, passed: false, ran: false })}>
           ↺ Дахин эхлэх
         </button>
         {out && !out.ok && (
-          <button className="btn btn-ghost" onClick={() => setShowSolution((s) => !s)}>
-            👀 Хариу
+          <button
+            className="btn btn-ghost"
+            disabled={!hint.canOpenSolution}
+            title={hint.canOpenSolution ? undefined : 'Эхлээд сануулга аваарай'}
+            onClick={() => hint.toggle('solution')}
+          >
+            👀 Хариу{hint.cost('solution')}
           </button>
         )}
       </div>
@@ -453,6 +460,7 @@ function CodeEx({ ex, value, onChange, locked }) {
         Ctrl/Cmd + Enter — шууд ажиллуулах
       </div>
 
+      <BrokeNote show={hint.broke} />
       {showHint && (
         <div className="hint-box">
           <Md text={ex.hint} />

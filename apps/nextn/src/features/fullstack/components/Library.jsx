@@ -5,6 +5,7 @@ import { GLOSSARY } from '../data/glossary.js'
 import { useStore } from '../state/store.jsx'
 import LessonReader from './LessonReader.jsx'
 import { sfx } from '../lib/sound.js'
+import Collection from './Collection.jsx'
 
 /* --------------------------------------------------------------- Хичээлүүд */
 
@@ -166,7 +167,7 @@ export default function Library() {
       <div className="row mt-12" style={{ gap: 8 }}>
         <button
           className={`btn ${tab === 'notes' ? 'btn-blue' : 'btn-ghost'}`}
-          style={{ padding: '10px 18px', flex: 1 }}
+          style={{ padding: '10px 8px', flex: 1 }}
           onClick={() => {
             sfx.tap()
             setTab('notes')
@@ -176,7 +177,7 @@ export default function Library() {
         </button>
         <button
           className={`btn ${tab === 'glossary' ? 'btn-blue' : 'btn-ghost'}`}
-          style={{ padding: '10px 18px', flex: 1 }}
+          style={{ padding: '10px 8px', flex: 1 }}
           onClick={() => {
             sfx.tap()
             setTab('glossary')
@@ -184,9 +185,19 @@ export default function Library() {
         >
           🔤 Толь
         </button>
+        <button
+          className={`btn ${tab === 'cards' ? 'btn-blue' : 'btn-ghost'}`}
+          style={{ padding: '10px 8px', flex: 1 }}
+          onClick={() => {
+            sfx.tap()
+            setTab('cards')
+          }}
+        >
+          🎴 Цуглуулга
+        </button>
       </div>
 
-      <div className="mt-16">{tab === 'notes' ? <Notes /> : <Glossary />}</div>
+      <div className="mt-16">{tab === 'notes' ? <Notes /> : tab === 'glossary' ? <Glossary /> : <Collection />}</div>
     </div>
   )
 }

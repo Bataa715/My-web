@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import QuestCard from './Quests.jsx'
 import { motion } from 'framer-motion'
 import { UNITS } from '../data/curriculum.js'
 import { COURSES, COURSE_BY_UNIT, mascotLine } from '../data/courses.js'
@@ -116,6 +117,8 @@ export default function JourneyMap({ onOpen }) {
           )
         })}
       </nav>
+
+      <QuestCard />
 
       {riderY !== null && (
         <motion.div
