@@ -1,32 +1,15 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ACHIEVEMENTS, levelFor, PATH } from '../data/curriculum.js'
-import { useStore, today } from '../state/store.jsx'
+import { useStore } from '../state/store.jsx'
 import { sfx } from '../lib/sound.js'
 
-const DAY_NAMES = ['Ня', 'Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя']
-
-function lastDays(n) {
-  const out = []
-  const d = new Date()
-  for (let i = n - 1; i >= 0; i--) {
-    const x = new Date(d)
-    x.setDate(d.getDate() - i)
-    out.push({
-      key: `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`,
-      label: DAY_NAMES[x.getDay()],
-    })
-  }
-  return out
-}
+const ProfileCharts = lazy(() => import('./ProfileCharts.jsx'))
 
 export default function Profile() {
   const { state, dispatch, doneCount, totalCount } = useStore()
   const [confirmReset, setConfirmReset] = useState(false)
   const lvl = levelFor(state.xp)
-  const days = lastDays(7)
-  const maxDay = Math.max(state.dailyGoal, ...days.map((d) => state.history[d.key] || 0))
-  const t = today()
 
   const codeDone = PATH.filter((l) => l.kind === 'code' && state.completed[l.id]).length
   const codeTotal = PATH.filter((l) => l.kind === 'code').length
@@ -113,30 +96,9 @@ export default function Profile() {
         </div>
       </div>
 
-      {/* 7 хоногийн график */}
-      <div className="card mt-12">
-        <div className="eyebrow">Сүүлийн 7 хоног</div>
-        <div className="week">
-          {days.map((d) => {
-            const xp = state.history[d.key] || 0
-            const h = maxDay > 0 ? Math.max(4, (xp / maxDay) * 68) : 4
-            return (
-              <div className="week-col" key={d.key}>
-                <div style={{ fontSize: 10.5, fontWeight: 900, color: xp ? 'var(--green)' : 'var(--text-faint)' }}>
-                  {xp || ''}
-                </div>
-                <motion.div
-                  className={`week-bar${xp ? '' : ' empty'}`}
-                  initial={{ height: 0 }}
-                  animate={{ height: h }}
-                  transition={{ duration: 0.5, ease: 'easeOut' }}
-                />
-                <div className={`week-lab${d.key === t ? ' today' : ''}`}>{d.label}</div>
-              </div>
-            )
-          })}
-        </div>
-      </div>
+      <Suspense fallback={<div className="card mt-12 chart-box" aria-busy="true" />}>
+        <ProfileCharts />
+      </Suspense>
 
       {/* Тэмдгүүд */}
       <h2 className="h2 mt-32">
