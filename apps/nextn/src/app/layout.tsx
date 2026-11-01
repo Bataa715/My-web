@@ -10,7 +10,7 @@ import { I18nProvider } from '@/providers/I18nContext';
 import MotionProvider from '@/providers/MotionProvider';
 import UiTranslator from '@/providers/UiTranslator';
 import SiteBackground from '@/components/background/SiteBackground';
-import { JetBrains_Mono, Exo_2, Cormorant_Garamond, Noto_Serif_JP } from 'next/font/google';
+import { JetBrains_Mono, Exo_2, Cormorant_Garamond } from 'next/font/google';
 import { SITE_NAME } from '@/lib/brand';
 
 // Code / numeric contexts only (kept for pre, code, kbd, samp)
@@ -33,13 +33,6 @@ const cormorant = Cormorant_Garamond({
   subsets: ['latin', 'cyrillic'],
   variable: '--font-display-face',
   weight: ['400', '600', '700'],
-  display: 'swap',
-});
-
-const notoSerifJp = Noto_Serif_JP({
-  weight: ['600', '700'],
-  subsets: ['latin'],
-  variable: '--font-jp',
   display: 'swap',
 });
 
@@ -105,7 +98,7 @@ export default function RootLayout({
     <html
       lang="mn"
       suppressHydrationWarning
-      className={`${exo2.variable} ${jetbrainsMono.variable} ${cormorant.variable} ${notoSerifJp.variable}`}
+      className={`${exo2.variable} ${jetbrainsMono.variable} ${cormorant.variable}`}
     >
       <head>
         {/* Preconnect to critical external resources */}
@@ -113,6 +106,15 @@ export default function RootLayout({
         <link
           rel="dns-prefetch"
           href="https://rhytjlzvowjrwwchkoao.supabase.co"
+        />
+        {/* Brand font: Google serves just the glyphs of the site name (a few KB).
+            Loaded in the browser — the full Japanese font is hundreds of slices and
+            made the Vercel build fail when fetched through next/font. */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href={`https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600&display=swap&text=${encodeURIComponent(SITE_NAME)}`}
         />
         {/* Apply the saved palette before first paint to avoid a theme flash */}
         <script

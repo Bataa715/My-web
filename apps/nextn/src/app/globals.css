@@ -1644,7 +1644,7 @@ html[data-edit-mode='true'] body::after {
 }
 
 .brand-mark {
-  font-family: var(--font-jp), "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", "MS PMincho", serif;
+  font-family: "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", "MS PMincho", serif;
   letter-spacing: 0.14em;
   font-weight: 600;
 }
