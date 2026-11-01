@@ -5,6 +5,7 @@ import LessonSession from './components/LessonSession.jsx'
 import Practice from './components/Practice.jsx'
 import Library from './components/Library.jsx'
 import Profile from './components/Profile.jsx'
+import { HeartsStat } from './components/Hearts.jsx'
 import { useStore } from './state/store.jsx'
 import { levelFor, ACHIEVEMENTS, PATH, UNITS } from './data/curriculum.js'
 import { setSoundEnabled, sfx } from './lib/sound.js'
@@ -30,6 +31,7 @@ function TopBar() {
           <span className="ico">🔥</span>
           {state.streak}
         </span>
+        <HeartsStat />
         <span className="stat gems" title="Очир эрдэнэ">
           <span className="ico">💎</span>
           {state.gems}

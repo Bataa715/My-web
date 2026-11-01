@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import confetti from 'canvas-confetti'
 import Exercise, { emptyValue, isAnswered, isCorrect, correctText } from './Exercises.jsx'
@@ -6,7 +6,9 @@ import Md from './Md.jsx'
 import LessonReader from './LessonReader.jsx'
 import { sfx } from '../lib/sound.js'
 import { useStore } from '../state/store.jsx'
-import { XP_PER_EXERCISE, XP_LESSON_BONUS } from '../data/curriculum.js'
+import { XP_PER_EXERCISE, XP_LESSON_BONUS, levelFor } from '../data/curriculum.js'
+import { comboMultiplier } from '../data/game.js'
+import { HeartsStat, OutOfHearts } from './Hearts.jsx'
 
 const PRAISE = ['Гоё!', 'Яг таарлаа!', 'Сайхан!', 'Мундаг шүү!', 'Зөв дөө!', 'Замаа олж байна!']
 const NUDGE = ['Дахин хармаар байна', 'Ойрхон боллоо', 'Одоохондоо биш']
@@ -25,6 +27,10 @@ export default function LessonSession({ lesson, onExit }) {
   const [requeued, setRequeued] = useState(() => new Set())
   const [xp, setXp] = useState(0)
   const [peek, setPeek] = useState(false)
+  const [pop, setPop] = useState(null) // { key, gain, mult } — XP-ийн хөвөх анимэйшн
+  const [gate, setGate] = useState(null) // 'start' | 'next' — амь дууссан үеийн цонх
+  const [levelUp, setLevelUp] = useState(null)
+  const xpBefore = useRef(state.xp)
 
   const total = queue.length
   const exIndex = queue[pos]
@@ -34,6 +40,8 @@ export default function LessonSession({ lesson, onExit }) {
   const progress = total === 0 ? 1 : pos / total
 
   const isBoss = lesson.kind === 'boss'
+  // Амь зөвхөн замын энгийн хичээлд хасагдана (дасгалын горим, шалгалт тулаанд биш)
+  const usesHearts = !lesson.ephemeral && !isBoss
 
   useEffect(() => {
     const onKey = (e) => {
@@ -42,6 +50,16 @@ export default function LessonSession({ lesson, onExit }) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onExit])
+
+  // Зүрх сэргэмэгц (хугацаа/очир) цонх хаагдаж, зогссон газраасаа үргэлжилнэ
+  useEffect(() => {
+    if (gate && state.hearts > 0) {
+      const g = gate
+      setGate(null)
+      if (g === 'start') setPhase('quiz')
+      else doAdvance()
+    }
+  }, [gate, state.hearts]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Утга эсвэл updater функц хоёуланг дэмжинэ — дараалсан товшилт нэг render-т багтсан ч зөв хуримтлагдана
   const setValue = (v) =>
@@ -56,12 +74,17 @@ export default function LessonSession({ lesson, onExit }) {
       setCombo(nextCombo)
       setMaxCombo((m) => Math.max(m, nextCombo))
       setRight((r) => r + 1)
-      const bonus = nextCombo >= 5 ? 6 : nextCombo >= 3 ? 3 : 0
-      setXp((x) => x + XP_PER_EXERCISE + bonus + (ex.t === 'code' ? 10 : 0))
+      const mult = comboMultiplier(nextCombo)
+      const gain = (XP_PER_EXERCISE + (ex.t === 'code' ? 10 : 0)) * mult
+      setXp((x) => x + gain)
+      setPop({ key: Date.now(), gain, mult })
+      dispatch({ type: 'answer', correct: true, combo: nextCombo })
     } else {
       sfx.wrong()
       setCombo(0)
       setWrong((w) => w + 1)
+      dispatch({ type: 'answer', correct: false, combo: 0 })
+      if (usesHearts) dispatch({ type: 'loseHeart' })
       if (mistakeKey) {
         dispatch({
           type: 'addMistake',
@@ -79,6 +102,15 @@ export default function LessonSession({ lesson, onExit }) {
   }
 
   const advance = () => {
+    // Буруу хариулснаар амь дууссан бол цонх гарна; сэргэмэгц үргэлжилнэ
+    if (!checked?.correct && usesHearts && state.hearts <= 0) {
+      setGate('next')
+      return
+    }
+    doAdvance()
+  }
+
+  const doAdvance = () => {
     const wasCorrect = checked?.correct
     setChecked(null)
 
@@ -129,9 +161,25 @@ export default function LessonSession({ lesson, onExit }) {
     const h = new Date().getHours()
     if (h >= 0 && h < 5) dispatch({ type: 'unlock', id: 'night' })
 
+    const before = levelFor(xpBefore.current)
+    const after = levelFor(xpBefore.current + totalXp)
+    const leveled = after.index > before.index
+    setLevelUp(leveled ? after : null)
+
     setXp(totalXp)
     setPhase('done')
     sfx.complete()
+    if (leveled) {
+      setTimeout(() => sfx.levelUp?.(), 350)
+      confetti({
+        particleCount: 220,
+        spread: 110,
+        startVelocity: 48,
+        origin: { y: 0.5 },
+        colors: ['#ffc800', '#ff4b4b', '#1cb0f6', '#58cc02', '#ce82ff'],
+        disableForReducedMotion: true,
+      })
+    }
     confetti({
       particleCount: perfect ? 160 : 90,
       spread: 78,
@@ -146,11 +194,13 @@ export default function LessonSession({ lesson, onExit }) {
   if (phase === 'intro') {
     return (
       <div className="lesson-shell">
+        {gate && state.hearts <= 0 && <OutOfHearts onLeave={onExit} />}
         <div className="lesson-top">
           <button className="icon-btn" onClick={onExit} aria-label="хаах">
             ✕
           </button>
           <div className="spacer" />
+          <HeartsStat infinite={!usesHearts} />
           <span className="pill">{lesson.exercises.length} даалгавар</span>
         </div>
         <div className="lesson-body">
@@ -180,6 +230,10 @@ export default function LessonSession({ lesson, onExit }) {
             <button
               className="btn btn-green btn-lg fb-cta"
               onClick={() => {
+                if (usesHearts && state.hearts <= 0) {
+                  setGate('start')
+                  return
+                }
                 sfx.engine()
                 setPhase('quiz')
               }}
@@ -212,6 +266,18 @@ export default function LessonSession({ lesson, onExit }) {
             <p className="sub">
               {lesson.unit.town} · {lesson.title}
             </p>
+
+            {levelUp && (
+              <motion.div
+                className="levelup"
+                initial={{ opacity: 0, y: 12, scale: 0.9 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ delay: 0.25, type: 'spring', stiffness: 260, damping: 18 }}
+                role="status"
+              >
+                <span aria-hidden>{levelUp.badge}</span> Шинэ түвшин: <b>{levelUp.name}</b>
+              </motion.div>
+            )}
 
             <div className="reward-row">
               <div className="reward xp">
@@ -269,9 +335,7 @@ export default function LessonSession({ lesson, onExit }) {
             transition={{ type: 'spring', stiffness: 160, damping: 24 }}
           />
         </div>
-        <span className="stat" style={{ color: 'var(--green)' }} title="Зүрх байхгүй — хязгааргүй оролдож болно">
-          <span className="ico">♾️</span>
-        </span>
+        <HeartsStat infinite={!usesHearts} />
         {lesson.teach && (
           <button className="icon-btn" onClick={() => setPeek(true)} title="Хичээлээ эргэж харах">
             📖
@@ -287,10 +351,28 @@ export default function LessonSession({ lesson, onExit }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
           >
-            ⚡ {combo} цуваа
+            ⚡ {combo} цуваа{comboMultiplier(combo) > 1 ? ` · ×${comboMultiplier(combo)} XP` : ''}
           </motion.div>
         )}
       </AnimatePresence>
+
+      <AnimatePresence>
+        {pop && checked?.correct && (
+          <motion.div
+            key={pop.key}
+            className="xp-pop"
+            initial={{ opacity: 0, y: 10, scale: 0.8 }}
+            animate={{ opacity: 1, y: -34, scale: 1 }}
+            exit={{ opacity: 0, y: -60 }}
+            transition={{ duration: 0.7 }}
+            aria-hidden
+          >
+            +{pop.gain} XP{pop.mult > 1 ? ` ⚡×${pop.mult}` : ''}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {gate && state.hearts <= 0 && <OutOfHearts onLeave={onExit} />}
 
       <div className="lesson-body">
         <AnimatePresence mode="wait">

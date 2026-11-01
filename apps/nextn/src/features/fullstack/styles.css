@@ -2099,3 +2099,72 @@ textarea.code {
     border-color: #c41212;
   }
 }
+
+/* ==========================================================================
+   Үе 1 — амь, combo, XP pop, түвшин ахих
+   ========================================================================== */
+.fs-root {
+  .stat.hearts .stat-sub {
+    margin-left: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat.hearts.empty {
+    color: var(--red);
+    border-color: var(--red);
+    animation: fs-pulse 1.6s ease-in-out infinite;
+  }
+  .modal-emoji {
+    font-size: 54px;
+    line-height: 1;
+    text-align: center;
+  }
+  .modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .xp-pop {
+    position: fixed;
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    width: max-content;
+    bottom: 150px;
+    z-index: 75;
+    padding: 6px 14px;
+    background: #111;
+    color: #fff;
+    font-weight: 900;
+    font-size: 15px;
+    pointer-events: none;
+    box-shadow: 4px 4px 0 var(--blue);
+  }
+  .levelup {
+    margin: 16px auto 0;
+    width: max-content;
+    max-width: 100%;
+    padding: 10px 16px;
+    background: #111;
+    color: #fff;
+    border-bottom: 3px solid var(--blue);
+    font-size: 15px;
+  }
+}
+@keyframes fs-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fs-root .stat.hearts.empty {
+    animation: none;
+  }
+}
