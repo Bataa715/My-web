@@ -27,7 +27,15 @@ import u24 from './units/u24.js'
 import u25 from './units/u25.js'
 import u26 from './units/u26.js'
 
-export const UNITS = [u1, u2, u3, u3b, u4, u5, u5b, u6, u7, u8, u9, u10, u11, u12, u13, u14, u15, u16, u17, u18, u19, u20, u21, u22, u23, u24, u25, u26]
+import { EXTRA_EXERCISES } from './extraExercises.js'
+
+const RAW_UNITS = [u1, u2, u3, u3b, u4, u5, u5b, u6, u7, u8, u9, u10, u11, u12, u13, u14, u15, u16, u17, u18, u19, u20, u21, u22, u23, u24, u25, u26]
+
+// Шинэ төрлийн дасгалуудыг хичээлийн ДАРАА залгана (өмнөх дасгалын индекс өөрчлөгдөхгүй)
+export const UNITS = RAW_UNITS.map((u) => ({
+  ...u,
+  lessons: u.lessons.map((l) => (EXTRA_EXERCISES[l.id] ? { ...l, exercises: [...l.exercises, ...EXTRA_EXERCISES[l.id]] } : l)),
+}))
 
 // Хичээлүүдийг замын дараалалд нь тэгшлэн жагсаана
 export const PATH = UNITS.flatMap((u, ui) =>

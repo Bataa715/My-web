@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import confetti from 'canvas-confetti'
-import Exercise, { emptyValue, isAnswered, isCorrect, correctText } from './Exercises.jsx'
+import Exercise, { emptyValue, isAnswered, isCorrect, correctText, isSelfChecked } from './Exercises.jsx'
 import Md from './Md.jsx'
 import LessonReader from './LessonReader.jsx'
 import { sfx } from '../lib/sound.js'
@@ -10,6 +10,7 @@ import { XP_PER_EXERCISE, XP_LESSON_BONUS, levelFor } from '../data/curriculum.j
 import { comboMultiplier } from '../data/game.js'
 import { HeartsStat, OutOfHearts } from './Hearts.jsx'
 
+const HANDS_ON = new Set(['code', 'livehtml', 'terminal', 'codeorder'])
 const PRAISE = ['Гоё!', 'Яг таарлаа!', 'Сайхан!', 'Мундаг шүү!', 'Зөв дөө!', 'Замаа олж байна!']
 const NUDGE = ['Дахин хармаар байна', 'Ойрхон боллоо', 'Одоохондоо биш']
 
@@ -75,7 +76,7 @@ export default function LessonSession({ lesson, onExit }) {
       setMaxCombo((m) => Math.max(m, nextCombo))
       setRight((r) => r + 1)
       const mult = comboMultiplier(nextCombo)
-      const gain = (XP_PER_EXERCISE + (ex.t === 'code' ? 10 : 0)) * mult
+      const gain = (XP_PER_EXERCISE + (HANDS_ON.has(ex.t) ? 10 : 0)) * mult
       setXp((x) => x + gain)
       setPop({ key: Date.now(), gain, mult })
       dispatch({ type: 'answer', correct: true, combo: nextCombo })
@@ -120,7 +121,7 @@ export default function LessonSession({ lesson, onExit }) {
       setQueue(nextQueue)
       setRequeued((s) => new Set(s).add(exIndex))
       // дахин үзэхэд хариултыг цэвэрлэнэ
-      setValues((prev) => prev.map((x, i) => (i === exIndex && ex.t !== 'code' ? emptyValue(ex) : x)))
+      setValues((prev) => prev.map((x, i) => (i === exIndex && ex.t !== 'code' && ex.t !== 'livehtml' ? emptyValue(ex) : x)))
     } else if (wasCorrect && mistakeKey && !requeued.has(exIndex)) {
       // Энэ session-д алдаад дараа нь зассан бол дэвтэрт үлдээнэ —
       // өөр өдөр, шинэ session-д эхний оролдлогоор зөв хариулж байж арилна.
@@ -319,7 +320,7 @@ export default function LessonSession({ lesson, onExit }) {
   /* --------------------------------------------------------------- quiz */
 
   const answered = isAnswered(ex, value)
-  const showAnswer = Boolean(checked) && ex.t !== 'match' && ex.t !== 'code'
+  const showAnswer = Boolean(checked) && !isSelfChecked(ex)
 
   return (
     <div className="lesson-shell">
@@ -471,7 +472,7 @@ export default function LessonSession({ lesson, onExit }) {
                 </div>
               </div>
               <button className="btn btn-green btn-lg fb-cta" disabled={!answered} onClick={check}>
-                {ex.t === 'code' ? 'Хүлээн авах' : 'Шалгах'}
+                {isSelfChecked(ex) ? 'Хүлээн авах' : 'Шалгах'}
               </button>
             </div>
           </motion.div>

@@ -2,6 +2,7 @@
 
 import './styles.css'
 import './diagrams.css'
+import './exercises.css'
 import App from './App.jsx'
 import { StoreProvider } from './state/store.jsx'
 

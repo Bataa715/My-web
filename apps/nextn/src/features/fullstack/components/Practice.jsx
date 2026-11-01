@@ -18,6 +18,24 @@ function tagged(lesson, ex, i) {
   }
 }
 
+// Гар ажиллагаатай (удаан) төрлүүд тусдаа «Кодын дасгал»-д, бусад нь холимог давталтад орно
+const HANDS_ON = new Set(['code', 'livehtml', 'terminal'])
+const QUICK_BLOCKED = new Set([...HANDS_ON, 'speed'])
+
+/** Хурдан асуултуудаас 60 секундийн спид дасгал угсарна (choice + tf) */
+function toSpeedExercise(pool) {
+  const questions = pool
+    .map((e) => {
+      if (e.t === 'choice') return { q: e.q, options: e.options, a: e.a }
+      if (e.t === 'tf') return { q: e.q, options: ['Үнэн', 'Худал'], a: e.a ? 0 : 1 }
+      return null
+    })
+    .filter(Boolean)
+  return questions.length >= 10
+    ? { t: 'speed', q: '60 секундийн спид', seconds: 60, target: Math.min(10, Math.floor(questions.length * 0.5)), questions, why: 'Хурдан давтлага — мэдлэг автомат болтол.' }
+    : null
+}
+
 /** Санамсаргүй холимог дасгал бүхий түр хичээл угсарна */
 function buildMix(pool, size, title, icon, subtitle) {
   const picked = []
@@ -56,14 +74,16 @@ export default function Practice({ onOpen }) {
   const doneLessons = useMemo(() => PATH.filter((l) => state.completed[l.id]), [state.completed])
 
   const quizPool = useMemo(
-    () => doneLessons.flatMap((l) => l.exercises.map((e, i) => tagged(l, e, i)).filter((e) => e.t !== 'code')),
+    () => doneLessons.flatMap((l) => l.exercises.map((e, i) => tagged(l, e, i)).filter((e) => !QUICK_BLOCKED.has(e.t))),
     [doneLessons],
   )
 
   const codePool = useMemo(
-    () => doneLessons.flatMap((l) => l.exercises.map((e, i) => tagged(l, e, i)).filter((e) => e.t === 'code')),
+    () => doneLessons.flatMap((l) => l.exercises.map((e, i) => tagged(l, e, i)).filter((e) => HANDS_ON.has(e.t))),
     [doneLessons],
   )
+
+  const speedEx = useMemo(() => toSpeedExercise(quizPool), [quizPool])
 
   const mistakes = useMemo(
     () =>
@@ -96,10 +116,18 @@ export default function Practice({ onOpen }) {
       build: () => buildMix(quizPool, Math.min(10, quizPool.length), 'Холимог давталт', '🎲', 'Санамсаргүй асуултууд'),
     },
     {
+      id: 'speed',
+      icon: '⚡',
+      title: '60 секундийн спид',
+      desc: speedEx ? `Аль болох олон асуулт — зорилт ${speedEx.target} зөв` : 'Дор хаяж 10 хурдан асуулт нээгдсэн байх ёстой',
+      disabled: !speedEx,
+      build: () => buildMix([speedEx], 1, '60 секундийн спид', '⚡', 'Хурд ба нарийвчлал'),
+    },
+    {
       id: 'code',
       icon: '⌨️',
-      title: 'Кодын дасгал',
-      desc: codePool.length ? `${codePool.length} даалгаврыг дахин бич` : 'Эхлээд кодын зогсоол дуусга',
+      title: 'Гар ажиллагаатай дасгал',
+      desc: codePool.length ? `${codePool.length} код / терминал / HTML даалгавар` : 'Эхлээд кодын зогсоол дуусга',
       disabled: codePool.length === 0,
       build: () => buildMix(codePool, Math.min(3, codePool.length), 'Кодын дасгал', '⌨️', 'Гараа халаа'),
     },

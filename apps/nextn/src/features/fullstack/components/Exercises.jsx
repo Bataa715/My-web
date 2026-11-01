@@ -4,10 +4,12 @@ import Md from './Md.jsx'
 import { runChallenge } from '../lib/runner.js'
 import { sfx } from '../lib/sound.js'
 import { shuffledDistinct, shuffledBank, orderSeed, bankSeed, matchSeed } from '../lib/shuffle.js'
+import { NEW_TYPES } from './exerciseTypes.jsx'
 
 const KEYS = ['A', 'B', 'C', 'D', 'E', 'F']
 
 export function emptyValue(ex) {
+  if (NEW_TYPES[ex.t]) return NEW_TYPES[ex.t].empty(ex)
   switch (ex.t) {
     case 'choice':
       return null
@@ -29,6 +31,7 @@ export function emptyValue(ex) {
 }
 
 export function isAnswered(ex, v) {
+  if (NEW_TYPES[ex.t]) return NEW_TYPES[ex.t].answered(ex, v)
   switch (ex.t) {
     case 'choice':
     case 'tf':
@@ -49,6 +52,7 @@ export function isAnswered(ex, v) {
 }
 
 export function isCorrect(ex, v) {
+  if (NEW_TYPES[ex.t]) return NEW_TYPES[ex.t].correct(ex, v)
   switch (ex.t) {
     case 'choice':
       return v === ex.a
@@ -72,7 +76,13 @@ export function isCorrect(ex, v) {
   }
 }
 
+/** Төрөл өөрөө үр дүнгээ харуулдаг эсэх (зөв/буруу өнгө давхар зурагдахгүй) */
+export function isSelfChecked(ex) {
+  return ex.t === 'match' || ex.t === 'code' || Boolean(NEW_TYPES[ex.t]?.self)
+}
+
 export function correctText(ex) {
+  if (NEW_TYPES[ex.t]) return NEW_TYPES[ex.t].text(ex)
   switch (ex.t) {
     case 'choice':
       return ex.options[ex.a]
@@ -498,7 +508,7 @@ const KINDS = {
 }
 
 export default function Exercise({ ex, value, onChange, locked, showAnswer }) {
-  const kind = KINDS[ex.t]
+  const kind = KINDS[ex.t] || (NEW_TYPES[ex.t] && { label: NEW_TYPES[ex.t].label, C: NEW_TYPES[ex.t].C })
   if (!kind) return <div className="sub">Танигдаагүй дасгал: {ex.t}</div>
   const C = kind.C
   return (
