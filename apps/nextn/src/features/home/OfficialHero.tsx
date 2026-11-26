@@ -175,6 +175,8 @@ export default function OfficialHero() {
                 alt=""
                 className={`hero-collage h-auto select-none ${artSize}`}
                 draggable={false}
+                fetchPriority="high"
+                decoding="async"
               />
             </motion.div>
           </motion.div>

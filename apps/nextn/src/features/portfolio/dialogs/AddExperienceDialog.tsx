@@ -42,7 +42,7 @@ const experienceSchema = z.object({
     message: 'Эхлэх огноо буруу байна.',
   }),
   endDate: z.string().optional(),
-  current: z.boolean().default(false),
+  current: z.boolean(),
   description: z.string().optional(),
 });
 

@@ -1,0 +1,20 @@
+'use client';
+
+import ToolPageShell from '@/features/tools/ToolPageShell';
+import KanjiApp from '@/features/kanji/KanjiApp';
+
+export default function KanjiPage() {
+  return (
+    <ToolPageShell
+      title="Ханз 漢字"
+      description="JLPT N5 ба N4-ийн ханз: утга, он/кун уншлага, жишээ үг, давталт, тест."
+      breadcrumbs={[
+        { label: 'Хэрэгслүүд', href: '/#tools' },
+        { label: 'Япон хэл', href: '/tools/japanese' },
+        { label: 'Ханз' },
+      ]}
+    >
+      <KanjiApp />
+    </ToolPageShell>
+  );
+}

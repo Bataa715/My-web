@@ -1,5 +1,6 @@
 'use client';
 
+import EmptyState from '@/components/common/EmptyState';
 import { format } from 'date-fns';
 import {
   GraduationCap,
@@ -76,6 +77,8 @@ export default function Education() {
               <div className="flex justify-center py-16">
                 <Loader2 className="h-8 w-8 animate-spin text-[#c41212]" />
               </div>
+            ) : education.length === 0 && !isEditMode ? (
+              <EmptyState icon={GraduationCap} label="Боловсрол алга" text="Боловсролын мэдээлэл одоогоор нэмэгдээгүй байна." />
             ) : (
               <ul className="divide-y divide-[#111]">
                 {education.map(edu => (
@@ -155,6 +158,8 @@ export default function Education() {
               <div className="flex justify-center py-16">
                 <Loader2 className="h-8 w-8 animate-spin text-[#c41212]" />
               </div>
+            ) : experiences.length === 0 && !isEditMode ? (
+              <EmptyState icon={Briefcase} label="Ажлын түүх алга" text="Ажлын туршлага одоогоор нэмэгдээгүй байна." />
             ) : (
               <ul className="divide-y divide-[#111]">
                 {experiences.map(exp => (

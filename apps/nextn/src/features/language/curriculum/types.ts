@@ -2,7 +2,7 @@
  * Built-in grammar curriculum — authored in code (no database needed).
  * Same shape for English and Japanese so one UI renders both.
  */
-export type LessonLevel = 'beginner' | 'intermediate';
+export type LessonLevel = 'beginner' | 'intermediate' | 'upper' | 'advanced';
 export type CurriculumLang = 'english' | 'japanese';
 
 export interface LevelMeta {
@@ -16,7 +16,7 @@ export interface LevelMeta {
 export interface LessonExample {
   /** The sentence in the target language */
   t: string;
-  /** Reading aid — hiragana/romaji for Japanese (optional for English) */
+  /** Reading aid — romaji for N5/N4, hiragana from N3 up (optional for English) */
   r?: string;
   /** Mongolian translation */
   mn: string;

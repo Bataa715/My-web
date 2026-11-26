@@ -89,7 +89,11 @@ export default function CurriculumBrowser({ lang, basePath }: Props) {
       <div
         role="tablist"
         aria-label="Түвшин"
-        className="grid gap-px border border-[#111] bg-[#111] sm:grid-cols-2"
+        className={cn(
+          'grid gap-px border border-[#111] bg-[#111] sm:grid-cols-2',
+          levelStats.length === 3 && 'lg:grid-cols-3',
+          levelStats.length >= 4 && 'lg:grid-cols-4'
+        )}
       >
         {levelStats.map(lv => {
           const active = lv.id === level && !q;

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { CURRICULA, type CurriculumLang } from '@/features/language/curriculum';
 import { useCurriculumProgress } from './useCurriculumProgress';
+import TodayDashboard from '@/features/study/TodayDashboard';
 
 export interface HubStep {
   id: string;
@@ -30,7 +31,10 @@ export default function LanguageHub({ lang, intro, steps }: Props) {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <p className="mb-10 border-l-2 border-[#c41212] pl-4 text-sm leading-relaxed text-[#111]/70">
+      <TodayDashboard lang={lang} />
+
+      <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">Бүх хэсэг</h2>
+      <p className="mb-6 border-l-2 border-[#c41212] pl-4 text-sm leading-relaxed text-[#111]/70">
         {intro}
       </p>
 

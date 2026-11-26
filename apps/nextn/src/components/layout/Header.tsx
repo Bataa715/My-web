@@ -40,6 +40,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useLanguage } from '@/providers/I18nContext';
 import { useTranslation } from 'react-i18next';
+import InstallAppMenuItem from '@/features/pwa/InstallAppMenuItem';
 
 const Header = () => {
   const { isEditMode, setIsEditMode, toggleEditMode } = useEditMode();
@@ -285,6 +286,7 @@ const Header = () => {
                     ))}
                   </DropdownMenuSubContent>
                 </DropdownMenuSub>
+                <InstallAppMenuItem />
                 {user && !isUserLoading && (
                   <DropdownMenuSub>
                     <DropdownMenuSubTrigger>

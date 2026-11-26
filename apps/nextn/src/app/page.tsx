@@ -20,8 +20,8 @@ import { ArrowUp } from 'lucide-react';
 import HomeProviders from '@/features/portfolio/context/HomeProviders';
 
 // Lazy load heavy components for better performance
-const OfficialHero = dynamic(() => import('@/features/home/OfficialHero'), {
-  loading: () => <div className="w-full min-h-[100svh] bg-[#0a1410]" />,
+const PortfolioHero = dynamic(() => import('@/features/home/PortfolioHero'), {
+  loading: () => <div className="w-full min-h-[88svh]" />,
 });
 const FeaturedGrid = dynamic(() => import('@/features/home/FeaturedGrid'), {
   loading: () => <div className="w-full min-h-[280px]" />,
@@ -109,8 +109,8 @@ function HomePageInner() {
       <ScrollProgressBar />
 
       <section id="hero" className="relative" data-section="hero">
-        <Suspense fallback={<div className="w-full min-h-[100svh] bg-[#0a1410]" />}>
-          <OfficialHero />
+        <Suspense fallback={<div className="w-full min-h-[88svh]" />}>
+          <PortfolioHero />
         </Suspense>
       </section>
       <Suspense fallback={<div className="w-full min-h-[280px]" />}>

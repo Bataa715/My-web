@@ -8,7 +8,7 @@ export default function JapaneseGrammarPage() {
   return (
     <ToolPageShell
       title="Дүрэм"
-      description="JLPT N5–N4 дүрмийг тайлбар, жишээ, дасгалтайгаар алхам алхмаар сур."
+      description="JLPT N5-аас N1 хүртэлх дүрмийг тайлбар, жишээ, дасгалтайгаар алхам алхмаар сур."
       breadcrumbs={[
         { label: 'Хэрэгслүүд', href: '/#tools' },
         { label: 'Япон хэл', href: '/tools/japanese' },

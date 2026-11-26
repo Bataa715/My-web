@@ -1,4 +1,10 @@
+import type { Metadata } from 'next';
 import { Nunito } from 'next/font/google';
+
+export const metadata: Metadata = {
+  title: 'Full-Stack сургалт',
+  description: 'HTML, CSS, JavaScript, React, Python зэргийг алхам алхмаар сурах.',
+};
 
 const nunito = Nunito({
   subsets: ['latin', 'cyrillic'],

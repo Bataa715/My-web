@@ -1,5 +1,5 @@
 export const AOT_IMAGES = {
-  home: '/images/aot-home.png',
+  home: '/images/aot-home.webp',
   portal: '/images/aot-portal.jpg',
   sky: '/images/aot-sky.jpg',
   walls: '/images/aot-walls.jpg',

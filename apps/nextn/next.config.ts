@@ -46,7 +46,12 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   },
   typescript: {
-    ignoreBuildErrors: true,
+    // Type errors are fixed — fail the build if new ones appear.
+    ignoreBuildErrors: false,
+  },
+  // /tools has no page of its own — the tool list lives on the home page.
+  async redirects() {
+    return [{ source: '/tools', destination: '/#tools', permanent: false }];
   },
   // Skip trailing slash redirect for cleaner URLs
   skipTrailingSlashRedirect: true,

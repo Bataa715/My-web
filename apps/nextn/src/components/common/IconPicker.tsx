@@ -67,7 +67,7 @@ const IconPicker = ({
               {filteredIcons.map(iconName => (
                 <Button
                   key={iconName}
-                  variant={selectedIcon === iconName ? 'default' : 'outline-solid'}
+                  variant={selectedIcon === iconName ? 'default' : 'outline'}
                   size="icon"
                   onClick={() => handleIconClick(iconName)}
                   className="h-12 w-12 flex-col gap-1.5"

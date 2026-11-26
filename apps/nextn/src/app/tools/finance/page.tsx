@@ -545,7 +545,7 @@ export default function FinancePage() {
                     width={54}
                   />
                   <Tooltip
-                    formatter={(v: number) => [fmt(v)]}
+                    formatter={(v) => [fmt(Number(v ?? 0))]}
                     contentStyle={{
                       background: 'hsl(var(--card))',
                       border: '1px solid hsl(var(--border))',

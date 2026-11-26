@@ -28,7 +28,7 @@ export default function JapaneseToolsPage() {
           {
             id: 'grammar',
             title: 'Дүрэм',
-            what: `JLPT N5 (анхан) ба N4 (дунд) шатны ${CURRICULA.japanese.lessons.length} хичээл.`,
+            what: `JLPT N5-аас N1 хүртэлх ${CURRICULA.japanese.lessons.length} хичээл.`,
             why: 'です/ます, бөөм, үйл үг, тэмдэг нэр, て-хэлбэр, нөхцөл, эелдэг хэл.',
             href: '/tools/japanese/grammar',
             grammar: true,
@@ -39,6 +39,48 @@ export default function JapaneseToolsPage() {
             what: 'N5 түвшний ~150 үг бэлэн орсон; өөрийнхөө үгийг нэмж болно.',
             why: 'Карт, тест, тааруулах тоглоомоор давтана.',
             href: '/tools/japanese/vocabulary',
+          },
+          {
+            id: 'listening',
+            title: 'Сонсгол',
+            what: 'Өгүүлбэр сонсоод утгыг нь сонгох, эсвэл сонссоноо бичих (dictation).',
+            why: 'Түвшин, хурдаа сонгоно; алдсан хэсгийг өнгөөр харуулна.',
+            href: '/tools/japanese/listening',
+          },
+          {
+            id: 'speaking',
+            title: 'Дуудлага',
+            what: 'Өгүүлбэрийг чангаар уншиж, үг тус бүрийн дуудлагын оноо авна.',
+            why: 'Нарийвчлал, урсгал, бүрэн байдлыг тусад нь үнэлнэ.',
+            href: '/tools/japanese/speaking',
+          },
+          {
+            id: 'kanji',
+            title: 'Ханз 漢字',
+            what: 'JLPT N5 (102) ба N4 (45) ханз — утга, он/кун уншлага, жишээ үг.',
+            why: 'Өдөрт 5 шинэ ханз давталтаар цээжилнэ; тестээр шалгана.',
+            href: '/tools/japanese/kanji',
+          },
+          {
+            id: 'review',
+            title: 'Өдөр тутмын давталт',
+            what: 'Санах ойн муруйд тулгуурласан үгийн давталт: Мартсан · Хэцүү · Санасан · Амархан.',
+            why: 'Мартаж эхэлсэн үгийг яг цагт нь давтуулна — сул үгс илүү ойр ойрхон гарна.',
+            href: '/tools/japanese/review',
+          },
+          {
+            id: 'tutor',
+            title: 'AI багш',
+            what: 'Алдаа засах, бодит нөхцөлд ярилцах (микрофон), хувийн дасгал, асуулт.',
+            why: 'Тайлбар бүр Монголоор; таны давтагддаг алдааг санаж, түүн дээр дасгал өгнө.',
+            href: '/tools/japanese/tutor',
+          },
+          {
+            id: 'placement',
+            title: 'Түвшин тогтоох тест',
+            what: 'Кана, үгсийн сан, дүрэм, уншлага — N5, N4.',
+            why: 'Аль чадвар сул байгааг тодорхойлж, эхлэх хичээлийг санал болгоно.',
+            href: '/tools/japanese/placement',
           },
         ]}
       />

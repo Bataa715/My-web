@@ -1,0 +1,306 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowDown, ArrowRight, FileText, Github, Instagram, Facebook, Mail, PencilLine } from 'lucide-react';
+import { useSupabase } from '@/supabase';
+import { doc, getDoc, updateDoc } from '@/supabase/db';
+import { useEditMode } from '@/providers/EditModeContext';
+import type { UserProfile } from '@/lib/types';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+type HeroProfile = Pick<
+  UserProfile,
+  'name' | 'bio' | 'profileImage' | 'greeting' | 'role' | 'github' | 'instagram' | 'facebook' | 'email' | 'cvUrl'
+>;
+
+const EMPTY: HeroProfile = { name: '', bio: '', profileImage: '' };
+
+/**
+ * Personal portfolio hero: name, role, short intro, call-to-actions and links,
+ * read from the user's profile (`users/<uid>`). Editable in edit mode.
+ * Sits on the site-wide paper background; red is only an accent colour.
+ */
+export default function PortfolioHero() {
+  const { firestore, user } = useSupabase();
+  const { isEditMode } = useEditMode();
+  const reduce = useReducedMotion();
+  const [profile, setProfile] = useState<HeroProfile>(EMPTY);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    if (!firestore || !user) return;
+    let cancelled = false;
+    getDoc(doc(firestore, 'users', user.uid))
+      .then(snap => {
+        if (!cancelled && snap.exists()) setProfile({ ...EMPTY, ...(snap.data() as HeroProfile) });
+      })
+      .catch(() => {})
+      .finally(() => !cancelled && setLoaded(true));
+    return () => {
+      cancelled = true;
+    };
+  }, [firestore, user]);
+
+  const name = profile.name || user?.displayName || '';
+  const greeting = profile.greeting || 'Сайн байна уу, би';
+  const role = profile.role || 'Хөгжүүлэгч · Суралцагч';
+  const bio =
+    profile.bio ||
+    'Программчлал, англи, япон хэлийг өдөр бүр сурч, өөрт хэрэгтэй хэрэгслүүдээ өөрөө бүтээдэг. Энд миний төслүүд, ур чадвар болон өдөр тутам ашигладаг хэрэгслүүд байна.';
+  const initials =
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(w => w[0]?.toUpperCase())
+      .join('') || '進';
+
+  const socials = [
+    { href: profile.github, label: 'GitHub', icon: Github },
+    { href: profile.instagram, label: 'Instagram', icon: Instagram },
+    { href: profile.facebook, label: 'Facebook', icon: Facebook },
+    { href: profile.email ? `mailto:${profile.email}` : '', label: 'Имэйл', icon: Mail },
+  ].filter(s => s.href);
+
+  const fade = (delay: number) =>
+    reduce
+      ? {}
+      : {
+          initial: { opacity: 0, y: 18 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.8, ease: EASE, delay },
+        };
+
+  const save = async (next: HeroProfile) => {
+    if (!firestore || !user) return;
+    await updateDoc(doc(firestore, 'users', user.uid), next);
+    setProfile(p => ({ ...p, ...next }));
+  };
+
+  return (
+    <section className="relative isolate flex min-h-[88svh] items-center px-4 pb-16 pt-10 text-[#111] sm:px-8">
+      {/* faint vertical guides, as in the rest of the site */}
+      <div aria-hidden className="pointer-events-none absolute inset-y-0 left-[4%] w-px bg-black/[0.07]" />
+      <div aria-hidden className="pointer-events-none absolute inset-y-0 right-[4%] w-px bg-black/[0.07]" />
+
+      <div className="mx-auto grid w-full max-w-5xl items-center gap-12 md:grid-cols-[1.25fr_1fr]">
+        <div>
+          <motion.p
+            {...fade(0.05)}
+            className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#c41212]"
+          >
+            <span className="h-px w-10 bg-[#c41212]" aria-hidden />
+            Portfolio · {new Date().getFullYear()}
+          </motion.p>
+
+          <motion.p {...fade(0.12)} className="mt-8 text-lg text-[#111]/60">
+            {greeting}
+          </motion.p>
+          <motion.h1
+            {...fade(0.18)}
+            className="mt-1 break-words text-[clamp(2.75rem,8vw,6rem)] uppercase leading-[0.95] tracking-[0.04em]"
+            style={{ fontFamily: 'var(--font-display), ui-serif, Georgia, serif' }}
+          >
+            {name || (loaded ? 'Таны нэр' : ' ')}
+          </motion.h1>
+          <motion.p {...fade(0.26)} className="mt-4 text-[13px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
+            {role}
+          </motion.p>
+          <motion.p {...fade(0.32)} className="mt-6 max-w-xl text-[15px] leading-relaxed text-[#111]/70">
+            {bio}
+          </motion.p>
+
+          <motion.div {...fade(0.4)} className="mt-9 flex flex-wrap items-center gap-3">
+            <a
+              href="#projects"
+              className="group inline-flex items-center gap-2 bg-[#c41212] px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#a50f0f]"
+            >
+              Төслүүд үзэх
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
+            </a>
+            <a
+              href="#tools"
+              className="inline-flex items-center gap-2 border border-[#111] px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors hover:bg-[#111] hover:text-white"
+            >
+              Хэрэгслүүд
+            </a>
+            {profile.cvUrl && (
+              <a
+                href={profile.cvUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-3 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#111]/70 hover:text-[#c41212]"
+              >
+                <FileText className="h-4 w-4" aria-hidden /> CV
+              </a>
+            )}
+          </motion.div>
+
+          {socials.length > 0 && (
+            <motion.ul {...fade(0.48)} className="mt-8 flex items-center gap-2">
+              {socials.map(s => (
+                <li key={s.label}>
+                  <a
+                    href={s.href}
+                    target={s.href!.startsWith('mailto:') ? undefined : '_blank'}
+                    rel="noopener noreferrer"
+                    aria-label={s.label}
+                    className="flex h-10 w-10 items-center justify-center border border-[#111]/25 transition-colors hover:border-[#c41212] hover:text-[#c41212]"
+                  >
+                    <s.icon className="h-4 w-4" aria-hidden />
+                  </a>
+                </li>
+              ))}
+            </motion.ul>
+          )}
+
+          {isEditMode && user && (
+            <EditHeroDialog profile={{ ...profile, name }} onSave={save}>
+              <button
+                type="button"
+                className="mt-8 inline-flex items-center gap-2 border border-dashed border-[#111]/40 px-4 py-2 text-xs hover:border-[#c41212] hover:text-[#c41212]"
+              >
+                <PencilLine className="h-4 w-4" /> Нүүрний мэдээлэл засах
+              </button>
+            </EditHeroDialog>
+          )}
+        </div>
+
+        {/* Portrait / monogram */}
+        <motion.div
+          initial={reduce ? false : { opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1, ease: EASE, delay: 0.2 }}
+          className="relative mx-auto w-full max-w-[220px] md:max-w-[340px]"
+        >
+          <div aria-hidden className="absolute -bottom-4 -right-4 h-full w-full border border-[#c41212]" />
+          <div className="relative aspect-[4/5] w-full overflow-hidden border border-[#111] bg-white">
+            {profile.profileImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={profile.profileImage}
+                alt={name || 'Профайл зураг'}
+                className="h-full w-full object-cover"
+                fetchPriority="high"
+              />
+            ) : (
+              <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[#f3f1ee]">
+                <span
+                  className="text-7xl tracking-[0.06em] text-[#111]"
+                  style={{ fontFamily: 'var(--font-display), ui-serif, Georgia, serif' }}
+                >
+                  {initials}
+                </span>
+                <span className="text-[10px] uppercase tracking-[0.22em] text-[#111]/40">
+                  {isEditMode ? 'Засах горимд зураг нэмнэ үү' : ''}
+                </span>
+              </div>
+            )}
+          </div>
+        </motion.div>
+      </div>
+
+      <a
+        href="#about"
+        aria-label="Доош гүйлгэх"
+        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#111]/45 hover:text-[#c41212] md:flex"
+      >
+        Scroll
+        <ArrowDown className={reduce ? 'h-4 w-4' : 'h-4 w-4 animate-bounce'} />
+      </a>
+    </section>
+  );
+}
+
+/* ───────────── Edit dialog ───────────── */
+
+function EditHeroDialog({
+  profile,
+  onSave,
+  children,
+}: {
+  profile: HeroProfile;
+  onSave: (p: HeroProfile) => Promise<void>;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState<HeroProfile>(profile);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (open) setForm(profile);
+  }, [open, profile]);
+
+  const field = (key: keyof HeroProfile, label: string, placeholder = '', multiline = false) => (
+    <label className="block text-xs font-medium text-[#111]/70">
+      {label}
+      {multiline ? (
+        <textarea
+          rows={3}
+          value={(form[key] as string) ?? ''}
+          placeholder={placeholder}
+          onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
+          className="mt-1 w-full resize-y border border-[#111]/30 bg-white px-3 py-2 text-sm outline-none focus:border-[#111]"
+        />
+      ) : (
+        <input
+          value={(form[key] as string) ?? ''}
+          placeholder={placeholder}
+          onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
+          className="mt-1 w-full border border-[#111]/30 bg-white px-3 py-2 text-sm outline-none focus:border-[#111]"
+        />
+      )}
+    </label>
+  );
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Нүүр хэсгийн мэдээлэл</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3">
+          {field('greeting', 'Мэндчилгээ', 'Сайн байна уу, би')}
+          {field('name', 'Нэр', 'Таны нэр')}
+          {field('role', 'Мэргэжил / чиглэл', 'Fullstack хөгжүүлэгч')}
+          {field('bio', 'Товч танилцуулга', '2–3 өгүүлбэр', true)}
+          {field('profileImage', 'Зургийн URL', 'https://…')}
+          {field('cvUrl', 'CV-ийн холбоос', 'https://…')}
+          {field('github', 'GitHub', 'https://github.com/…')}
+          {field('instagram', 'Instagram', 'https://instagram.com/…')}
+          {field('facebook', 'Facebook', 'https://facebook.com/…')}
+          {field('email', 'Имэйл', 'name@example.com')}
+        </div>
+        <DialogFooter>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={async () => {
+              setSaving(true);
+              try {
+                await onSave(form);
+                setOpen(false);
+              } finally {
+                setSaving(false);
+              }
+            }}
+            className="bg-[#c41212] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white disabled:opacity-50"
+          >
+            {saving ? 'Хадгалж байна…' : 'Хадгалах'}
+          </button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

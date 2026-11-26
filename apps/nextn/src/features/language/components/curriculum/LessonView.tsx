@@ -11,6 +11,7 @@ import {
   type GrammarLessonData,
 } from '@/features/language/curriculum';
 import { useCurriculumProgress } from './useCurriculumProgress';
+import { useStudy, useStudyTimer } from '@/features/study/useStudy';
 
 interface Props {
   lang: CurriculumLang;
@@ -43,6 +44,8 @@ const SectionTitle = ({ id, children }: { id: string; children: React.ReactNode 
 
 export default function LessonView({ lang, lesson, basePath }: Props) {
   const { done, complete, uncomplete } = useCurriculumProgress(lang);
+  const study = useStudy(lang);
+  useStudyTimer(study.addStudyTime);
   const level = CURRICULA[lang].levels.find(l => l.id === lesson.level)!;
   const { prev, next } = neighbours(lang, lesson.id);
   const finished = lesson.id in done;
@@ -177,7 +180,7 @@ export default function LessonView({ lang, lesson, basePath }: Props) {
                 onChange={e => setShowReading(e.target.checked)}
                 className="accent-[#c41212]"
               />
-              Ромажи уншлага харуулах
+              Уншлага харуулах
             </label>
           )}
           <ul className="divide-y divide-[#111]/15 border-y border-[#111]">
@@ -243,7 +246,30 @@ export default function LessonView({ lang, lesson, basePath }: Props) {
           <Quiz
             key={lesson.id}
             lesson={lesson}
-            onFinish={pct => complete(lesson.id, pct)}
+            onFinish={pct => {
+              complete(lesson.id, pct);
+              study.logLesson();
+            }}
+            onAnswer={(q, pickedIdx) => {
+              const ok = pickedIdx === q.answer;
+              study.logAnswer(
+                ok,
+                ok
+                  ? undefined
+                  : {
+                      source: lesson.id,
+                      topic: lesson.category,
+                      wrong: q.options[pickedIdx],
+                      right: q.options[q.answer],
+                      note: q.q,
+                    }
+              );
+            }}
+            tutorHref={q =>
+              `/tools/${lang}/tutor?ask=${encodeURIComponent(
+                `"${lesson.title}" хичээлийн асуулт: ${q.q}\nЗөв хариулт: ${q.options[q.answer]}. Яагаад ингэж байгааг дэлгэрэнгүй тайлбарлаад, төстэй 3 дасгал өгнө үү.`
+              )}`
+            }
             nextHref={next ? `${basePath}/lesson/${next.id}` : undefined}
           />
         </section>
@@ -304,13 +330,19 @@ export default function LessonView({ lang, lesson, basePath }: Props) {
 
 /* ───────────────────────── Quiz ───────────────────────── */
 
+type QuizQuestion = GrammarLessonData['quiz'][number];
+
 function Quiz({
   lesson,
   onFinish,
+  onAnswer,
+  tutorHref,
   nextHref,
 }: {
   lesson: GrammarLessonData;
   onFinish: (pct: number) => void;
+  onAnswer?: (q: QuizQuestion, picked: number) => void;
+  tutorHref?: (q: QuizQuestion) => string;
   nextHref?: string;
 }) {
   const [picked, setPicked] = useState<(number | null)[]>(() => lesson.quiz.map(() => null));
@@ -352,7 +384,10 @@ function Quiz({
                     key={oi}
                     type="button"
                     disabled={isDone}
-                    onClick={() => setPicked(p => p.map((v, i) => (i === qi ? oi : v)))}
+                    onClick={() => {
+                      setPicked(p => p.map((v, i) => (i === qi ? oi : v)));
+                      onAnswer?.(q, oi);
+                    }}
                     className={cn(
                       'flex items-center justify-between gap-3 border px-3 py-2.5 text-left text-sm transition-colors',
                       !isDone && 'border-[#111]/30 hover:border-[#111] hover:bg-[#f3f1ee]',
@@ -378,6 +413,14 @@ function Quiz({
               >
                 {choice === q.answer ? 'Зөв! ' : 'Буруу. '}
                 <span className="text-[#111]/70">{q.why}</span>
+                {choice !== q.answer && tutorHref && (
+                  <Link
+                    href={tutorHref(q)}
+                    className="mt-2 flex w-fit items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#c41212] hover:underline"
+                  >
+                    AI багшаас дэлгэрэнгүй асуух <ArrowRight className="h-3 w-3" aria-hidden />
+                  </Link>
+                )}
               </p>
             )}
           </fieldset>

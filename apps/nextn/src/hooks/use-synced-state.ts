@@ -10,6 +10,9 @@
  *     progress that only lived in this browser is migrated automatically.
  *  4. Every change is written to localStorage immediately and to Supabase
  *     (debounced). Failed saves surface through the global write-error toast.
+ *  5. Each change carries a timestamp (local + remote). On load the newer copy
+ *     wins, so leaving a page right after an answer — before the debounced
+ *     save lands — can never roll progress back to an older cloud copy.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -32,11 +35,20 @@ function readLocal<T>(key: string): { found: boolean; value?: T } {
   }
 }
 
-function writeLocal(key: string, value: unknown) {
+function writeLocal(key: string, value: unknown, ts?: number) {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
+    if (ts !== undefined) window.localStorage.setItem(`${key}::ts`, String(ts));
   } catch {
     /* storage full / private mode — Supabase copy still works */
+  }
+}
+
+function readLocalTs(key: string): number {
+  try {
+    return Number(window.localStorage.getItem(`${key}::ts`)) || 0;
+  } catch {
+    return 0;
   }
 }
 
@@ -56,6 +68,7 @@ export function useSyncedState<T>(
   const hasLocalRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingRef = useRef(false);
+  const tsRef = useRef(0); // time of the last local change
   const ctxRef = useRef({ firestore, uid, docId });
   ctxRef.current = { firestore, uid, docId };
 
@@ -69,7 +82,10 @@ export function useSyncedState<T>(
     if (!fs || !u) return;
     pendingRef.current = false;
     try {
-      await setDoc(doc(fs, `users/${u}/appState`, id), { value: valueRef.current });
+      await setDoc(doc(fs, `users/${u}/appState`, id), {
+        value: valueRef.current,
+        updatedAt: tsRef.current,
+      });
     } catch {
       pendingRef.current = true; // retry on the next change / flush
     }
@@ -82,6 +98,7 @@ export function useSyncedState<T>(
     dirtyRef.current = false;
     pendingRef.current = false;
     const next = local.found ? (local.value as T) : initial;
+    tsRef.current = local.found ? readLocalTs(key) : 0;
     valueRef.current = next;
     setValueState(next);
     setLoaded(false);
@@ -97,15 +114,18 @@ export function useSyncedState<T>(
         const ref = doc(firestore, `users/${uid}/appState`, docId);
         const snap = await getDoc(ref);
         if (cancelled) return;
-        if (snap.exists() && !dirtyRef.current) {
-          const remote = (snap.data() as { value: T }).value;
-          valueRef.current = remote;
-          setValueState(remote);
-          writeLocal(key, remote);
+        const remoteDoc = snap.exists() ? (snap.data() as { value: T; updatedAt?: number }) : null;
+        const remoteTs = remoteDoc?.updatedAt ?? 0;
+        const localIsNewer = hasLocalRef.current && tsRef.current > remoteTs;
+        if (remoteDoc && !dirtyRef.current && !localIsNewer) {
+          valueRef.current = remoteDoc.value;
+          tsRef.current = remoteTs;
+          setValueState(remoteDoc.value);
+          writeLocal(key, remoteDoc.value, remoteTs);
         } else if (hasLocalRef.current || dirtyRef.current) {
-          // Nothing saved remotely yet (or the user already changed it):
-          // upload what this browser has.
-          await setDoc(ref, { value: valueRef.current });
+          // Nothing saved remotely yet, the user already changed it, or this
+          // browser holds a newer copy: upload what this browser has.
+          await setDoc(ref, { value: valueRef.current, updatedAt: tsRef.current });
         }
       } catch (e) {
         console.warn(`[useSyncedState] load failed for "${key}"`, e);
@@ -125,8 +145,9 @@ export function useSyncedState<T>(
       valueRef.current = resolved;
       dirtyRef.current = true;
       hasLocalRef.current = true;
+      tsRef.current = Date.now();
       setValueState(resolved);
-      writeLocal(key, resolved);
+      writeLocal(key, resolved, tsRef.current);
       pendingRef.current = true;
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = setTimeout(flush, SAVE_DELAY_MS);

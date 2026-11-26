@@ -12,6 +12,8 @@ import UiTranslator from '@/providers/UiTranslator';
 import SiteBackground from '@/components/background/SiteBackground';
 import { JetBrains_Mono, Exo_2, Cormorant_Garamond } from 'next/font/google';
 import { SITE_NAME } from '@/lib/brand';
+import { SITE_DESCRIPTION, SITE_URL } from '@/lib/site';
+import PwaRegister from '@/features/pwa/PwaRegister';
 
 // Code / numeric contexts only (kept for pre, code, kbd, samp)
 const jetbrainsMono = JetBrains_Mono({
@@ -45,7 +47,7 @@ export const metadata: Metadata = {
     default: SITE_NAME,
     template: `%s · ${SITE_NAME}`,
   },
-  description: 'Хувийн систем — англи · япон · программчлалын хэрэгслүүд.',
+  description: SITE_DESCRIPTION,
   keywords: [SITE_NAME, 'Attack on Titan', 'англи хэл', 'япон хэл', 'программчлал'],
   icons: {
     icon: [
@@ -60,17 +62,21 @@ export const metadata: Metadata = {
     statusBarStyle: 'black-translucent',
     title: SITE_NAME,
   },
-  metadataBase: new URL('https://personalweb.com'),
+  metadataBase: new URL(SITE_URL),
   openGraph: {
     title: SITE_NAME,
-    description: 'Хувийн систем — англи · япон · программчлалын хэрэгслүүд.',
+    description: SITE_DESCRIPTION,
     type: 'website',
     locale: 'mn_MN',
+    siteName: SITE_NAME,
+    url: '/',
+    images: [{ url: '/images/aot-portal.jpg', alt: SITE_NAME }],
   },
   twitter: {
     card: 'summary_large_image',
     title: SITE_NAME,
-    description: 'Хувийн систем — англи · япон · программчлалын хэрэгслүүд.',
+    description: SITE_DESCRIPTION,
+    images: ['/images/aot-portal.jpg'],
   },
   robots: {
     index: true,
@@ -141,6 +147,7 @@ export default function RootLayout({
                 </MotionProvider>
                 <Toaster />
                 <UiTranslator />
+                <PwaRegister />
               </I18nProvider>
             </EditModeProvider>
           </SupabaseClientProvider>

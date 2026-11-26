@@ -37,9 +37,14 @@ const Footer = () => {
   return (
     <footer className="relative border-t border-[#111] bg-[#f3f1ee] text-[#111]">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-2.5 sm:px-8">
-        <Link href="/" className="brand-mark text-xs">
-          進撃の巨人
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link href="/" className="brand-mark text-xs">
+            進撃の巨人
+          </Link>
+          <span className="text-[10px] uppercase tracking-[0.2em] text-[#111]/40">
+            © {new Date().getFullYear()}
+          </span>
+        </div>
         {socials.length > 0 && (
           <div className="flex items-center gap-2">
             {socials.map(social => (

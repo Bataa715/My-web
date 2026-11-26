@@ -1,5 +1,6 @@
 'use client';
 
+import EmptyState from '@/components/common/EmptyState';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -12,6 +13,7 @@ import {
   ChevronDown,
   ChevronUp,
   ArrowRight,
+  FolderOpen,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useProjects } from '@/features/portfolio/context/ProjectContext';
@@ -147,7 +149,17 @@ export default function Projects() {
           </div>
         )}
 
-        {!loading && (
+        {!loading && orderedProjects.length === 0 && !isEditMode && (
+          <div className="mt-16">
+            <EmptyState
+              icon={FolderOpen}
+              label="Төсөл алга"
+              text="Одоогоор нэмэгдсэн төсөл байхгүй байна. Засах горимд орж эхний төслөө нэмээрэй."
+            />
+          </div>
+        )}
+
+        {!loading && orderedProjects.length > 0 && (
           <ul className="mt-16 divide-y divide-[#111]">
             {orderedProjects.map(project => (
               <li key={project.id} className="relative">

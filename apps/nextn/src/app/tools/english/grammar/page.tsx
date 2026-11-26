@@ -8,7 +8,7 @@ export default function EnglishGrammarPage() {
   return (
     <ToolPageShell
       title="Grammar"
-      description="Анхан болон дунд шатны дүрмийг тайлбар, жишээ, дасгалтайгаар алхам алхмаар сур."
+      description="A1-ээс C2 хүртэлх дүрмийг тайлбар, жишээ, дасгалтайгаар алхам алхмаар сур."
       breadcrumbs={[
         { label: 'Хэрэгслүүд', href: '/#tools' },
         { label: 'Англи хэл', href: '/tools/english' },
