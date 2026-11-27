@@ -381,14 +381,11 @@ function EditHeroDialog({
             {form.portfolioPublic && PORTFOLIO_OWNER_ID !== ownerId && (
               <div className="mt-3 space-y-1 bg-[#f3f1ee] p-3 text-xs text-[#111]/75">
                 <p>Нэг удаагийн тохиргоо:</p>
-                <p>
-                  1. Supabase → SQL Editor дээр <code>supabase/migrations/0003_public_portfolio.sql</code>-г ажиллуул.
-                </p>
-                <p>2. Vercel → Environment Variables:</p>
+                <p>1. Vercel → Environment Variables:</p>
                 <code className="block select-all break-all bg-white px-2 py-1">
                   NEXT_PUBLIC_PORTFOLIO_OWNER_ID={ownerId}
                 </code>
-                <p>3. Дахин deploy хий.</p>
+                <p>2. Дахин deploy хий.</p>
               </div>
             )}
           </div>

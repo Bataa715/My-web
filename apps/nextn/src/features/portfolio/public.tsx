@@ -4,9 +4,9 @@
  * Read-only portfolio for visitors who are not logged in.
  *
  * Data comes from the `public_portfolio(owner_id)` database function
- * (supabase/migrations/0003_public_portfolio.sql), which returns only the
- * portfolio sections of NEXT_PUBLIC_PORTFOLIO_OWNER_ID — and only when that
- * user has switched "public portfolio" on. Everything else stays private.
+ * (defined in Supabase), which returns only the portfolio sections of
+ * NEXT_PUBLIC_PORTFOLIO_OWNER_ID — and only when that user has switched
+ * "public portfolio" on. Everything else stays private.
  */
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
