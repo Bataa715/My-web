@@ -1,44 +1,31 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import {
-  Archive,
-  ArchiveRestore,
-  ArrowLeft,
-  Check,
-  Eye,
-  Link2,
-  Loader2,
-  Network,
-  NotebookPen,
-  PenLine,
-  Pin,
-  Plus,
-  Star,
-  Trash2,
-} from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Loader2, Network, NotebookPen, Pin, Plus, Star } from 'lucide-react';
+import { useSupabase } from '@/supabase';
+import { deleteObject, ref as storageRef } from '@/supabase/storage';
 import ToolPageShell from '@/features/tools/ToolPageShell';
 import { useCollection } from '@/hooks/use-collection';
 import { recordActivity } from '@/features/progress/recorder';
-import { Chip, ConfirmDelete, EmptyState, SearchBox, TagInput, iconButton } from '@/components/common/workspace-ui';
+import { Chip, ConfirmDelete, EmptyState, SearchBox } from '@/components/common/workspace-ui';
 import { cn } from '@/lib/utils';
-import {
-  backlinks,
-  findByTitle,
-  matchesNote,
-  relatedNotes,
-  sortNotes,
-  toNote,
-  type Note,
-} from './notes-model';
+import { findByTitle, matchesNote, sortNotes, toNote, type Note } from './notes-model';
 import NoteGraph from './NoteGraph';
+import NoteEditor from './NoteEditor';
+import { deleteAllVersions } from './note-versions';
 
 type View = 'active' | 'favorite' | 'archived';
 
 export default function NotesApp() {
   const { items, loading, saving, add, update, remove, flush } = useCollection<Note>('notes', toNote);
+  const { firestore, storage, user } = useSupabase();
+
+  /** Delete a note together with its uploaded files and stored versions. */
+  const destroy = async (note: Note) => {
+    await remove(note.id);
+    if (storage) for (const a of note.attachments) await deleteObject(storageRef(storage, a.path)).catch(() => {});
+    if (firestore && user) await deleteAllVersions(firestore, user.uid, note.id).catch(() => {});
+  };
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [tag, setTag] = useState<string | null>(null);
@@ -57,7 +44,7 @@ export default function NotesApp() {
   );
 
   const open = async (id: string | null) => {
-    if (selected && !selected.title.trim() && !selected.body.trim() && selected.id !== id) await remove(selected.id);
+    if (selected && !selected.title.trim() && !selected.body.trim() && !selected.attachments.length && selected.id !== id) await remove(selected.id);
     else await flush();
     setSelectedId(id);
     setGraph(false);
@@ -65,7 +52,7 @@ export default function NotesApp() {
 
   const create = async (title = '') => {
     await flush();
-    const id = await add({ title, body: '', tags: tag ? [tag] : [], pinned: false, favorite: false, archived: false });
+    const id = await add({ title, body: '', tags: tag ? [tag] : [], pinned: false, favorite: false, archived: false, attachments: [] });
     if (id) {
       setSelectedId(id);
       setView('active');
@@ -170,162 +157,14 @@ export default function NotesApp() {
         open={confirm}
         onOpenChange={setConfirm}
         title="Тэмдэглэлийг устгах уу?"
-        description={`«${selected?.title.trim() || 'Гарчиггүй'}» бүр мөсөн устна.`}
+        description={`«${selected?.title.trim() || 'Гарчиггүй'}» хавсралт, засварын түүхтэйгээ бүр мөсөн устна.`}
         onConfirm={async () => {
           if (!selected) return;
-          const id = selected.id;
+          const note = selected;
           setSelectedId(null);
-          await remove(id);
+          await destroy(note);
         }}
       />
     </ToolPageShell>
-  );
-}
-
-/** Turn [[Title]] into markdown links the renderer can intercept. */
-const withWikiLinks = (body: string) => body.replace(/\[\[([^\]\n]{1,120})\]\]/g, (_m, t: string) => `[${t}](#wiki:${encodeURIComponent(t.trim())})`);
-
-function NoteEditor({
-  note,
-  all,
-  saving,
-  onChange,
-  onBack,
-  onDelete,
-  onFollow,
-  onOpen,
-}: {
-  note: Note;
-  all: Note[];
-  saving: boolean;
-  onChange: (patch: Partial<Note>, immediate?: boolean) => void;
-  onBack: () => void;
-  onDelete: () => void;
-  onFollow: (title: string) => void;
-  onOpen: (id: string) => void;
-}) {
-  const [preview, setPreview] = useState(Boolean(note.body.trim()));
-  const titleRef = useRef<HTMLInputElement>(null);
-  const bodyRef = useRef<HTMLTextAreaElement>(null);
-  const links = useMemo(() => backlinks(note, all), [note, all]);
-  const related = useMemo(() => relatedNotes(note, all), [note, all]);
-
-  useEffect(() => {
-    if (!note.title && !note.body) titleRef.current?.focus();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  useEffect(() => {
-    const ta = bodyRef.current;
-    if (!ta) return;
-    ta.style.height = 'auto';
-    ta.style.height = `${Math.max(ta.scrollHeight, 360)}px`;
-  }, [note.body, preview]);
-
-  return (
-    <div className="flex flex-1 flex-col">
-      <div className="flex items-center gap-1 border-b border-ink/15 px-2 py-2 sm:px-4">
-        <button type="button" onClick={onBack} className={cn(iconButton, 'md:hidden')} aria-label="Жагсаалт руу буцах"><ArrowLeft className="h-4 w-4" /></button>
-        <span className="flex items-center gap-1.5 px-2 text-[11px] text-ink/50" aria-live="polite">
-          {saving ? <><Loader2 className="h-3 w-3 animate-spin" /> Хадгалж байна…</> : <><Check className="h-3 w-3" /> Хадгалагдсан</>}
-        </span>
-        <div className="ml-auto flex items-center gap-1">
-          <button type="button" onClick={() => setPreview(p => !p)} className={cn(iconButton, preview && 'text-brand')} aria-pressed={preview} title={preview ? 'Засах' : 'Харах'} aria-label={preview ? 'Засах' : 'Харах'}>
-            {preview ? <PenLine className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          </button>
-          <button type="button" onClick={() => onChange({ pinned: !note.pinned }, true)} className={cn(iconButton, note.pinned && 'text-brand')} aria-pressed={note.pinned} title="Тогтоох" aria-label="Тогтоох"><Pin className="h-4 w-4" /></button>
-          <button type="button" onClick={() => onChange({ favorite: !note.favorite }, true)} className={iconButton} aria-pressed={note.favorite} title="Дуртай" aria-label="Дуртай">
-            <Star className={cn('h-4 w-4', note.favorite && 'fill-brand text-brand')} />
-          </button>
-          <button type="button" onClick={() => onChange({ archived: !note.archived }, true)} className={iconButton} title={note.archived ? 'Архиваас гаргах' : 'Архивлах'} aria-label={note.archived ? 'Архиваас гаргах' : 'Архивлах'}>
-            {note.archived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
-          </button>
-          <button type="button" onClick={onDelete} className={cn(iconButton, 'hover:text-brand')} title="Устгах" aria-label="Устгах"><Trash2 className="h-4 w-4" /></button>
-        </div>
-      </div>
-
-      <div className="flex flex-1 flex-col px-5 py-5 sm:px-8">
-        <input
-          ref={titleRef}
-          value={note.title}
-          onChange={e => onChange({ title: e.target.value })}
-          onKeyDown={e => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              setPreview(false);
-              setTimeout(() => bodyRef.current?.focus(), 0);
-            }
-          }}
-          placeholder="Гарчиг"
-          aria-label="Тэмдэглэлийн гарчиг"
-          className="w-full bg-transparent text-2xl outline-none placeholder:text-ink/25 sm:text-3xl"
-          style={{ fontFamily: 'var(--font-display), ui-serif, Georgia, serif' }}
-        />
-        <div className="mt-3">
-          <TagInput tags={note.tags} onChange={tags => onChange({ tags }, true)} />
-        </div>
-
-        {preview ? (
-          <div
-            className="prose prose-neutral mt-6 max-w-none flex-1 cursor-text text-[15px] prose-a:text-brand"
-            onDoubleClick={() => setPreview(false)}
-            title="Засахын тулд давхар товш"
-          >
-            {note.body.trim() ? (
-              <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                components={{
-                  a: ({ href, children }) =>
-                    href?.startsWith('#wiki:') ? (
-                      <button type="button" onClick={() => onFollow(decodeURIComponent(href.slice(6)))} className="inline text-brand underline decoration-dotted underline-offset-2">
-                        {children}
-                      </button>
-                    ) : (
-                      <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
-                    ),
-                }}
-              >
-                {withWikiLinks(note.body)}
-              </ReactMarkdown>
-            ) : (
-              <p className="text-ink/40">Хоосон. Засахын тулд давхар товш.</p>
-            )}
-          </div>
-        ) : (
-          <textarea
-            ref={bodyRef}
-            value={note.body}
-            onChange={e => onChange({ body: e.target.value })}
-            placeholder={'Markdown дэмжинэ: # гарчиг, **тод**, - жагсаалт, `код`\nӨөр тэмдэглэл рүү холбох: [[Гарчиг]]'}
-            aria-label="Тэмдэглэлийн текст"
-            className="mt-6 w-full flex-1 resize-none overflow-hidden bg-transparent font-mono text-sm leading-relaxed outline-none placeholder:text-ink/30"
-          />
-        )}
-
-        {(links.length > 0 || related.length > 0) && (
-          <div className="mt-8 grid gap-4 border-t border-ink/10 pt-4 sm:grid-cols-2">
-            {links.length > 0 && (
-              <div>
-                <p className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/50"><Link2 className="h-3 w-3" /> Энд холбогдсон</p>
-                <ul className="space-y-1">
-                  {links.map(n => (
-                    <li key={n.id}><button type="button" onClick={() => onOpen(n.id)} className="text-sm text-brand hover:underline">{n.title || 'Гарчиггүй'}</button></li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {related.length > 0 && (
-              <div>
-                <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/50">Ижил шошготой</p>
-                <ul className="space-y-1">
-                  {related.map(n => (
-                    <li key={n.id}><button type="button" onClick={() => onOpen(n.id)} className="text-sm hover:text-brand">{n.title || 'Гарчиггүй'}</button></li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
   );
 }

@@ -8,6 +8,8 @@ export interface Note extends Stored {
   pinned: boolean;
   favorite: boolean;
   archived: boolean;
+  /** uploaded files (storage paths), removed together with the note */
+  attachments: { path: string; name: string }[];
 }
 
 export const toNote = (id: string, d: DocumentData): Note => ({
@@ -18,6 +20,9 @@ export const toNote = (id: string, d: DocumentData): Note => ({
   pinned: Boolean(d.pinned),
   favorite: Boolean(d.favorite),
   archived: Boolean(d.archived),
+  attachments: Array.isArray(d.attachments)
+    ? d.attachments.filter((a: DocumentData) => a && typeof a.path === 'string').map((a: DocumentData) => ({ path: String(a.path), name: str(a.name) }))
+    : [],
   createdAt: num(d.createdAt),
   updatedAt: num(d.updatedAt),
 });
