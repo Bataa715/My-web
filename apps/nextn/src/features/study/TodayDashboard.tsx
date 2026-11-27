@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Bell, BellOff, Check, Flame, Target, Timer } from 'lucide-react';
 import { useReminders } from '@/features/pwa/reminders';
+import { SUBJECTS, type ReminderSubject } from '@/lib/reminders';
 import { useSupabase } from '@/supabase';
 import { collection, getDocs } from '@/supabase/db';
 import { CURRICULA, type CurriculumLang } from '@/features/language/curriculum';
@@ -194,6 +195,8 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
         <Stat icon={Target} label="Түвшин" value={d.placement?.level ?? '—'} unit={d.placement ? '' : 'тест өгөөгүй'} />
       </div>
 
+      <ReminderToggle />
+
       {/* Today plan */}
       <div className="mt-8">
         <h2 id="today-heading" className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
@@ -372,25 +375,71 @@ function Meter({ label, value, text, muted }: { label: string; value: number; te
 }
 
 function ReminderToggle() {
-  const { state, enable, disable } = useReminders();
+  const { state, enable, disable, prefs, setPrefs, sendTest } = useReminders();
+  const [open, setOpen] = useState(false);
+  const [tested, setTested] = useState<'idle' | 'ok' | 'fail'>('idle');
   if (state === 'unsupported' || state === 'unconfigured') return null;
   if (state === 'denied') {
-    return <span className="text-[#111]/60">Мэдэгдэл хаалттай (браузерын тохиргооноос зөвшөөрнө үү)</span>;
+    return <p className="mt-4 text-xs text-[#111]/60">Мэдэгдэл хаалттай — браузерын тохиргооноос энэ сайтад зөвшөөрнө үү.</p>;
   }
   const on = state === 'on';
+  const toggleIn = <T extends string>(list: T[], v: T) => (list.includes(v) ? list.filter(x => x !== v) : [...list, v]);
+  const chip = (active: boolean) =>
+    cn('border px-2 py-1 text-[11px] transition-colors', active ? 'border-[#c41212] bg-[#c41212] text-white' : 'border-[#111]/25 hover:border-[#111]');
   return (
-    <button
-      type="button"
-      disabled={state === 'busy'}
-      onClick={on ? disable : enable}
-      className={cn(
-        'inline-flex items-center gap-1.5 border px-2 py-1 transition-colors disabled:opacity-50',
-        on ? 'border-[#15803d] text-[#15803d]' : 'border-[#111]/30 hover:border-[#111]'
+    <div className="mt-4 border border-[#111]/15 bg-white px-4 py-3 text-xs">
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          disabled={state === 'busy'}
+          onClick={on ? disable : enable}
+          className={cn(
+            'inline-flex items-center gap-1.5 border px-2 py-1 transition-colors disabled:opacity-50',
+            on ? 'border-[#15803d] text-[#15803d]' : 'border-[#111]/30 hover:border-[#111]'
+          )}
+        >
+          {on ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}
+          {on ? 'Сануулга асаалттай' : 'Компьютер / утсанд сануулга авах'}
+        </button>
+        <button type="button" onClick={() => setOpen(o => !o)} className="ml-auto text-[#111]/60 underline-offset-2 hover:underline">
+          {open ? 'Хаах' : 'Тохиргоо'}
+        </button>
+      </div>
+      {open && (
+        <div className="mt-3 space-y-3 border-t border-[#111]/10 pt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-16 text-[#111]/60">Цаг</span>
+            <button type="button" className={chip(prefs.slots.includes('morning'))} onClick={() => setPrefs({ ...prefs, slots: toggleIn(prefs.slots, 'morning') })}>
+              ☀️ Өглөө 09:00
+            </button>
+            <button type="button" className={chip(prefs.slots.includes('evening'))} onClick={() => setPrefs({ ...prefs, slots: toggleIn(prefs.slots, 'evening') })}>
+              🌙 Орой 20:00 (хичээллээгүй бол)
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-16 text-[#111]/60">Сэдэв</span>
+            {(Object.keys(SUBJECTS) as ReminderSubject[]).map(k => (
+              <button key={k} type="button" className={chip(prefs.subjects.includes(k))} onClick={() => setPrefs({ ...prefs, subjects: toggleIn(prefs.subjects, k) })}>
+                {SUBJECTS[k].emoji} {SUBJECTS[k].label}
+              </button>
+            ))}
+          </div>
+          {on && (
+            <button
+              type="button"
+              onClick={async () => setTested((await sendTest(prefs.slots[0] ?? 'evening')) ? 'ok' : 'fail')}
+              className="border border-[#111]/30 px-2 py-1 hover:border-[#111]"
+            >
+              Туршилтын мэдэгдэл илгээх
+            </button>
+          )}
+          {tested === 'ok' && <span className="ml-2 text-[#15803d]">Илгээлээ — дэлгэцийн буланд гарч ирнэ.</span>}
+          {tested === 'fail' && <span className="ml-2 text-[#c41212]">Илгээж чадсангүй.</span>}
+          <p className="text-[#111]/50">
+            Компьютер дээр: Chrome/Edge-ээр сайтыг апп болгон суулгавал (хаягийн мөрний ⊕ товч) браузер хаалттай үед ч Windows/macOS-ийн мэдэгдэл ирнэ.
+          </p>
+        </div>
       )}
-      title="Өдөр хичээллээгүй бол орой 20:00 цагт сануулна"
-    >
-      {on ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}
-      {on ? 'Сануулга асаалттай' : 'Өдрийн сануулга'}
-    </button>
+    </div>
   );
 }

@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
 import * as webpush from 'web-push';
 import { redis } from '@/lib/redis';
+import { buildMessage, sanitizePrefs, slotForUtcHour, type ReminderSlot } from '@/lib/reminders';
 
 /**
- * Daily reminder job (Vercel Cron, see vercel.json). Sends a push
- * notification to everyone who subscribed and has not studied today.
+ * Reminder job (Vercel Cron, see vercel.json), run twice a day:
+ *  - morning (?slot=morning, 01:00 UTC = 09:00 UB): today's plan, to those who chose mornings
+ *  - evening (12:00 UTC = 20:00 UB): a nudge to those who chose evenings and have not studied today
  * Vercel calls it with "Authorization: Bearer <CRON_SECRET>".
  */
 export const runtime = 'nodejs';
@@ -27,21 +29,22 @@ export async function GET(req: Request) {
   const all = await redis<string[]>([['HGETALL', 'push:subs']]);
   const flat = all?.[0] ?? [];
   const day = today(process.env.REMINDER_TZ || 'Asia/Ulaanbaatar');
+  const q = new URL(req.url).searchParams.get('slot');
+  const slot: ReminderSlot = q === 'morning' || q === 'evening' ? q : slotForUtcHour(new Date().getUTCHours());
+  const dayIndex = Math.floor(Date.parse(day) / 86_400_000);
   let sent = 0;
   let removed = 0;
 
   for (let i = 0; i < flat.length; i += 2) {
     const uid = flat[i];
-    const rec = JSON.parse(flat[i + 1]) as { subscription: webpush.PushSubscription; lastDay?: string };
-    if (rec.lastDay === day) continue;
+    const rec = JSON.parse(flat[i + 1]) as { subscription: webpush.PushSubscription; lastDay?: string; prefs?: unknown };
+    const prefs = sanitizePrefs(rec.prefs);
+    if (!prefs.slots.includes(slot)) continue;
+    if (slot === 'evening' && rec.lastDay === day) continue;
     try {
       await webpush.sendNotification(
         rec.subscription,
-        JSON.stringify({
-          title: 'Өнөөдрийн хичээлээ хийх үү? 📚',
-          body: 'Давталт, шинэ үгс таныг хүлээж байна — 10 минут ч хангалттай. Цувралаа бүү тасал!',
-          url: '/tools/english',
-        }),
+        JSON.stringify(buildMessage(slot, prefs, dayIndex)),
         { TTL: 6 * 3600 }
       );
       sent++;
@@ -53,5 +56,5 @@ export async function GET(req: Request) {
       }
     }
   }
-  return NextResponse.json({ ok: true, day, sent, removed });
+  return NextResponse.json({ ok: true, day, slot, sent, removed });
 }

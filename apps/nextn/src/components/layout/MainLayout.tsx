@@ -7,6 +7,7 @@ import { useSupabase } from '@/supabase';
 import { useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import IntroOverlay from '@/components/layout/IntroOverlay';
+import TitleReveal from '@/components/motion/TitleReveal';
 
 export default function MainLayout({
   children,
@@ -71,6 +72,7 @@ export default function MainLayout({
   return (
     <>
       <IntroOverlay />
+      <TitleReveal />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[9999] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-lg"

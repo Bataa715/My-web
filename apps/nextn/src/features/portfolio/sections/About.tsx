@@ -1,9 +1,8 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { Loader2, Save, PlusCircle, Edit, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Loader2, Save, PlusCircle, Edit, Trash2 } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
-import Image from 'next/image';
 import { doc, getDoc, updateDoc } from '@/supabase/db';
 import { useSupabase } from '@/supabase';
 import type {
@@ -39,6 +38,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
 import { usePublicPortfolio } from '@/features/portfolio/public';
+import HobbyCarousel3D from './HobbyCarousel3D';
 
 const displayLabelMap: Record<string, string> = {
   'Төрсөн өдөр': 'Bday',
@@ -57,7 +57,6 @@ export default function About() {
     useState<PersonalInfoType | null>(null);
   const [editingInfoValue, setEditingInfoValue] = useState('');
   const [saving, setSaving] = useState(false);
-  const [hobbyIndex, setHobbyIndex] = useState(0);
 
   const pub = usePublicPortfolio();
 
@@ -94,19 +93,6 @@ export default function About() {
     const remaining = personalInfo.filter(i => !order.includes(i.label));
     return [...mainItems, ...remaining];
   }, [personalInfo]);
-
-  useEffect(() => {
-    if (hobbyIndex >= hobbies.length) setHobbyIndex(0);
-  }, [hobbies.length, hobbyIndex]);
-
-  useEffect(() => {
-    if (hobbies.length < 2) return;
-    const t = setInterval(
-      () => setHobbyIndex(i => (i + 1) % hobbies.length),
-      5500
-    );
-    return () => clearInterval(t);
-  }, [hobbies.length]);
 
   const handleEditInfoClick = (info: PersonalInfoType) => {
     setEditingInfoItem(info);
@@ -162,7 +148,7 @@ export default function About() {
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
               Profile
             </p>
-            <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-3 md:grid-cols-5">
+            <div className="reveal-stagger mt-6 grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-3 md:grid-cols-5">
               {orderedInfo.map(info => (
                 <div key={info.label} className="relative min-w-0">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#c41212]">
@@ -199,7 +185,7 @@ export default function About() {
           </div>
         )}
 
-        <div id="hobbies" className="mt-20">
+        <div id="hobbies" className="reveal-block mt-20">
           <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
             Hobbies
           </p>
@@ -212,107 +198,39 @@ export default function About() {
           ) : hobbies.length === 0 && !isEditMode ? (
             <p className="mt-8 text-sm text-[#111]/45">Хобби олдсонгүй.</p>
           ) : hobbies.length > 0 ? (
-            <div className="relative mx-auto mt-8 max-w-xl">
-              <div className="overflow-hidden">
-                <div
-                  className="flex transition-transform duration-700 ease-in-out"
-                  style={{ transform: `translateX(-${hobbyIndex * 100}%)` }}
-                >
-                  {hobbies.map(hobby => (
-                    <div key={hobby.id} className="w-full shrink-0 px-1">
-                      <div className="relative aspect-4/3 w-full overflow-hidden bg-[#111]">
-                        {hobby.image ? (
-                          <Image
-                            src={hobby.image}
-                            alt={hobby.title}
-                            fill
-                            sizes="(max-width: 640px) 100vw, 576px"
-                            className="object-cover"
-                            unoptimized={/\.gif(\?|$)/i.test(hobby.image)}
-                          />
-                        ) : null}
-                        {isEditMode && (
-                          <div className="absolute right-3 top-3 flex gap-1 bg-[#f3f1ee]/90">
-                            <EditHobbyDialog hobby={hobby}>
-                              <Button variant="ghost" size="icon" className="h-8 w-8">
-                                <Edit className="h-4 w-4" />
-                              </Button>
-                            </EditHobbyDialog>
-                            <AlertDialog>
-                              <AlertDialogTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8 hover:text-destructive"
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                </Button>
-                              </AlertDialogTrigger>
-                              <AlertDialogContent>
-                                <AlertDialogHeader>
-                                  <AlertDialogTitle>
-                                    Устгахдаа итгэлтэй байна уу?
-                                  </AlertDialogTitle>
-                                  <AlertDialogDescription>
-                                    "{hobby.title}" хоббиг устгах гэж байна.
-                                  </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                  <AlertDialogCancel>Цуцлах</AlertDialogCancel>
-                                  <AlertDialogAction
-                                    onClick={() => hobby.id && deleteHobby(hobby.id)}
-                                  >
-                                    Устгах
-                                  </AlertDialogAction>
-                                </AlertDialogFooter>
-                              </AlertDialogContent>
-                            </AlertDialog>
-                          </div>
-                        )}
+            <HobbyCarousel3D
+              hobbies={hobbies}
+              renderActions={
+                isEditMode
+                  ? hobby => (
+                      <div className="flex gap-1 bg-[#f3f1ee]/90" onPointerDown={e => e.stopPropagation()}>
+                        <EditHobbyDialog hobby={hobby}>
+                          <Button variant="ghost" size="icon" className="h-8 w-8">
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                        </EditHobbyDialog>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 hover:text-destructive">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Устгахдаа итгэлтэй байна уу?</AlertDialogTitle>
+                              <AlertDialogDescription>"{hobby.title}" хоббиг устгах гэж байна.</AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Цуцлах</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => hobby.id && deleteHobby(hobby.id)}>Устгах</AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
                       </div>
-                      <p className="mt-4 text-center text-xl">{hobby.title}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {hobbies.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    aria-label="Өмнөх"
-                    onClick={() =>
-                      setHobbyIndex(i => (i - 1 + hobbies.length) % hobbies.length)
-                    }
-                    className="absolute left-0 top-[38%] flex h-9 w-9 -translate-x-1/2 items-center justify-center border border-[#111] bg-[#f3f1ee]"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Дараах"
-                    onClick={() => setHobbyIndex(i => (i + 1) % hobbies.length)}
-                    className="absolute right-0 top-[38%] flex h-9 w-9 translate-x-1/2 items-center justify-center border border-[#111] bg-[#f3f1ee]"
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
-                  <div className="mt-5 flex justify-center gap-2">
-                    {hobbies.map((hobby, i) => (
-                      <button
-                        key={hobby.id ?? i}
-                        type="button"
-                        aria-label={hobby.title}
-                        onClick={() => setHobbyIndex(i)}
-                        className={cn(
-                          'h-1.5 w-6',
-                          i === hobbyIndex ? 'bg-[#c41212]' : 'bg-[#111]/20'
-                        )}
-                      />
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
+                    )
+                  : undefined
+              }
+            />
           ) : null}
 
           {isEditMode && (

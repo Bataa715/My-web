@@ -108,7 +108,8 @@ self.addEventListener('push', event => {
       body: data.body || '',
       icon: '/icons/icon-192.png',
       badge: '/icons/icon-192.png',
-      tag: 'daily-reminder',
+      tag: data.tag || 'daily-reminder',
+      renotify: true,
       data: { url: data.url || '/' },
     })
   );

@@ -3,6 +3,7 @@
 import EmptyState from '@/components/common/EmptyState';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import TiltCard from '@/components/motion/TiltCard';
 import Image from 'next/image';
 import {
   Github,
@@ -40,7 +41,8 @@ function ProjectRow({ project }: { project: Project }) {
 
   return (
     <div className="group flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:gap-8">
-      <div className="relative h-40 w-full shrink-0 overflow-hidden bg-[#111] sm:h-32 sm:w-52">
+      <TiltCard className="h-40 w-full shrink-0 sm:h-32 sm:w-52" max={14}>
+      <div className="relative h-full w-full overflow-hidden bg-[#111] shadow-[0_18px_30px_-18px_rgba(0,0,0,0.6)]">
         {project.image ? (
           <Image
             src={project.image}
@@ -54,6 +56,7 @@ function ProjectRow({ project }: { project: Project }) {
           <div className="absolute inset-0 bg-[#111]" />
         )}
       </div>
+      </TiltCard>
 
       <div className="min-w-0 flex-1">
         <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
@@ -168,7 +171,7 @@ export default function Projects() {
         )}
 
         {!loading && orderedProjects.length > 0 && (
-          <ul className="mt-16 divide-y divide-[#111]">
+          <ul className="reveal-stagger mt-16 divide-y divide-[#111]">
             {orderedProjects.map(project => (
               <li key={project.id} className="relative">
                 <ProjectRow project={project} />

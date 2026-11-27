@@ -6,7 +6,11 @@
   "ignoreCommand": "git diff --quiet HEAD^ HEAD -- apps package.json package-lock.json vercel.json nx.json",
   "crons": [
     {
-      "path": "/api/cron/reminders",
+      "path": "/api/cron/reminders?slot=morning",
+      "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/cron/reminders?slot=evening",
       "schedule": "0 12 * * *"
     }
   ]

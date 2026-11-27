@@ -31,4 +31,6 @@ export const PUBLIC_ROUTES = [
   '/tools/todo',
   '/tools/finance',
   '/tools/fitness',
+  '/tools/habits',
+  '/tools/typing',
 ] as const;

@@ -80,7 +80,7 @@ export default function Education() {
             ) : education.length === 0 && !isEditMode ? (
               <EmptyState icon={GraduationCap} label="Боловсрол алга" text="Боловсролын мэдээлэл одоогоор нэмэгдээгүй байна." />
             ) : (
-              <ul className="divide-y divide-[#111]">
+              <ul className="reveal-stagger divide-y divide-[#111]">
                 {education.map(edu => (
                   <li key={edu.id} className="relative py-7">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-10">
@@ -161,7 +161,7 @@ export default function Education() {
             ) : experiences.length === 0 && !isEditMode ? (
               <EmptyState icon={Briefcase} label="Ажлын түүх алга" text="Ажлын туршлага одоогоор нэмэгдээгүй байна." />
             ) : (
-              <ul className="divide-y divide-[#111]">
+              <ul className="reveal-stagger divide-y divide-[#111]">
                 {experiences.map(exp => (
                   <li key={exp.id} className="relative py-7">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-10">

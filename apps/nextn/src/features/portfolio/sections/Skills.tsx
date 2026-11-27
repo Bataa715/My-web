@@ -132,7 +132,7 @@ export default function Skills() {
               Ур чадвар одоогоор нэмэгдээгүй байна.
             </p>
           ) : (
-            <ul className="divide-y divide-[#111]">
+            <ul className="reveal-stagger divide-y divide-[#111]">
               {orderedSkills.map(group => (
                 <SkillGroupRow
                   key={group.id}

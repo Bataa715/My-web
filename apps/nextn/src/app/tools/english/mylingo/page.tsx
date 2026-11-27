@@ -5,8 +5,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Flame, Star, Zap, Lock, CheckCircle2, XCircle,
   RotateCcw, BookOpen, Loader2, ChevronLeft, Trophy, ChevronRight, Lightbulb,
-  Send, ArrowLeftRight,
+  Send, ArrowLeftRight, Volume2, Shuffle, Repeat,
 } from 'lucide-react';
+import { speak } from '@/features/study/speech';
+import { markStudiedToday } from '@/features/pwa/reminders';
+import { useSyncedState } from '@/hooks/use-synced-state';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { useSupabase } from '@/supabase';
@@ -133,6 +136,23 @@ function starsFromScore(correct: number, total: number) {
   return 0;
 }
 
+/** Extra per-user state: mistake counts per word id and today's XP. */
+interface MLExtra { mistakes: Record<string, number>; day: string; dayXp: number; goal: number; history: Record<string, number> }
+const EXTRA_INIT: MLExtra = { mistakes: {}, day: '', dayXp: 0, goal: 50, history: {} };
+const GOALS = [30, 50, 100, 150];
+
+/** Words from finished lessons, the ones missed most first — for a mixed daily practice. */
+function dailyWordIds(lessons: Record<string, LessonRecord>, mistakes: Record<string, number>, n = 10): number[] {
+  const learned = VOCAB_LESSONS.filter(l => (lessons[l.id]?.stars ?? 0) > 0).flatMap(l => l.wordIds);
+  const base = learned.length >= 4 ? learned : VOCAB_LESSONS[0].wordIds;
+  const scored = base.map(id => ({ id, w: (mistakes[id] ?? 0) * 2 + Math.random() * 1.5 }));
+  return scored.sort((a, b) => b.w - a.w).slice(0, n).map(x => x.id);
+}
+
+function wordOf(q: QuizQuestion): MLWord | null {
+  return 'word' in q ? q.word : null;
+}
+
 function buildVocabQuiz(lesson: VocabLesson): QuizQuestion[] {
   const wordMap = Object.fromEntries(WORDS.map(w => [w.id, w]));
   const pool = lesson.wordIds.map(id => wordMap[id]).filter(Boolean);
@@ -147,7 +167,8 @@ function buildVocabQuiz(lesson: VocabLesson): QuizQuestion[] {
 
   // 5 reverse vocab: show Mongolian → choose English
   for (const word of [...pool].sort(rand).slice(0, 5)) {
-    const others = pool.filter(w => w.id !== word.id).sort(rand).slice(0, 3);
+    const src = pool.length >= 4 ? pool : WORDS.filter(w => w.level === word.level);
+    const others = src.filter(w => w.id !== word.id).sort(rand).slice(0, 3);
     const choices = [...others.map(w => w.word), word.word].sort(rand);
     qs.push({ type: 'vocab_reverse', word, choices, correct: word.word });
   }
@@ -569,6 +590,10 @@ export default function MyLingoPage() {
   const [saving, setSaving] = useState(false);
   const [combo, setCombo] = useState(0);
   const [showXpPop, setShowXpPop] = useState(false);
+  const [extra, setExtra] = useSyncedState<MLExtra>('mylingo-extra', EXTRA_INIT);
+  const today = todayStr();
+  const todayXp = extra.day === today ? extra.dayXp : 0;
+  const reviewIds = Object.entries(extra.mistakes).filter(([, c]) => c > 0).sort((a, b) => b[1] - a[1]).map(([id]) => Number(id)).slice(0, 10);
   const lock = useRef(false);
   const quizTopRef = useRef<HTMLDivElement>(null);
 
@@ -622,6 +647,17 @@ export default function MyLingoPage() {
     const comboBonus = isCorrect && newCombo >= 3 ? 5 : isCorrect && newCombo >= 2 ? 2 : 0;
     const newXP = isCorrect ? xpEarned + XP_CORRECT + comboBonus : xpEarned;
     if (isCorrect) { setShowXpPop(true); setTimeout(() => setShowXpPop(false), 900); }
+    const w = wordOf(questions[qIdx]);
+    if (w) {
+      setExtra(prev => {
+        const m = { ...prev.mistakes };
+        const cur = m[w.id] ?? 0;
+        if (isCorrect) { if (cur > 1) m[w.id] = cur - 1; else delete m[w.id]; }
+        else m[w.id] = cur + 2;
+        return { ...prev, mistakes: m };
+      });
+      if (!isCorrect) speak(w.word, 'english');
+    }
     setSelected(choice); setShowFeedback(true); setSessionCorrect(newCorrect); setXpEarned(newXP); setCombo(newCombo);
     setTimeout(() => {
       if (qIdx + 1 >= questions.length) {
@@ -641,7 +677,17 @@ export default function MyLingoPage() {
     const bestStars = Math.max(userData.lessons[activeEntry.id]?.stars ?? 0, newStars);
     const totalXP = xp + (correct.every(Boolean) ? XP_PERFECT_BONUS : 0);
     const newStreak = calcStreak(userData.lastPlayed, userData.streak);
-    const updatedLessons = { ...userData.lessons, [activeEntry.id]: { stars: bestStars } };
+    const special = activeEntry.id.startsWith('_');
+    const updatedLessons = special ? userData.lessons : { ...userData.lessons, [activeEntry.id]: { stars: bestStars } };
+    setExtra(prev => {
+      const dayXp = (prev.day === todayStr() ? prev.dayXp : 0) + totalXP;
+      const history = { ...prev.history, [todayStr()]: dayXp };
+      // keep 120 days of history
+      const keys = Object.keys(history).sort();
+      for (const k of keys.slice(0, Math.max(0, keys.length - 120))) delete history[k];
+      return { ...prev, day: todayStr(), dayXp, history };
+    });
+    markStudiedToday();
     const newData: UserData = { xp: userData.xp + totalXP, streak: newStreak, lastPlayed: todayStr(), lessons: updatedLessons };
     setUserData(newData);
     setXpEarned(totalXP);
@@ -654,6 +700,90 @@ export default function MyLingoPage() {
   };
 
   const goToMap = () => { setView('map'); setActiveEntry(null); };
+
+  const startSpecial = (kind: 'daily' | 'review') => {
+    const ids = kind === 'review' ? reviewIds : dailyWordIds(userData.lessons, extra.mistakes);
+    if (ids.length === 0) return;
+    const lesson: VocabLesson = {
+      kind: 'vocab', id: kind === 'review' ? '_review' : '_daily',
+      title: kind === 'review' ? 'Алдаа засах' : 'Өдрийн дасгал',
+      emoji: kind === 'review' ? '🩹' : '🎯', section: 'A1', wordIds: ids,
+    };
+    startLesson(lesson, -1);
+  };
+
+  // Keyboard: 1–4 pick a choice
+  useEffect(() => {
+    if (view !== 'quiz') return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      const q = questions[qIdx];
+      if (!q || !('choices' in q)) return;
+      const k = e.key.toLowerCase();
+      const n = 'abcd'.includes(k) && k.length === 1 ? 'abcd'.indexOf(k) + 1 : Number(k);
+      if (n >= 1 && n <= q.choices.length) handleAnswer(q.choices[n - 1]);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [view, questions, qIdx, handleAnswer]);
+
+  // Speak the English word when a vocab question appears
+  useEffect(() => {
+    if (view !== 'quiz') return;
+    const q = questions[qIdx];
+    if (q && (q.type === 'vocab' || q.type === 'sentence_build')) speak(q.word.word, 'english');
+  }, [view, questions, qIdx]);
+
+  function renderDailyPanel() {
+    const pct = Math.min(1, todayXp / extra.goal);
+    const r = 34, c = 2 * Math.PI * r;
+    const days = Array.from({ length: 14 }, (_, i) => {
+      const d = new Date(Date.now() - (13 - i) * 86400000).toISOString().slice(0, 10);
+      return { d, xp: d === today ? todayXp : extra.history[d] ?? 0 };
+    });
+    const max = Math.max(extra.goal, ...days.map(x => x.xp));
+    return (
+      <div className="mb-8 grid gap-6 border-y border-[#111] py-6 sm:grid-cols-[auto_1fr_auto] sm:items-center">
+        <div className="flex items-center gap-4">
+          <svg width="84" height="84" viewBox="0 0 84 84" className="-rotate-90">
+            <circle cx="42" cy="42" r={r} fill="none" stroke="#111" strokeOpacity=".1" strokeWidth="6" />
+            <motion.circle cx="42" cy="42" r={r} fill="none" stroke="#c41212" strokeWidth="6" strokeLinecap="round"
+              strokeDasharray={c} initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - pct) }}
+              transition={{ duration: 1, ease: 'easeOut' }} />
+          </svg>
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#111]/60">Өнөөдрийн зорилго</p>
+            <p className="text-2xl font-medium tabular-nums">{todayXp}<span className="text-sm text-[#111]/50"> / {extra.goal} XP</span></p>
+            <div className="mt-1 flex gap-1">
+              {GOALS.map(g => (
+                <button key={g} onClick={() => setExtra(p => ({ ...p, goal: g }))}
+                  className={cn('border px-1.5 py-0.5 text-[10px] tabular-nums', extra.goal === g ? 'border-[#c41212] text-[#c41212]' : 'border-[#111]/20 text-[#111]/60')}>
+                  {g}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="flex h-16 items-end gap-1" aria-label="Сүүлийн 14 хоногийн XP">
+          {days.map(x => (
+            <div key={x.d} title={`${x.d}: ${x.xp} XP`} className="flex-1">
+              <motion.div initial={{ height: 0 }} animate={{ height: `${Math.max(4, (x.xp / max) * 64)}px` }}
+                className={cn('w-full', x.xp >= extra.goal ? 'bg-[#c41212]' : x.xp > 0 ? 'bg-[#111]/50' : 'bg-[#111]/10')} />
+            </div>
+          ))}
+        </div>
+        <div className="flex flex-col gap-2">
+          <Button onClick={() => startSpecial('daily')} className="gap-2 rounded-none border-0 bg-[#c41212] text-white hover:bg-[#c41212]/90">
+            <Shuffle className="h-4 w-4" /> Өдрийн дасгал
+          </Button>
+          <Button onClick={() => startSpecial('review')} disabled={reviewIds.length === 0} variant="outline" className="gap-2 rounded-none border-[#111]/30 bg-transparent">
+            <Repeat className="h-4 w-4" /> Алдаа засах ({reviewIds.length})
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   // ── Map section renderers ──────────────────────────────────────────────────
 
@@ -732,7 +862,7 @@ export default function MyLingoPage() {
         <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
           {q.word.level} · Монгол утгыг сонгоно уу
         </p>
-        <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-foreground">{q.word.word}</h2>
+        <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-foreground">{q.word.word}<button type="button" onClick={() => speak(q.word.word, 'english')} aria-label="Сонсох" className="ml-2 inline-flex h-8 w-8 items-center justify-center border border-[#111]/20 align-middle text-[#111]/60 hover:border-[#c41212] hover:text-[#c41212]"><Volume2 className="h-4 w-4" /></button></h2>
         <p className="text-sm text-muted-foreground italic">&ldquo;{q.word.example}&rdquo;</p>
       </motion.div>
     );
@@ -764,7 +894,7 @@ export default function MyLingoPage() {
       <motion.div key={qIdx} {...anim} className="space-y-2 border-y border-[#111] py-8 text-center">
         <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Өгүүлбэр үүсгэх</p>
         <div className="flex items-center justify-center gap-2 flex-wrap">
-          <span className="text-xl sm:text-2xl font-black text-foreground">{q.word.word}</span>
+          <span className="text-xl sm:text-2xl font-black text-foreground">{q.word.word}</span><button type="button" onClick={() => speak(q.word.word, 'english')} aria-label="Сонсох" className="ml-2 inline-flex h-8 w-8 items-center justify-center border border-[#111]/20 align-middle text-[#111]/60 hover:border-[#c41212] hover:text-[#c41212]"><Volume2 className="h-4 w-4" /></button>
           <span className="text-muted-foreground">·</span>
           <span className="text-base text-muted-foreground">{q.word.mn}</span>
         </div>
@@ -847,6 +977,8 @@ export default function MyLingoPage() {
                 </>
               )}
             </div>
+
+            {!loading && renderDailyPanel()}
 
             <div className="mb-6 flex justify-center gap-8">
               <button
@@ -1044,6 +1176,7 @@ export default function MyLingoPage() {
               </AnimatePresence>
             </div>
 
+            <p className="hidden text-center text-[10px] uppercase tracking-[0.16em] text-[#111]/40 sm:block">Товчлуур: 1–4 / A–D сонголт · Enter илгээх</p>
             {saving && <div className="flex justify-center pt-2"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>}
           </motion.div>
         )}
@@ -1119,7 +1252,7 @@ export default function MyLingoPage() {
                       ? <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
                       : <XCircle      className="h-4 w-4 text-destructive shrink-0 mt-0.5" />}
                     {(q.type === 'vocab' || q.type === 'typing') ? (
-                      <span><span className="font-semibold">{q.word.word}</span> <span className="text-muted-foreground">→ {q.word.mn}</span></span>
+                      <button type="button" onClick={() => speak(q.word.word, 'english')} className="text-left hover:text-[#c41212]"><span className="font-semibold">{q.word.word}</span> <span className="text-muted-foreground">→ {q.word.mn}</span></button>
                     ) : q.type === 'vocab_reverse' ? (
                       <span><span className="text-muted-foreground">{q.word.mn}</span> → <span className="font-semibold">{q.word.word}</span></span>
                     ) : q.type === 'sentence_build' ? (

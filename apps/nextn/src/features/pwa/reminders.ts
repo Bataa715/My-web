@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getSessionToken } from '@/supabase/client';
 import { dayKey } from '@/features/study/dates';
+import { useSyncedState } from '@/hooks/use-synced-state';
+import { DEFAULT_PREFS, type ReminderPrefs, type ReminderSlot } from '@/lib/reminders';
 
 const ACTIVITY_KEY = 'reminder-activity-day';
 
@@ -34,6 +36,7 @@ export function markStudiedToday() {
 export function useReminders() {
   const [state, setState] = useState<'unsupported' | 'unconfigured' | 'off' | 'on' | 'denied' | 'busy'>('busy');
   const [publicKey, setPublicKey] = useState<string | null>(null);
+  const [prefs, setPrefsState] = useSyncedState<ReminderPrefs>('reminder-prefs', DEFAULT_PREFS);
 
   useEffect(() => {
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
@@ -69,13 +72,30 @@ export function useReminders() {
       const res = await fetch('/api/push/subscribe', {
         method: 'POST',
         headers: headers(),
-        body: JSON.stringify({ subscription: sub.toJSON() }),
+        body: JSON.stringify({ subscription: sub.toJSON(), prefs }),
       });
       setState(res.ok ? 'on' : 'off');
     } catch {
       setState('off');
     }
-  }, [publicKey]);
+  }, [publicKey, prefs]);
+
+  /** Change times/subjects; saved to the account and pushed to the server. */
+  const setPrefs = useCallback(
+    (next: ReminderPrefs) => {
+      setPrefsState(next);
+      if (state === 'on') {
+        fetch('/api/push/subscribe', { method: 'PATCH', headers: headers(), body: JSON.stringify({ prefs: next }) }).catch(() => {});
+      }
+    },
+    [state, setPrefsState]
+  );
+
+  /** Send one notification to this device right now. */
+  const sendTest = useCallback(async (slot: ReminderSlot = 'evening') => {
+    const res = await fetch('/api/push/test', { method: 'POST', headers: headers(), body: JSON.stringify({ slot }) }).catch(() => null);
+    return !!res?.ok;
+  }, []);
 
   const disable = useCallback(async () => {
     setState('busy');
@@ -88,5 +108,5 @@ export function useReminders() {
     }
   }, []);
 
-  return { state, enable, disable };
+  return { state, enable, disable, prefs, setPrefs, sendTest };
 }

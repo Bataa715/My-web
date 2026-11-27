@@ -10,6 +10,8 @@ import {
   Languages,
   Lock,
   ListChecks,
+  CalendarCheck,
+  Keyboard,
   ShieldCheck,
   Timer,
   Wallet,
@@ -81,6 +83,22 @@ export const homeTools = [
     href: '/tools/finance',
     tag: 'MONEY',
   },
+  {
+    id: 'habits',
+    icon: CalendarCheck as LucideIcon,
+    title: 'Зуршил',
+    description: 'Өдөр тутам · Streak · Heatmap',
+    href: '/tools/habits',
+    tag: 'DAILY',
+  },
+  {
+    id: 'typing',
+    icon: Keyboard as LucideIcon,
+    title: 'Шивэлт',
+    description: 'WPM · Нарийвчлал · Англи өгүүлбэр',
+    href: '/tools/typing',
+    tag: 'SKILL',
+  },
 ];
 
 export default function ToolsSection() {
@@ -100,7 +118,7 @@ export default function ToolsSection() {
           <Lock className="h-3.5 w-3.5" aria-hidden /> Хувийн хэрэгслүүд — ашиглахын тулд нэвтэрнэ.
         </p>
       )}
-      <ul className="mx-auto mt-14 grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2">
+      <ul className="reveal-stagger mx-auto mt-14 grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2">
         {homeTools.map((tool, i) => {
           const Icon = tool.icon;
           return (

@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
+import TiltCard from '@/components/motion/TiltCard';
 import { ArrowDown, ArrowRight, FileText, Github, Instagram, Facebook, Mail, PencilLine } from 'lucide-react';
 import { useSupabase } from '@/supabase';
 import { doc, getDoc, updateDoc } from '@/supabase/db';
@@ -46,6 +47,14 @@ export default function PortfolioHero() {
   const { isEditMode } = useEditMode();
   const reduce = useReducedMotion();
   const [profile, setProfile] = useState<HeroProfile>(EMPTY);
+  // Pointer parallax for the floating depth layers
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const smx = useSpring(mx, { stiffness: 40, damping: 16 });
+  const smy = useSpring(my, { stiffness: 40, damping: 16 });
+  const far = { x: useTransform(smx, v => v * -14), y: useTransform(smy, v => v * -10) };
+  const mid = { x: useTransform(smx, v => v * -28), y: useTransform(smy, v => v * -20) };
+  const near = { x: useTransform(smx, v => v * 44), y: useTransform(smy, v => v * 30) };
   const [loaded, setLoaded] = useState(false);
 
   const pub = usePublicPortfolio();
@@ -108,7 +117,36 @@ export default function PortfolioHero() {
   };
 
   return (
-    <section className="relative isolate flex min-h-[88svh] items-center px-4 pb-16 pt-10 text-[#111] sm:px-8">
+    <section
+      className="relative isolate flex min-h-[88svh] items-center overflow-hidden px-4 pb-16 pt-10 text-[#111] sm:px-8"
+      onPointerMove={e => {
+        if (reduce || e.pointerType !== 'mouse') return;
+        const r = e.currentTarget.getBoundingClientRect();
+        mx.set((e.clientX - r.left) / r.width - 0.5);
+        my.set((e.clientY - r.top) / r.height - 0.5);
+      }}
+    >
+      {/* Depth layers: faint outlined kanji drifting at different distances */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 select-none" lang="ja">
+        <motion.span
+          style={reduce ? undefined : far}
+          className="hero-glyph absolute -left-6 top-[8%] text-[38vw] leading-none md:text-[22vw]"
+        >
+          学
+        </motion.span>
+        <motion.span
+          style={reduce ? undefined : mid}
+          className="hero-glyph hero-float absolute right-[2%] top-[52%] text-[22vw] leading-none md:text-[13vw]"
+        >
+          創
+        </motion.span>
+        <motion.span
+          style={reduce ? undefined : near}
+          className="hero-glyph hero-float-slow absolute left-[46%] top-[4%] hidden text-[8vw] leading-none md:block"
+        >
+          進
+        </motion.span>
+      </div>
       {/* faint vertical guides, as in the rest of the site */}
       <div aria-hidden className="pointer-events-none absolute inset-y-0 left-[4%] w-px bg-black/[0.07]" />
       <div aria-hidden className="pointer-events-none absolute inset-y-0 right-[4%] w-px bg-black/[0.07]" />
@@ -131,7 +169,7 @@ export default function PortfolioHero() {
             className="mt-1 break-words text-[clamp(2.75rem,8vw,6rem)] uppercase leading-[0.95] tracking-[0.04em]"
             style={{ fontFamily: 'var(--font-display), ui-serif, Georgia, serif' }}
           >
-            {name || (loaded ? 'Таны нэр' : ' ')}
+            <FlipText text={name || (loaded ? 'Таны нэр' : '\u00a0')} reduce={!!reduce} />
           </motion.h1>
           <motion.p {...fade(0.26)} className="mt-4 text-[13px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
             {role}
@@ -196,37 +234,57 @@ export default function PortfolioHero() {
           )}
         </div>
 
-        {/* Portrait / monogram */}
+        {/* Portrait / monogram with 3D tilt and depth */}
         <motion.div
-          initial={reduce ? false : { opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1, ease: EASE, delay: 0.2 }}
+          initial={reduce ? false : { opacity: 0, scale: 0.92, rotateY: -18 }}
+          animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+          transition={{ duration: 1.2, ease: EASE, delay: 0.2 }}
           className="relative mx-auto w-full max-w-[220px] md:max-w-[340px]"
+          style={{ transformPerspective: 1000 }}
         >
-          <div aria-hidden className="absolute -bottom-4 -right-4 h-full w-full border border-[#c41212]" />
-          <div className="relative aspect-[4/5] w-full overflow-hidden border border-[#111] bg-white">
-            {profile.profileImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={profile.profileImage}
-                alt={name || 'Профайл зураг'}
-                className="h-full w-full object-cover"
-                fetchPriority="high"
+          <TiltCard max={12}>
+            <div style={{ transformStyle: 'preserve-3d' }} className="relative">
+              <div
+                aria-hidden
+                className="absolute -bottom-4 -right-4 h-full w-full border border-[#c41212]"
+                style={{ transform: 'translateZ(-40px)' }}
               />
-            ) : (
-              <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[#f3f1ee]">
-                <span
-                  className="text-7xl tracking-[0.06em] text-[#111]"
-                  style={{ fontFamily: 'var(--font-display), ui-serif, Georgia, serif' }}
-                >
-                  {initials}
-                </span>
-                <span className="text-[10px] uppercase tracking-[0.22em] text-[#111]/60">
-                  {isEditMode ? 'Засах горимд зураг нэмнэ үү' : ''}
-                </span>
+              <div
+                className="relative aspect-[4/5] w-full overflow-hidden border border-[#111] bg-white shadow-[0_30px_60px_-30px_rgba(0,0,0,0.45)]"
+                style={{ transform: 'translateZ(30px)' }}
+              >
+                {profile.profileImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={profile.profileImage}
+                    alt={name || 'Профайл зураг'}
+                    className="h-full w-full object-cover"
+                    fetchPriority="high"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[#f3f1ee]">
+                    <span
+                      className="text-7xl tracking-[0.06em] text-[#111]"
+                      style={{ fontFamily: 'var(--font-display), ui-serif, Georgia, serif' }}
+                    >
+                      {initials}
+                    </span>
+                    <span className="text-[10px] uppercase tracking-[0.22em] text-[#111]/60">
+                      {isEditMode ? 'Засах горимд зураг нэмнэ үү' : ''}
+                    </span>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+              {/* small wireframe cube floating in front */}
+              <div className="absolute -left-6 -top-6 hidden md:block" style={{ transform: 'translateZ(80px)' }} aria-hidden>
+                <div className={reduce ? 'hero-cube' : 'hero-cube hero-cube-spin'}>
+                  {['front', 'back', 'right', 'left', 'top', 'bottom'].map(f => (
+                    <span key={f} className={`hero-cube-face hero-cube-${f}`} />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </TiltCard>
         </motion.div>
       </div>
 
@@ -355,5 +413,37 @@ function EditHeroDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Letters flip up in 3D one after another (words never break mid-word). */
+function FlipText({ text, reduce }: { text: string; reduce: boolean }) {
+  if (reduce) return <>{text}</>;
+  let i = 0;
+  return (
+    <span aria-label={text} style={{ perspective: 600 }}>
+      {text.split(/(\s+)/).map((word, w) =>
+        /^\s+$/.test(word) ? (
+          <span key={`s${w}`}> </span>
+        ) : (
+          <span key={`w${w}`} aria-hidden style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>
+            {[...word].map(ch => {
+              const d = 0.25 + i++ * 0.045;
+              return (
+                <motion.span
+                  key={`${ch}-${i}`}
+                  initial={{ opacity: 0, rotateX: -90, y: 20 }}
+                  animate={{ opacity: 1, rotateX: 0, y: 0 }}
+                  transition={{ duration: 0.7, ease: EASE, delay: d }}
+                  style={{ display: 'inline-block', transformOrigin: '50% 100%' }}
+                >
+                  {ch}
+                </motion.span>
+              );
+            })}
+          </span>
+        )
+      )}
+    </span>
   );
 }
