@@ -12,6 +12,8 @@ import {
   missionEventRef,
   missionProgress,
   missionsForDay,
+  missionsForWeek,
+  weekStartOf,
   totalXp,
   type ActivityEvent,
   type Mission,
@@ -32,6 +34,8 @@ interface ActivityContextValue {
   streak: number;
   today: ActivityEvent[];
   missions: (Mission & { progress: number; claimed: boolean })[];
+  /** this week's (Monday–Sunday) bigger missions */
+  weeklyMissions: (Mission & { progress: number; claimed: boolean })[];
   claimMission: (id: string) => void;
   preferences: Preferences;
   setPreferences: (p: Preferences) => void;
@@ -74,7 +78,9 @@ export function ActivityProvider({ children }: { children: React.ReactNode }) {
   const day = dayKeyOf(Date.now());
   const value = useMemo<ActivityContextValue>(() => {
     const today = events.filter(e => e.day === day);
-    const claimed = new Set(today.filter(e => e.type === 'mission.claim').map(e => e.id));
+    const week = weekStartOf(day);
+    const thisWeek = events.filter(e => e.day >= week && e.day <= day);
+    const claimed = new Set(thisWeek.filter(e => e.type === 'mission.claim').map(e => e.id));
     const xp = totalXp(events);
     return {
       events,
@@ -88,6 +94,11 @@ export function ActivityProvider({ children }: { children: React.ReactNode }) {
         progress: missionProgress(m, today),
         claimed: claimed.has(`mission.claim~${missionEventRef(day, m.id)}`),
       })),
+      weeklyMissions: missionsForWeek(week).map(m => ({
+        ...m,
+        progress: missionProgress(m, thisWeek),
+        claimed: claimed.has(`mission.claim~${missionEventRef(week, m.id)}`),
+      })),
       claimMission: () => {},
       preferences: { ...DEFAULT_PREFERENCES, ...preferences },
       setPreferences,
@@ -96,11 +107,13 @@ export function ActivityProvider({ children }: { children: React.ReactNode }) {
 
   const claimMission = useCallback(
     (id: string) => {
-      const m = value.missions.find(x => x.id === id);
+      const weekly = value.weeklyMissions.find(x => x.id === id);
+      const m = weekly ?? value.missions.find(x => x.id === id);
       if (!m || m.claimed || m.progress < m.goal) return;
-      recordActivity('mission.claim', missionEventRef(day, m.id), { xp: m.xp, label: `Даалгавар: ${m.title}` });
+      const ref = missionEventRef(weekly ? weekStartOf(day) : day, m.id);
+      recordActivity('mission.claim', ref, { xp: m.xp, label: `${weekly ? '7 хоногийн даалгавар' : 'Даалгавар'}: ${m.title}` });
     },
-    [value.missions, day]
+    [value.missions, value.weeklyMissions, day]
   );
 
   return <Ctx.Provider value={{ ...value, claimMission }}>{children}</Ctx.Provider>;

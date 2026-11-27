@@ -1,7 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, Download, Flag, ListChecks, Loader2, Plus, Repeat, Trash2 } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { CalendarDays, ChevronLeft, ChevronRight, Download, Flag, Upload, ListChecks, Loader2, Plus, Repeat, Trash2 } from 'lucide-react';
 import ToolPageShell from '@/features/tools/ToolPageShell';
 import { useCollection } from '@/hooks/use-collection';
 import { useToast } from '@/hooks/use-toast';
@@ -20,6 +20,7 @@ import {
   sortByTime,
   toEvent,
   toIcs,
+  parseIcs,
   weekDays,
   type CalendarEvent,
   type Category,
@@ -113,6 +114,40 @@ export default function CalendarApp() {
     setEditing(null);
   };
 
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [importing, setImporting] = useState(false);
+  const importIcs = async (file: File) => {
+    if (file.size > 5_000_000) {
+      toast({ title: 'Файл хэт том байна (5MB хүртэл)', variant: 'destructive' });
+      return;
+    }
+    setImporting(true);
+    try {
+      const parsed = parseIcs(await file.text(), 1000);
+      const known: Pick<CalendarEvent, 'id' | 'title' | 'date' | 'start'>[] = [...events];
+      let added = 0;
+      let skipped = 0;
+      for (const ev of parsed) {
+        if (isDuplicate(known, ev)) {
+          skipped++;
+          continue;
+        }
+        await add(ev);
+        known.push({ id: `new-${added}`, title: ev.title, date: ev.date, start: ev.start });
+        added++;
+      }
+      toast({
+        title: parsed.length ? `${added} үйл явдал нэмэгдлээ` : 'Файлд үйл явдал олдсонгүй',
+        description: skipped ? `${skipped} давхардсаныг алгаслаа` : undefined,
+      });
+    } catch {
+      toast({ title: '.ics файлыг уншиж чадсангүй', variant: 'destructive' });
+    } finally {
+      setImporting(false);
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  };
+
   const exportIcs = () => {
     const blob = new Blob([toIcs(events)], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -171,6 +206,8 @@ export default function CalendarApp() {
         <div className="flex gap-1.5">
           {(['month', 'week', 'day'] as const).map(v => <Chip key={v} active={view === v} onClick={() => setView(v)}>{{ month: 'Сар', week: '7 хоног', day: 'Өдөр' }[v]}</Chip>)}
         </div>
+        <input ref={fileRef} type="file" accept=".ics,text/calendar" className="hidden" onChange={e => e.target.files?.[0] && importIcs(e.target.files[0])} />
+        <button type="button" onClick={() => fileRef.current?.click()} disabled={importing} className={ghostButton} title="Google, Apple, Outlook-оос татсан .ics файлаа оруулах">{importing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />} Импорт</button>
         <button type="button" onClick={exportIcs} disabled={!events.length} className={ghostButton} title=".ics файлаар татах (Google, Apple, Outlook-д оруулж болно)"><Download className="h-3.5 w-3.5" /> .ics</button>
         <button type="button" onClick={() => setEditing({ date: anchor })} className={primaryButton}><Plus className="h-4 w-4" /> Нэмэх</button>
       </div>

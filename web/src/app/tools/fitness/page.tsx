@@ -1,6 +1,8 @@
 'use client';
 
 import PersonalRecords from '@/features/fitness/PersonalRecords';
+import TemplatesPanel from '@/features/fitness/TemplatesPanel';
+import type { WorkoutTemplate } from '@/features/fitness/templates';
 import { recordActivity } from '@/features/progress/recorder';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -544,6 +546,26 @@ export default function FitnessPage() {
     } catch (e) { console.error(e); toast({ title: 'Алдаа', variant: 'destructive' }); }
   };
 
+  /** Log a whole template today, creating any exercises the user does not have yet. */
+  const handleStartTemplate = async (t: WorkoutTemplate) => {
+    if (!exercisesRef || !logsRef) return;
+    try {
+      const known = new Map(exercises.map(e => [e.name.trim().toLowerCase(), e]));
+      for (const e of t.exercises) {
+        let exId = known.get(e.name.toLowerCase())?.id;
+        if (!exId) {
+          const ref = await addDoc(exercisesRef, { name: e.name, category: e.category, createdAt: serverTimestamp() });
+          exId = ref.id;
+        }
+        const log = { exerciseId: exId, exerciseName: e.name, sets: e.sets, repetitions: e.repetitions, weight: e.weight, duration: e.duration };
+        const ref = await addDoc(logsRef, { ...log, date: serverTimestamp() });
+        recordActivity('workout.log', ref.id, { label: `Дасгал: ${e.name}`, amount: e.duration || undefined });
+      }
+      toast({ title: `${t.name} бүртгэгдлээ`, description: `${t.exercises.length} дасгал` });
+      fetchData();
+    } catch (e) { console.error(e); toast({ title: 'Алдаа', variant: 'destructive' }); }
+  };
+
   const handleDeleteExercise = async (id: string) => {
     if (!exercisesRef) return;
     try {
@@ -670,6 +692,11 @@ export default function FitnessPage() {
 
             <div className="space-y-6">
               <AddExerciseDialog onAdd={handleAddExercise} />
+              <TemplatesPanel
+                todayLogs={todayLogs}
+                categoryOf={name => exercises.find(e => e.name === name)?.category ?? 'Бусад'}
+                onStart={handleStartTemplate}
+              />
               <Tabs defaultValue="exercises" className="w-full">
                 <TabsList className="w-full rounded-none border border-ink bg-transparent p-1">
                   <TabsTrigger value="exercises" className="flex-1 rounded-none data-[state=active]:bg-brand data-[state=active]:text-white gap-1.5">

@@ -154,6 +154,8 @@ export interface Mission {
   types: ActivityType[];
   goal: number;
   xp: number;
+  /** count days with at least one matching event instead of events */
+  distinctDays?: boolean;
 }
 
 export const MISSION_POOL: Mission[] = [
@@ -185,8 +187,45 @@ export function missionsForDay(day: string, count = 3): Mission[] {
   return out;
 }
 
-export function missionProgress(m: Mission, todaysEvents: ActivityEvent[]) {
-  return Math.min(m.goal, todaysEvents.filter(e => (m.types as string[]).includes(e.type)).length);
+export function missionProgress(m: Mission, events: ActivityEvent[]) {
+  const matching = events.filter(e => (m.types as string[]).includes(e.type));
+  const n = m.distinctDays ? new Set(matching.map(e => e.day)).size : matching.length;
+  return Math.min(m.goal, n);
+}
+
+/* ── Weekly missions (Monday–Sunday) ──────────────────── */
+
+const ALL_REAL_TYPES = (Object.keys(RULES) as ActivityType[]).filter(t => t !== 'mission.claim');
+
+export const WEEKLY_POOL: Mission[] = [
+  { id: 'w-active5', title: '7 хоногт 5 өдөр идэвхтэй байх', types: ALL_REAL_TYPES, goal: 5, xp: 120, distinctDays: true },
+  { id: 'w-tasks15', title: '15 даалгавар дуусгах', types: ['task.done'], goal: 15, xp: 100 },
+  { id: 'w-habits15', title: '15 удаа зуршил биелүүлэх', types: ['habit.done'], goal: 15, xp: 90 },
+  { id: 'w-focus8', title: '8 Pomodoro дуусгах', types: ['focus.session'], goal: 8, xp: 110 },
+  { id: 'w-study5', title: '5 өдөр хэл сурах', types: ['study.minutes'], goal: 5, xp: 120, distinctDays: true },
+  { id: 'w-code3', title: 'Full Stack 3 хичээл', types: ['fullstack.lesson'], goal: 3, xp: 100 },
+  { id: 'w-move3', title: '3 удаа дасгал хийх', types: ['workout.log'], goal: 3, xp: 100 },
+  { id: 'w-write3', title: '3 өдөр бичих (шүлэг, өдрийн тэмдэглэл)', types: ['poem.write', 'journal.entry'], goal: 3, xp: 80, distinctDays: true },
+  { id: 'w-know5', title: '5 тэмдэглэл үүсгэх', types: ['note.create'], goal: 5, xp: 60 },
+];
+
+/** Monday (YYYY-MM-DD) of the week containing `day`. */
+export function weekStartOf(day: string) {
+  const d = new Date(`${day}T12:00:00`);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return dayKeyOf(d.getTime());
+}
+
+/** Same 2 missions for the whole week, different from week to week. */
+export function missionsForWeek(weekStart: string, count = 2): Mission[] {
+  const pool = [...WEEKLY_POOL];
+  const out: Mission[] = [];
+  let h = hash(`week:${weekStart}`);
+  while (out.length < count && pool.length) {
+    out.push(pool.splice(h % pool.length, 1)[0]);
+    h = hash(`${weekStart}:${h}`);
+  }
+  return out;
 }
 
 export const missionEventRef = (day: string, missionId: string) => `${day}:${missionId}`;

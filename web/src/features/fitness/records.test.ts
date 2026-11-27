@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { BUILT_IN_TEMPLATES, sanitizeTemplates, templateFromLogs } from './templates';
 import { personalRecords } from './records';
 import { habitStreak, missedByWeekday, scheduleLabel } from '@/features/habits/model';
 import { budgetStatus, monthTotals, previousMonth, toCsv } from '@/features/finance/budget';
@@ -71,5 +72,29 @@ describe('repeating tasks', () => {
     expect(nextDueDate('2026-11-01', 'daily', '2026-11-27')).toBe('2026-11-28');
     expect(nextDueDate('', 'daily', '2026-11-27')).toBe('2026-11-28');
     expect(nextDueDate('2027-01-31', 'monthly', '2026-11-27')).toBe('2027-02-28');
+  });
+});
+
+describe('workout templates', () => {
+  it('sanitizes stored templates and drops empty ones', () => {
+    const t = sanitizeTemplates([
+      { id: 'a', name: ' Мой ', exercises: [{ name: 'Squat', category: 'Хөл', sets: 3, repetitions: 10, weight: -5 }] },
+      { id: 'b', name: 'Хоосон', exercises: [] },
+      'junk',
+    ]);
+    expect(t).toEqual([{ id: 'a', name: 'Мой', exercises: [{ name: 'Squat', category: 'Хөл', sets: 3, repetitions: 10, weight: 0, duration: 0 }] }]);
+    expect(sanitizeTemplates(null)).toEqual([]);
+  });
+
+  it('turns today’s logs into a template, one row per exercise', () => {
+    const t = templateFromLogs('Өнөөдөр', [
+      { exerciseName: 'Squat', sets: 3, repetitions: 8, weight: 60 },
+      { exerciseName: 'Squat', sets: 3, repetitions: 8, weight: 70 },
+      { exerciseName: 'Гүйлт', duration: 20 },
+    ], n => (n === 'Squat' ? 'Хөл' : 'Кардио'), 'x');
+    expect(t?.exercises).toHaveLength(2);
+    expect(t?.exercises[0]).toMatchObject({ name: 'Squat', weight: 70, category: 'Хөл' });
+    expect(templateFromLogs('a', [], () => '')).toBeNull();
+    expect(BUILT_IN_TEMPLATES.every(b => b.exercises.length > 0)).toBe(true);
   });
 });

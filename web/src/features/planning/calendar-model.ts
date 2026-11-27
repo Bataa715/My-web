@@ -137,6 +137,77 @@ export function toIcs(events: CalendarEvent[], now = new Date()): string {
   return lines.join('\r\n');
 }
 
+export type ImportedEvent = Pick<CalendarEvent, 'title' | 'date' | 'start' | 'end' | 'recurrence' | 'until' | 'notes' | 'category'>;
+
+/**
+ * Reads an iCalendar (.ics) file from Google/Apple/Outlook. Handles folded
+ * lines, all-day and timed events (UTC times are converted to local time),
+ * and simple DAILY/WEEKLY/MONTHLY repeats; anything fancier is imported as a
+ * single event. Capped at `max` events.
+ */
+export function parseIcs(text: string, max = 2000): ImportedEvent[] {
+  const unfolded = text.replace(/\r\n/g, '\n').replace(/\n[ \t]/g, '');
+  const unesc = (s: string) => s.replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1').trim();
+  const out: ImportedEvent[] = [];
+  let cur: Record<string, { params: string; value: string }> | null = null;
+
+  const toDateTime = (prop: { params: string; value: string } | undefined) => {
+    if (!prop) return null;
+    const m = prop.value.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/);
+    if (!m) return null;
+    const [, y, mo, d, h, mi, , z] = m;
+    if (h === undefined) return { date: `${y}-${mo}-${d}`, time: '' };
+    if (z) {
+      const local = new Date(Date.UTC(+y, +mo - 1, +d, +h, +mi));
+      return { date: toKey(local), time: `${String(local.getHours()).padStart(2, '0')}:${String(local.getMinutes()).padStart(2, '0')}` };
+    }
+    return { date: `${y}-${mo}-${d}`, time: `${h}:${mi}` };
+  };
+
+  for (const line of unfolded.split('\n')) {
+    if (line === 'BEGIN:VEVENT') {
+      cur = {};
+      continue;
+    }
+    if (line === 'END:VEVENT') {
+      if (cur) {
+        const start = toDateTime(cur.DTSTART);
+        const end = toDateTime(cur.DTEND);
+        const title = unesc(cur.SUMMARY?.value ?? '').slice(0, 200) || '(гарчиггүй)';
+        if (start && cur.STATUS?.value !== 'CANCELLED') {
+          let recurrence: Recurrence = 'none';
+          let until = '';
+          const rule = cur.RRULE?.value ?? '';
+          const freq = rule.match(/FREQ=(DAILY|WEEKLY|MONTHLY)/)?.[1];
+          // Only plain repeats map onto our model (no BYDAY lists, intervals or counts)
+          if (freq && !/INTERVAL=(?!1\b)|BYDAY=.*,|COUNT=/.test(rule)) {
+            recurrence = freq.toLowerCase() as Recurrence;
+            const u = rule.match(/UNTIL=(\d{8})/)?.[1];
+            if (u) until = `${u.slice(0, 4)}-${u.slice(4, 6)}-${u.slice(6, 8)}`;
+          }
+          out.push({
+            title,
+            date: start.date,
+            start: start.time,
+            end: start.time && end?.time && end.date === start.date ? end.time : '',
+            recurrence,
+            until,
+            notes: unesc([cur.LOCATION?.value, cur.DESCRIPTION?.value].filter(Boolean).join('\n')).slice(0, 2000),
+            category: 'personal',
+          });
+          if (out.length >= max) break;
+        }
+      }
+      cur = null;
+      continue;
+    }
+    if (!cur) continue;
+    const m = line.match(/^([A-Z-]+)((?:;[^:]*)?):(.*)$/);
+    if (m && !cur[m[1]]) cur[m[1]] = { params: m[2], value: m[3] };
+  }
+  return out;
+}
+
 /** Due date of the next copy of a repeating task (from its due date, or today when it had none or is overdue). */
 export function nextDueDate(due: string, recurrence: Recurrence, today: string): string {
   if (recurrence === 'none') return due;

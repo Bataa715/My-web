@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { daysLeft, goalProgress, goalStats, isOverdue, sortGoals, toGoal } from './goals-model';
-import { isDuplicate, monthGrid, occurrences, toIcs, weekDays, toEvent } from './calendar-model';
+import { isDuplicate, monthGrid, occurrences, toIcs, weekDays, toEvent, parseIcs } from './calendar-model';
 
 const goal = (id: string, over: Record<string, unknown> = {}) => toGoal(id, { title: id, ...over });
 
@@ -64,5 +64,46 @@ describe('calendar', () => {
     expect(ics).toContain('DTSTART:20261127T090000');
     expect(ics).toContain('RRULE:FREQ=WEEKLY');
     expect(ics.split('\r\n').at(-1)).toBe('END:VCALENDAR');
+  });
+});
+
+describe('ics import', () => {
+  it('reads timed, all-day, folded and repeating events', () => {
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'BEGIN:VEVENT',
+      'SUMMARY:Япон хэл\, хичээл',
+      'DTSTART:20260310T190000',
+      'DTEND:20260310T200000',
+      'RRULE:FREQ=WEEKLY;UNTIL=20260601T000000Z',
+      'END:VEVENT',
+      'BEGIN:VEVENT',
+      'SUMMARY:Төрсөн өдөр',
+      'DTSTART;VALUE=DATE:20260412',
+      'DESCRIPTION:Урт тайлбар энд',
+      '  үргэлжилнэ',
+      'END:VEVENT',
+      'BEGIN:VEVENT',
+      'SUMMARY:Ээлжит',
+      'DTSTART:20260301T090000',
+      'RRULE:FREQ=WEEKLY;BYDAY=MO,WE',
+      'END:VEVENT',
+      'BEGIN:VEVENT',
+      'SUMMARY:Цуцалсан',
+      'STATUS:CANCELLED',
+      'DTSTART:20260301T090000',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+    const out = parseIcs(ics);
+    expect(out).toHaveLength(3);
+    expect(out[0]).toMatchObject({ title: 'Япон хэл, хичээл', date: '2026-03-10', start: '19:00', end: '20:00', recurrence: 'weekly', until: '2026-06-01' });
+    expect(out[1]).toMatchObject({ title: 'Төрсөн өдөр', date: '2026-04-12', start: '', recurrence: 'none', notes: 'Урт тайлбар энд үргэлжилнэ' });
+    expect(out[2].recurrence).toBe('none');
+  });
+
+  it('round-trips its own export', () => {
+    const ev = toEvent('a', { title: 'Gym', date: '2026-05-01', start: '07:00', end: '08:00', recurrence: 'daily', until: '' });
+    expect(parseIcs(toIcs([ev]))[0]).toMatchObject({ title: 'Gym', date: '2026-05-01', start: '07:00', end: '08:00', recurrence: 'daily' });
   });
 });

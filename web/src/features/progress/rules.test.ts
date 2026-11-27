@@ -7,6 +7,8 @@ import {
   MAX_LEVEL,
   missionProgress,
   missionsForDay,
+  missionsForWeek,
+  weekStartOf,
   totalXp,
   xpForLevel,
   type ActivityEvent,
@@ -78,6 +80,21 @@ describe('missions', () => {
   it('counts only matching events and caps at the goal', () => {
     const m = { id: 'x', title: '', types: ['task.done' as const], goal: 2, xp: 10 };
     expect(missionProgress(m, [ev('d'), ev('d', 'habit.done'), ev('d'), ev('d')])).toBe(2);
+  });
+
+  it('weekly missions start on Monday and stay fixed for the week', () => {
+    expect(weekStartOf('2026-11-27')).toBe('2026-11-23'); // Friday → Monday
+    expect(weekStartOf('2026-11-29')).toBe('2026-11-23'); // Sunday
+    expect(weekStartOf('2026-11-23')).toBe('2026-11-23');
+    const w = missionsForWeek('2026-11-23');
+    expect(w).toHaveLength(2);
+    expect(missionsForWeek('2026-11-23')).toEqual(w);
+  });
+
+  it('can count active days instead of events', () => {
+    const m = { id: 'w', title: '', types: ['task.done' as const], goal: 5, xp: 10, distinctDays: true };
+    const evs = [ev('d1'), ev('d1'), ev('d2')].map((e, i) => ({ ...e, day: i < 2 ? '2026-11-23' : '2026-11-24' }));
+    expect(missionProgress(m, evs)).toBe(2);
   });
 });
 
