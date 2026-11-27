@@ -48,3 +48,4 @@ graph.json
 .vscode/
 .idea/
 .idx/
+**/node_modules/
