@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const nextConfig: NextConfig = {
   // The repo root holds package.json / node_modules; trace dependencies from there (matches Vercel).
-  outputFileTracingRoot: path.join(__dirname, '..', '..'),
+  outputFileTracingRoot: path.join(__dirname, '..'),
   reactStrictMode: true,
   poweredByHeader: false,
   skipTrailingSlashRedirect: true,
