@@ -1,4 +1,4 @@
-import { Home, LayoutDashboard, type LucideIcon } from 'lucide-react';
+import { BarChart3, Home, LayoutDashboard, type LucideIcon } from 'lucide-react';
 import { TOOLS, type ToolEntry } from '@/lib/tools';
 
 export interface NavItem {
@@ -28,6 +28,7 @@ export const WORKSPACE_NAV: NavGroup[] = [
     title: 'Ерөнхий',
     items: [
       { id: 'dashboard', title: 'Хянах самбар', href: '/dashboard', icon: LayoutDashboard, keywords: 'dashboard home өнөөдөр' },
+      { id: 'analytics', title: 'Analytics', href: '/analytics', icon: BarChart3, keywords: 'analytics тайлан статистик report' },
       { id: 'home', title: 'Портфолио', href: '/', icon: Home, keywords: 'portfolio нүүр' },
     ],
   },
@@ -57,7 +58,7 @@ export const ALL_NAV_ITEMS: NavItem[] = WORKSPACE_NAV.flatMap(g => g.items);
 
 /** Routes that render inside the workspace shell (sidebar) for signed-in users. */
 export function isWorkspacePath(pathname: string) {
-  return pathname === '/dashboard' || pathname.startsWith('/tools/');
+  return pathname === '/dashboard' || pathname === '/analytics' || pathname === '/settings' || pathname.startsWith('/tools/');
 }
 
 export function isActive(pathname: string, href: string) {
