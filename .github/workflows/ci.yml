@@ -22,7 +22,7 @@ jobs:
           cache: npm
 
       - name: Install
-        run: npm ci --legacy-peer-deps
+        run: npm ci
 
       - name: Type check
         run: npm run typecheck
@@ -31,8 +31,7 @@ jobs:
         run: npm test
 
       - name: Build
-        working-directory: apps/nextn
-        run: npx next build --webpack
+        run: npm run build
         env:
           # Placeholders: the build only inlines these; no request is made.
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co

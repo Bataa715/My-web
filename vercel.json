@@ -1,9 +1,9 @@
 {
-  "buildCommand": "cd apps/nextn && npx next build --webpack",
-  "devCommand": "nx serve nextn",
-  "installCommand": "npm install --legacy-peer-deps",
-  "outputDirectory": "apps/nextn/.next",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- apps package.json package-lock.json vercel.json nx.json",
+  "buildCommand": "npm run build",
+  "devCommand": "next dev web --port $PORT",
+  "installCommand": "npm ci",
+  "outputDirectory": "web/.next",
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- web package.json package-lock.json vercel.json",
   "crons": [
     {
       "path": "/api/cron/reminders?slot=morning",

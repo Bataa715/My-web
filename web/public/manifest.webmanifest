@@ -1,0 +1,27 @@
+{
+  "name": "MyWord — хэл ба хэрэгслүүд",
+  "short_name": "MyWord",
+  "description": "Англи, япон хэл сурах (давталт, AI багш, түвшин тогтоох) болон программчлалын хэрэгслүүд",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f3f1ee",
+  "theme_color": "#f3f1ee",
+  "lang": "mn",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Full Stack курс", "short_name": "Full Stack", "url": "/tools/fullstack", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Англи хэл", "short_name": "Англи", "url": "/tools/english", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Япон хэл", "short_name": "Япон", "url": "/tools/japanese", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Англи үгийн давталт", "short_name": "EN давталт", "url": "/tools/english/review", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Япон үгийн давталт", "short_name": "JP давталт", "url": "/tools/japanese/review", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
