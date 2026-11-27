@@ -28,19 +28,19 @@ export default function ToolPageShell({
   children,
 }: ToolPageShellProps) {
   return (
-    <div className="portal-page relative min-h-screen bg-[#f3f1ee] pb-24 text-[#111]">
+    <div className="portal-page relative min-h-screen bg-paper pb-24 text-ink">
       {breadcrumbs.length > 0 && (
         <nav aria-label="Breadcrumb" className="px-4 pt-6 sm:px-8">
-          <ol className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#111]/45">
+          <ol className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/45">
             {breadcrumbs.map((crumb, i) => (
               <li key={i} className="flex items-center gap-2">
                 {i > 0 && <span aria-hidden>/</span>}
                 {crumb.href ? (
-                  <Link href={crumb.href} className="hover:text-[#c41212]">
+                  <Link href={crumb.href} className="hover:text-brand">
                     {crumb.label}
                   </Link>
                 ) : (
-                  <span aria-current="page" className="text-[#c41212]">
+                  <span aria-current="page" className="text-brand">
                     {crumb.label}
                   </span>
                 )}
@@ -53,7 +53,7 @@ export default function ToolPageShell({
       <div className="px-4 pt-8 sm:px-8">
         <h1 className="portal-title portal-title--sm">{title}</h1>
         {description && (
-          <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-[#111]/50">
+          <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-ink/50">
             {description}
           </p>
         )}

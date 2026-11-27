@@ -108,24 +108,24 @@ export default function KanaPage() {
       ]}
     >
       {/* What is kana + how to study */}
-      <section className="mb-10 grid gap-px border border-[#111] bg-[#111] md:grid-cols-2">
-        <div className="bg-white p-5">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">Кана гэж юу вэ?</p>
+      <section className="mb-10 grid gap-px border border-ink bg-ink md:grid-cols-2">
+        <div className="bg-surface p-5">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">Кана гэж юу вэ?</p>
           <p className="mt-2 text-sm leading-relaxed">
             Япон хэлний дуу авиаг бичдэг хоёр цуврал үсэг. Тус бүр 46 үндсэн дуутай.{' '}
             <strong>Хирагана</strong>-г эхлээд сур (япон үг, дүрмийн дагавар), дараа нь <strong>Катакана</strong>
             -г (гадаад гаралтай үг).
           </p>
         </div>
-        <ol className="space-y-1.5 bg-white p-5 text-sm">
-          <li><span className="mr-2 text-[#c41212]">1</span>Хүснэгтээс үсэг дарж уншилт, жишээ үгийг үз.</li>
-          <li><span className="mr-2 text-[#c41212]">2</span>Сурсан үсгээ "Цээжилсэн" гэж тэмдэглэ.</li>
-          <li><span className="mr-2 text-[#c41212]">3</span>Таних тест, Flashcard-аар шалга.</li>
+        <ol className="space-y-1.5 bg-surface p-5 text-sm">
+          <li><span className="mr-2 text-brand">1</span>Хүснэгтээс үсэг дарж уншилт, жишээ үгийг үз.</li>
+          <li><span className="mr-2 text-brand">2</span>Сурсан үсгээ "Цээжилсэн" гэж тэмдэглэ.</li>
+          <li><span className="mr-2 text-brand">3</span>Таних тест, Flashcard-аар шалга.</li>
         </ol>
       </section>
 
       {/* Script switch */}
-      <div role="tablist" aria-label="Үсгийн төрөл" className="mb-3 grid gap-px border border-[#111] bg-[#111] sm:grid-cols-2">
+      <div role="tablist" aria-label="Үсгийн төрөл" className="mb-3 grid gap-px border border-ink bg-ink sm:grid-cols-2">
         {SCRIPTS.map(s => (
           <button
             key={s.id}
@@ -134,13 +134,13 @@ export default function KanaPage() {
             onClick={() => switchScript(s.id)}
             className={cn(
               'flex items-center gap-4 p-4 text-left transition-colors',
-              script === s.id ? 'bg-[#111] text-white' : 'bg-white hover:bg-[#f3f1ee]'
+              script === s.id ? 'bg-ink text-paper' : 'bg-surface hover:bg-paper'
             )}
           >
             <span className="text-3xl">{s.jp}</span>
             <span>
               <span className="block text-base">{s.label}</span>
-              <span className={cn('block text-xs', script === s.id ? 'text-white/65' : 'text-[#111]/55')}>{s.use}</span>
+              <span className={cn('block text-xs', script === s.id ? 'text-white/65' : 'text-ink/55')}>{s.use}</span>
             </span>
           </button>
         ))}
@@ -148,16 +148,16 @@ export default function KanaPage() {
 
       {/* Progress */}
       <div className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#c41212]">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand">
           {meta.label} — цээжлэлтийн явц
         </span>
-        <div className="h-1.5 min-w-[120px] flex-1 bg-[#111]/10" aria-hidden>
+        <div className="h-1.5 min-w-[120px] flex-1 bg-ink/10" aria-hidden>
           <div
-            className="h-full bg-[#c41212] transition-all"
+            className="h-full bg-brand transition-all"
             style={{ width: `${(memorizedAll / data.length) * 100}%` }}
           />
         </div>
-        <span className="tabular-nums text-[#111]/60">
+        <span className="tabular-nums text-ink/60">
           Үндсэн {memorizedBasic}/{basic.length} · Бүгд {memorizedAll}/{data.length}
         </span>
       </div>
@@ -172,18 +172,18 @@ export default function KanaPage() {
             onClick={() => setMode(m.id)}
             className={cn(
               'border px-4 py-2 text-left transition-colors',
-              mode === m.id ? 'border-[#c41212] bg-[#c41212] text-white' : 'border-[#111]/40 hover:border-[#111]'
+              mode === m.id ? 'border-brand bg-brand text-white' : 'border-ink/40 hover:border-ink'
             )}
           >
             <span className="block text-sm font-semibold">{m.label}</span>
-            <span className={cn('block text-[11px]', mode === m.id ? 'text-white/75' : 'text-[#111]/50')}>{m.hint}</span>
+            <span className={cn('block text-[11px]', mode === m.id ? 'text-white/75' : 'text-ink/50')}>{m.hint}</span>
           </button>
         ))}
       </div>
 
       {mode === 'chart' && (
         <div className="space-y-12">
-          <div className="sticky top-16 z-20 -mx-4 bg-[#f3f1ee] px-4 pb-3 pt-2 md:top-20 sm:mx-0 sm:px-0">
+          <div className="sticky top-16 z-20 -mx-4 bg-paper px-4 pb-3 pt-2 md:top-20 sm:mx-0 sm:px-0">
             <KanaDetail
               kana={selected}
               script={script}
@@ -199,12 +199,12 @@ export default function KanaPage() {
               <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h2 className="text-lg">{sec.title}</h2>
-                  <p className="text-xs text-[#111]/55">{sec.note}</p>
+                  <p className="text-xs text-ink/55">{sec.note}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => markAll(sec.groups.flatMap(g => g.chars.map(c => c.character)))}
-                  className="text-xs text-[#111]/50 underline-offset-4 hover:text-[#c41212] hover:underline"
+                  className="text-xs text-ink/50 underline-offset-4 hover:text-brand hover:underline"
                 >
                   Бүгдийг цээжилсэн гэж тэмдэглэх
                 </button>
@@ -230,7 +230,7 @@ export default function KanaPage() {
       )}
 
       {mode === 'cards' && (
-        <div className="border border-[#111] bg-white p-4 sm:p-6">
+        <div className="border border-ink bg-surface p-4 sm:p-6">
           <FlashcardGame key={script} type={script} onClose={() => setMode('chart')} />
         </div>
       )}

@@ -49,15 +49,15 @@ export function UpcomingWidget() {
         <ul className="space-y-1.5">
           {rows.map(r => (
             <li key={r.key} className="flex items-center gap-2 text-sm">
-              <span className={cn('w-16 shrink-0 text-[11px] tabular-nums', r.late ? 'text-[#c41212]' : 'text-[#111]/50')}>{label(r.day)}</span>
-              {r.time && <span className="shrink-0 text-[11px] tabular-nums text-[#111]/50">{r.time}</span>}
+              <span className={cn('w-16 shrink-0 text-[11px] tabular-nums', r.late ? 'text-brand' : 'text-ink/50')}>{label(r.day)}</span>
+              {r.time && <span className="shrink-0 text-[11px] tabular-nums text-ink/50">{r.time}</span>}
               <span className="min-w-0 flex-1 truncate">{r.title}</span>
-              <span className="shrink-0 text-[10px] uppercase tracking-[0.12em] text-[#111]/40">{r.kind}</span>
+              <span className="shrink-0 text-[10px] uppercase tracking-[0.12em] text-ink/40">{r.kind}</span>
             </li>
           ))}
         </ul>
       )}
-      <Link href="/tools/goals" className="mt-auto pt-3 text-xs text-[#c41212] hover:underline">Зорилгууд →</Link>
+      <Link href="/tools/goals" className="mt-auto pt-3 text-xs text-brand hover:underline">Зорилгууд →</Link>
     </WidgetCard>
   );
 }

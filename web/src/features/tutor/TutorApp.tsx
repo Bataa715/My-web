@@ -39,8 +39,8 @@ const TABS: { id: Tab; label: string; icon: typeof PenLine; hint: string }[] = [
 
 const btn =
   'inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors disabled:opacity-40';
-const btnPrimary = `${btn} bg-[#c41212] text-white hover:bg-[#a50f0f]`;
-const btnGhost = `${btn} border border-[#111] hover:bg-[#111] hover:text-white`;
+const btnPrimary = `${btn} bg-brand text-white hover:bg-brand-strong`;
+const btnGhost = `${btn} border border-ink hover:bg-ink hover:text-paper`;
 
 /* ───────────────────────── Shell ───────────────────────── */
 
@@ -64,7 +64,7 @@ export default function TutorApp({ lang }: { lang: CurriculumLang }) {
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div role="tablist" aria-label="Горим" className="flex flex-wrap gap-1 border border-[#111] p-1">
+        <div role="tablist" aria-label="Горим" className="flex flex-wrap gap-1 border border-ink p-1">
           {TABS.map(t => (
             <button
               key={t.id}
@@ -73,7 +73,7 @@ export default function TutorApp({ lang }: { lang: CurriculumLang }) {
               onClick={() => setTab(t.id)}
               className={cn(
                 'inline-flex items-center gap-1.5 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors',
-                tab === t.id ? 'bg-[#c41212] text-white' : 'text-[#111]/60 hover:text-[#111]'
+                tab === t.id ? 'bg-brand text-white' : 'text-ink/60 hover:text-ink'
               )}
             >
               <t.icon className="h-3.5 w-3.5" aria-hidden />
@@ -81,7 +81,7 @@ export default function TutorApp({ lang }: { lang: CurriculumLang }) {
             </button>
           ))}
         </div>
-        <label className="flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-[#111]/55">
+        <label className="flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-ink/55">
           Түвшин
           <select
             value={level}
@@ -89,7 +89,7 @@ export default function TutorApp({ lang }: { lang: CurriculumLang }) {
               levelTouched.current = true;
               setLevel(e.target.value);
             }}
-            className="border border-[#111] bg-white px-2 py-1.5 text-sm text-[#111]"
+            className="border border-ink bg-surface px-2 py-1.5 text-sm text-ink"
           >
             {levels.map(l => (
               <option key={l}>{l}</option>
@@ -98,7 +98,7 @@ export default function TutorApp({ lang }: { lang: CurriculumLang }) {
         </label>
       </div>
 
-      <p className="mb-6 border-l-2 border-[#c41212] pl-4 text-sm text-[#111]/65">
+      <p className="mb-6 border-l-2 border-brand pl-4 text-sm text-ink/65">
         {TABS.find(t => t.id === tab)!.hint}
       </p>
 
@@ -107,8 +107,8 @@ export default function TutorApp({ lang }: { lang: CurriculumLang }) {
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#b45309]" aria-hidden />
           <div>
             <p className="font-semibold">AI багш одоогоор идэвхгүй байна</p>
-            <p className="mt-1 text-[#111]/70">{notConfigured}</p>
-            <p className="mt-1 text-[#111]/55">
+            <p className="mt-1 text-ink/70">{notConfigured}</p>
+            <p className="mt-1 text-ink/55">
               Vercel → Project → Settings → Environment Variables хэсэгт <code>ANTHROPIC_API_KEY</code> нэмээд
               дахин deploy хийнэ үү. Давталт, хичээл, тест зэрэг бусад хэсэг AI-гүйгээр бүрэн ажиллана.
             </p>
@@ -181,14 +181,14 @@ function MicButton({ lang, onText }: { lang: CurriculumLang; onText: (t: string)
         onClick={d.listening ? d.stop : d.start}
         className={cn(
           'flex h-10 w-10 items-center justify-center border transition-colors',
-          d.listening ? 'animate-pulse border-[#c41212] bg-[#c41212] text-white' : 'border-[#111] hover:bg-[#111] hover:text-white'
+          d.listening ? 'animate-pulse border-brand bg-brand text-white' : 'border-ink hover:bg-ink hover:text-paper'
         )}
         aria-label={d.listening ? 'Бичлэг зогсоох' : 'Микрофоноор ярих'}
         title={d.listening ? 'Зогсоох' : `Микрофоноор ярих (${lang === 'english' ? 'англиар' : 'японоор'})`}
       >
         {d.listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
       </button>
-      {d.listening && <span className="text-xs text-[#111]/55">{d.interim || 'Сонсож байна…'}</span>}
+      {d.listening && <span className="text-xs text-ink/55">{d.interim || 'Сонсож байна…'}</span>}
       {d.error && <span className="text-xs text-[#b91c1c]">{d.error}</span>}
     </div>
   );
@@ -201,7 +201,7 @@ function SpeakButton({ text, lang }: { text: string; lang: CurriculumLang }) {
     <button
       type="button"
       onClick={() => speak(text, lang)}
-      className="inline-flex h-7 w-7 shrink-0 items-center justify-center text-[#111]/60 hover:text-[#c41212]"
+      className="inline-flex h-7 w-7 shrink-0 items-center justify-center text-ink/60 hover:text-brand"
       aria-label="Сонсох"
       title="Сонсох"
     >
@@ -212,7 +212,7 @@ function SpeakButton({ text, lang }: { text: string; lang: CurriculumLang }) {
 
 function SpeechNote() {
   return (
-    <p className="mt-2 text-[11px] text-[#111]/60">
+    <p className="mt-2 text-[11px] text-ink/60">
       Микрофон нь таны яриаг зөвхөн текст болгоно (Chrome / Edge / Safari). Дуудлагыг оноогоор үнэлэхгүй —
       танигдсан текст нь таны хэлсэнтэй таарч байгаа эсэхийг өөрөө шалгаарай.
     </p>
@@ -244,7 +244,7 @@ function CorrectPanel({ lang, level, study, onNotConfigured }: PanelProps) {
 
   return (
     <div>
-      <div className="border border-[#111] bg-white p-4">
+      <div className="border border-ink bg-surface p-4">
         <textarea
           value={text}
           onChange={e => setText(e.target.value)}
@@ -254,7 +254,7 @@ function CorrectPanel({ lang, level, study, onNotConfigured }: PanelProps) {
           rows={3}
           lang={lang === 'japanese' ? 'ja' : 'en'}
           placeholder={lang === 'english' ? 'Жишээ: I am go to work yesterday.' : '例: わたしは がっこうに べんきょうします。'}
-          className="w-full resize-y bg-transparent text-base outline-none placeholder:text-[#111]/60"
+          className="w-full resize-y bg-transparent text-base outline-none placeholder:text-ink/60"
         />
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <MicButton lang={lang} onText={t => setText(prev => (prev ? `${prev} ${t}` : t))} />
@@ -278,18 +278,18 @@ const VERDICT = {
 
 function CorrectionCard({ c, lang }: { c: Correction; lang: CurriculumLang }) {
   return (
-    <article className="mt-6 border border-[#111] bg-white">
-      <header className="flex items-center justify-between border-b border-[#111]/10 px-5 py-3">
+    <article className="mt-6 border border-ink bg-surface">
+      <header className="flex items-center justify-between border-b border-ink/10 px-5 py-3">
         <span className={cn('px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white', VERDICT[c.verdict].cls)}>
           {VERDICT[c.verdict].label}
         </span>
-        <span className="text-[10px] uppercase tracking-[0.18em] text-[#111]/60">{c.topic}</span>
+        <span className="text-[10px] uppercase tracking-[0.18em] text-ink/60">{c.topic}</span>
       </header>
       <div className="space-y-5 p-5">
         {c.verdict !== 'correct' && (
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#b91c1c]">Таны бичсэн</p>
-            <p className="mt-1 text-[#111]/60 line-through decoration-[#b91c1c]/60">{c.original}</p>
+            <p className="mt-1 text-ink/60 line-through decoration-[#b91c1c]/60">{c.original}</p>
           </div>
         )}
         <div>
@@ -302,28 +302,28 @@ function CorrectionCard({ c, lang }: { c: Correction; lang: CurriculumLang }) {
             </p>
             <SpeakButton text={c.reading || c.corrected} lang={lang} />
           </div>
-          {c.reading && <p className="text-sm text-[#111]/55">{c.reading}</p>}
-          {c.romaji && <p className="text-xs text-[#111]/60">{c.romaji}</p>}
-          {c.translation_mn && <p className="mt-1 text-sm text-[#111]/70">→ {c.translation_mn}</p>}
+          {c.reading && <p className="text-sm text-ink/55">{c.reading}</p>}
+          {c.romaji && <p className="text-xs text-ink/60">{c.romaji}</p>}
+          {c.translation_mn && <p className="mt-1 text-sm text-ink/70">→ {c.translation_mn}</p>}
         </div>
-        <div className="border-l-2 border-[#c41212] pl-4">
+        <div className="border-l-2 border-brand pl-4">
           <p className="text-sm leading-relaxed">{c.explanation_mn}</p>
           {c.rule_mn && (
-            <p className="mt-2 text-sm leading-relaxed text-[#111]/70">
+            <p className="mt-2 text-sm leading-relaxed text-ink/70">
               <b>Дүрэм:</b> {c.rule_mn}
             </p>
           )}
         </div>
         {c.alternatives.length > 0 && (
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#111]/60">Өөр байгалийн хэлбэрүүд</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/60">Өөр байгалийн хэлбэрүүд</p>
             <ul className="mt-2 space-y-1.5">
               {c.alternatives.map((a, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm">
                   <SpeakButton text={a.text} lang={lang} />
                   <span>
                     <span lang={lang === 'japanese' ? 'ja' : 'en'}>{a.text}</span>
-                    {a.note_mn && <span className="ml-2 text-xs text-[#111]/60">— {a.note_mn}</span>}
+                    {a.note_mn && <span className="ml-2 text-xs text-ink/60">— {a.note_mn}</span>}
                   </span>
                 </li>
               ))}
@@ -339,7 +339,7 @@ function CorrectionCard({ c, lang }: { c: Correction; lang: CurriculumLang }) {
 function PracticeList({ items, lang }: { items: Correction['practice']; lang: CurriculumLang }) {
   return (
     <div>
-      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#c41212]">Төстэй дасгал</p>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand">Төстэй дасгал</p>
       <ol className="mt-2 space-y-3">
         {items.map((p, i) => (
           <PracticeItem key={i} n={i + 1} item={p} lang={lang} />
@@ -353,12 +353,12 @@ function PracticeItem({ n, item, lang }: { n: number; item: Correction['practice
   const [value, setValue] = useState('');
   const [state, setState] = useState<'idle' | 'right' | 'wrong' | 'shown'>('idle');
   return (
-    <li className="border border-[#111]/15 p-3">
+    <li className="border border-ink/15 p-3">
       <p className="text-sm">
-        <span className="mr-2 tabular-nums text-[#111]/60">{n}.</span>
+        <span className="mr-2 tabular-nums text-ink/60">{n}.</span>
         {item.question}
       </p>
-      {item.hint_mn && <p className="mt-1 text-xs text-[#111]/60">Зөвлөмж: {item.hint_mn}</p>}
+      {item.hint_mn && <p className="mt-1 text-xs text-ink/60">Зөвлөмж: {item.hint_mn}</p>}
       <div className="mt-2 flex flex-wrap gap-2">
         <input
           value={value}
@@ -368,13 +368,13 @@ function PracticeItem({ n, item, lang }: { n: number; item: Correction['practice
           }}
           onKeyDown={e => e.key === 'Enter' && setState(sameAnswer(value, item.answer) ? 'right' : 'wrong')}
           lang={lang === 'japanese' ? 'ja' : 'en'}
-          className="min-w-0 flex-1 border border-[#111]/30 px-2 py-1.5 text-sm outline-none focus:border-[#111]"
+          className="min-w-0 flex-1 border border-ink/30 px-2 py-1.5 text-sm outline-none focus:border-ink"
           placeholder="Хариулт"
         />
         <button type="button" className={btnGhost} onClick={() => setState(sameAnswer(value, item.answer) ? 'right' : 'wrong')}>
           Шалгах
         </button>
-        <button type="button" className="text-[11px] uppercase tracking-[0.14em] text-[#111]/60 hover:text-[#c41212]" onClick={() => setState('shown')}>
+        <button type="button" className="text-[11px] uppercase tracking-[0.14em] text-ink/60 hover:text-brand" onClick={() => setState('shown')}>
           Хариу
         </button>
       </div>
@@ -384,7 +384,7 @@ function PracticeItem({ n, item, lang }: { n: number; item: Correction['practice
           Тохирсонгүй. Дахин оролд, эсвэл «Хариу»-г дар. (Өөр зөв хувилбар байж болно.)
         </p>
       )}
-      {state === 'shown' && <p className="mt-2 text-sm text-[#111]/75">Хариу: {item.answer}</p>}
+      {state === 'shown' && <p className="mt-2 text-sm text-ink/75">Хариу: {item.answer}</p>}
     </li>
   );
 }
@@ -481,7 +481,7 @@ function ChatPanel({ lang, level, study, onNotConfigured }: PanelProps) {
             onClick={() => setScenarioId(s.id)}
             className={cn(
               'border px-3 py-1.5 text-xs transition-colors',
-              s.id === scenarioId ? 'border-[#c41212] bg-[#c41212] text-white' : 'border-[#111]/25 hover:border-[#111]'
+              s.id === scenarioId ? 'border-brand bg-brand text-white' : 'border-ink/25 hover:border-ink'
             )}
           >
             {s.title}
@@ -489,15 +489,15 @@ function ChatPanel({ lang, level, study, onNotConfigured }: PanelProps) {
         ))}
       </div>
 
-      <div className="border border-[#111] bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[#111]/10 px-4 py-2 text-[11px] uppercase tracking-[0.14em] text-[#111]/60">
+      <div className="border border-ink bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-ink/10 px-4 py-2 text-[11px] uppercase tracking-[0.14em] text-ink/60">
           <span>{scenario.title}</span>
           <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <label className="flex cursor-pointer items-center gap-1.5">
-              <input type="checkbox" checked={autoSpeak} onChange={e => setAutoSpeak(e.target.checked)} className="accent-[#c41212]" />
+              <input type="checkbox" checked={autoSpeak} onChange={e => setAutoSpeak(e.target.checked)} className="accent-brand" />
               Автоматаар унших
             </label>
-            <button type="button" onClick={reset} className="inline-flex items-center gap-1 hover:text-[#c41212]">
+            <button type="button" onClick={reset} className="inline-flex items-center gap-1 hover:text-brand">
               <RotateCcw className="h-3 w-3" /> Шинээр
             </button>
           </span>
@@ -509,7 +509,7 @@ function ChatPanel({ lang, level, study, onNotConfigured }: PanelProps) {
               <AssistantBubble key={i} item={m} lang={lang} />
             ) : (
               <div key={i} className="flex flex-col items-end">
-                <p className="max-w-[85%] bg-[#111] px-3 py-2 text-sm text-white" lang={lang === 'japanese' ? 'ja' : 'en'}>
+                <p className="max-w-[85%] bg-ink px-3 py-2 text-sm text-paper" lang={lang === 'japanese' ? 'ja' : 'en'}>
                   {m.text}
                 </p>
                 {m.turn?.feedback && (
@@ -517,14 +517,14 @@ function ChatPanel({ lang, level, study, onNotConfigured }: PanelProps) {
                     <p>
                       <b>Илүү зөв:</b> <span lang={lang === 'japanese' ? 'ja' : 'en'}>{m.turn.feedback.corrected}</span>
                     </p>
-                    <p className="mt-1 text-[#111]/70">{m.turn.feedback.explanation_mn}</p>
+                    <p className="mt-1 text-ink/70">{m.turn.feedback.explanation_mn}</p>
                   </div>
                 )}
               </div>
             )
           )}
           {busy && (
-            <p className="flex items-center gap-2 text-xs text-[#111]/60">
+            <p className="flex items-center gap-2 text-xs text-ink/60">
               <Loader2 className="h-3.5 w-3.5 animate-spin" /> Бичиж байна…
             </p>
           )}
@@ -532,7 +532,7 @@ function ChatPanel({ lang, level, study, onNotConfigured }: PanelProps) {
         </div>
 
         <form
-          className="flex items-center gap-2 border-t border-[#111]/10 p-3"
+          className="flex items-center gap-2 border-t border-ink/10 p-3"
           onSubmit={e => {
             e.preventDefault();
             send();
@@ -544,7 +544,7 @@ function ChatPanel({ lang, level, study, onNotConfigured }: PanelProps) {
             onChange={e => setInput(e.target.value)}
             lang={lang === 'japanese' ? 'ja' : 'en'}
             placeholder={lang === 'english' ? 'Type your reply…' : 'へんじを かいてください…'}
-            className="min-w-0 flex-1 border border-[#111]/25 px-3 py-2 text-sm outline-none focus:border-[#111]"
+            className="min-w-0 flex-1 border border-ink/25 px-3 py-2 text-sm outline-none focus:border-ink"
           />
           <button type="submit" disabled={busy || !input.trim()} className={btnPrimary} aria-label="Илгээх">
             <Send className="h-4 w-4" />
@@ -562,22 +562,22 @@ function AssistantBubble({ item, lang }: { item: ChatItem; lang: CurriculumLang 
   const t = item.turn;
   return (
     <div className="flex flex-col items-start">
-      <div className="max-w-[85%] border border-[#111]/15 bg-[#f3f1ee] px-3 py-2">
+      <div className="max-w-[85%] border border-ink/15 bg-paper px-3 py-2">
         <div className="flex items-start gap-1">
           <p className="text-sm" lang={lang === 'japanese' ? 'ja' : 'en'}>
             {item.text}
           </p>
           <SpeakButton text={t?.reading || item.text} lang={lang} />
         </div>
-        {t?.reading && t.reading !== item.text && <p className="text-xs text-[#111]/60">{t.reading}</p>}
-        {t?.romaji && <p className="text-[11px] text-[#111]/60">{t.romaji}</p>}
-        {showMn && t?.reply_mn && <p className="mt-1 border-t border-[#111]/10 pt-1 text-xs text-[#111]/70">{t.reply_mn}</p>}
+        {t?.reading && t.reading !== item.text && <p className="text-xs text-ink/60">{t.reading}</p>}
+        {t?.romaji && <p className="text-[11px] text-ink/60">{t.romaji}</p>}
+        {showMn && t?.reply_mn && <p className="mt-1 border-t border-ink/10 pt-1 text-xs text-ink/70">{t.reply_mn}</p>}
       </div>
       {t?.reply_mn && (
         <button
           type="button"
           onClick={() => setShowMn(v => !v)}
-          className="mt-1 inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.14em] text-[#111]/60 hover:text-[#c41212]"
+          className="mt-1 inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.14em] text-ink/60 hover:text-brand"
         >
           <Languages className="h-3 w-3" /> {showMn ? 'Орчуулга нуух' : 'Орчуулга'}
         </button>
@@ -626,10 +626,10 @@ function DrillPanel({ lang, level, study, initialTopic, onNotConfigured }: Panel
 
   return (
     <div>
-      <div className="flex flex-wrap items-end gap-3 border border-[#111] bg-white p-4">
-        <label className="flex min-w-[220px] flex-1 flex-col gap-1 text-[11px] uppercase tracking-[0.16em] text-[#111]/55">
+      <div className="flex flex-wrap items-end gap-3 border border-ink bg-surface p-4">
+        <label className="flex min-w-[220px] flex-1 flex-col gap-1 text-[11px] uppercase tracking-[0.16em] text-ink/55">
           Сэдэв
-          <select value={topic} onChange={e => setTopic(e.target.value)} className="border border-[#111]/30 bg-white px-2 py-2 text-sm normal-case tracking-normal text-[#111]">
+          <select value={topic} onChange={e => setTopic(e.target.value)} className="border border-ink/30 bg-surface px-2 py-2 text-sm normal-case tracking-normal text-ink">
             {weak.length > 0 && (
               <optgroup label="Таны сул талууд">
                 {weak.map(t => (
@@ -646,13 +646,13 @@ function DrillPanel({ lang, level, study, initialTopic, onNotConfigured }: Panel
             </optgroup>
           </select>
         </label>
-        <label className="flex min-w-[200px] flex-1 flex-col gap-1 text-[11px] uppercase tracking-[0.16em] text-[#111]/55">
+        <label className="flex min-w-[200px] flex-1 flex-col gap-1 text-[11px] uppercase tracking-[0.16em] text-ink/55">
           Эсвэл өөрөө бич
           <input
             value={custom}
             onChange={e => setCustom(e.target.value)}
             placeholder={lang === 'english' ? 'жишээ: phrasal verbs with "get"' : 'жишээ: ～たい хэлбэр'}
-            className="border border-[#111]/30 px-2 py-2 text-sm normal-case tracking-normal text-[#111] outline-none focus:border-[#111]"
+            className="border border-ink/30 px-2 py-2 text-sm normal-case tracking-normal text-ink outline-none focus:border-ink"
           />
         </label>
         <button type="button" onClick={generate} disabled={busy} className={btnPrimary}>
@@ -665,7 +665,7 @@ function DrillPanel({ lang, level, study, initialTopic, onNotConfigured }: Panel
         <div className="mt-6">
           <div className="mb-3 flex items-baseline justify-between">
             <h3 className="text-lg">{drill.title}</h3>
-            <span className="text-xs tabular-nums text-[#111]/55">
+            <span className="text-xs tabular-nums text-ink/55">
               {correct} / {done} зөв · нийт {drill.questions.length}
             </span>
           </div>
@@ -675,14 +675,14 @@ function DrillPanel({ lang, level, study, initialTopic, onNotConfigured }: Panel
             ))}
           </ol>
           {done === drill.questions.length && (
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 bg-[#111] p-5 text-white">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 bg-ink p-5 text-paper">
               <p className="text-xl tabular-nums">
                 {correct} / {drill.questions.length}
                 <span className="ml-2 text-sm text-white/60">
                   {correct === drill.questions.length ? 'Төгс!' : correct / drill.questions.length >= 0.7 ? 'Сайн байна' : 'Энэ сэдвийг дахин давт'}
                 </span>
               </p>
-              <button type="button" onClick={generate} className={`${btn} border border-white/40 hover:bg-white hover:text-[#111]`}>
+              <button type="button" onClick={generate} className={`${btn} border border-white/40 hover:bg-surface hover:text-ink`}>
                 <RotateCcw className="h-3.5 w-3.5" /> Шинэ дасгал
               </button>
             </div>
@@ -719,9 +719,9 @@ function DrillItem({
     q.type === 'order' ? idx.map(i => q.tokens[i]).join(lang === 'japanese' ? '' : ' ') : '';
 
   return (
-    <li className="border border-[#111] bg-white p-4">
+    <li className="border border-ink bg-surface p-4">
       <p className="mb-3 text-sm" lang={jlang}>
-        <span className="mr-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#c41212]">
+        <span className="mr-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-brand">
           {n} · {q.type === 'mc' ? 'Сонгох' : q.type === 'fill' ? 'Нөхөх' : 'Дараалал'}
         </span>
         {q.prompt}
@@ -738,10 +738,10 @@ function DrillItem({
               lang={jlang}
               className={cn(
                 'border px-3 py-2 text-left text-sm transition-colors',
-                !result && 'border-[#111]/30 hover:border-[#111]',
+                !result && 'border-ink/30 hover:border-ink',
                 result && oi === q.answer && 'border-[#15803d] bg-[#15803d]/10',
                 result && !result.ok && result.given === o && 'border-[#b91c1c] bg-[#b91c1c]/10',
-                result && oi !== q.answer && result.given !== o && 'border-[#111]/10 text-[#111]/60'
+                result && oi !== q.answer && result.given !== o && 'border-ink/10 text-ink/60'
               )}
             >
               {o}
@@ -764,7 +764,7 @@ function DrillItem({
             disabled={!!result}
             onChange={e => setValue(e.target.value)}
             lang={jlang}
-            className="min-w-0 flex-1 border border-[#111]/30 px-2 py-1.5 text-sm outline-none focus:border-[#111]"
+            className="min-w-0 flex-1 border border-ink/30 px-2 py-1.5 text-sm outline-none focus:border-ink"
             placeholder="___"
           />
           <button type="submit" disabled={!!result} className={btnGhost}>
@@ -775,8 +775,8 @@ function DrillItem({
 
       {q.type === 'order' && (
         <div>
-          <div className="mb-2 min-h-[42px] border border-dashed border-[#111]/30 p-2 text-sm" lang={jlang}>
-            {picked.length ? orderJoin(picked) : <span className="text-[#111]/60">Үгсийг дарааллаар нь дар</span>}
+          <div className="mb-2 min-h-[42px] border border-dashed border-ink/30 p-2 text-sm" lang={jlang}>
+            {picked.length ? orderJoin(picked) : <span className="text-ink/60">Үгсийг дарааллаар нь дар</span>}
           </div>
           <div className="flex flex-wrap gap-2">
             {q.tokens.map((t, ti) => (
@@ -786,7 +786,7 @@ function DrillItem({
                 disabled={!!result || picked.includes(ti)}
                 onClick={() => setPicked(p => [...p, ti])}
                 lang={jlang}
-                className="border border-[#111]/30 px-2.5 py-1 text-sm hover:border-[#111] disabled:opacity-30"
+                className="border border-ink/30 px-2.5 py-1 text-sm hover:border-ink disabled:opacity-30"
               >
                 {t}
               </button>
@@ -820,7 +820,7 @@ function DrillItem({
                 Зөв хариу: <b lang={jlang}>{q.type === 'mc' ? q.options[q.answer] : q.answer}</b>.{' '}
               </>
             )}
-            <span className="text-[#111]/70">{q.explanation_mn}</span>
+            <span className="text-ink/70">{q.explanation_mn}</span>
           </span>
         </div>
       )}
@@ -863,18 +863,18 @@ function AskPanel({ lang, level, study, preset, onNotConfigured }: PanelProps & 
 
   return (
     <div>
-      <div className="border border-[#111] bg-white p-4">
+      <div className="border border-ink bg-surface p-4">
         <textarea
           value={q}
           onChange={e => setQ(e.target.value)}
           rows={3}
           placeholder="Асуултаа Монголоор бич…"
-          className="w-full resize-y bg-transparent text-base outline-none placeholder:text-[#111]/60"
+          className="w-full resize-y bg-transparent text-base outline-none placeholder:text-ink/60"
         />
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1.5">
             {examples.map(e => (
-              <button key={e} type="button" onClick={() => setQ(e)} className="border border-[#111]/15 px-2 py-1 text-xs text-[#111]/60 hover:border-[#111]">
+              <button key={e} type="button" onClick={() => setQ(e)} className="border border-ink/15 px-2 py-1 text-xs text-ink/60 hover:border-ink">
                 {e}
               </button>
             ))}
@@ -886,7 +886,7 @@ function AskPanel({ lang, level, study, preset, onNotConfigured }: PanelProps & 
       </div>
       <ErrorLine error={error} />
       {answer && (
-        <article className="prose prose-sm mt-6 max-w-none border border-[#111] bg-white p-5 prose-headings:font-normal prose-a:text-[#c41212] prose-table:text-sm">
+        <article className="prose prose-sm mt-6 max-w-none border border-ink bg-surface p-5 prose-headings:font-normal prose-a:text-brand prose-table:text-sm">
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{answer}</ReactMarkdown>
         </article>
       )}

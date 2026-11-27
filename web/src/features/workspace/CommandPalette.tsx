@@ -251,8 +251,8 @@ export default function CommandPalette() {
       <DialogContent className="top-[12vh] w-[calc(100%-2rem)] max-w-xl translate-y-0 gap-0 overflow-hidden p-0 [&>button]:hidden">
         <DialogTitle className="sr-only">Командын самбар</DialogTitle>
         <DialogDescription className="sr-only">Хуудас хайх, даалгавар болон шүлэг хайх, хурдан нэмэх.</DialogDescription>
-        <div className="flex items-center gap-2 border-b border-[#111]/15 px-4">
-          <Search className="h-4 w-4 shrink-0 text-[#111]/40" aria-hidden />
+        <div className="flex items-center gap-2 border-b border-ink/15 px-4">
+          <Search className="h-4 w-4 shrink-0 text-ink/40" aria-hidden />
           <input
             autoFocus
             value={query}
@@ -266,11 +266,11 @@ export default function CommandPalette() {
             aria-activedescendant={entries[active] ? `cmd-${entries[active].id}` : undefined}
             className="h-12 w-full bg-transparent text-sm outline-none"
           />
-          {query && user && !found && <Loader2 className="h-4 w-4 animate-spin text-[#111]/40" aria-label="Хайж байна" />}
+          {query && user && !found && <Loader2 className="h-4 w-4 animate-spin text-ink/40" aria-label="Хайж байна" />}
         </div>
 
         <ul id="command-list" ref={listRef} role="listbox" className="max-h-[55vh] overflow-y-auto py-2">
-          {entries.length === 0 && <li className="px-4 py-8 text-center text-sm text-[#111]/50">Илэрц олдсонгүй.</li>}
+          {entries.length === 0 && <li className="px-4 py-8 text-center text-sm text-ink/50">Илэрц олдсонгүй.</li>}
           {entries.map((entry, i) => {
             const header = entry.group !== lastGroup ? entry.group : null;
             lastGroup = entry.group;
@@ -278,7 +278,7 @@ export default function CommandPalette() {
             return (
               <li key={entry.id} role="presentation">
                 {header && (
-                  <p className="px-4 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#111]/40">{header}</p>
+                  <p className="px-4 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/40">{header}</p>
                 )}
                 <button
                   type="button"
@@ -290,10 +290,10 @@ export default function CommandPalette() {
                   onClick={() => void entry.run()}
                   className={cn(
                     'flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm',
-                    i === active ? 'bg-[#c41212] text-white' : 'text-[#111]'
+                    i === active ? 'bg-brand text-white' : 'text-ink'
                   )}
                 >
-                  <Icon className={cn('h-4 w-4 shrink-0', i === active ? 'text-white' : 'text-[#c41212]')} />
+                  <Icon className={cn('h-4 w-4 shrink-0', i === active ? 'text-white' : 'text-brand')} />
                   <span className="min-w-0 flex-1 truncate">{entry.title}</span>
                   {entry.hint && <span className="text-[11px] opacity-70">{entry.hint}</span>}
                   {i === active && <CornerDownLeft className="h-3.5 w-3.5 opacity-80" aria-hidden />}
@@ -303,7 +303,7 @@ export default function CommandPalette() {
           })}
         </ul>
 
-        <div className="flex gap-4 border-t border-[#111]/10 px-4 py-2 text-[11px] text-[#111]/45">
+        <div className="flex gap-4 border-t border-ink/10 px-4 py-2 text-[11px] text-ink/45">
           <span>↑↓ сонгох</span>
           <span>Enter нээх</span>
           <span>Esc хаах</span>

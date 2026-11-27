@@ -1,71 +1,68 @@
 'use client';
 
 import * as React from 'react';
-import { DEFAULT_PALETTE, type PaletteId } from '@/lib/themes';
-
-type Theme = string;
+import { APPEARANCE_KEY, DEFAULT_APPEARANCE, applyAppearance, resolveDark, sanitizeAppearance, type Appearance } from '@/lib/appearance';
 
 interface ThemeContextValue {
-  theme: Theme;
-  setTheme: (theme: Theme) => void;
-  palette: PaletteId;
-  setPalette: (palette: PaletteId) => void;
+  appearance: Appearance;
+  setAppearance: (next: Appearance) => void;
+  /** the theme actually shown right now */
+  isDark: boolean;
 }
 
 const ThemeContext = React.createContext<ThemeContextValue>({
-  theme: 'dark',
-  setTheme: () => {},
-  palette: DEFAULT_PALETTE,
-  setPalette: () => {},
+  appearance: DEFAULT_APPEARANCE,
+  setAppearance: () => {},
+  isDark: false,
 });
 
 export function useTheme() {
   return React.useContext(ThemeContext);
 }
 
-interface ThemeProviderProps {
-  children: React.ReactNode;
-  defaultTheme?: Theme;
-  attribute?: string;
-  enableSystem?: boolean;
-  disableTransitionOnChange?: boolean;
+function readSaved(): Appearance {
+  try {
+    return sanitizeAppearance(JSON.parse(localStorage.getItem(APPEARANCE_KEY) || '{}'));
+  } catch {
+    return DEFAULT_APPEARANCE;
+  }
 }
 
-export function ThemeProvider({
-  children,
-  defaultTheme = 'light',
-}: ThemeProviderProps) {
-  const [theme, setThemeState] = React.useState<Theme>('light');
+/**
+ * Light / dark / system theme, accent colour and density. The choice is kept
+ * in this browser (read before first paint by the script in the root layout)
+ * and mirrored to the account by <AppearanceSync/>.
+ */
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const [appearance, setState] = React.useState<Appearance>(DEFAULT_APPEARANCE);
+  const [systemDark, setSystemDark] = React.useState(false);
 
   React.useEffect(() => {
-    const root = document.documentElement;
-    root.classList.remove('dark');
-    root.classList.add('light');
-    root.setAttribute('data-theme', DEFAULT_PALETTE);
+    setState(readSaved());
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    setSystemDark(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  React.useEffect(() => {
+    applyAppearance(document.documentElement, appearance, systemDark);
+  }, [appearance, systemDark]);
+
+  const setAppearance = React.useCallback((next: Appearance) => {
+    const clean = sanitizeAppearance(next);
+    setState(clean);
     try {
-      localStorage.setItem('theme', theme);
-      localStorage.setItem('site-palette', DEFAULT_PALETTE);
-    } catch {}
-  }, [theme]);
-
-  const setTheme = React.useCallback((newTheme: Theme) => {
-    setThemeState(newTheme);
+      localStorage.setItem(APPEARANCE_KEY, JSON.stringify(clean));
+    } catch {
+      /* private mode */
+    }
   }, []);
 
-  const setPalette = React.useCallback((_next: PaletteId) => {
-    /* Single identity — switcher removed. */
-  }, []);
-
-  return (
-    <ThemeContext.Provider
-      value={{
-        theme,
-        setTheme,
-        palette: DEFAULT_PALETTE,
-        setPalette,
-      }}
-    >
-      {children}
-    </ThemeContext.Provider>
+  const value = React.useMemo(
+    () => ({ appearance, setAppearance, isDark: resolveDark(appearance.mode, systemDark) }),
+    [appearance, setAppearance, systemDark]
   );
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

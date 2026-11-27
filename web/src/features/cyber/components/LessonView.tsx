@@ -36,7 +36,7 @@ export function LessonView({
       <Confetti show={confetti} />
 
       {/* Header */}
-      <div className="rounded-none border border-line bg-white p-5">
+      <div className="rounded-none border border-line bg-surface p-5">
         <button onClick={onBack} className="mb-3 text-[12px] text-txt-dim hover:text-cspc">← Бүх хичээл</button>
         <div className="flex items-center gap-3">
           <span className="text-4xl">{meta.icon}</span>

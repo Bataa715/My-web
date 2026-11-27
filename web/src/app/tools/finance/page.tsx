@@ -151,7 +151,7 @@ function StatCard({
   sub?: string;
 }) {
   return (
-    <Card className="rounded-none border border-[#111] bg-transparent shadow-none">
+    <Card className="rounded-none border border-ink bg-transparent shadow-none">
       <CardContent className="pt-4 pb-4 px-4">
         <div className={cn('inline-flex p-1.5 rounded-lg mb-2', COLOR[color])}>
           {icon}
@@ -452,7 +452,7 @@ export default function FinancePage() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, x: -20 }}
                     transition={{ duration: 0.18 }}
-                    className="group flex items-center gap-3 border border-[#111]/25 p-3 hover:border-[#111]"
+                    className="group flex items-center gap-3 border border-ink/25 p-3 hover:border-ink"
                   >
                     {/* Icon */}
                     <div
@@ -518,7 +518,7 @@ export default function FinancePage() {
           </div>
 
           {/* ── 6-month Bar Chart ─────────────────────────────────────── */}
-          <Card className="rounded-none border border-[#111] bg-transparent shadow-none">
+          <Card className="rounded-none border border-ink bg-transparent shadow-none">
             <CardHeader className="pb-1 pt-4 px-4">
               <CardTitle className="text-sm font-medium flex items-center gap-2">
                 <BarChart3 className="h-4 w-4 text-primary" />
@@ -566,7 +566,7 @@ export default function FinancePage() {
 
           {/* ── Expense category breakdown ────────────────────────────── */}
           {categoryBreakdown.length > 0 && (
-            <Card className="rounded-none border border-[#111] bg-transparent shadow-none">
+            <Card className="rounded-none border border-ink bg-transparent shadow-none">
               <CardHeader className="pb-2 pt-4 px-4">
                 <CardTitle className="text-sm font-medium">Зарлагын ангилал</CardTitle>
               </CardHeader>

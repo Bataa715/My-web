@@ -87,15 +87,15 @@ export default function NotesApp() {
       breadcrumbs={[{ label: 'Хэрэгслүүд', href: '/#tools' }, { label: 'Тэмдэглэл' }]}
       className="max-w-6xl"
     >
-      <div className="grid min-h-[70vh] border border-[#111] bg-white/60 md:grid-cols-[300px_minmax(0,1fr)]">
-        <aside className={cn('flex min-w-0 flex-col border-[#111] md:border-r', (selected || graph) && 'hidden md:flex')}>
-          <div className="flex items-center gap-2 border-b border-[#111]/15 p-3">
+      <div className="grid min-h-[70vh] border border-ink bg-surface/60 md:grid-cols-[300px_minmax(0,1fr)]">
+        <aside className={cn('flex min-w-0 flex-col border-ink md:border-r', (selected || graph) && 'hidden md:flex')}>
+          <div className="flex items-center gap-2 border-b border-ink/15 p-3">
             <SearchBox value={query} onChange={setQuery} className="flex-1" />
-            <button type="button" onClick={() => create()} className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#c41212] text-white hover:bg-[#a50f0f]" aria-label="Шинэ тэмдэглэл">
+            <button type="button" onClick={() => create()} className="flex h-10 w-10 shrink-0 items-center justify-center bg-brand text-white hover:bg-brand-strong" aria-label="Шинэ тэмдэглэл">
               <Plus className="h-5 w-5" />
             </button>
           </div>
-          <div className="flex flex-wrap gap-1.5 border-b border-[#111]/10 px-3 py-2">
+          <div className="flex flex-wrap gap-1.5 border-b border-ink/10 px-3 py-2">
             <Chip active={view === 'active'} onClick={() => setView('active')}>Бүгд</Chip>
             <Chip active={view === 'favorite'} onClick={() => setView('favorite')}>★ Дуртай</Chip>
             <Chip active={view === 'archived'} onClick={() => setView('archived')}>Архив</Chip>
@@ -104,19 +104,19 @@ export default function NotesApp() {
             </Chip>
           </div>
           {allTags.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 border-b border-[#111]/10 px-3 py-2">
+            <div className="flex flex-wrap gap-1.5 border-b border-ink/10 px-3 py-2">
               {allTags.map(t => (
                 <Chip key={t} active={tag === t} onClick={() => setTag(tag === t ? null : t)}>#{t}</Chip>
               ))}
             </div>
           )}
           {loading ? (
-            <div className="flex flex-1 items-center justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-[#c41212]" aria-label="Ачаалж байна" /></div>
+            <div className="flex flex-1 items-center justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-brand" aria-label="Ачаалж байна" /></div>
           ) : shown.length === 0 ? (
             <EmptyState
               icon={NotebookPen}
               text={items.length === 0 ? 'Анхны тэмдэглэлээ бичээрэй.' : 'Тохирох тэмдэглэл алга.'}
-              action={items.length === 0 ? <button type="button" onClick={() => create()} className="border border-[#111] px-4 py-2 text-xs hover:bg-[#111] hover:text-white">Тэмдэглэл нэмэх</button> : undefined}
+              action={items.length === 0 ? <button type="button" onClick={() => create()} className="border border-ink px-4 py-2 text-xs hover:bg-ink hover:text-paper">Тэмдэглэл нэмэх</button> : undefined}
             />
           ) : (
             <ul className="flex-1 overflow-y-auto py-1 md:max-h-[70vh]">
@@ -126,15 +126,15 @@ export default function NotesApp() {
                     type="button"
                     onClick={() => n.id !== selectedId && open(n.id)}
                     aria-current={n.id === selectedId}
-                    className={cn('block w-full border-l-2 px-4 py-3 text-left', n.id === selectedId ? 'border-[#c41212] bg-[#f3f1ee]' : 'border-transparent hover:bg-[#f3f1ee]/70')}
+                    className={cn('block w-full border-l-2 px-4 py-3 text-left', n.id === selectedId ? 'border-brand bg-paper' : 'border-transparent hover:bg-paper/70')}
                   >
                     <span className="flex items-center gap-1.5">
-                      {n.pinned && <Pin className="h-3 w-3 shrink-0 text-[#c41212]" aria-label="Тогтоосон" />}
-                      {n.favorite && <Star className="h-3 w-3 shrink-0 fill-[#c41212] text-[#c41212]" aria-label="Дуртай" />}
-                      <span className={cn('truncate text-sm font-medium', !n.title.trim() && 'text-[#111]/45')}>{n.title.trim() || 'Гарчиггүй'}</span>
+                      {n.pinned && <Pin className="h-3 w-3 shrink-0 text-brand" aria-label="Тогтоосон" />}
+                      {n.favorite && <Star className="h-3 w-3 shrink-0 fill-brand text-brand" aria-label="Дуртай" />}
+                      <span className={cn('truncate text-sm font-medium', !n.title.trim() && 'text-ink/45')}>{n.title.trim() || 'Гарчиггүй'}</span>
                     </span>
-                    <span className="mt-0.5 block truncate text-xs text-[#111]/55">{n.body.replace(/[#*`>\[\]]/g, '').trim().slice(0, 80) || '…'}</span>
-                    {n.tags.length > 0 && <span className="mt-1 block truncate text-[10px] text-[#111]/45">{n.tags.map(t => `#${t}`).join(' ')}</span>}
+                    <span className="mt-0.5 block truncate text-xs text-ink/55">{n.body.replace(/[#*`>\[\]]/g, '').trim().slice(0, 80) || '…'}</span>
+                    {n.tags.length > 0 && <span className="mt-1 block truncate text-[10px] text-ink/45">{n.tags.map(t => `#${t}`).join(' ')}</span>}
                   </button>
                 </li>
               ))}
@@ -223,23 +223,23 @@ function NoteEditor({
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="flex items-center gap-1 border-b border-[#111]/15 px-2 py-2 sm:px-4">
+      <div className="flex items-center gap-1 border-b border-ink/15 px-2 py-2 sm:px-4">
         <button type="button" onClick={onBack} className={cn(iconButton, 'md:hidden')} aria-label="Жагсаалт руу буцах"><ArrowLeft className="h-4 w-4" /></button>
-        <span className="flex items-center gap-1.5 px-2 text-[11px] text-[#111]/50" aria-live="polite">
+        <span className="flex items-center gap-1.5 px-2 text-[11px] text-ink/50" aria-live="polite">
           {saving ? <><Loader2 className="h-3 w-3 animate-spin" /> Хадгалж байна…</> : <><Check className="h-3 w-3" /> Хадгалагдсан</>}
         </span>
         <div className="ml-auto flex items-center gap-1">
-          <button type="button" onClick={() => setPreview(p => !p)} className={cn(iconButton, preview && 'text-[#c41212]')} aria-pressed={preview} title={preview ? 'Засах' : 'Харах'} aria-label={preview ? 'Засах' : 'Харах'}>
+          <button type="button" onClick={() => setPreview(p => !p)} className={cn(iconButton, preview && 'text-brand')} aria-pressed={preview} title={preview ? 'Засах' : 'Харах'} aria-label={preview ? 'Засах' : 'Харах'}>
             {preview ? <PenLine className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
-          <button type="button" onClick={() => onChange({ pinned: !note.pinned }, true)} className={cn(iconButton, note.pinned && 'text-[#c41212]')} aria-pressed={note.pinned} title="Тогтоох" aria-label="Тогтоох"><Pin className="h-4 w-4" /></button>
+          <button type="button" onClick={() => onChange({ pinned: !note.pinned }, true)} className={cn(iconButton, note.pinned && 'text-brand')} aria-pressed={note.pinned} title="Тогтоох" aria-label="Тогтоох"><Pin className="h-4 w-4" /></button>
           <button type="button" onClick={() => onChange({ favorite: !note.favorite }, true)} className={iconButton} aria-pressed={note.favorite} title="Дуртай" aria-label="Дуртай">
-            <Star className={cn('h-4 w-4', note.favorite && 'fill-[#c41212] text-[#c41212]')} />
+            <Star className={cn('h-4 w-4', note.favorite && 'fill-brand text-brand')} />
           </button>
           <button type="button" onClick={() => onChange({ archived: !note.archived }, true)} className={iconButton} title={note.archived ? 'Архиваас гаргах' : 'Архивлах'} aria-label={note.archived ? 'Архиваас гаргах' : 'Архивлах'}>
             {note.archived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
           </button>
-          <button type="button" onClick={onDelete} className={cn(iconButton, 'hover:text-[#c41212]')} title="Устгах" aria-label="Устгах"><Trash2 className="h-4 w-4" /></button>
+          <button type="button" onClick={onDelete} className={cn(iconButton, 'hover:text-brand')} title="Устгах" aria-label="Устгах"><Trash2 className="h-4 w-4" /></button>
         </div>
       </div>
 
@@ -257,7 +257,7 @@ function NoteEditor({
           }}
           placeholder="Гарчиг"
           aria-label="Тэмдэглэлийн гарчиг"
-          className="w-full bg-transparent text-2xl outline-none placeholder:text-[#111]/25 sm:text-3xl"
+          className="w-full bg-transparent text-2xl outline-none placeholder:text-ink/25 sm:text-3xl"
           style={{ fontFamily: 'var(--font-display), ui-serif, Georgia, serif' }}
         />
         <div className="mt-3">
@@ -266,7 +266,7 @@ function NoteEditor({
 
         {preview ? (
           <div
-            className="prose prose-neutral mt-6 max-w-none flex-1 cursor-text text-[15px] prose-a:text-[#c41212]"
+            className="prose prose-neutral mt-6 max-w-none flex-1 cursor-text text-[15px] prose-a:text-brand"
             onDoubleClick={() => setPreview(false)}
             title="Засахын тулд давхар товш"
           >
@@ -276,7 +276,7 @@ function NoteEditor({
                 components={{
                   a: ({ href, children }) =>
                     href?.startsWith('#wiki:') ? (
-                      <button type="button" onClick={() => onFollow(decodeURIComponent(href.slice(6)))} className="inline text-[#c41212] underline decoration-dotted underline-offset-2">
+                      <button type="button" onClick={() => onFollow(decodeURIComponent(href.slice(6)))} className="inline text-brand underline decoration-dotted underline-offset-2">
                         {children}
                       </button>
                     ) : (
@@ -287,7 +287,7 @@ function NoteEditor({
                 {withWikiLinks(note.body)}
               </ReactMarkdown>
             ) : (
-              <p className="text-[#111]/40">Хоосон. Засахын тулд давхар товш.</p>
+              <p className="text-ink/40">Хоосон. Засахын тулд давхар товш.</p>
             )}
           </div>
         ) : (
@@ -297,28 +297,28 @@ function NoteEditor({
             onChange={e => onChange({ body: e.target.value })}
             placeholder={'Markdown дэмжинэ: # гарчиг, **тод**, - жагсаалт, `код`\nӨөр тэмдэглэл рүү холбох: [[Гарчиг]]'}
             aria-label="Тэмдэглэлийн текст"
-            className="mt-6 w-full flex-1 resize-none overflow-hidden bg-transparent font-mono text-sm leading-relaxed outline-none placeholder:text-[#111]/30"
+            className="mt-6 w-full flex-1 resize-none overflow-hidden bg-transparent font-mono text-sm leading-relaxed outline-none placeholder:text-ink/30"
           />
         )}
 
         {(links.length > 0 || related.length > 0) && (
-          <div className="mt-8 grid gap-4 border-t border-[#111]/10 pt-4 sm:grid-cols-2">
+          <div className="mt-8 grid gap-4 border-t border-ink/10 pt-4 sm:grid-cols-2">
             {links.length > 0 && (
               <div>
-                <p className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#111]/50"><Link2 className="h-3 w-3" /> Энд холбогдсон</p>
+                <p className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/50"><Link2 className="h-3 w-3" /> Энд холбогдсон</p>
                 <ul className="space-y-1">
                   {links.map(n => (
-                    <li key={n.id}><button type="button" onClick={() => onOpen(n.id)} className="text-sm text-[#c41212] hover:underline">{n.title || 'Гарчиггүй'}</button></li>
+                    <li key={n.id}><button type="button" onClick={() => onOpen(n.id)} className="text-sm text-brand hover:underline">{n.title || 'Гарчиггүй'}</button></li>
                   ))}
                 </ul>
               </div>
             )}
             {related.length > 0 && (
               <div>
-                <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#111]/50">Ижил шошготой</p>
+                <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/50">Ижил шошготой</p>
                 <ul className="space-y-1">
                   {related.map(n => (
-                    <li key={n.id}><button type="button" onClick={() => onOpen(n.id)} className="text-sm hover:text-[#c41212]">{n.title || 'Гарчиггүй'}</button></li>
+                    <li key={n.id}><button type="button" onClick={() => onOpen(n.id)} className="text-sm hover:text-brand">{n.title || 'Гарчиггүй'}</button></li>
                   ))}
                 </ul>
               </div>

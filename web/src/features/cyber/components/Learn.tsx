@@ -38,7 +38,7 @@ export function Learn() {
   // Quiz overlay (full screen)
   if (session && config) {
     return (
-      <div className="min-h-[80vh] border border-[#111] bg-white text-txt">
+      <div className="min-h-[80vh] border border-ink bg-surface text-txt">
         <QuizSession
           key={session.key}
           config={config}
@@ -52,7 +52,7 @@ export function Learn() {
   }
 
   return (
-    <div className="relative min-h-[80vh] border border-[#111] bg-white text-txt">
+    <div className="relative min-h-[80vh] border border-ink bg-surface text-txt">
 {tab === 'home' ? (
         <div className="relative">
           {/* minimal top-right controls on home */}
@@ -64,7 +64,7 @@ export function Learn() {
       ) : (
         <>
           {/* Top bar */}
-          <header className="relative z-10 border-b border-[#111] bg-white">
+          <header className="relative z-10 border-b border-ink bg-surface">
             <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
               <button onClick={() => setTab('home')} className="flex items-center gap-2">
                 <span className="text-sm font-semibold uppercase tracking-[0.18em] text-cspc">Cyber</span>

@@ -163,7 +163,7 @@ export default function HobbyCarousel3D({
     <div className="relative mt-10 select-none">
       <div
         ref={stageRef}
-        className="relative w-full overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-[#c41212]"
+        className="relative w-full overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-brand"
         style={{
           height: cardH + 80,
           perspective: `${cardW * 2.4}px`,
@@ -191,7 +191,7 @@ export default function HobbyCarousel3D({
         {/* floor shadow */}
         <div
           aria-hidden
-          className="pointer-events-none absolute bottom-6 left-1/2 h-8 -translate-x-1/2 rounded-[50%] bg-[#111]/15 blur-2xl"
+          className="pointer-events-none absolute bottom-6 left-1/2 h-8 -translate-x-1/2 rounded-[50%] bg-ink/15 blur-2xl"
           style={{ width: cardW * 0.9 }}
         />
         <div
@@ -204,7 +204,7 @@ export default function HobbyCarousel3D({
               ref={el => {
                 cardsRef.current[i] = el;
               }}
-              className="absolute inset-0 overflow-hidden border border-[#111] bg-[#111] will-change-transform"
+              className="absolute inset-0 overflow-hidden border border-ink bg-ink will-change-transform"
               onClick={() => {
                 if (i !== active) goToIndex(i);
               }}
@@ -223,7 +223,7 @@ export default function HobbyCarousel3D({
                   loading={i === 0 ? 'eager' : 'lazy'}
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center bg-[#f3f1ee] text-7xl">{hobby.emoji ?? '★'}</div>
+                <div className="flex h-full w-full items-center justify-center bg-paper text-7xl">{hobby.emoji ?? '★'}</div>
               )}
               <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black/75 via-black/25 to-transparent px-4 pb-3 pt-14 sm:px-6 sm:pb-5">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-white/70">
@@ -247,7 +247,7 @@ export default function HobbyCarousel3D({
               data-no-drag
               aria-label="Өмнөх"
               onClick={() => snapBy(-1)}
-              className="absolute left-[4%] top-[calc(50%-40px)] z-[200] hidden h-11 w-11 items-center justify-center border border-[#111] bg-[#f3f1ee]/90 hover:bg-[#111] hover:text-white sm:flex"
+              className="absolute left-[4%] top-[calc(50%-40px)] z-[200] hidden h-11 w-11 items-center justify-center border border-ink bg-paper/90 hover:bg-ink hover:text-paper sm:flex"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -256,7 +256,7 @@ export default function HobbyCarousel3D({
               data-no-drag
               aria-label="Дараах"
               onClick={() => snapBy(1)}
-              className="absolute right-[4%] top-[calc(50%-40px)] z-[200] hidden h-11 w-11 items-center justify-center border border-[#111] bg-[#f3f1ee]/90 hover:bg-[#111] hover:text-white sm:flex"
+              className="absolute right-[4%] top-[calc(50%-40px)] z-[200] hidden h-11 w-11 items-center justify-center border border-ink bg-paper/90 hover:bg-ink hover:text-paper sm:flex"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -269,10 +269,10 @@ export default function HobbyCarousel3D({
         <p className="font-display text-2xl sm:text-3xl" aria-live="polite">
           {current?.title}
         </p>
-        {current?.description && <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#111]/65">{current.description}</p>}
+        {current?.description && <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-ink/65">{current.description}</p>}
         {n > 1 && (
           <div className="mt-5 flex items-center gap-3">
-            <button type="button" aria-label="Өмнөх" onClick={() => snapBy(-1)} className="flex h-9 w-9 items-center justify-center border border-[#111] hover:bg-[#111] hover:text-white sm:hidden">
+            <button type="button" aria-label="Өмнөх" onClick={() => snapBy(-1)} className="flex h-9 w-9 items-center justify-center border border-ink hover:bg-ink hover:text-paper sm:hidden">
               <ChevronLeft className="h-4 w-4" />
             </button>
             <div className="flex gap-1.5">
@@ -285,7 +285,7 @@ export default function HobbyCarousel3D({
                   onClick={() => goToIndex(i)}
                   className="flex h-6 items-center"
                 >
-                  <span className={cn('block h-1 transition-all duration-300', i === active ? 'w-8 bg-[#c41212]' : 'w-4 bg-[#111]/25 hover:bg-[#111]/50')} />
+                  <span className={cn('block h-1 transition-all duration-300', i === active ? 'w-8 bg-brand' : 'w-4 bg-ink/25 hover:bg-ink/50')} />
                 </button>
               ))}
             </div>
@@ -294,12 +294,12 @@ export default function HobbyCarousel3D({
                 type="button"
                 aria-label={paused ? 'Автоматаар гүйлгэх' : 'Зогсоох'}
                 onClick={() => setPaused(p => !p)}
-                className="flex h-9 w-9 items-center justify-center border border-[#111]/30 hover:border-[#111]"
+                className="flex h-9 w-9 items-center justify-center border border-ink/30 hover:border-ink"
               >
                 {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
               </button>
             )}
-            <button type="button" aria-label="Дараах" onClick={() => snapBy(1)} className="flex h-9 w-9 items-center justify-center border border-[#111] hover:bg-[#111] hover:text-white sm:hidden">
+            <button type="button" aria-label="Дараах" onClick={() => snapBy(1)} className="flex h-9 w-9 items-center justify-center border border-ink hover:bg-ink hover:text-paper sm:hidden">
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>

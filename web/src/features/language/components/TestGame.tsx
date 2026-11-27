@@ -116,10 +116,10 @@ export default function TestGame({ words, wordType, onExit }: TestGameProps) {
 
   if (isFinished) {
     return (
-      <Card className="mx-auto w-full max-w-2xl rounded-none border border-[#111] bg-transparent p-4 text-center shadow-none md:p-8">
+      <Card className="mx-auto w-full max-w-2xl rounded-none border border-ink bg-transparent p-4 text-center shadow-none md:p-8">
         <CardHeader>
           <div className="flex justify-center mb-4">
-            <CheckCircle2 className="h-12 w-12 text-[#c41212] md:h-16 md:w-16" />
+            <CheckCircle2 className="h-12 w-12 text-brand md:h-16 md:w-16" />
           </div>
           <CardTitle className="text-2xl md:text-3xl font-bold">
             Тест дууслаа!
@@ -149,10 +149,10 @@ export default function TestGame({ words, wordType, onExit }: TestGameProps) {
 
   if (!gameMode) {
     return (
-      <Card className="mx-auto w-full max-w-2xl rounded-none border border-[#111] bg-transparent p-4 text-center shadow-none md:p-8">
+      <Card className="mx-auto w-full max-w-2xl rounded-none border border-ink bg-transparent p-4 text-center shadow-none md:p-8">
         <CardHeader>
           <div className="flex justify-center mb-4">
-            <HelpCircle className="h-12 w-12 text-[#c41212] md:h-16 md:w-16" />
+            <HelpCircle className="h-12 w-12 text-brand md:h-16 md:w-16" />
           </div>
           <CardTitle className="text-2xl md:text-3xl font-bold">
             Тестийн төрлөө сонгоно уу
@@ -234,12 +234,12 @@ export default function TestGame({ words, wordType, onExit }: TestGameProps) {
               if (isCorrect) {
                 buttonClass = cn(
                   buttonClass,
-                  'rounded-none border-[#111] bg-[#111] text-white hover:bg-[#111]'
+                  'rounded-none border-ink bg-ink text-paper hover:bg-ink'
                 );
               } else if (isSelected) {
                 buttonClass = cn(
                   buttonClass,
-                  'rounded-none border-[#c41212] bg-[#c41212] text-white hover:bg-[#c41212]'
+                  'rounded-none border-brand bg-brand text-white hover:bg-brand'
                 );
               }
             }

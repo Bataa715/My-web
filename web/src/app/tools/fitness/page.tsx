@@ -112,7 +112,7 @@ const StatCard = ({
   trend?: 'up' | 'down' | 'stable';
 }) => (
   <motion.div variants={itemVariants}>
-    <Card className="rounded-none border border-[#111] bg-transparent shadow-none overflow-hidden">
+    <Card className="rounded-none border border-ink bg-transparent shadow-none overflow-hidden">
       <CardContent className="p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -161,7 +161,7 @@ const AddBodyStatsDialog = ({ onAdd, latestStats }: { onAdd: (stats: Omit<BodySt
           Жин бүртгэх
         </Button>
       </DialogTrigger>
-      <DialogContent className="rounded-none border border-[#111] bg-[#f3f1ee]">
+      <DialogContent className="rounded-none border border-ink bg-paper">
         <DialogHeader>
           <DialogTitle className="text-xl">Биеийн үзүүлэлт бүртгэх</DialogTitle>
           <DialogDescription>Өнөөдрийн жин болон өндрөө оруулна уу</DialogDescription>
@@ -217,7 +217,7 @@ const AddExerciseDialog = ({ onAdd }: { onAdd: (exercise: Omit<Exercise, 'id' | 
           Шинэ дасгал нэмэх
         </Button>
       </DialogTrigger>
-      <DialogContent className="rounded-none border border-[#111] bg-[#f3f1ee]">
+      <DialogContent className="rounded-none border border-ink bg-paper">
         <DialogHeader>
           <DialogTitle className="text-xl">Шинэ дасгал нэмэх</DialogTitle>
         </DialogHeader>
@@ -270,7 +270,7 @@ const LogWorkoutDialog = ({ exercise, onLog }: { exercise: Exercise; onLog: (log
           Бүртгэх
         </Button>
       </DialogTrigger>
-      <DialogContent className="rounded-none border border-[#111] bg-[#f3f1ee]">
+      <DialogContent className="rounded-none border border-ink bg-paper">
         <DialogHeader>
           <DialogTitle className="text-xl flex items-center gap-2">
             <Dumbbell className="h-5 w-5 text-primary" />
@@ -334,7 +334,7 @@ const WeeklyActivityChart = ({ logs }: { logs: WorkoutLog[] }) => {
   }, [logs]);
 
   return (
-    <Card className="rounded-none border border-[#111] bg-transparent shadow-none">
+    <Card className="rounded-none border border-ink bg-transparent shadow-none">
       <CardHeader className="pb-2">
         <div className="flex items-center gap-2">
           <CalendarDays className="h-4 w-4 text-primary" />
@@ -373,7 +373,7 @@ const WeightProgressChart = ({ stats }: { stats: BodyStats[] }) => {
   if (data.length < 2) return null;
 
   return (
-    <Card className="rounded-none border border-[#111] bg-transparent shadow-none">
+    <Card className="rounded-none border border-ink bg-transparent shadow-none">
       <CardHeader className="pb-2">
         <div className="flex items-center gap-2">
           <TrendingUp className="h-4 w-4 text-primary" />
@@ -399,7 +399,7 @@ const ExerciseCard = ({ exercise, onLog, onDelete, recentLog }: { exercise: Exer
   const getCategoryIcon = (cat: string) => ({ 'Цээж': '🏋️', 'Нуруу': '💪', 'Мөр': '🦾', 'Гар': '💪', 'Хөл': '🦵', 'Хэвлий': '🔥', 'Кардио': '🏃', 'Уян хатан': '🧘' }[cat] || '💪');
 
   return (
-    <motion.div variants={itemVariants} className="group border border-[#111]/25 p-4 hover:border-[#111]">
+    <motion.div variants={itemVariants} className="group border border-ink/25 p-4 hover:border-ink">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <span className="text-2xl">{getCategoryIcon(exercise.category)}</span>
@@ -416,7 +416,7 @@ const ExerciseCard = ({ exercise, onLog, onDelete, recentLog }: { exercise: Exer
                 <Trash2 className="h-4 w-4" />
               </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent className="rounded-none border border-[#111] bg-[#f3f1ee]">
+            <AlertDialogContent className="rounded-none border border-ink bg-paper">
               <AlertDialogHeader>
                 <AlertDialogTitle>Дасгал устгах уу?</AlertDialogTitle>
               </AlertDialogHeader>
@@ -438,7 +438,7 @@ const ExerciseCard = ({ exercise, onLog, onDelete, recentLog }: { exercise: Exer
 };
 
 const WorkoutHistory = ({ logs }: { logs: WorkoutLog[] }) => (
-  <Card className="rounded-none border border-[#111] bg-transparent shadow-none">
+  <Card className="rounded-none border border-ink bg-transparent shadow-none">
     <CardHeader className="pb-2">
       <div className="flex items-center gap-2">
         <History className="h-4 w-4 text-primary" />
@@ -620,7 +620,7 @@ export default function FitnessPage() {
           </motion.div>
 
           {bmi && bmiCategory && (
-            <Card className="rounded-none border border-[#111] bg-transparent shadow-none">
+            <Card className="rounded-none border border-ink bg-transparent shadow-none">
               <CardContent className="py-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
@@ -634,7 +634,7 @@ export default function FitnessPage() {
                   </div>
                   <div className="hidden md:block w-1/3">
                     <div className="h-2 rounded-full bg-linear-to-r from-primary via-emerald-400 via-amber-400 to-destructive relative">
-                      <div className="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-white border-2 border-primary shadow-lg" style={{ left: `${Math.min(Math.max(((bmi - 15) / 25) * 100, 0), 100)}%` }} />
+                      <div className="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-surface border-2 border-primary shadow-lg" style={{ left: `${Math.min(Math.max(((bmi - 15) / 25) * 100, 0), 100)}%` }} />
                     </div>
                     <div className="flex justify-between text-xs text-muted-foreground mt-1">
                       <span>15</span><span>18.5</span><span>25</span><span>30</span><span>40</span>
@@ -649,7 +649,7 @@ export default function FitnessPage() {
             <div className="lg:col-span-2 space-y-6">
               <WeeklyActivityChart logs={workoutLogs} />
               <WeightProgressChart stats={bodyStats} />
-              <Card className="rounded-none border border-[#111] bg-transparent shadow-none">
+              <Card className="rounded-none border border-ink bg-transparent shadow-none">
                 <CardContent className="py-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="text-center p-4 rounded-xl bg-muted/30">
@@ -670,11 +670,11 @@ export default function FitnessPage() {
             <div className="space-y-6">
               <AddExerciseDialog onAdd={handleAddExercise} />
               <Tabs defaultValue="exercises" className="w-full">
-                <TabsList className="w-full rounded-none border border-[#111] bg-transparent p-1">
-                  <TabsTrigger value="exercises" className="flex-1 rounded-none data-[state=active]:bg-[#c41212] data-[state=active]:text-white gap-1.5">
+                <TabsList className="w-full rounded-none border border-ink bg-transparent p-1">
+                  <TabsTrigger value="exercises" className="flex-1 rounded-none data-[state=active]:bg-brand data-[state=active]:text-white gap-1.5">
                     <Dumbbell className="h-4 w-4" /> Дасгалууд
                   </TabsTrigger>
-                  <TabsTrigger value="history" className="flex-1 rounded-none data-[state=active]:bg-[#c41212] data-[state=active]:text-white gap-1.5">
+                  <TabsTrigger value="history" className="flex-1 rounded-none data-[state=active]:bg-brand data-[state=active]:text-white gap-1.5">
                     <History className="h-4 w-4" /> Түүх
                   </TabsTrigger>
                 </TabsList>

@@ -500,7 +500,7 @@ export default function VocabularyManager<T extends Word>({
 
   if (!user) {
     return (
-      <p className="py-16 text-center text-sm text-[#111]/45">
+      <p className="py-16 text-center text-sm text-ink/45">
         Үгсийн санг харахын тулд нэвтэрнэ үү.
       </p>
     );
@@ -539,7 +539,7 @@ export default function VocabularyManager<T extends Word>({
   }
 
   return (
-    <div className="space-y-12 text-[#111]">
+    <div className="space-y-12 text-ink">
       <div className="space-y-8">
         <VocabOverview
           total={counts.all}
@@ -547,7 +547,7 @@ export default function VocabularyManager<T extends Word>({
           favorites={counts.favorite}
         />
         {words.length === 0 && (
-          <p className="border-l-2 border-[#c41212] pl-4 text-sm text-[#111]/70">
+          <p className="border-l-2 border-brand pl-4 text-sm text-ink/70">
             Үгсийн сан хоосон байна. Доорх "Бэлэн сангууд"-аас сэдэв сонгож нэм, эсвэл "Шинэ үг" товчоор өөрийн үгээ нэм.
           </p>
         )}
@@ -570,15 +570,15 @@ export default function VocabularyManager<T extends Word>({
         transition={{ duration: 0.4 }}
       >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <h2 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
-                  {title} <span className="tabular-nums text-[#111]/40">({filteredWords.length})</span>
+                <h2 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brand">
+                  {title} <span className="tabular-nums text-ink/40">({filteredWords.length})</span>
                 </h2>
                 <div className="flex w-full sm:w-auto items-center gap-2">
                   <Input
                     placeholder="Үг хайх..."
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    className="flex-1 rounded-none border-[#111]/25 bg-transparent sm:w-48"
+                    className="flex-1 rounded-none border-ink/25 bg-transparent sm:w-48"
                   />
                   <Dialog
                     open={isDialogOpen}
@@ -592,7 +592,7 @@ export default function VocabularyManager<T extends Word>({
                         onClick={() => openDialog()}
                         disabled={!user}
                         size="sm"
-                        className="rounded-none border-0 bg-[#c41212] text-white hover:bg-[#c41212]/90"
+                        className="rounded-none border-0 bg-brand text-white hover:bg-brand/90"
                       >
                         <PlusCircle className="mr-2 h-4 w-4" /> Шинэ үг
                       </Button>
@@ -631,7 +631,7 @@ export default function VocabularyManager<T extends Word>({
                           </DialogClose>
                           <Button
                             type="submit"
-                            className="rounded-none border-0 bg-[#c41212] text-white hover:bg-[#c41212]/90"
+                            className="rounded-none border-0 bg-brand text-white hover:bg-brand/90"
                           >
                             Хадгалах
                           </Button>
@@ -654,25 +654,25 @@ export default function VocabularyManager<T extends Word>({
                   >
                     <ToggleGroupItem
                       value="all"
-                      className="rounded-none border-[#111]/25 text-[11px] font-semibold uppercase tracking-[0.14em] whitespace-nowrap data-[state=on]:bg-[#c41212] data-[state=on]:text-white"
+                      className="rounded-none border-ink/25 text-[11px] font-semibold uppercase tracking-[0.14em] whitespace-nowrap data-[state=on]:bg-brand data-[state=on]:text-white"
                     >
                       Бүгд {counts.all}
                     </ToggleGroupItem>
                     <ToggleGroupItem
                       value="memorized"
-                      className="rounded-none border-[#111]/25 text-[11px] font-semibold uppercase tracking-[0.14em] whitespace-nowrap data-[state=on]:bg-[#c41212] data-[state=on]:text-white"
+                      className="rounded-none border-ink/25 text-[11px] font-semibold uppercase tracking-[0.14em] whitespace-nowrap data-[state=on]:bg-brand data-[state=on]:text-white"
                     >
                       Цээжилсэн {counts.memorized}
                     </ToggleGroupItem>
                     <ToggleGroupItem
                       value="not-memorized"
-                      className="rounded-none border-[#111]/25 text-[11px] font-semibold uppercase tracking-[0.14em] whitespace-nowrap data-[state=on]:bg-[#c41212] data-[state=on]:text-white"
+                      className="rounded-none border-ink/25 text-[11px] font-semibold uppercase tracking-[0.14em] whitespace-nowrap data-[state=on]:bg-brand data-[state=on]:text-white"
                     >
                       Цээжлээгүй {counts.notMemorized}
                     </ToggleGroupItem>
                     <ToggleGroupItem
                       value="favorite"
-                      className="rounded-none border-[#111]/25 text-[11px] font-semibold uppercase tracking-[0.14em] whitespace-nowrap data-[state=on]:bg-[#c41212] data-[state=on]:text-white"
+                      className="rounded-none border-ink/25 text-[11px] font-semibold uppercase tracking-[0.14em] whitespace-nowrap data-[state=on]:bg-brand data-[state=on]:text-white"
                     >
                       Онцолсон {counts.favorite}
                     </ToggleGroupItem>
@@ -687,11 +687,11 @@ export default function VocabularyManager<T extends Word>({
                       <Button
                         variant="outline"
                         size="sm"
-                        className="rounded-none border-[#111]/30 bg-transparent"
+                        className="rounded-none border-ink/30 bg-transparent"
                       >
                         Үсгээр шүүх
                         {alphabetFilter !== 'all' && (
-                          <span className="ml-2 font-bold text-[#c41212]">
+                          <span className="ml-2 font-bold text-brand">
                             {alphabetFilter}
                           </span>
                         )}
@@ -743,7 +743,7 @@ export default function VocabularyManager<T extends Word>({
               <div className="mt-8 overflow-x-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="border-b border-[#111] hover:bg-transparent">
+                    <TableRow className="border-b border-ink hover:bg-transparent">
                       {columns.map((col, idx) => (
                         <TableHead
                           key={col.key as string}
@@ -768,8 +768,8 @@ export default function VocabularyManager<T extends Word>({
                       <TableRow
                         key={word.id}
                         className={cn(
-                          'border-b border-[#111]/15',
-                          word.memorized && 'bg-[#c41212]/5'
+                          'border-b border-ink/15',
+                          word.memorized && 'bg-brand/5'
                         )}
                       >
                         {columns.map((col, idx) => (
@@ -790,7 +790,7 @@ export default function VocabularyManager<T extends Word>({
                               toggleBooleanValue(word.id!, 'memorized')
                             }
                             disabled={!user}
-                            className="data-[state=checked]:border-[#c41212] data-[state=checked]:bg-[#c41212]"
+                            className="data-[state=checked]:border-brand data-[state=checked]:bg-brand"
                           />
                         </TableCell>
                         <TableCell className="text-right space-x-1">
@@ -877,7 +877,7 @@ export default function VocabularyManager<T extends Word>({
                   </TableBody>
                 </Table>
                 {filteredWords.length === 0 && (
-                  <p className="py-12 text-center text-sm text-[#111]/45">
+                  <p className="py-12 text-center text-sm text-ink/45">
                     Шүүлтүүрт тохирох үг олдсонгүй.
                   </p>
                 )}
@@ -889,7 +889,7 @@ export default function VocabularyManager<T extends Word>({
                     size="icon"
                     onClick={() => paginate(currentPage - 1)}
                     disabled={currentPage === 1}
-                    className="rounded-none border-[#111]/25 bg-transparent"
+                    className="rounded-none border-ink/25 bg-transparent"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
@@ -903,8 +903,8 @@ export default function VocabularyManager<T extends Word>({
                         className={cn(
                           'rounded-none',
                           currentPage === number
-                            ? 'border-[#c41212] bg-[#c41212] text-white'
-                            : 'border-[#111]/25 bg-transparent'
+                            ? 'border-brand bg-brand text-white'
+                            : 'border-ink/25 bg-transparent'
                         )}
                       >
                         {number}
@@ -916,7 +916,7 @@ export default function VocabularyManager<T extends Word>({
                     size="icon"
                     onClick={() => paginate(currentPage + 1)}
                     disabled={currentPage === totalPages}
-                    className="rounded-none border-[#111]/25 bg-transparent"
+                    className="rounded-none border-ink/25 bg-transparent"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </Button>

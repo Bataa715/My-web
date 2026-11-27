@@ -51,12 +51,12 @@ export default function IrregularVerbsPage() {
     >
       <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#111]/40" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" />
           <Input
             placeholder="Үг хайх..."
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            className="rounded-none border-[#111]/25 bg-transparent pl-10"
+            className="rounded-none border-ink/25 bg-transparent pl-10"
           />
         </div>
         <Button
@@ -64,14 +64,14 @@ export default function IrregularVerbsPage() {
           size="sm"
           onClick={() => setShuffled(!shuffled)}
           className={cn(
-            'rounded-none border-[#111]/30 bg-transparent text-[11px] font-semibold uppercase tracking-[0.16em]',
-            shuffled && 'border-[#c41212] bg-[#c41212] text-white hover:bg-[#c41212]'
+            'rounded-none border-ink/30 bg-transparent text-[11px] font-semibold uppercase tracking-[0.16em]',
+            shuffled && 'border-brand bg-brand text-white hover:bg-brand'
           )}
         >
           <Shuffle className="mr-2 h-4 w-4" />
           {shuffled ? 'Холигдсон' : 'Холих'}
         </Button>
-        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#c41212]">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">
           {filteredVerbs.length} үйл үг
         </span>
       </div>
@@ -79,7 +79,7 @@ export default function IrregularVerbsPage() {
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead>
-            <tr className="border-b border-[#111] text-[11px] font-semibold uppercase tracking-[0.16em] text-[#111]/45">
+            <tr className="border-b border-ink text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/45">
               <th className="py-3 pr-3">#</th>
               <th className="py-3 pr-3">Base</th>
               <th className="py-3 pr-3">Past</th>
@@ -89,18 +89,18 @@ export default function IrregularVerbsPage() {
               <th className="w-10 py-3" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#111]/15">
+          <tbody className="divide-y divide-ink/15">
             {filteredVerbs.map((verb, index) => {
               const [baseForm = '', pastSimple = '', pastParticiple = ''] =
                 verb.word.split(' - ');
               return (
                 <tr key={`${verb.word}-${index}`} className="align-top">
-                  <td className="py-4 pr-3 text-[#111]/40">{index + 1}</td>
+                  <td className="py-4 pr-3 text-ink/40">{index + 1}</td>
                   <td className="py-4 pr-3 font-medium">{baseForm}</td>
                   <td className="py-4 pr-3">{pastSimple}</td>
                   <td className="py-4 pr-3">{pastParticiple}</td>
                   <td className="py-4 pr-3">{verb.translation}</td>
-                  <td className="hidden py-4 pr-3 text-[#111]/50 lg:table-cell">
+                  <td className="hidden py-4 pr-3 text-ink/50 lg:table-cell">
                     {verb.definition}
                   </td>
                   <td className="py-4">
@@ -119,25 +119,25 @@ export default function IrregularVerbsPage() {
           </tbody>
         </table>
         {filteredVerbs.length === 0 && (
-          <p className="py-12 text-center text-sm text-[#111]/45">
+          <p className="py-12 text-center text-sm text-ink/45">
             Хайлтад тохирох үг олдсонгүй
           </p>
         )}
       </div>
 
-      <ul className="mt-16 divide-y divide-[#111]">
+      <ul className="mt-16 divide-y divide-ink">
         {[
           ['Base Form (V1)', 'Үндсэн хэлбэр — Present Simple', 'go, eat, write'],
           ['Past Simple (V2)', 'Өнгөрсөн цаг — Past Simple', 'went, ate, wrote'],
           ['Past Participle (V3)', 'Perfect болон Passive', 'gone, eaten, written'],
         ].map(([tag, title, example]) => (
           <li key={tag} className="flex items-start gap-4 py-6 sm:gap-8">
-            <span className="w-28 shrink-0 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
+            <span className="w-28 shrink-0 text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">
               {tag}
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-lg">{title}</span>
-              <span className="block text-xs text-[#111]/50">{example}</span>
+              <span className="block text-xs text-ink/50">{example}</span>
             </span>
           </li>
         ))}

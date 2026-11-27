@@ -18,11 +18,11 @@ import { cn } from '@/lib/utils';
 
 export function SearchBox({ value, onChange, placeholder = 'Хайх…', className }: { value: string; onChange: (v: string) => void; placeholder?: string; className?: string }) {
   return (
-    <label className={cn('flex items-center gap-2 border border-[#111]/20 bg-white px-2.5 py-2 focus-within:border-[#111]', className)}>
-      <Search className="h-4 w-4 shrink-0 text-[#111]/40" aria-hidden />
+    <label className={cn('flex items-center gap-2 border border-ink/20 bg-surface px-2.5 py-2 focus-within:border-ink', className)}>
+      <Search className="h-4 w-4 shrink-0 text-ink/40" aria-hidden />
       <input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="w-full min-w-0 bg-transparent text-sm outline-none" />
       {value && (
-        <button type="button" onClick={() => onChange('')} aria-label="Цэвэрлэх" className="text-[#111]/40 hover:text-[#111]">
+        <button type="button" onClick={() => onChange('')} aria-label="Цэвэрлэх" className="text-ink/40 hover:text-ink">
           <X className="h-3.5 w-3.5" />
         </button>
       )}
@@ -38,7 +38,7 @@ export function Chip({ active, onClick, children }: { active?: boolean; onClick?
       aria-pressed={active}
       className={cn(
         'border px-2 py-1 text-[11px] transition-colors',
-        active ? 'border-[#c41212] bg-[#c41212] text-white' : 'border-[#111]/20 text-[#111]/70 hover:border-[#111]/50'
+        active ? 'border-brand bg-brand text-white' : 'border-ink/20 text-ink/70 hover:border-ink/50'
       )}
     >
       {children}
@@ -56,9 +56,9 @@ export function TagInput({ tags, onChange }: { tags: string[]; onChange: (tags: 
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {tags.map(t => (
-        <span key={t} className="inline-flex items-center gap-1 border border-[#111]/20 bg-white px-1.5 py-0.5 text-[11px]">
+        <span key={t} className="inline-flex items-center gap-1 border border-ink/20 bg-surface px-1.5 py-0.5 text-[11px]">
           #{t}
-          <button type="button" onClick={() => onChange(tags.filter(x => x !== t))} aria-label={`${t} шошго хасах`} className="text-[#111]/40 hover:text-[#c41212]">
+          <button type="button" onClick={() => onChange(tags.filter(x => x !== t))} aria-label={`${t} шошго хасах`} className="text-ink/40 hover:text-brand">
             <X className="h-3 w-3" />
           </button>
         </span>
@@ -83,8 +83,8 @@ export function TagInput({ tags, onChange }: { tags: string[]; onChange: (tags: 
 
 export function EmptyState({ icon: Icon, text, action }: { icon: LucideIcon; text: string; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 px-6 py-14 text-center text-sm text-[#111]/55">
-      <Icon className="h-8 w-8 text-[#c41212]" strokeWidth={1.4} aria-hidden />
+    <div className="flex flex-col items-center justify-center gap-3 px-6 py-14 text-center text-sm text-ink/55">
+      <Icon className="h-8 w-8 text-brand" strokeWidth={1.4} aria-hidden />
       <p>{text}</p>
       {action}
     </div>
@@ -97,12 +97,14 @@ export function ConfirmDelete({
   title,
   description,
   onConfirm,
+  confirmLabel = 'Устгах',
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   title: string;
   description: string;
   onConfirm: () => void;
+  confirmLabel?: string;
 }) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -113,7 +115,7 @@ export function ConfirmDelete({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Болих</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm}>Устгах</AlertDialogAction>
+          <AlertDialogAction onClick={onConfirm}>{confirmLabel}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -121,9 +123,9 @@ export function ConfirmDelete({
 }
 
 export const primaryButton =
-  'inline-flex items-center justify-center gap-1.5 bg-[#c41212] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#a50f0f] disabled:opacity-50';
+  'inline-flex items-center justify-center gap-1.5 bg-brand px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-brand-strong disabled:opacity-50';
 export const ghostButton =
-  'inline-flex items-center justify-center gap-1.5 border border-[#111]/25 px-3 py-2 text-xs transition-colors hover:border-[#111] disabled:opacity-50';
+  'inline-flex items-center justify-center gap-1.5 border border-ink/25 px-3 py-2 text-xs transition-colors hover:border-ink disabled:opacity-50';
 export const iconButton =
-  'flex h-9 w-9 items-center justify-center border border-transparent text-[#111]/60 hover:border-[#111]/20 hover:text-[#111]';
-export const fieldClass = 'w-full border border-[#111]/20 bg-white px-3 py-2 text-sm outline-none focus:border-[#111]';
+  'flex h-9 w-9 items-center justify-center border border-transparent text-ink/60 hover:border-ink/20 hover:text-ink';
+export const fieldClass = 'w-full border border-ink/20 bg-surface px-3 py-2 text-sm outline-none focus:border-ink';

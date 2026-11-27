@@ -12,6 +12,7 @@ import UiTranslator from '@/providers/UiTranslator';
 import SiteBackground from '@/components/background/SiteBackground';
 import { JetBrains_Mono, Exo_2, Cormorant_Garamond } from 'next/font/google';
 import { SITE_NAME } from '@/lib/brand';
+import { prePaintScript } from '@/lib/appearance';
 import { SITE_DESCRIPTION, SITE_URL } from '@/lib/site';
 import PwaRegister from '@/features/pwa/PwaRegister';
 import { Analytics } from '@vercel/analytics/next';
@@ -91,7 +92,7 @@ export const viewport = {
   viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#f3f1ee' },
-    { media: '(prefers-color-scheme: dark)', color: '#f3f1ee' },
+    { media: '(prefers-color-scheme: dark)', color: '#111214' },
   ],
 };
 
@@ -113,20 +114,11 @@ export default function RootLayout({
           rel="dns-prefetch"
           href="https://rhytjlzvowjrwwchkoao.supabase.co"
         />
-        {/* Apply the saved palette before first paint to avoid a theme flash */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `document.documentElement.setAttribute('data-theme','aot');`,
-          }}
-        />
+        {/* Apply the saved theme, accent and density before first paint (no flash) */}
+        <script dangerouslySetInnerHTML={{ __html: prePaintScript() }} />
       </head>
       <body className={`min-h-screen font-sans antialiased`}>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="light"
-          enableSystem
-          disableTransitionOnChange
-        >
+        <ThemeProvider>
           {/* Palette-aware persistent backdrop — lives behind every page */}
           <SiteBackground />
           <SupabaseClientProvider>

@@ -87,7 +87,7 @@ function EntryCard({
       </div>
     </>
   );
-  const cls = `group flex flex-col rounded-none border bg-white border-[#111] hover:border-cspc p-6 text-left transition-all hover:-translate-y-1  ${cspc} ${className}`;
+  const cls = `group flex flex-col rounded-none border bg-surface border-ink hover:border-cspc p-6 text-left transition-all hover:-translate-y-1  ${cspc} ${className}`;
 
   if (href) {
     return (

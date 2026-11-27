@@ -116,9 +116,9 @@ export default function MatchingGame({
 
   if (isFinished) {
     return (
-      <Card className="mx-auto w-full max-w-2xl rounded-none border border-[#111] bg-transparent p-8 text-center shadow-none">
+      <Card className="mx-auto w-full max-w-2xl rounded-none border border-ink bg-transparent p-8 text-center shadow-none">
         <CardContent className="p-0">
-          <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-[#c41212]" />
+          <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-brand" />
           <h2 className="text-3xl font-bold mb-4">Баяр хүргэе!</h2>
           <p className="text-lg text-muted-foreground mb-6">
             Та бүх үгийг зөв холболоо.
@@ -158,11 +158,11 @@ export default function MatchingGame({
               variant="outline"
               className={cn(
                 'w-full h-12 sm:h-16 text-xs sm:text-sm md:text-lg justify-center px-2',
-                selectedEnglishId === item.id && 'border-[#c41212] text-[#c41212]',
+                selectedEnglishId === item.id && 'border-brand text-brand',
                 matchedPairs.includes(item.id) &&
-                  'border-[#111] bg-[#111] text-white',
+                  'border-ink bg-ink text-paper',
                 incorrectPair?.[0] === item.id &&
-                  'animate-shake border-[#c41212] bg-[#c41212]/10'
+                  'animate-shake border-brand bg-brand/10'
               )}
               onClick={() => handleEnglishSelect(item.id)}
             >
@@ -178,9 +178,9 @@ export default function MatchingGame({
               className={cn(
                 'w-full h-12 sm:h-16 text-xs sm:text-sm md:text-lg justify-center px-2',
                 matchedPairs.includes(item.id) &&
-                  'border-[#111] bg-[#111] text-white',
+                  'border-ink bg-ink text-paper',
                 incorrectPair?.[1] === item.id &&
-                  'animate-shake border-[#c41212] bg-[#c41212]/10'
+                  'animate-shake border-brand bg-brand/10'
               )}
               onClick={() => handleMongolianSelect(item.id)}
               disabled={!selectedEnglishId || matchedPairs.includes(item.id)}

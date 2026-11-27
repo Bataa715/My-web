@@ -35,7 +35,7 @@ function SkillGroupRow({
     <li className="relative py-8">
       <div className="mb-4 flex items-end justify-between gap-4">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">
             {String(group.items.length).padStart(2, '0')} skills
           </p>
           <h3 className="mt-1 text-xl">{group.name}</h3>
@@ -77,7 +77,7 @@ function SkillGroupRow({
         {group.items.map((item, i) => (
           <span
             key={`${item}-${i}`}
-            className="inline-flex items-center gap-1.5 border border-[#111]/20 px-3 py-1.5 text-sm"
+            className="inline-flex items-center gap-1.5 border border-ink/20 px-3 py-1.5 text-sm"
           >
             <TechIcon techName={item} className="h-4 w-4" />
             {item}
@@ -104,11 +104,11 @@ export default function Skills() {
   );
 
   return (
-    <section id="skills" className="bg-[#f3f1ee] py-16 text-[#111] sm:py-20">
+    <section id="skills" className="bg-paper py-16 text-ink sm:py-20">
       <div className="mx-auto max-w-5xl px-4 sm:px-8">
         <h2 className="portal-title">Skills</h2>
         {!loading && skills.length > 0 && (
-          <p className="mt-6 text-center text-xs uppercase tracking-[0.2em] text-[#111]/45">
+          <p className="mt-6 text-center text-xs uppercase tracking-[0.2em] text-ink/45">
             {skills.length} чиглэл · {totalSkills} технологи
           </p>
         )}
@@ -128,11 +128,11 @@ export default function Skills() {
               ))}
             </div>
           ) : skills.length === 0 && !isEditMode ? (
-            <p className="py-16 text-center text-sm text-[#111]/45">
+            <p className="py-16 text-center text-sm text-ink/45">
               Ур чадвар одоогоор нэмэгдээгүй байна.
             </p>
           ) : (
-            <ul className="reveal-stagger divide-y divide-[#111]">
+            <ul className="reveal-stagger divide-y divide-ink">
               {orderedSkills.map(group => (
                 <SkillGroupRow
                   key={group.id}
@@ -147,7 +147,7 @@ export default function Skills() {
           {isEditMode && (
             <div className="mt-8 flex justify-center">
               <AddSkillDialog>
-                <button className="inline-flex items-center gap-2 border border-dashed border-[#111]/40 px-5 py-3 text-sm hover:border-[#c41212] hover:text-[#c41212]">
+                <button className="inline-flex items-center gap-2 border border-dashed border-ink/40 px-5 py-3 text-sm hover:border-brand hover:text-brand">
                   <PlusCircle size={18} />
                   Шинэ бүлэг нэмэх
                 </button>

@@ -36,7 +36,7 @@ function speak(text: string, lang: CurriculumLang) {
 const SectionTitle = ({ id, children }: { id: string; children: React.ReactNode }) => (
   <h2
     id={id}
-    className="mb-5 scroll-mt-36 border-b border-[#111] pb-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#c41212]"
+    className="mb-5 scroll-mt-36 border-b border-ink pb-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand"
   >
     {children}
   </h2>
@@ -66,10 +66,10 @@ export default function LessonView({ lang, lesson, basePath }: Props) {
       {/* Header */}
       <header className="mb-8">
         <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-semibold uppercase tracking-[0.22em]">
-          <span className="text-[#c41212]">
+          <span className="text-brand">
             {level.label} · {level.scale}
           </span>
-          <span className="text-[#111]/40">{lesson.category}</span>
+          <span className="text-ink/40">{lesson.category}</span>
           {finished && (
             <span className="flex items-center gap-1 text-[#15803d]">
               <Check className="h-3.5 w-3.5" aria-hidden /> Дууссан
@@ -77,9 +77,9 @@ export default function LessonView({ lang, lesson, basePath }: Props) {
           )}
         </p>
         <h1 className="text-3xl leading-tight sm:text-4xl">{lesson.title}</h1>
-        <p className="mt-1 text-base text-[#111]/60">{lesson.titleMn}</p>
-        <p className="mt-4 border-l-2 border-[#c41212] pl-4 text-sm">
-          <span className="text-[#111]/50">Энэ хичээлээр: </span>
+        <p className="mt-1 text-base text-ink/60">{lesson.titleMn}</p>
+        <p className="mt-4 border-l-2 border-brand pl-4 text-sm">
+          <span className="text-ink/50">Энэ хичээлээр: </span>
           {lesson.summary}
         </p>
       </header>
@@ -87,13 +87,13 @@ export default function LessonView({ lang, lesson, basePath }: Props) {
       {/* Section jump nav */}
       <nav
         aria-label="Хичээлийн хэсгүүд"
-        className="sticky top-16 z-20 md:top-20 -mx-4 mb-10 flex gap-1 overflow-x-auto border-b border-[#111] bg-[#f3f1ee]/95 px-4 py-2 sm:mx-0 sm:px-0"
+        className="sticky top-16 z-20 md:top-20 -mx-4 mb-10 flex gap-1 overflow-x-auto border-b border-ink bg-paper/95 px-4 py-2 sm:mx-0 sm:px-0"
       >
         {sections.map(s => (
           <a
             key={s.id}
             href={`#${s.id}`}
-            className="shrink-0 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#111]/60 transition-colors hover:text-[#c41212]"
+            className="shrink-0 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/60 transition-colors hover:text-brand"
           >
             {s.label}
           </a>
@@ -115,15 +115,15 @@ export default function LessonView({ lang, lesson, basePath }: Props) {
         {lesson.patterns && lesson.patterns.length > 0 && (
           <section>
             <SectionTitle id="patterns">Бүтэц</SectionTitle>
-            <ul className="grid gap-px border border-[#111] bg-[#111]">
+            <ul className="grid gap-px border border-ink bg-ink">
               {lesson.patterns.map((p, i) => (
-                <li key={i} className="grid gap-1 bg-white p-4 sm:grid-cols-[110px_1fr] sm:gap-5">
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#c41212]">
+                <li key={i} className="grid gap-1 bg-surface p-4 sm:grid-cols-[110px_1fr] sm:gap-5">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand">
                     {p.label}
                   </span>
                   <span>
                     <span className="block font-semibold">{p.formula}</span>
-                    <span className="mt-1 block text-sm text-[#111]/65">{p.example}</span>
+                    <span className="mt-1 block text-sm text-ink/65">{p.example}</span>
                   </span>
                 </li>
               ))}
@@ -139,10 +139,10 @@ export default function LessonView({ lang, lesson, basePath }: Props) {
               {lesson.tables.map((t, i) => (
                 <div key={i}>
                   {t.title && <p className="mb-2 text-sm font-semibold">{t.title}</p>}
-                  <div className="overflow-x-auto border border-[#111] bg-white">
+                  <div className="overflow-x-auto border border-ink bg-surface">
                     <table className="w-full min-w-[420px] border-collapse text-sm">
                       <thead>
-                        <tr className="bg-[#111] text-left text-white">
+                        <tr className="bg-ink text-left text-paper">
                           {t.headers.map((h, j) => (
                             <th key={j} className="px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.14em]">
                               {h}
@@ -152,7 +152,7 @@ export default function LessonView({ lang, lesson, basePath }: Props) {
                       </thead>
                       <tbody>
                         {t.rows.map((row, r) => (
-                          <tr key={r} className="border-t border-[#111]/15 align-top">
+                          <tr key={r} className="border-t border-ink/15 align-top">
                             {row.map((cell, c) => (
                               <td key={c} className={cn('px-3 py-2.5', c === 0 && 'font-semibold')}>
                                 {cell}
@@ -173,31 +173,31 @@ export default function LessonView({ lang, lesson, basePath }: Props) {
         <section>
           <SectionTitle id="examples">Жишээ</SectionTitle>
           {hasReading && (
-            <label className="mb-4 flex w-fit cursor-pointer items-center gap-2 text-xs text-[#111]/60">
+            <label className="mb-4 flex w-fit cursor-pointer items-center gap-2 text-xs text-ink/60">
               <input
                 type="checkbox"
                 checked={showReading}
                 onChange={e => setShowReading(e.target.checked)}
-                className="accent-[#c41212]"
+                className="accent-brand"
               />
               Уншлага харуулах
             </label>
           )}
-          <ul className="divide-y divide-[#111]/15 border-y border-[#111]">
+          <ul className="divide-y divide-ink/15 border-y border-ink">
             {lesson.examples.map((e, i) => (
               <li key={i} className="flex items-start gap-3 py-4">
                 <button
                   type="button"
                   onClick={() => speak(e.t, lang)}
                   aria-label="Сонсох"
-                  className="mt-0.5 shrink-0 p-1 text-[#111]/45 transition-colors hover:text-[#c41212]"
+                  className="mt-0.5 shrink-0 p-1 text-ink/45 transition-colors hover:text-brand"
                 >
                   <Volume2 className="h-4 w-4" />
                 </button>
                 <div className="min-w-0">
                   <p className="text-lg leading-snug">{e.t}</p>
-                  {e.r && showReading && <p className="text-xs italic text-[#111]/45">{e.r}</p>}
-                  <p className="mt-1 text-sm text-[#111]/65">{e.mn}</p>
+                  {e.r && showReading && <p className="text-xs italic text-ink/45">{e.r}</p>}
+                  <p className="mt-1 text-sm text-ink/65">{e.mn}</p>
                 </div>
               </li>
             ))}
@@ -210,7 +210,7 @@ export default function LessonView({ lang, lesson, basePath }: Props) {
             <SectionTitle id="mistakes">Түгээмэл алдаа</SectionTitle>
             <ul className="space-y-4">
               {lesson.mistakes.map((m, i) => (
-                <li key={i} className="border border-[#111] bg-white p-4 text-sm">
+                <li key={i} className="border border-ink bg-surface p-4 text-sm">
                   <p className="flex gap-2 text-[#b91c1c]">
                     <X className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                     <span className="line-through decoration-[#b91c1c]/50">{m.wrong}</span>
@@ -219,7 +219,7 @@ export default function LessonView({ lang, lesson, basePath }: Props) {
                     <Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                     <span className="font-semibold">{m.right}</span>
                   </p>
-                  <p className="mt-2 text-[#111]/60">{m.why}</p>
+                  <p className="mt-2 text-ink/60">{m.why}</p>
                 </li>
               ))}
             </ul>
@@ -228,8 +228,8 @@ export default function LessonView({ lang, lesson, basePath }: Props) {
 
         {/* Tips */}
         {lesson.tips && lesson.tips.length > 0 && (
-          <aside className="border border-[#111] bg-white p-5">
-            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
+          <aside className="border border-ink bg-surface p-5">
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">
               Санаж яв
             </p>
             <ul className="list-disc space-y-1.5 pl-5 text-sm">
@@ -276,13 +276,13 @@ export default function LessonView({ lang, lesson, basePath }: Props) {
       </div>
 
       {/* Footer controls */}
-      <footer className="mt-16 space-y-6 border-t border-[#111] pt-6">
+      <footer className="mt-16 space-y-6 border-t border-ink pt-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {finished ? (
             <button
               type="button"
               onClick={() => uncomplete(lesson.id)}
-              className="text-xs text-[#111]/55 underline-offset-4 hover:text-[#c41212] hover:underline"
+              className="text-xs text-ink/55 underline-offset-4 hover:text-brand hover:underline"
             >
               Дууссан тэмдэглэгээг цуцлах
             </button>
@@ -290,37 +290,37 @@ export default function LessonView({ lang, lesson, basePath }: Props) {
             <button
               type="button"
               onClick={() => complete(lesson.id, null)}
-              className="border border-[#111] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors hover:bg-[#111] hover:text-white"
+              className="border border-ink px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors hover:bg-ink hover:text-paper"
             >
               Дууссан гэж тэмдэглэх
             </button>
           )}
-          <Link href={basePath} className="text-xs text-[#111]/55 hover:text-[#c41212]">
+          <Link href={basePath} className="text-xs text-ink/55 hover:text-brand">
             Бүх хичээл →
           </Link>
         </div>
-        <div className="grid gap-px border border-[#111] bg-[#111] sm:grid-cols-2">
+        <div className="grid gap-px border border-ink bg-ink sm:grid-cols-2">
           {prev ? (
-            <Link href={`${basePath}/lesson/${prev.id}`} className="group flex items-center gap-3 bg-white p-4 transition-colors hover:bg-[#f3f1ee]">
+            <Link href={`${basePath}/lesson/${prev.id}`} className="group flex items-center gap-3 bg-surface p-4 transition-colors hover:bg-paper">
               <ArrowLeft className="h-4 w-4 shrink-0 transition-transform group-hover:-translate-x-1" />
               <span className="min-w-0">
-                <span className="block text-[10px] uppercase tracking-[0.2em] text-[#111]/45">Өмнөх</span>
+                <span className="block text-[10px] uppercase tracking-[0.2em] text-ink/45">Өмнөх</span>
                 <span className="block truncate text-sm">{prev.title}</span>
               </span>
             </Link>
           ) : (
-            <span className="hidden bg-white sm:block" />
+            <span className="hidden bg-surface sm:block" />
           )}
           {next ? (
-            <Link href={`${basePath}/lesson/${next.id}`} className="group flex items-center justify-end gap-3 bg-white p-4 text-right transition-colors hover:bg-[#f3f1ee]">
+            <Link href={`${basePath}/lesson/${next.id}`} className="group flex items-center justify-end gap-3 bg-surface p-4 text-right transition-colors hover:bg-paper">
               <span className="min-w-0">
-                <span className="block text-[10px] uppercase tracking-[0.2em] text-[#111]/45">Дараагийн</span>
+                <span className="block text-[10px] uppercase tracking-[0.2em] text-ink/45">Дараагийн</span>
                 <span className="block truncate text-sm">{next.title}</span>
               </span>
               <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
             </Link>
           ) : (
-            <span className="bg-white" />
+            <span className="bg-surface" />
           )}
         </div>
       </footer>
@@ -370,8 +370,8 @@ function Quiz({
         const choice = picked[qi];
         const isDone = choice !== null;
         return (
-          <fieldset key={qi} className="border border-[#111] bg-white p-4 sm:p-5">
-            <legend className="px-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#c41212]">
+          <fieldset key={qi} className="border border-ink bg-surface p-4 sm:p-5">
+            <legend className="px-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-brand">
               Асуулт {qi + 1} / {total}
             </legend>
             <p className="mb-3 text-base">{q.q}</p>
@@ -390,10 +390,10 @@ function Quiz({
                     }}
                     className={cn(
                       'flex items-center justify-between gap-3 border px-3 py-2.5 text-left text-sm transition-colors',
-                      !isDone && 'border-[#111]/30 hover:border-[#111] hover:bg-[#f3f1ee]',
+                      !isDone && 'border-ink/30 hover:border-ink hover:bg-paper',
                       isDone && isRight && 'border-[#15803d] bg-[#15803d]/10',
                       isDone && isPicked && !isRight && 'border-[#b91c1c] bg-[#b91c1c]/10',
-                      isDone && !isRight && !isPicked && 'border-[#111]/15 text-[#111]/40'
+                      isDone && !isRight && !isPicked && 'border-ink/15 text-ink/40'
                     )}
                   >
                     <span>{opt}</span>
@@ -412,11 +412,11 @@ function Quiz({
                 role="status"
               >
                 {choice === q.answer ? 'Зөв! ' : 'Буруу. '}
-                <span className="text-[#111]/70">{q.why}</span>
+                <span className="text-ink/70">{q.why}</span>
                 {choice !== q.answer && tutorHref && (
                   <Link
                     href={tutorHref(q)}
-                    className="mt-2 flex w-fit items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#c41212] hover:underline"
+                    className="mt-2 flex w-fit items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-brand hover:underline"
                   >
                     AI багшаас дэлгэрэнгүй асуух <ArrowRight className="h-3 w-3" aria-hidden />
                   </Link>
@@ -428,7 +428,7 @@ function Quiz({
       })}
 
       {complete && (
-        <div className="flex flex-wrap items-center justify-between gap-4 bg-[#111] p-5 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-4 bg-ink p-5 text-paper">
           <div>
             <p className="text-[10px] uppercase tracking-[0.22em] text-white/55">Үр дүн</p>
             <p className="text-2xl tabular-nums">
@@ -442,14 +442,14 @@ function Quiz({
             <button
               type="button"
               onClick={reset}
-              className="flex items-center gap-2 border border-white/40 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors hover:bg-white hover:text-[#111]"
+              className="flex items-center gap-2 border border-white/40 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors hover:bg-surface hover:text-ink"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Дахин
             </button>
             {nextHref && (
               <Link
                 href={nextHref}
-                className="flex items-center gap-2 bg-[#c41212] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-opacity hover:opacity-90"
+                className="flex items-center gap-2 bg-brand px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-opacity hover:opacity-90"
               >
                 Дараагийнх <ArrowRight className="h-3.5 w-3.5" aria-hidden />
               </Link>

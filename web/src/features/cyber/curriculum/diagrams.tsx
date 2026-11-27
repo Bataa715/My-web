@@ -2,9 +2,9 @@
 // Responsive: viewBox + width 100%.
 
 const C = {
-  cspc: '#c41212',
-  alt: '#111111',
-  txt: '#111111',
+  cspc: 'var(--brand)',
+  alt: 'var(--ink)',
+  txt: 'var(--ink)',
   dim: '#6b675f',
   line: '#cfc9bd',
   bg: '#ffffff',

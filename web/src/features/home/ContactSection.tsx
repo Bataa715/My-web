@@ -65,17 +65,17 @@ export default function ContactSection() {
   };
 
   const input =
-    'w-full border border-[#111]/30 bg-white px-3 py-2.5 text-sm outline-none transition-colors focus:border-[#111]';
+    'w-full border border-ink/30 bg-surface px-3 py-2.5 text-sm outline-none transition-colors focus:border-ink';
 
   return (
-    <section id="contact" data-section="contact" className="relative scroll-mt-24 bg-[#f3f1ee] px-4 pb-20 pt-10 text-[#111] sm:px-8">
+    <section id="contact" data-section="contact" className="relative scroll-mt-24 bg-paper px-4 pb-20 pt-10 text-ink sm:px-8">
       <h2 className="portal-title">Contact</h2>
       <div className="mx-auto mt-14 grid max-w-4xl gap-10 md:grid-cols-[1fr_1.4fr]">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">Холбоо барих</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brand">Холбоо барих</p>
           <p className="mt-3 text-xl leading-snug">Хамтран ажиллах санал, асуулт байвал бичээрэй.</p>
           {email && (
-            <a href={`mailto:${email}`} className="mt-6 inline-flex items-center gap-2 text-sm hover:text-[#c41212]">
+            <a href={`mailto:${email}`} className="mt-6 inline-flex items-center gap-2 text-sm hover:text-brand">
               <Mail className="h-4 w-4" aria-hidden /> {email}
             </a>
           )}
@@ -83,23 +83,23 @@ export default function ContactSection() {
 
         {configured ? (
           state === 'sent' ? (
-            <div className="flex items-center gap-3 border border-[#15803d] bg-white p-6 text-sm" role="status">
+            <div className="flex items-center gap-3 border border-[#15803d] bg-surface p-6 text-sm" role="status">
               <Check className="h-5 w-5 text-[#15803d]" aria-hidden />
               Баярлалаа! Мессеж тань илгээгдлээ, удахгүй хариу бичнэ.
             </div>
           ) : (
-            <form onSubmit={submit} className="space-y-3 border border-[#111] bg-white p-5">
+            <form onSubmit={submit} className="space-y-3 border border-ink bg-surface p-5">
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="text-xs text-[#111]/70">
+                <label className="text-xs text-ink/70">
                   Нэр
                   <input required maxLength={100} value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} className={`${input} mt-1`} />
                 </label>
-                <label className="text-xs text-[#111]/70">
+                <label className="text-xs text-ink/70">
                   Имэйл
                   <input required type="email" maxLength={200} value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} className={`${input} mt-1`} />
                 </label>
               </div>
-              <label className="block text-xs text-[#111]/70">
+              <label className="block text-xs text-ink/70">
                 Мессеж
                 <textarea required minLength={10} maxLength={4000} rows={5} value={form.message} onChange={e => setForm(f => ({ ...f, message: e.target.value }))} className={`${input} mt-1 resize-y`} />
               </label>
@@ -117,14 +117,14 @@ export default function ContactSection() {
               <button
                 type="submit"
                 disabled={state === 'sending'}
-                className="inline-flex items-center gap-2 bg-[#c41212] px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white hover:bg-[#a50f0f] disabled:opacity-60"
+                className="inline-flex items-center gap-2 bg-brand px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white hover:bg-brand-strong disabled:opacity-60"
               >
                 {state === 'sending' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Илгээх
               </button>
             </form>
           )
         ) : (
-          <div className="flex items-center border border-dashed border-[#111]/30 p-6 text-sm text-[#111]/70">
+          <div className="flex items-center border border-dashed border-ink/30 p-6 text-sm text-ink/70">
             Дээрх имэйл хаягаар шууд бичээрэй.
           </div>
         )}

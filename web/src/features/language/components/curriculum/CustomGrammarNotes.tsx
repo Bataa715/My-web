@@ -85,19 +85,19 @@ export default function CustomGrammarNotes({ lang }: { lang: 'english' | 'japane
   if (!loading && rules.length === 0 && !isEditMode) return null;
 
   return (
-    <section className="mt-20 border-t border-[#111] pt-10">
+    <section className="mt-20 border-t border-ink pt-10">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brand">
             Миний тэмдэглэл
           </h2>
-          <p className="mt-1 text-sm text-[#111]/55">Өөрийн нэмсэн, засаж болох дүрмүүд.</p>
+          <p className="mt-1 text-sm text-ink/55">Өөрийн нэмсэн, засаж болох дүрмүүд.</p>
         </div>
         {isEditMode && (
           <AddGrammarRuleDialog onAddRule={handleAdd} ruleType={lang}>
             <Button
               variant="outline"
-              className="rounded-none border-[#111]/30 bg-transparent text-[11px] font-semibold uppercase tracking-[0.16em]"
+              className="rounded-none border-ink/30 bg-transparent text-[11px] font-semibold uppercase tracking-[0.16em]"
             >
               <PlusCircle className="mr-2 h-4 w-4" />
               Дүрэм нэмэх

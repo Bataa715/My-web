@@ -38,8 +38,8 @@ export default function NoteGraph({ notes, onOpen, onClose }: { notes: Note[]; o
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="flex items-center gap-1 border-b border-[#111]/15 px-2 py-2 sm:px-4">
-        <span className="px-2 text-[11px] text-[#111]/55">
+      <div className="flex items-center gap-1 border-b border-ink/15 px-2 py-2 sm:px-4">
+        <span className="px-2 text-[11px] text-ink/55">
           {notes.length} тэмдэглэл · {links.length} холбоос
         </span>
         <div className="ml-auto flex items-center gap-1">
@@ -50,11 +50,11 @@ export default function NoteGraph({ notes, onOpen, onClose }: { notes: Note[]; o
         </div>
       </div>
       {notes.length === 0 ? (
-        <p className="p-10 text-center text-sm text-[#111]/55">Тэмдэглэл нэмэхэд энд холбоосын зураглал гарна.</p>
+        <p className="p-10 text-center text-sm text-ink/55">Тэмдэглэл нэмэхэд энд холбоосын зураглал гарна.</p>
       ) : (
         <svg
           viewBox="-400 -300 800 600"
-          className="min-h-[60vh] w-full flex-1 cursor-grab touch-none select-none bg-[#f3f1ee]/60 active:cursor-grabbing"
+          className="min-h-[60vh] w-full flex-1 cursor-grab touch-none select-none bg-paper/60 active:cursor-grabbing"
           role="img"
           aria-label="Тэмдэглэлийн холбоосын зураглал"
           onWheel={e => zoom(e.deltaY < 0 ? 1.1 : 0.9)}
@@ -70,10 +70,10 @@ export default function NoteGraph({ notes, onOpen, onClose }: { notes: Note[]; o
         >
           <g transform={`scale(${view.k}) translate(${view.x} ${view.y})`}>
             {tagLinks.map(([a, b]) => (
-              <line key={`t${a}${b}`} x1={at.get(a)!.x} y1={at.get(a)!.y} x2={at.get(b)!.x} y2={at.get(b)!.y} stroke="#111" strokeOpacity={0.12} strokeDasharray="3 4" />
+              <line key={`t${a}${b}`} x1={at.get(a)!.x} y1={at.get(a)!.y} x2={at.get(b)!.x} y2={at.get(b)!.y} stroke="var(--ink)" strokeOpacity={0.12} strokeDasharray="3 4" />
             ))}
             {links.map(([a, b], i) => (
-              <line key={`l${i}`} x1={at.get(a)!.x} y1={at.get(a)!.y} x2={at.get(b)!.x} y2={at.get(b)!.y} stroke="#c41212" strokeOpacity={0.55} strokeWidth={1.5} />
+              <line key={`l${i}`} x1={at.get(a)!.x} y1={at.get(a)!.y} x2={at.get(b)!.x} y2={at.get(b)!.y} stroke="var(--brand)" strokeOpacity={0.55} strokeWidth={1.5} />
             ))}
             {nodes.map(n => (
               <g
@@ -87,8 +87,8 @@ export default function NoteGraph({ notes, onOpen, onClose }: { notes: Note[]; o
                 aria-label={n.note.title || 'Гарчиггүй'}
                 onKeyDown={e => e.key === 'Enter' && onOpen(n.note.id)}
               >
-                <circle r={n.r} fill={n.note.pinned ? '#c41212' : '#111'} fillOpacity={0.85} />
-                <text y={n.r + 12} textAnchor="middle" fontSize={11} fill="#111" fillOpacity={0.8}>
+                <circle r={n.r} fill={n.note.pinned ? 'var(--brand)' : 'var(--ink)'} fillOpacity={0.85} />
+                <text y={n.r + 12} textAnchor="middle" fontSize={11} fill="var(--ink)" fillOpacity={0.8}>
                   {(n.note.title || 'Гарчиггүй').slice(0, 24)}
                 </text>
               </g>

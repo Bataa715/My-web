@@ -36,13 +36,13 @@ const Footer = () => {
   ].filter(s => s.href);
 
   return (
-    <footer className="relative border-t border-[#111] bg-[#f3f1ee] text-[#111]">
+    <footer className="relative border-t border-ink bg-paper text-ink">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-2.5 sm:px-8">
         <div className="flex items-center gap-3">
           <Link href="/" className="brand-mark text-xs">
             {SITE_NAME}
           </Link>
-          <span className="text-[10px] uppercase tracking-[0.2em] text-[#111]/40">
+          <span className="text-[10px] uppercase tracking-[0.2em] text-ink/40">
             © {new Date().getFullYear()}
           </span>
         </div>
@@ -55,7 +55,7 @@ const Footer = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={social.label}
-                className="flex h-7 w-7 items-center justify-center border border-[#111]/25"
+                className="flex h-7 w-7 items-center justify-center border border-ink/25"
               >
                 <social.icon className="h-3 w-3" aria-hidden />
               </Link>

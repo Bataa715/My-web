@@ -45,13 +45,13 @@ export function HobbyImageField({ value, onChange }: { value: string; onChange: 
         type="button"
         onClick={() => input.current?.click()}
         disabled={busy}
-        className="group relative block aspect-video w-full overflow-hidden border border-dashed border-[#111]/30 bg-[#f3f1ee] hover:border-[#c41212]"
+        className="group relative block aspect-video w-full overflow-hidden border border-dashed border-ink/30 bg-paper hover:border-brand"
       >
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={value} alt="" className="h-full w-full object-cover" />
         ) : (
-          <span className="flex h-full flex-col items-center justify-center gap-1 text-xs text-[#111]/55">
+          <span className="flex h-full flex-col items-center justify-center gap-1 text-xs text-ink/55">
             <ImagePlus className="h-6 w-6" aria-hidden />
             Зураг сонгох
           </span>
@@ -62,8 +62,8 @@ export function HobbyImageField({ value, onChange }: { value: string; onChange: 
           </span>
         )}
         {busy && (
-          <span className="absolute inset-0 flex items-center justify-center bg-white/70">
-            <Loader2 className="h-6 w-6 animate-spin text-[#c41212]" aria-label="Оруулж байна" />
+          <span className="absolute inset-0 flex items-center justify-center bg-surface/70">
+            <Loader2 className="h-6 w-6 animate-spin text-brand" aria-label="Оруулж байна" />
           </span>
         )}
       </button>
@@ -78,8 +78,8 @@ export function HobbyImageField({ value, onChange }: { value: string; onChange: 
           e.target.value = '';
         }}
       />
-      <p className="text-[11px] text-[#111]/55">Санал болгох хэмжээ: 1920×1080 (16:9, хэвтээ).</p>
-      {note && <p className="text-[11px] text-[#c41212]">{note}</p>}
+      <p className="text-[11px] text-ink/55">Санал болгох хэмжээ: 1920×1080 (16:9, хэвтээ).</p>
+      {note && <p className="text-[11px] text-brand">{note}</p>}
       <Input value={value} onChange={e => onChange(e.target.value)} placeholder="эсвэл зургийн холбоос: https://…" />
     </div>
   );

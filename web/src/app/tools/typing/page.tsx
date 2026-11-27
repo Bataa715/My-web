@@ -109,11 +109,11 @@ export default function TypingPage() {
       description="Англи өгүүлбэрүүдийг хурдан, алдаагүй шив. Хурд (WPM) ба нарийвчлал хадгалагдана."
       breadcrumbs={[{ label: 'Хэрэгслүүд', href: '/#tools' }, { label: 'Шивэлт' }]}
     >
-      <div className="flex flex-wrap items-center justify-center gap-6 border-y border-[#111] py-3 text-[11px] font-semibold uppercase tracking-[0.16em]">
+      <div className="flex flex-wrap items-center justify-center gap-6 border-y border-ink py-3 text-[11px] font-semibold uppercase tracking-[0.16em]">
         <div className="flex gap-1">
           {(['A1', 'A2', 'B1', 'B2', 'C1', 'ALL'] as Level[]).map(l => (
             <button key={l} onClick={() => { setLevel(l); reset(l); }}
-              className={cn('px-2 py-1', level === l ? 'bg-[#111] text-white' : 'text-[#111]/60 hover:text-[#c41212]')}>
+              className={cn('px-2 py-1', level === l ? 'bg-ink text-paper' : 'text-ink/60 hover:text-brand')}>
               {l === 'ALL' ? 'Бүгд' : l}
             </button>
           ))}
@@ -121,12 +121,12 @@ export default function TypingPage() {
         <div className="flex gap-1">
           {DURATIONS.map(d => (
             <button key={d} onClick={() => { setSecs(d); reset(); }}
-              className={cn('px-2 py-1 tabular-nums', secs === d ? 'bg-[#c41212] text-white' : 'text-[#111]/60 hover:text-[#c41212]')}>
+              className={cn('px-2 py-1 tabular-nums', secs === d ? 'bg-brand text-white' : 'text-ink/60 hover:text-brand')}>
               {d}s
             </button>
           ))}
         </div>
-        <span className="flex items-center gap-1 text-[#111]/60"><Trophy className="h-3.5 w-3.5 text-[#c41212]" /> {store.best} WPM</span>
+        <span className="flex items-center gap-1 text-ink/60"><Trophy className="h-3.5 w-3.5 text-brand" /> {store.best} WPM</span>
       </div>
 
       <div className="mt-8 grid grid-cols-3 text-center">
@@ -137,13 +137,13 @@ export default function TypingPage() {
         ].map(([k, v]) => (
           <div key={k}>
             <p className="text-3xl font-medium tabular-nums">{v}</p>
-            <p className="text-[10px] uppercase tracking-[0.18em] text-[#111]/60">{k}</p>
+            <p className="text-[10px] uppercase tracking-[0.18em] text-ink/60">{k}</p>
           </div>
         ))}
       </div>
 
       <div
-        className="relative mt-8 cursor-text border border-[#111]/20 bg-white/40 p-6"
+        className="relative mt-8 cursor-text border border-ink/20 bg-surface/40 p-6"
         onClick={() => inputRef.current?.focus()}
       >
         <div className="max-h-48 overflow-hidden font-mono text-lg leading-relaxed sm:text-xl" aria-hidden>
@@ -155,10 +155,10 @@ export default function TypingPage() {
                 key={i}
                 ref={i === typed.length ? caretRef : undefined}
                 className={cn(
-                  state === 'ok' && 'text-[#111]',
-                  state === 'bad' && 'bg-[#c41212]/15 text-[#c41212]',
-                  state === 'todo' && 'text-[#111]/35',
-                  i === typed.length && !finished && 'border-l-2 border-[#c41212] animate-pulse'
+                  state === 'ok' && 'text-ink',
+                  state === 'bad' && 'bg-brand/15 text-brand',
+                  state === 'todo' && 'text-ink/35',
+                  i === typed.length && !finished && 'border-l-2 border-brand animate-pulse'
                 )}
               >
                 {ch}
@@ -179,7 +179,7 @@ export default function TypingPage() {
           className="absolute inset-0 h-full w-full resize-none opacity-0"
         />
         {!startAt && (
-          <p className="pointer-events-none mt-4 flex items-center gap-2 text-xs text-[#111]/50">
+          <p className="pointer-events-none mt-4 flex items-center gap-2 text-xs text-ink/50">
             <Keyboard className="h-4 w-4" /> Шивж эхлэхэд хугацаа явна.
           </p>
         )}
@@ -187,12 +187,12 @@ export default function TypingPage() {
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
         {currentWord && (
-          <button onClick={() => speak(currentWord.example, 'english')} className="flex items-center gap-2 text-[#111]/60 hover:text-[#c41212]">
+          <button onClick={() => speak(currentWord.example, 'english')} className="flex items-center gap-2 text-ink/60 hover:text-brand">
             <Volume2 className="h-4 w-4" />
-            <span className="font-medium text-[#111]">{currentWord.word}</span> — {currentWord.mn}
+            <span className="font-medium text-ink">{currentWord.word}</span> — {currentWord.mn}
           </button>
         )}
-        <button onClick={() => reset()} className="flex items-center gap-2 border border-[#111] px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] hover:border-[#c41212] hover:text-[#c41212]">
+        <button onClick={() => reset()} className="flex items-center gap-2 border border-ink px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] hover:border-brand hover:text-brand">
           <RotateCcw className="h-4 w-4" /> Шинээр
         </button>
       </div>
@@ -200,23 +200,23 @@ export default function TypingPage() {
       {finished && (
         <motion.div
           initial={{ opacity: 0, y: 16, rotateX: -20 }} animate={{ opacity: 1, y: 0, rotateX: 0 }}
-          className="mt-8 border-t-2 border-[#c41212] pt-6 text-center"
+          className="mt-8 border-t-2 border-brand pt-6 text-center"
         >
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#c41212]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand">
             {isRecord ? 'Шинэ рекорд!' : 'Дууслаа'}
           </p>
-          <p className="mt-2 text-5xl font-medium tabular-nums">{wpm} <span className="text-lg text-[#111]/50">WPM</span></p>
-          <p className="mt-1 text-sm text-[#111]/60">{Math.min(100, acc)}% нарийвчлал · {errors} алдаа</p>
+          <p className="mt-2 text-5xl font-medium tabular-nums">{wpm} <span className="text-lg text-ink/50">WPM</span></p>
+          <p className="mt-1 text-sm text-ink/60">{Math.min(100, acc)}% нарийвчлал · {errors} алдаа</p>
         </motion.div>
       )}
 
       {recent.length > 1 && (
         <section className="mt-12">
-          <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#111]/60">Сүүлийн {recent.length} оролдлого</h2>
+          <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/60">Сүүлийн {recent.length} оролдлого</h2>
           <div className="flex h-24 items-end gap-1">
             {recent.map((r, i) => (
               <div key={i} className="flex-1" title={`${r.day}: ${r.wpm} WPM, ${r.acc}%`}>
-                <div className={cn('w-full', r.wpm === store.best ? 'bg-[#c41212]' : 'bg-[#111]/60')} style={{ height: `${(r.wpm / maxWpm) * 96}px` }} />
+                <div className={cn('w-full', r.wpm === store.best ? 'bg-brand' : 'bg-ink/60')} style={{ height: `${(r.wpm / maxWpm) * 96}px` }} />
               </div>
             ))}
           </div>

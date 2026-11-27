@@ -63,7 +63,7 @@ export default function KanaChart({ groups, memorized, selected, onSelect }: Pro
           <tr>
             <th className="w-24 sm:w-28" />
             {COLS.map(c => (
-              <th key={c} className="pb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#111]/40">
+              <th key={c} className="pb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/40">
                 {c}
               </th>
             ))}
@@ -74,7 +74,7 @@ export default function KanaChart({ groups, memorized, selected, onSelect }: Pro
             <tr key={g.id}>
               <th
                 scope="row"
-                className="pr-2 text-right text-[11px] font-semibold leading-tight text-[#c41212]"
+                className="pr-2 text-right text-[11px] font-semibold leading-tight text-brand"
               >
                 {g.label}
               </th>
@@ -89,19 +89,19 @@ export default function KanaChart({ groups, memorized, selected, onSelect }: Pro
                       className={cn(
                         'relative flex h-14 w-full flex-col items-center justify-center border transition-colors sm:h-16',
                         selected === k.character
-                          ? 'border-[#111] bg-[#111] text-white'
+                          ? 'border-ink bg-ink text-paper'
                           : memorized.has(k.character)
-                            ? 'border-[#c41212] bg-[#c41212]/8 hover:bg-[#c41212]/15'
-                            : 'border-[#111]/25 bg-white hover:border-[#111]'
+                            ? 'border-brand bg-brand/8 hover:bg-brand/15'
+                            : 'border-ink/25 bg-surface hover:border-ink'
                       )}
                     >
                       {memorized.has(k.character) && selected !== k.character && (
-                        <span className="absolute right-0 top-0 flex h-3.5 w-3.5 items-center justify-center bg-[#c41212]">
+                        <span className="absolute right-0 top-0 flex h-3.5 w-3.5 items-center justify-center bg-brand">
                           <Check className="h-2.5 w-2.5 text-white" aria-hidden />
                         </span>
                       )}
                       <span className="text-xl leading-none sm:text-2xl">{k.character}</span>
-                      <span className={cn('mt-0.5 text-[10px]', selected === k.character ? 'text-white/70' : 'text-[#111]/45')}>
+                      <span className={cn('mt-0.5 text-[10px]', selected === k.character ? 'text-white/70' : 'text-ink/45')}>
                         {k.romaji}
                       </span>
                     </button>

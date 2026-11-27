@@ -119,7 +119,7 @@ const StatCard = ({
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
-    className="border border-[#111] p-4"
+    className="border border-ink p-4"
   >
     <div className="flex items-center gap-3">
       <div className={cn('p-2.5 rounded-xl', color)}>
@@ -158,8 +158,8 @@ const TodoItem = ({
       className={cn(
         'group relative flex items-start gap-4 border p-4 transition-colors',
         todo.completed
-          ? 'border-[#111]/15 bg-[#111]/5'
-          : cn('border-[#111]/25 hover:border-[#111]', priority.border),
+          ? 'border-ink/15 bg-ink/5'
+          : cn('border-ink/25 hover:border-ink', priority.border),
         isOverdue && !todo.completed && 'border-red-500/50 bg-red-500/5'
       )}
     >
@@ -377,7 +377,7 @@ export default function TodoPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
           >
-            <Card className="overflow-hidden rounded-none border border-[#111] bg-transparent shadow-none">
+            <Card className="overflow-hidden rounded-none border border-ink bg-transparent shadow-none">
               <CardContent className="p-6">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
                   <Tabs
@@ -385,15 +385,15 @@ export default function TodoPage() {
                     onValueChange={v => setFilter(v as any)}
                     className="w-full sm:w-auto"
                   >
-                    <TabsList className="rounded-none border border-[#111] bg-transparent p-1">
-                      <TabsTrigger value="all" className="rounded-none data-[state=active]:bg-[#c41212] data-[state=active]:text-white">Бүгд</TabsTrigger>
-                      <TabsTrigger value="active" className="rounded-none data-[state=active]:bg-[#c41212] data-[state=active]:text-white">Идэвхтэй</TabsTrigger>
-                      <TabsTrigger value="completed" className="rounded-none data-[state=active]:bg-[#c41212] data-[state=active]:text-white">Дууссан</TabsTrigger>
+                    <TabsList className="rounded-none border border-ink bg-transparent p-1">
+                      <TabsTrigger value="all" className="rounded-none data-[state=active]:bg-brand data-[state=active]:text-white">Бүгд</TabsTrigger>
+                      <TabsTrigger value="active" className="rounded-none data-[state=active]:bg-brand data-[state=active]:text-white">Идэвхтэй</TabsTrigger>
+                      <TabsTrigger value="completed" className="rounded-none data-[state=active]:bg-brand data-[state=active]:text-white">Дууссан</TabsTrigger>
                     </TabsList>
                   </Tabs>
                   <Button
                     onClick={() => setDialogOpen(true)}
-                    className="gap-2 rounded-none bg-[#c41212] text-white"
+                    className="gap-2 rounded-none bg-brand text-white"
                   >
                     <Plus className="h-4 w-4" />
                     Шинэ
@@ -465,7 +465,7 @@ export default function TodoPage() {
       )}
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-md rounded-none border border-[#111] bg-[#f3f1ee]">
+        <DialogContent className="max-w-md rounded-none border border-ink bg-paper">
           <DialogHeader>
             <DialogTitle className="text-xl flex items-center gap-2">
               <Plus className="h-5 w-5 text-primary" />

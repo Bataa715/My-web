@@ -1,4 +1,4 @@
-import { BarChart3, Home, LayoutDashboard, type LucideIcon } from 'lucide-react';
+import { BarChart3, Home, LayoutDashboard, Settings, type LucideIcon } from 'lucide-react';
 import { TOOLS, type ToolEntry } from '@/lib/tools';
 
 export interface NavItem {
@@ -30,6 +30,7 @@ export const WORKSPACE_NAV: NavGroup[] = [
       { id: 'dashboard', title: 'Хянах самбар', href: '/dashboard', icon: LayoutDashboard, keywords: 'dashboard home өнөөдөр' },
       { id: 'analytics', title: 'Analytics', href: '/analytics', icon: BarChart3, keywords: 'analytics тайлан статистик report' },
       { id: 'home', title: 'Портфолио', href: '/', icon: Home, keywords: 'portfolio нүүр' },
+      { id: 'settings', title: 'Тохиргоо', href: '/settings', icon: Settings, keywords: 'settings theme dark загвар өнгө' },
     ],
   },
   {

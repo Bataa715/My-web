@@ -27,7 +27,7 @@ const TYPE_LABEL: Record<KanaCharacter['type'], string> = {
 export default function KanaDetail({ kana, script, counterpart, memorized, onToggleMemorized, onPlay }: Props) {
   if (!kana) {
     return (
-      <div className="flex min-h-[160px] items-center justify-center border border-dashed border-[#111]/40 p-6 text-center text-sm text-[#111]/55">
+      <div className="flex min-h-[160px] items-center justify-center border border-dashed border-ink/40 p-6 text-center text-sm text-ink/55">
         Хүснэгтээс үсэг дарж сонго — уншилт, жишээ үг, сонсох товч энд гарна.
       </div>
     );
@@ -35,39 +35,39 @@ export default function KanaDetail({ kana, script, counterpart, memorized, onTog
   const example = examplesFor(script)[kana.character];
 
   return (
-    <div className="grid grid-cols-[104px_1fr] gap-px border border-[#111] bg-[#111] sm:grid-cols-[180px_1fr]">
-      <div className="flex flex-col items-center justify-center gap-1 bg-white p-3 sm:p-6">
+    <div className="grid grid-cols-[104px_1fr] gap-px border border-ink bg-ink sm:grid-cols-[180px_1fr]">
+      <div className="flex flex-col items-center justify-center gap-1 bg-surface p-3 sm:p-6">
         <span className="text-5xl leading-none sm:text-8xl">{kana.character}</span>
         <span className="mt-1 text-lg sm:mt-2 sm:text-xl">{kana.romaji}</span>
-        <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#c41212]">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand">
           {script === 'hiragana' ? 'Хирагана' : 'Катакана'}
         </span>
       </div>
 
-      <div className="flex flex-col gap-3 bg-white p-3 sm:gap-4 sm:p-5">
-        <p className="text-[11px] text-[#111]/55">
+      <div className="flex flex-col gap-3 bg-surface p-3 sm:gap-4 sm:p-5">
+        <p className="text-[11px] text-ink/55">
           {TYPE_LABEL[kana.type]}
           {counterpart && (
             <>
               {' · '}
               {script === 'hiragana' ? 'Катакана' : 'Хирагана'}:{' '}
-              <span className="text-base text-[#111]">{counterpart.character}</span>
+              <span className="text-base text-ink">{counterpart.character}</span>
             </>
           )}
         </p>
 
         {example ? (
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#c41212]">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand">
               Санахад туслах үг
             </p>
             <p className="mt-1 text-xl sm:text-2xl">{example.word}</p>
-            <p className="text-sm text-[#111]/55">
+            <p className="text-sm text-ink/55">
               {example.reading} — {example.mn}
             </p>
           </div>
         ) : (
-          <p className="text-sm text-[#111]/55">
+          <p className="text-sm text-ink/55">
             Нийлмэл дуу нь жижиг や・ゆ・よ-тэй хамт нэг үе болж уншигдана.
           </p>
         )}
@@ -76,7 +76,7 @@ export default function KanaDetail({ kana, script, counterpart, memorized, onTog
           <button
             type="button"
             onClick={() => onPlay(example?.word ?? kana.character)}
-            className="flex items-center gap-2 border border-[#111] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors hover:bg-[#111] hover:text-white"
+            className="flex items-center gap-2 border border-ink px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors hover:bg-ink hover:text-paper"
           >
             <Volume2 className="h-4 w-4" aria-hidden /> Сонсох
           </button>
@@ -87,8 +87,8 @@ export default function KanaDetail({ kana, script, counterpart, memorized, onTog
             className={cn(
               'flex items-center gap-2 border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors',
               memorized
-                ? 'border-[#c41212] bg-[#c41212] text-white'
-                : 'border-[#111] hover:border-[#c41212] hover:text-[#c41212]'
+                ? 'border-brand bg-brand text-white'
+                : 'border-ink hover:border-brand hover:text-brand'
             )}
           >
             <Check className="h-4 w-4" aria-hidden />

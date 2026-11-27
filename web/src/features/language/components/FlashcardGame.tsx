@@ -137,7 +137,7 @@ export default function FlashcardGame({
               size="icon"
               className={cn(
                 'rounded-full hover:bg-primary/20',
-                isSpeaking && 'animate-pulse text-[#c41212]'
+                isSpeaking && 'animate-pulse text-brand'
               )}
               onClick={e => {
                 e.stopPropagation();
@@ -150,7 +150,7 @@ export default function FlashcardGame({
         );
       return (
         <div className="text-center">
-          <p className="text-3xl text-[#c41212]">{w.translation}</p>
+          <p className="text-3xl text-brand">{w.translation}</p>
           {w.definition && (
             <p className="text-base text-foreground/70 mt-4">{w.definition}</p>
           )}
@@ -170,7 +170,7 @@ export default function FlashcardGame({
               size="icon"
               className={cn(
                 'rounded-full hover:bg-primary/20 mt-3',
-                isSpeaking && 'animate-pulse text-[#c41212]'
+                isSpeaking && 'animate-pulse text-brand'
               )}
               onClick={e => {
                 e.stopPropagation();
@@ -183,7 +183,7 @@ export default function FlashcardGame({
         );
       return (
         <div className="text-center">
-          <p className="text-3xl text-[#c41212]">{w.meaning}</p>
+          <p className="text-3xl text-brand">{w.meaning}</p>
         </div>
       );
     }
@@ -191,23 +191,23 @@ export default function FlashcardGame({
 
   if (isFinished) {
     return (
-      <Card className="mx-auto w-full max-w-2xl rounded-none border border-[#111] bg-transparent p-8 text-center shadow-none">
+      <Card className="mx-auto w-full max-w-2xl rounded-none border border-ink bg-transparent p-8 text-center shadow-none">
         <CardContent className="p-0">
-          <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-[#c41212]" />
+          <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-brand" />
           <h2 className="mb-4 text-3xl">Баяр хүргэе!</h2>
-          <p className="mb-6 text-lg text-[#111]/50">
+          <p className="mb-6 text-lg text-ink/50">
             Та энэ удаагийн давтлагыг дуусгалаа.
           </p>
           <div className="mb-8 grid grid-cols-2 gap-4">
-            <div className="border border-[#111] p-4">
+            <div className="border border-ink p-4">
               <p className="text-4xl">{answeredCorrectly}</p>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#111]/45">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/45">
                 Мэдсэн
               </p>
             </div>
-            <div className="border border-[#111] p-4">
-              <p className="text-4xl text-[#c41212]">{answeredIncorrectly}</p>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#111]/45">
+            <div className="border border-ink p-4">
+              <p className="text-4xl text-brand">{answeredIncorrectly}</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/45">
                 Мэдээгүй
               </p>
             </div>
@@ -269,14 +269,14 @@ export default function FlashcardGame({
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div className="grow flex items-center gap-2 sm:gap-4">
-          <div className="flex items-center gap-1 text-[#c41212]">
+          <div className="flex items-center gap-1 text-brand">
             <X className="h-4 w-4 sm:h-5 sm:w-5" />
             <span className="text-sm sm:text-lg">
               {answeredIncorrectly}
             </span>
           </div>
           <Progress value={progress} className="h-1 w-full" />
-          <div className="flex items-center gap-1 text-[#111]">
+          <div className="flex items-center gap-1 text-ink">
             <Check className="h-4 w-4 sm:h-5 sm:w-5" />
             <span className="font-bold text-sm sm:text-lg">
               {answeredCorrectly}
@@ -330,7 +330,7 @@ export default function FlashcardGame({
           <Button
             variant="outline"
             size="icon"
-            className="mx-auto h-16 w-16 rounded-none border border-[#c41212] bg-transparent text-[#c41212] hover:bg-[#c41212] hover:text-white sm:h-20 sm:w-20 md:h-24 md:w-24"
+            className="mx-auto h-16 w-16 rounded-none border border-brand bg-transparent text-brand hover:bg-brand hover:text-white sm:h-20 sm:w-20 md:h-24 md:w-24"
             onClick={() => handleNextCard(false)}
           >
             <X className="h-6 w-6 sm:h-8 sm:w-8 md:h-10 md:w-10" />
@@ -338,7 +338,7 @@ export default function FlashcardGame({
           <Button
             variant="outline"
             size="icon"
-            className="mx-auto h-16 w-16 rounded-none border border-[#111] bg-transparent text-[#111] hover:bg-[#111] hover:text-white sm:h-20 sm:w-20 md:h-24 md:w-24"
+            className="mx-auto h-16 w-16 rounded-none border border-ink bg-transparent text-ink hover:bg-ink hover:text-paper sm:h-20 sm:w-20 md:h-24 md:w-24"
             onClick={() => handleNextCard(true)}
           >
             <Check className="h-6 w-6 sm:h-8 sm:w-8 md:h-10 md:w-10" />

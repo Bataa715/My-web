@@ -45,8 +45,8 @@ export function TasksWidget() {
         <WidgetEmpty text={doneCount ? 'Бүх даалгавар дууссан. 🎉' : 'Одоогоор даалгавар алга.'} href="/tools/todo" cta="Даалгавар нэмэх" />
       ) : (
         <>
-          <p className="mb-2 text-xs text-[#111]/55">
-            {open.length} нээлттэй · {doneCount} дууссан{overdue > 0 && <span className="text-[#c41212]"> · {overdue} хоцорсон</span>}
+          <p className="mb-2 text-xs text-ink/55">
+            {open.length} нээлттэй · {doneCount} дууссан{overdue > 0 && <span className="text-brand"> · {overdue} хоцорсон</span>}
           </p>
           <ul className="space-y-1">
             {open.slice(0, 5).map(t => (
@@ -54,13 +54,13 @@ export function TasksWidget() {
                 <button
                   type="button"
                   onClick={() => complete(t.id)}
-                  className="flex h-5 w-5 shrink-0 items-center justify-center border border-[#111]/40 hover:border-[#c41212] hover:text-[#c41212]"
+                  className="flex h-5 w-5 shrink-0 items-center justify-center border border-ink/40 hover:border-brand hover:text-brand"
                   aria-label={`Дуусгах: ${t.task}`}
                 >
                   <Check className="h-3 w-3 opacity-0 hover:opacity-100" />
                 </button>
                 <span className="min-w-0 flex-1 truncate text-sm">{t.task}</span>
-                {t.due && <span className={cn('shrink-0 text-[11px] tabular-nums', t.due < today ? 'text-[#c41212]' : 'text-[#111]/45')}>{t.due.slice(5)}</span>}
+                {t.due && <span className={cn('shrink-0 text-[11px] tabular-nums', t.due < today ? 'text-brand' : 'text-ink/45')}>{t.due.slice(5)}</span>}
               </li>
             ))}
           </ul>
@@ -107,7 +107,7 @@ export function HabitsWidget() {
                     aria-pressed={on}
                     className={cn(
                       'flex w-full items-center gap-2 border px-2.5 py-2 text-left text-sm transition-colors disabled:opacity-50',
-                      on ? 'border-[#c41212] bg-[#c41212] text-white' : 'border-[#111]/20 hover:border-[#111]/50'
+                      on ? 'border-brand bg-brand text-white' : 'border-ink/20 hover:border-ink/50'
                     )}
                   >
                     <span aria-hidden>{h.emoji}</span>
@@ -142,7 +142,7 @@ export function FocusWidget() {
             <Stat label="Өнөөдөр" value={`${minutes} мин`} />
             <Stat label="Pomodoro" value={completed} />
           </div>
-          <Link href="/tools/pomodoro" className="self-start bg-[#c41212] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-white hover:bg-[#a50f0f]">
+          <Link href="/tools/pomodoro" className="self-start bg-brand px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-white hover:bg-brand-strong">
             Төвлөрөл эхлэх
           </Link>
         </div>
@@ -252,11 +252,11 @@ export function PoemsWidget() {
             const body = String(p.data.body ?? '');
             return (
               <li key={p.id}>
-                <Link href="/tools/poems" className="block hover:text-[#c41212]">
+                <Link href="/tools/poems" className="block hover:text-brand">
                   <p className="truncate text-base" style={{ fontFamily: 'var(--font-display), ui-serif, Georgia, serif' }}>
                     {String(p.data.title ?? '').trim() || 'Гарчиггүй'}
                   </p>
-                  <p className="truncate text-xs text-[#111]/50">{body.split('\n').find(l => l.trim()) ?? ''}</p>
+                  <p className="truncate text-xs text-ink/50">{body.split('\n').find(l => l.trim()) ?? ''}</p>
                 </Link>
               </li>
             );

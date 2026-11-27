@@ -42,7 +42,7 @@ function ProjectRow({ project }: { project: Project }) {
   return (
     <div className="group flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:gap-8">
       <TiltCard className="h-40 w-full shrink-0 sm:h-32 sm:w-52" max={14}>
-      <div className="relative h-full w-full overflow-hidden bg-[#111] shadow-[0_18px_30px_-18px_rgba(0,0,0,0.6)]">
+      <div className="relative h-full w-full overflow-hidden bg-ink shadow-[0_18px_30px_-18px_rgba(0,0,0,0.6)]">
         {project.image ? (
           <Image
             src={project.image}
@@ -53,27 +53,27 @@ function ProjectRow({ project }: { project: Project }) {
             unoptimized={/\.gif(\?|$)/i.test(project.image)}
           />
         ) : (
-          <div className="absolute inset-0 bg-[#111]" />
+          <div className="absolute inset-0 bg-ink" />
         )}
       </div>
       </TiltCard>
 
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">
           Project
         </p>
-        <h3 className="mt-1 text-xl font-semibold tracking-tight text-[#111]">
+        <h3 className="mt-1 text-xl font-semibold tracking-tight text-ink">
           {project.name}
         </h3>
         <p
-          className={`mt-2 text-sm text-[#111]/55 ${!isExpanded ? 'line-clamp-2' : ''}`}
+          className={`mt-2 text-sm text-ink/55 ${!isExpanded ? 'line-clamp-2' : ''}`}
         >
           {project.description}
         </p>
         {project.description && project.description.length > 140 && (
           <button
             onClick={() => setIsExpanded(v => !v)}
-            className="mt-1 inline-flex items-center gap-1 text-xs text-[#c41212]"
+            className="mt-1 inline-flex items-center gap-1 text-xs text-brand"
           >
             {isExpanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
             {isExpanded ? 'Хураах' : 'Дэлгэрэнгүй'}
@@ -84,7 +84,7 @@ function ProjectRow({ project }: { project: Project }) {
             {project.technologies.slice(0, 6).map(tech => (
               <span
                 key={tech}
-                className="inline-flex items-center gap-1 border border-[#111]/15 px-2 py-0.5 text-[11px]"
+                className="inline-flex items-center gap-1 border border-ink/15 px-2 py-0.5 text-[11px]"
               >
                 <TechIcon techName={tech} className="h-3 w-3" />
                 {tech}
@@ -98,7 +98,7 @@ function ProjectRow({ project }: { project: Project }) {
         {project.id && (
           <Link
             href={`/portfolio/projects/${project.id}`}
-            className="inline-flex items-center gap-1.5 bg-[#111] px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#c41212]"
+            className="inline-flex items-center gap-1.5 bg-ink px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-paper transition-colors hover:bg-brand"
           >
             Дэлгэрэнгүй
           </Link>
@@ -108,7 +108,7 @@ function ProjectRow({ project }: { project: Project }) {
             href={project.live}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#111] hover:text-[#c41212]"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-ink hover:text-brand"
           >
             <Globe className="h-3.5 w-3.5" />
             Үзэх
@@ -119,13 +119,13 @@ function ProjectRow({ project }: { project: Project }) {
             href={project.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#111] hover:text-[#c41212]"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-ink hover:text-brand"
           >
             <Github className="h-3.5 w-3.5" />
             Код
           </Link>
         )}
-        <ArrowRight className="hidden h-5 w-5 text-[#111]/40 sm:block" />
+        <ArrowRight className="hidden h-5 w-5 text-ink/40 sm:block" />
       </div>
     </div>
   );
@@ -142,7 +142,7 @@ export default function Projects() {
   );
 
   return (
-    <section id="projects" className="bg-[#f3f1ee] py-16 text-[#111] sm:py-20">
+    <section id="projects" className="bg-paper py-16 text-ink sm:py-20">
       <div className="mx-auto max-w-5xl px-4 sm:px-8">
         <h2 className="portal-title">Projects</h2>
 
@@ -171,7 +171,7 @@ export default function Projects() {
         )}
 
         {!loading && orderedProjects.length > 0 && (
-          <ul className="reveal-stagger mt-16 divide-y divide-[#111]">
+          <ul className="reveal-stagger mt-16 divide-y divide-ink">
             {orderedProjects.map(project => (
               <li key={project.id} className="relative">
                 <ProjectRow project={project} />
@@ -220,7 +220,7 @@ export default function Projects() {
         {isEditMode && (
           <div className="mt-8 flex justify-center">
             <AddProjectDialog>
-              <button className="inline-flex items-center gap-2 border border-dashed border-[#111]/40 px-5 py-3 text-sm hover:border-[#c41212] hover:text-[#c41212]">
+              <button className="inline-flex items-center gap-2 border border-dashed border-ink/40 px-5 py-3 text-sm hover:border-brand hover:text-brand">
                 <PlusCircle size={18} />
                 Шинэ төсөл нэмэх
               </button>

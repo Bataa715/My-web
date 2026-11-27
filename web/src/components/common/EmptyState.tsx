@@ -14,12 +14,12 @@ export default function EmptyState({
   text: string;
 }) {
   return (
-    <div className="flex flex-col items-center gap-3 border border-dashed border-[#111]/20 px-6 py-14 text-center">
-      <Icon className="h-6 w-6 text-[#c41212]/70" strokeWidth={1.5} aria-hidden />
-      <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#111]/60">
+    <div className="flex flex-col items-center gap-3 border border-dashed border-ink/20 px-6 py-14 text-center">
+      <Icon className="h-6 w-6 text-brand/70" strokeWidth={1.5} aria-hidden />
+      <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink/60">
         {label}
       </span>
-      <p className="max-w-sm text-sm text-[#111]/55">{text}</p>
+      <p className="max-w-sm text-sm text-ink/55">{text}</p>
     </div>
   );
 }

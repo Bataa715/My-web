@@ -43,7 +43,7 @@ export default function KanjiApp() {
   return (
     <div className="mx-auto max-w-4xl">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div role="tablist" className="flex gap-1 border border-[#111] p-1">
+        <div role="tablist" className="flex gap-1 border border-ink p-1">
           {TABS.map(t => (
             <button
               key={t.id}
@@ -52,14 +52,14 @@ export default function KanjiApp() {
               onClick={() => setTab(t.id)}
               className={cn(
                 'px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em]',
-                tab === t.id ? 'bg-[#c41212] text-white' : 'text-[#111]/60 hover:text-[#111]'
+                tab === t.id ? 'bg-brand text-white' : 'text-ink/60 hover:text-ink'
               )}
             >
               {t.label}
             </button>
           ))}
         </div>
-        <div className="flex gap-1 border border-[#111]/30 p-1">
+        <div className="flex gap-1 border border-ink/30 p-1">
           {(['N5', 'N4', 'N3'] as Level[]).map(l => (
             <button
               key={l}
@@ -67,7 +67,7 @@ export default function KanjiApp() {
               aria-pressed={level === l}
               className={cn(
                 'px-3 py-1.5 text-xs tabular-nums',
-                level === l ? 'bg-[#111] text-white' : 'text-[#111]/60 hover:text-[#111]'
+                level === l ? 'bg-ink text-paper' : 'text-ink/60 hover:text-ink'
               )}
             >
               JLPT {l} · {KANJI.filter(k => k.level === l).length}
@@ -110,8 +110,8 @@ function ListTab({ list }: { list: Kanji[] }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
       <div>
-        <div className="mb-3 flex flex-wrap gap-4 text-[11px] uppercase tracking-[0.14em] text-[#111]/55">
-          <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 border border-[#111]/30 bg-white" /> Шинэ {counts.new}</span>
+        <div className="mb-3 flex flex-wrap gap-4 text-[11px] uppercase tracking-[0.14em] text-ink/55">
+          <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 border border-ink/30 bg-surface" /> Шинэ {counts.new}</span>
           <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 bg-[#b45309]" /> Сурч байгаа {counts.learning}</span>
           <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 bg-[#15803d]" /> Цээжилсэн {counts.mastered}</span>
         </div>
@@ -126,8 +126,8 @@ function ListTab({ list }: { list: Kanji[] }) {
                   lang="ja"
                   aria-label={`${k.char} — ${k.mn}`}
                   className={cn(
-                    'relative flex aspect-square w-full items-center justify-center border bg-white text-2xl transition-colors',
-                    sel.char === k.char ? 'border-[#c41212] ring-1 ring-[#c41212]' : 'border-[#111]/20 hover:border-[#111]'
+                    'relative flex aspect-square w-full items-center justify-center border bg-surface text-2xl transition-colors',
+                    sel.char === k.char ? 'border-brand ring-1 ring-brand' : 'border-ink/20 hover:border-ink'
                   )}
                 >
                   {k.char}
@@ -145,12 +145,12 @@ function ListTab({ list }: { list: Kanji[] }) {
       </div>
 
       {sel && (
-        <aside className="h-fit border border-[#111] bg-white lg:sticky lg:top-24">
-          <div className="flex items-start justify-between border-b border-[#111]/10 p-5">
+        <aside className="h-fit border border-ink bg-surface lg:sticky lg:top-24">
+          <div className="flex items-start justify-between border-b border-ink/10 p-5">
             <span className="text-7xl leading-none" lang="ja">
               {sel.char}
             </span>
-            <span className="text-right text-[11px] uppercase tracking-[0.14em] text-[#111]/60">
+            <span className="text-right text-[11px] uppercase tracking-[0.14em] text-ink/60">
               JLPT {sel.level}
               <br />
               {sel.strokes} зураас
@@ -159,13 +159,13 @@ function ListTab({ list }: { list: Kanji[] }) {
           <div className="space-y-4 p-5">
             <p className="text-lg">{sel.mn}</p>
             <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm" lang="ja">
-              <dt className="text-[11px] uppercase tracking-[0.14em] text-[#111]/60">音 он</dt>
+              <dt className="text-[11px] uppercase tracking-[0.14em] text-ink/60">音 он</dt>
               <dd>{sel.on.join('・') || '—'}</dd>
-              <dt className="text-[11px] uppercase tracking-[0.14em] text-[#111]/60">訓 кун</dt>
+              <dt className="text-[11px] uppercase tracking-[0.14em] text-ink/60">訓 кун</dt>
               <dd>{sel.kun.join('・') || '—'}</dd>
             </dl>
             <div>
-              <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#c41212]">Жишээ үг</p>
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-brand">Жишээ үг</p>
               <ul className="space-y-2">
                 {sel.examples.map(e => (
                   <li key={e.word} className="flex items-center gap-2 text-sm">
@@ -173,26 +173,26 @@ function ListTab({ list }: { list: Kanji[] }) {
                       <button
                         type="button"
                         onClick={() => speak(e.reading, 'japanese')}
-                        className="text-[#111]/60 hover:text-[#c41212]"
+                        className="text-ink/60 hover:text-brand"
                         aria-label={`${e.word} сонсох`}
                       >
                         <Volume2 className="h-4 w-4" />
                       </button>
                     )}
                     <span lang="ja" className="text-base">{e.word}</span>
-                    <span lang="ja" className="text-[#111]/55">{e.reading}</span>
-                    <span className="text-[#111]/70">— {e.mn}</span>
+                    <span lang="ja" className="text-ink/55">{e.reading}</span>
+                    <span className="text-ink/70">— {e.mn}</span>
                   </li>
                 ))}
               </ul>
             </div>
-            <p className="text-[11px] leading-relaxed text-[#111]/60">
+            <p className="text-[11px] leading-relaxed text-ink/60">
               音 (онъёми) — хятад гаралтай уншлага, ихэвчлэн нийлмэл үгэнд. 訓 (кунъёми) — япон уншлага, ихэвчлэн ганцаараа эсвэл
               хираганатай (жишээ нь 食べる).
             </p>
             <Link
               href={`/tools/japanese/tutor?mode=drill&topic=${encodeURIComponent(`Kanji ${sel.char} (${sel.mn}) — readings and words`)}`}
-              className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#c41212] hover:underline"
+              className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand hover:underline"
             >
               <Sparkles className="h-3.5 w-3.5" /> Энэ ханзаар AI дасгал <ArrowRight className="h-3 w-3" />
             </Link>
@@ -271,15 +271,15 @@ function QuizTab({ list, level }: { list: Kanji[]; level: Level }) {
 
   if (!q) {
     return (
-      <div className="mx-auto max-w-md border border-[#111] bg-white p-8 text-center">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">Үр дүн</p>
+      <div className="mx-auto max-w-md border border-ink bg-surface p-8 text-center">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">Үр дүн</p>
         <p className="mt-2 text-4xl tabular-nums">
           {score} / {qs.length}
         </p>
         <button
           type="button"
           onClick={restart}
-          className="mt-6 inline-flex items-center gap-2 bg-[#c41212] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white"
+          className="mt-6 inline-flex items-center gap-2 bg-brand px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white"
         >
           <RotateCcw className="h-3.5 w-3.5" /> Дахин
         </button>
@@ -289,14 +289,14 @@ function QuizTab({ list, level }: { list: Kanji[]; level: Level }) {
 
   return (
     <div className="mx-auto max-w-xl">
-      <p className="mb-3 text-right text-[11px] tabular-nums uppercase tracking-[0.16em] text-[#111]/55">
+      <p className="mb-3 text-right text-[11px] tabular-nums uppercase tracking-[0.16em] text-ink/55">
         {idx + 1} / {qs.length} · {score} зөв
       </p>
-      <div className="border border-[#111] bg-white p-6 text-center">
+      <div className="border border-ink bg-surface p-6 text-center">
         <p className="text-6xl" lang="ja">
           {q.prompt}
         </p>
-        <p className="mt-2 text-xs text-[#111]/60">{q.sub}</p>
+        <p className="mt-2 text-xs text-ink/60">{q.sub}</p>
         <div className="mt-6 grid gap-2 sm:grid-cols-2">
           {q.options.map((o, i) => (
             <button
@@ -307,10 +307,10 @@ function QuizTab({ list, level }: { list: Kanji[]; level: Level }) {
               lang={q.kind === 'reading' ? 'ja' : undefined}
               className={cn(
                 'flex items-center justify-between border px-4 py-3 text-left text-sm',
-                picked === null && 'border-[#111]/25 hover:border-[#111]',
+                picked === null && 'border-ink/25 hover:border-ink',
                 picked !== null && i === q.answer && 'border-[#15803d] bg-[#15803d]/10',
                 picked === i && i !== q.answer && 'border-[#b91c1c] bg-[#b91c1c]/10',
-                picked !== null && i !== q.answer && picked !== i && 'border-[#111]/10 text-[#111]/60'
+                picked !== null && i !== q.answer && picked !== i && 'border-ink/10 text-ink/60'
               )}
             >
               {o}
@@ -320,7 +320,7 @@ function QuizTab({ list, level }: { list: Kanji[]; level: Level }) {
           ))}
         </div>
         {picked !== null && (
-          <div className="mt-5 border-t border-[#111]/10 pt-4 text-left text-sm">
+          <div className="mt-5 border-t border-ink/10 pt-4 text-left text-sm">
             <p lang="ja">
               <b className="text-lg">{q.kanji.char}</b> — {q.kanji.mn} · 音 {q.kanji.on.join('・') || '—'} · 訓 {q.kanji.kun.join('・') || '—'}
             </p>
@@ -330,7 +330,7 @@ function QuizTab({ list, level }: { list: Kanji[]; level: Level }) {
                 setIdx(i => i + 1);
                 setPicked(null);
               }}
-              className="mt-4 inline-flex items-center gap-2 bg-[#111] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-white"
+              className="mt-4 inline-flex items-center gap-2 bg-ink px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-paper"
             >
               Дараагийн <ArrowRight className="h-3.5 w-3.5" />
             </button>

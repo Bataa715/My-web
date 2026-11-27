@@ -80,7 +80,7 @@ function InfoFiller({ className }: { className?: string }) {
   return (
     <div
       aria-hidden
-      className={cn('min-h-[88px] border-b border-r border-[#111]/15', className)}
+      className={cn('min-h-[88px] border-b border-r border-ink/15', className)}
       style={{ backgroundImage: 'repeating-linear-gradient(135deg, rgba(17,17,17,0.06) 0 1px, transparent 1px 9px)' }}
     />
   );
@@ -182,7 +182,7 @@ export default function About() {
     <section
       id="about"
       data-section="about"
-      className="relative scroll-mt-24 overflow-hidden bg-[#f3f1ee] py-16 text-[#111] sm:py-24"
+      className="relative scroll-mt-24 overflow-hidden bg-paper py-16 text-ink sm:py-24"
     >
       {/* faint guides and a large outlined glyph, as in the hero */}
       <div aria-hidden className="pointer-events-none absolute inset-y-0 left-[4%] w-px bg-black/[0.07]" />
@@ -201,8 +201,8 @@ export default function About() {
         {(orderedInfo.length > 0 || isEditMode) && (
           <div className="mt-14 grid gap-10 md:grid-cols-[minmax(0,0.9fr)_minmax(0,2fr)] md:gap-14">
             <div className="reveal-block">
-              <p className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#c41212]">
-                <span className="h-px w-8 bg-[#c41212]" aria-hidden />
+              <p className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-brand">
+                <span className="h-px w-8 bg-brand" aria-hidden />
                 Profile · 01
               </p>
               <h3 className="mt-4 font-display text-4xl leading-[1.05] sm:text-5xl">
@@ -211,31 +211,31 @@ export default function About() {
                 таниулъя
               </h3>
               {ownerName && (
-                <p className="mt-5 text-[13px] font-semibold uppercase tracking-[0.22em] text-[#111]/60">{ownerName}</p>
+                <p className="mt-5 text-[13px] font-semibold uppercase tracking-[0.22em] text-ink/60">{ownerName}</p>
               )}
-              <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#111]/60">
+              <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink/60">
                 Хэн бэ, юунд дуртай вэ — товчхондоо.
               </p>
             </div>
 
             <div>
-              <dl className="reveal-stagger grid grid-cols-2 border-l border-t border-[#111]/15 sm:grid-cols-3">
+              <dl className="reveal-stagger grid grid-cols-2 border-l border-t border-ink/15 sm:grid-cols-3">
                 {orderedInfo.map(info => {
                   const Icon = INFO_ICONS[info.icon ?? ''] ?? Sparkles;
                   return (
                     <div
                       key={info.label}
-                      className="group relative min-w-0 border-b border-r border-[#111]/15 bg-white/40 px-4 py-5 transition-colors hover:bg-white sm:px-5 sm:py-6"
+                      className="group relative min-w-0 border-b border-r border-ink/15 bg-surface/40 px-4 py-5 transition-colors hover:bg-surface sm:px-5 sm:py-6"
                     >
                       <span
                         aria-hidden
-                        className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#c41212] transition-transform duration-500 group-hover:scale-x-100"
+                        className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-brand transition-transform duration-500 group-hover:scale-x-100"
                       />
-                      <dt className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#c41212]">
+                      <dt className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-brand">
                         <Icon className="h-3.5 w-3.5" aria-hidden />
                         {getDisplayLabel(info.label)}
                       </dt>
-                      <dd className={cn('mt-2 break-words text-xl leading-tight sm:text-2xl', isPlaceholder(info.value) && 'text-[#111]/35')}>
+                      <dd className={cn('mt-2 break-words text-xl leading-tight sm:text-2xl', isPlaceholder(info.value) && 'text-ink/35')}>
                         {info.value}
                       </dd>
                       {isEditMode && (
@@ -263,7 +263,7 @@ export default function About() {
                   <AddPersonalInfoDialog
                     onAdd={newInfo => setPersonalInfo(prev => [...prev, newInfo])}
                   >
-                    <button className="inline-flex items-center gap-2 border border-dashed border-[#111]/40 px-5 py-3 text-sm hover:border-[#c41212] hover:text-[#c41212]">
+                    <button className="inline-flex items-center gap-2 border border-dashed border-ink/40 px-5 py-3 text-sm hover:border-brand hover:text-brand">
                       <PlusCircle className="h-4 w-4" />
                       Мэдээлэл нэмэх
                     </button>
@@ -275,16 +275,16 @@ export default function About() {
         )}
 
         <div id="hobbies" className="reveal-block mt-24">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#111] pb-4">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink pb-4">
             <div>
-              <p className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#c41212]">
-                <span className="h-px w-8 bg-[#c41212]" aria-hidden />
+              <p className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-brand">
+                <span className="h-px w-8 bg-brand" aria-hidden />
                 Hobbies · 02
               </p>
               <h3 className="mt-3 font-display text-4xl sm:text-5xl">Сонирхол</h3>
             </div>
             {hobbies.length > 0 && (
-              <p className="text-[11px] uppercase tracking-[0.22em] text-[#111]/55">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-ink/55">
                 {String(hobbies.length).padStart(2, '0')} сонирхол · чирж эсвэл ← → товчоор үзнэ
               </p>
             )}
@@ -292,17 +292,17 @@ export default function About() {
 
           {hobbiesLoading ? (
             <div className="flex justify-center py-16">
-              <Loader2 className="h-8 w-8 animate-spin text-[#c41212]" />
+              <Loader2 className="h-8 w-8 animate-spin text-brand" />
             </div>
           ) : hobbies.length === 0 && !isEditMode ? (
-            <p className="mt-8 text-sm text-[#111]/45">Хобби олдсонгүй.</p>
+            <p className="mt-8 text-sm text-ink/45">Хобби олдсонгүй.</p>
           ) : hobbies.length > 0 ? (
             <HobbyCarousel3D
               hobbies={hobbies}
               renderActions={
                 isEditMode
                   ? hobby => (
-                      <div className="flex gap-1 bg-[#f3f1ee]/90" onPointerDown={e => e.stopPropagation()}>
+                      <div className="flex gap-1 bg-paper/90" onPointerDown={e => e.stopPropagation()}>
                         <EditHobbyDialog hobby={hobby}>
                           <Button variant="ghost" size="icon" className="h-8 w-8">
                             <Edit className="h-4 w-4" />
@@ -335,7 +335,7 @@ export default function About() {
           {isEditMode && (
             <div className="mt-8 flex justify-center">
               <AddHobbyDialog>
-                <button className="inline-flex items-center gap-2 border border-dashed border-[#111]/40 px-5 py-3 text-sm hover:border-[#c41212] hover:text-[#c41212]">
+                <button className="inline-flex items-center gap-2 border border-dashed border-ink/40 px-5 py-3 text-sm hover:border-brand hover:text-brand">
                   <PlusCircle className="h-4 w-4" />
                   Хобби нэмэх
                 </button>

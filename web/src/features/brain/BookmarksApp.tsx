@@ -84,12 +84,12 @@ export default function BookmarksApp() {
 
   return (
     <ToolPageShell title="Bookmark" description="Хэрэгтэй холбоосоо тайлбар, шошготой нь хадгал." breadcrumbs={[{ label: 'Хэрэгслүүд', href: '/#tools' }, { label: 'Bookmark' }]}>
-      <form onSubmit={submit} className="grid gap-3 border border-[#111] bg-white/70 p-4 sm:grid-cols-2">
+      <form onSubmit={submit} className="grid gap-3 border border-ink bg-surface/70 p-4 sm:grid-cols-2">
         <input value={form.url} onChange={e => setForm(f => ({ ...f, url: e.target.value }))} placeholder="https://…" aria-label="Холбоос" className={fieldClass} required />
         <input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="Гарчиг (заавал биш)" aria-label="Гарчиг" className={fieldClass} />
         <input value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Тайлбар (заавал биш)" aria-label="Тайлбар" className={cn(fieldClass, 'sm:col-span-2')} />
         <div className={cn(fieldClass, 'sm:col-span-2')}><TagInput tags={form.tags} onChange={t => setForm(f => ({ ...f, tags: t }))} /></div>
-        {error && <p className="text-xs text-[#c41212] sm:col-span-2" role="alert">{error}</p>}
+        {error && <p className="text-xs text-brand sm:col-span-2" role="alert">{error}</p>}
         <div className="flex gap-2 sm:col-span-2">
           <button type="submit" className={primaryButton}><Plus className="h-4 w-4" /> {editing ? 'Хадгалах' : 'Нэмэх'}</button>
           {editing && <button type="button" onClick={() => { setEditing(null); setForm(EMPTY); }} className={ghostButton}><X className="h-3.5 w-3.5" /> Болих</button>}
@@ -106,30 +106,30 @@ export default function BookmarksApp() {
 
       <div className="mt-5">
         {loading ? (
-          <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-[#c41212]" aria-label="Ачаалж байна" /></div>
+          <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-brand" aria-label="Ачаалж байна" /></div>
         ) : shown.length === 0 ? (
           <EmptyState icon={Bookmark} text={items.length ? 'Тохирох холбоос алга.' : 'Анхны холбоосоо хадгалаарай.'} />
         ) : (
-          <ul className="divide-y divide-[#111]/10 border border-[#111]/20 bg-white/70">
+          <ul className="divide-y divide-ink/10 border border-ink/20 bg-surface/70">
             {shown.map(b => (
               <li key={b.id} className="flex items-start gap-3 p-4">
-                <span aria-hidden className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center border border-[#111]/20 text-xs font-semibold uppercase text-[#c41212]">
+                <span aria-hidden className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center border border-ink/20 text-xs font-semibold uppercase text-brand">
                   {host(b.url).charAt(0)}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <a href={b.url} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1 text-sm font-medium hover:text-[#c41212]">
+                  <a href={b.url} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1 text-sm font-medium hover:text-brand">
                     <span className="truncate">{b.title}</span>
                     <ExternalLink className="h-3 w-3 shrink-0" aria-hidden />
                   </a>
-                  <p className="truncate text-xs text-[#111]/45">{host(b.url)}</p>
-                  {b.description && <p className="mt-1 text-sm text-[#111]/70">{b.description}</p>}
-                  {b.tags.length > 0 && <p className="mt-1 text-[11px] text-[#111]/50">{b.tags.map(t => `#${t}`).join(' ')}</p>}
+                  <p className="truncate text-xs text-ink/45">{host(b.url)}</p>
+                  {b.description && <p className="mt-1 text-sm text-ink/70">{b.description}</p>}
+                  {b.tags.length > 0 && <p className="mt-1 text-[11px] text-ink/50">{b.tags.map(t => `#${t}`).join(' ')}</p>}
                 </div>
                 <button type="button" onClick={() => update(b.id, { favorite: !b.favorite }, true)} className={iconButton} aria-pressed={b.favorite} aria-label="Дуртай">
-                  <Star className={cn('h-4 w-4', b.favorite && 'fill-[#c41212] text-[#c41212]')} />
+                  <Star className={cn('h-4 w-4', b.favorite && 'fill-brand text-brand')} />
                 </button>
                 <button type="button" onClick={() => { setEditing(b.id); setForm({ url: b.url, title: b.title, description: b.description, tags: b.tags }); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className={iconButton} aria-label="Засах"><Pencil className="h-4 w-4" /></button>
-                <button type="button" onClick={() => setConfirm(b)} className={cn(iconButton, 'hover:text-[#c41212]')} aria-label="Устгах"><Trash2 className="h-4 w-4" /></button>
+                <button type="button" onClick={() => setConfirm(b)} className={cn(iconButton, 'hover:text-brand')} aria-label="Устгах"><Trash2 className="h-4 w-4" /></button>
               </li>
             ))}
           </ul>

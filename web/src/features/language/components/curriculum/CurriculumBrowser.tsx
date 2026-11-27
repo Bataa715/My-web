@@ -55,25 +55,25 @@ export default function CurriculumBrowser({ lang, basePath }: Props) {
   return (
     <div className="space-y-10">
       {/* Summary + continue */}
-      <section className="grid gap-px border border-[#111] bg-[#111] sm:grid-cols-[1fr_auto]">
-        <div className="bg-white p-5 sm:p-6">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
+      <section className="grid gap-px border border-ink bg-ink sm:grid-cols-[1fr_auto]">
+        <div className="bg-surface p-5 sm:p-6">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">
             Таны ахиц
           </p>
           <p className="mt-2 text-3xl tabular-nums">
             {ready ? doneCount : '–'}
-            <span className="text-base text-[#111]/45"> / {total} хичээл</span>
+            <span className="text-base text-ink/45"> / {total} хичээл</span>
           </p>
-          <div className="mt-3 h-1.5 w-full bg-[#111]/10" aria-hidden>
+          <div className="mt-3 h-1.5 w-full bg-ink/10" aria-hidden>
             <div
-              className="h-full bg-[#c41212] transition-all"
+              className="h-full bg-brand transition-all"
               style={{ width: `${ready ? (doneCount / total) * 100 : 0}%` }}
             />
           </div>
         </div>
         <Link
           href={`${basePath}/lesson/${nextLesson.id}`}
-          className="group flex flex-col justify-center gap-1 bg-[#111] p-5 text-white transition-colors hover:bg-[#c41212] sm:min-w-[260px] sm:p-6"
+          className="group flex flex-col justify-center gap-1 bg-ink p-5 text-paper transition-colors hover:bg-brand sm:min-w-[260px] sm:p-6"
         >
           <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/60">
             {doneCount === 0 ? 'Эндээс эхэл' : doneCount >= total ? 'Дахин давт' : 'Үргэлжлүүл'}
@@ -90,7 +90,7 @@ export default function CurriculumBrowser({ lang, basePath }: Props) {
         role="tablist"
         aria-label="Түвшин"
         className={cn(
-          'grid gap-px border border-[#111] bg-[#111] sm:grid-cols-2',
+          'grid gap-px border border-ink bg-ink sm:grid-cols-2',
           levelStats.length === 3 && 'lg:grid-cols-3',
           levelStats.length >= 4 && 'lg:grid-cols-4'
         )}
@@ -108,7 +108,7 @@ export default function CurriculumBrowser({ lang, basePath }: Props) {
               }}
               className={cn(
                 'flex flex-col gap-1 p-4 text-left transition-colors sm:p-5',
-                active ? 'bg-[#111] text-white' : 'bg-white hover:bg-[#f3f1ee]'
+                active ? 'bg-ink text-paper' : 'bg-surface hover:bg-paper'
               )}
             >
               <span className="flex items-baseline justify-between gap-3">
@@ -116,19 +116,19 @@ export default function CurriculumBrowser({ lang, basePath }: Props) {
                 <span
                   className={cn(
                     'text-[10px] font-semibold uppercase tracking-[0.2em]',
-                    active ? 'text-white/60' : 'text-[#c41212]'
+                    active ? 'text-white/60' : 'text-brand'
                   )}
                 >
                   {lv.scale}
                 </span>
               </span>
-              <span className={cn('text-xs', active ? 'text-white/65' : 'text-[#111]/55')}>
+              <span className={cn('text-xs', active ? 'text-white/65' : 'text-ink/55')}>
                 {lv.blurb}
               </span>
               <span
                 className={cn(
                   'mt-1 text-[11px] tabular-nums',
-                  active ? 'text-white/70' : 'text-[#111]/45'
+                  active ? 'text-white/70' : 'text-ink/45'
                 )}
               >
                 {ready ? lv.done : 0} / {lv.total} дууссан
@@ -139,30 +139,30 @@ export default function CurriculumBrowser({ lang, basePath }: Props) {
       </div>
 
       {/* Search */}
-      <label className="flex items-center gap-3 border-b border-[#111]/40 pb-2 focus-within:border-[#c41212]">
-        <Search className="h-4 w-4 shrink-0 text-[#111]/50" aria-hidden />
+      <label className="flex items-center gap-3 border-b border-ink/40 pb-2 focus-within:border-brand">
+        <Search className="h-4 w-4 shrink-0 text-ink/50" aria-hidden />
         <input
           value={query}
           onChange={e => setQuery(e.target.value)}
           placeholder="Хичээл хайх… (жишээ нь: past, て-хэлбэр)"
-          className="w-full bg-transparent text-sm outline-none placeholder:text-[#111]/35"
+          className="w-full bg-transparent text-sm outline-none placeholder:text-ink/35"
           aria-label="Хичээл хайх"
         />
       </label>
 
       {/* Lessons grouped by topic */}
       {groups.length === 0 ? (
-        <p className="py-10 text-center text-sm text-[#111]/45">
+        <p className="py-10 text-center text-sm text-ink/45">
           Хайлтад тохирох хичээл олдсонгүй.
         </p>
       ) : (
         <div className="space-y-10">
           {groups.map(g => (
             <section key={g.category}>
-              <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
+              <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand">
                 {g.category}
               </h3>
-              <ul className="divide-y divide-[#111]/15 border-y border-[#111]">
+              <ul className="divide-y divide-ink/15 border-y border-ink">
                 {g.lessons.map(l => {
                   const finished = l.id in done;
                   const score = done[l.id];
@@ -172,12 +172,12 @@ export default function CurriculumBrowser({ lang, basePath }: Props) {
                         href={`${basePath}/lesson/${l.id}`}
                         className="group flex items-center gap-4 py-4 sm:gap-6"
                       >
-                        <span className="w-8 shrink-0 text-xs tabular-nums text-[#111]/35">
+                        <span className="w-8 shrink-0 text-xs tabular-nums text-ink/35">
                           {String(indexOf(l.id)).padStart(2, '0')}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block text-base sm:text-lg">{l.title}</span>
-                          <span className="block text-xs text-[#111]/55">
+                          <span className="block text-xs text-ink/55">
                             {l.titleMn} — {l.summary}
                           </span>
                         </span>
@@ -187,7 +187,7 @@ export default function CurriculumBrowser({ lang, basePath }: Props) {
                             {typeof score === 'number' ? `${score}%` : 'Дууссан'}
                           </span>
                         ) : (
-                          <span className="hidden shrink-0 text-[11px] text-[#111]/40 sm:inline">
+                          <span className="hidden shrink-0 text-[11px] text-ink/40 sm:inline">
                             {l.quiz.length} асуулт
                           </span>
                         )}

@@ -48,7 +48,7 @@ export default function Education() {
   const loading = eduLoading || expLoading;
 
   return (
-    <section id="education" className="bg-[#f3f1ee] py-16 text-[#111] sm:py-20">
+    <section id="education" className="bg-paper py-16 text-ink sm:py-20">
       <div className="mx-auto max-w-5xl px-4 sm:px-8">
         <h2 className="portal-title">Education</h2>
 
@@ -57,14 +57,14 @@ export default function Education() {
             <TabsList className="h-auto gap-8 bg-transparent p-0">
               <TabsTrigger
                 value="education"
-                className="rounded-none border-0 bg-transparent px-0 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#111]/40 shadow-none data-[state=active]:bg-transparent data-[state=active]:text-[#c41212] data-[state=active]:shadow-none"
+                className="rounded-none border-0 bg-transparent px-0 text-[11px] font-semibold uppercase tracking-[0.22em] text-ink/40 shadow-none data-[state=active]:bg-transparent data-[state=active]:text-brand data-[state=active]:shadow-none"
               >
                 <GraduationCap className="mr-2 h-3.5 w-3.5" />
                 Боловсрол
               </TabsTrigger>
               <TabsTrigger
                 value="experience"
-                className="rounded-none border-0 bg-transparent px-0 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#111]/40 shadow-none data-[state=active]:bg-transparent data-[state=active]:text-[#c41212] data-[state=active]:shadow-none"
+                className="rounded-none border-0 bg-transparent px-0 text-[11px] font-semibold uppercase tracking-[0.22em] text-ink/40 shadow-none data-[state=active]:bg-transparent data-[state=active]:text-brand data-[state=active]:shadow-none"
               >
                 <Briefcase className="mr-2 h-3.5 w-3.5" />
                 Ажлын түүх
@@ -75,26 +75,26 @@ export default function Education() {
           <TabsContent value="education">
             {loading ? (
               <div className="flex justify-center py-16">
-                <Loader2 className="h-8 w-8 animate-spin text-[#c41212]" />
+                <Loader2 className="h-8 w-8 animate-spin text-brand" />
               </div>
             ) : education.length === 0 && !isEditMode ? (
               <EmptyState icon={GraduationCap} label="Боловсрол алга" text="Боловсролын мэдээлэл одоогоор нэмэгдээгүй байна." />
             ) : (
-              <ul className="reveal-stagger divide-y divide-[#111]">
+              <ul className="reveal-stagger divide-y divide-ink">
                 {education.map(edu => (
                   <li key={edu.id} className="relative py-7">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-10">
-                      <span className="w-36 shrink-0 text-xs tracking-wider text-[#111]/55">
+                      <span className="w-36 shrink-0 text-xs tracking-wider text-ink/55">
                         {formatDate(edu.startDate)} – {formatDate(edu.endDate)}
                       </span>
-                      <span className="w-20 shrink-0 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
+                      <span className="w-20 shrink-0 text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">
                         School
                       </span>
                       <div className="min-w-0 flex-1">
                         <h3 className="text-lg sm:text-xl">{edu.degree}</h3>
-                        <p className="mt-1 text-sm text-[#111]/55">{edu.school}</p>
+                        <p className="mt-1 text-sm text-ink/55">{edu.school}</p>
                         {edu.score && (
-                          <p className="mt-2 text-xs uppercase tracking-[0.16em] text-[#c41212]">
+                          <p className="mt-2 text-xs uppercase tracking-[0.16em] text-brand">
                             {edu.score}
                           </p>
                         )}
@@ -144,7 +144,7 @@ export default function Education() {
             {isEditMode && (
               <div className="mt-8 flex justify-center">
                 <AddEducationDialog>
-                  <button className="inline-flex items-center gap-2 border border-dashed border-[#111]/40 px-5 py-3 text-sm hover:border-[#c41212] hover:text-[#c41212]">
+                  <button className="inline-flex items-center gap-2 border border-dashed border-ink/40 px-5 py-3 text-sm hover:border-brand hover:text-brand">
                     <PlusCircle className="h-4 w-4" />
                     Боловсрол нэмэх
                   </button>
@@ -156,32 +156,32 @@ export default function Education() {
           <TabsContent value="experience">
             {loading ? (
               <div className="flex justify-center py-16">
-                <Loader2 className="h-8 w-8 animate-spin text-[#c41212]" />
+                <Loader2 className="h-8 w-8 animate-spin text-brand" />
               </div>
             ) : experiences.length === 0 && !isEditMode ? (
               <EmptyState icon={Briefcase} label="Ажлын түүх алга" text="Ажлын туршлага одоогоор нэмэгдээгүй байна." />
             ) : (
-              <ul className="reveal-stagger divide-y divide-[#111]">
+              <ul className="reveal-stagger divide-y divide-ink">
                 {experiences.map(exp => (
                   <li key={exp.id} className="relative py-7">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-10">
-                      <span className="w-36 shrink-0 text-xs tracking-wider text-[#111]/55">
+                      <span className="w-36 shrink-0 text-xs tracking-wider text-ink/55">
                         {formatDate(exp.startDate)} –{' '}
                         {exp.current ? 'Одоо' : formatDate(exp.endDate)}
                       </span>
-                      <span className="w-20 shrink-0 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
+                      <span className="w-20 shrink-0 text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">
                         Work
                       </span>
                       <div className="min-w-0 flex-1">
                         <h3 className="text-lg sm:text-xl">{exp.title}</h3>
-                        <p className="mt-1 text-sm text-[#111]/55">{exp.company}</p>
+                        <p className="mt-1 text-sm text-ink/55">{exp.company}</p>
                         {exp.description && (
-                          <p className="mt-2 text-sm leading-relaxed text-[#111]/50">
+                          <p className="mt-2 text-sm leading-relaxed text-ink/50">
                             {exp.description}
                           </p>
                         )}
                         {exp.current && (
-                          <p className="mt-2 text-xs uppercase tracking-[0.16em] text-[#c41212]">
+                          <p className="mt-2 text-xs uppercase tracking-[0.16em] text-brand">
                             Одоо ажиллаж байна
                           </p>
                         )}
@@ -231,7 +231,7 @@ export default function Education() {
             {isEditMode && (
               <div className="mt-8 flex justify-center">
                 <AddExperienceDialog>
-                  <button className="inline-flex items-center gap-2 border border-dashed border-[#111]/40 px-5 py-3 text-sm hover:border-[#c41212] hover:text-[#c41212]">
+                  <button className="inline-flex items-center gap-2 border border-dashed border-ink/40 px-5 py-3 text-sm hover:border-brand hover:text-brand">
                     <PlusCircle className="h-4 w-4" />
                     Туршлага нэмэх
                   </button>

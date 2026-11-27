@@ -47,8 +47,8 @@ function LanguageWidget({ lang }: { lang: CurriculumLang }) {
             <span className="tabular-nums">
               {minutes} / {data.goalMinutes} мин
             </span>
-            <span className="flex items-center gap-1 text-xs text-[#111]/55">
-              <Flame className="h-3.5 w-3.5 text-[#c41212]" aria-hidden /> {days} өдөр
+            <span className="flex items-center gap-1 text-xs text-ink/55">
+              <Flame className="h-3.5 w-3.5 text-brand" aria-hidden /> {days} өдөр
             </span>
           </div>
           <Meter value={minutes / Math.max(1, data.goalMinutes)} label={`${meta.title} өдрийн зорилт`} />
@@ -58,7 +58,7 @@ function LanguageWidget({ lang }: { lang: CurriculumLang }) {
             <Stat label="Зөв" value={accuracy === null ? '—' : `${accuracy}%`} />
           </div>
           {due > 0 && (
-            <Link href={`/tools/${lang}/review`} className="self-start text-xs text-[#c41212] underline-offset-2 hover:underline">
+            <Link href={`/tools/${lang}/review`} className="self-start text-xs text-brand underline-offset-2 hover:underline">
               {due} үг давтах →
             </Link>
           )}
@@ -95,9 +95,9 @@ export function FullStackWidget() {
       {!ready ? (
         <WidgetSkeleton />
       ) : !value ? (
-        <div className="flex flex-1 flex-col items-start justify-center gap-3 text-sm text-[#111]/55">
+        <div className="flex flex-1 flex-col items-start justify-center gap-3 text-sm text-ink/55">
           <p>Одоогоор эхлээгүй байна.</p>
-          <Link href="/tools/fullstack" className="border border-[#111] px-3 py-1.5 text-xs text-[#111] hover:bg-[#111] hover:text-white">
+          <Link href="/tools/fullstack" className="border border-ink px-3 py-1.5 text-xs text-ink hover:bg-ink hover:text-paper">
             Аялал эхлэх
           </Link>
         </div>
@@ -107,8 +107,8 @@ export function FullStackWidget() {
             <span className="tabular-nums">
               {todayXp} / {goal} XP өнөөдөр
             </span>
-            <span className="flex items-center gap-1 text-xs text-[#111]/55">
-              <Flame className="h-3.5 w-3.5 text-[#c41212]" aria-hidden /> {value.streak ?? 0} өдөр
+            <span className="flex items-center gap-1 text-xs text-ink/55">
+              <Flame className="h-3.5 w-3.5 text-brand" aria-hidden /> {value.streak ?? 0} өдөр
             </span>
           </div>
           <Meter value={todayXp / Math.max(1, goal)} label="Full Stack өдрийн зорилт" />
@@ -142,9 +142,9 @@ export function CyberWidget() {
       {!ready ? (
         <WidgetSkeleton />
       ) : !value ? (
-        <div className="flex flex-1 flex-col items-start justify-center gap-3 text-sm text-[#111]/55">
+        <div className="flex flex-1 flex-col items-start justify-center gap-3 text-sm text-ink/55">
           <p>Одоогоор эхлээгүй байна.</p>
-          <Link href="/tools/cyber" className="border border-[#111] px-3 py-1.5 text-xs text-[#111] hover:bg-[#111] hover:text-white">
+          <Link href="/tools/cyber" className="border border-ink px-3 py-1.5 text-xs text-ink hover:bg-ink hover:text-paper">
             Эхлэх
           </Link>
         </div>

@@ -37,7 +37,7 @@ export default function Sidebar() {
   return (
     <aside
       className={cn(
-        'sticky top-20 hidden h-[calc(100vh-5rem)] shrink-0 flex-col border-r border-[#111]/15 bg-[#f3f1ee]/80 backdrop-blur-sm transition-[width] duration-300 lg:flex',
+        'sticky top-20 hidden h-[calc(100vh-5rem)] shrink-0 flex-col border-r border-ink/15 bg-paper/80 backdrop-blur-sm transition-[width] duration-300 lg:flex',
         collapsed ? 'w-16' : 'w-60'
       )}
       aria-label="Workspace"
@@ -47,7 +47,7 @@ export default function Sidebar() {
           type="button"
           onClick={openCommandPalette}
           className={cn(
-            'flex h-9 min-w-0 flex-1 items-center gap-2 border border-[#111]/15 bg-white/70 px-2.5 text-xs text-[#111]/50 hover:border-[#111]/40',
+            'flex h-9 min-w-0 flex-1 items-center gap-2 border border-ink/15 bg-surface/70 px-2.5 text-xs text-ink/50 hover:border-ink/40',
             collapsed && 'justify-center px-0'
           )}
           title="Хайх (Ctrl+K)"
@@ -67,7 +67,7 @@ export default function Sidebar() {
         {WORKSPACE_NAV.map(group => (
           <div key={group.id} className="mt-4 first:mt-1">
             {!collapsed && (
-              <p className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#111]/40">{group.title}</p>
+              <p className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/40">{group.title}</p>
             )}
             <ul className="space-y-0.5">
               {group.items.map(item => {
@@ -82,12 +82,12 @@ export default function Sidebar() {
                       className={cn(
                         'group flex h-9 items-center gap-3 border-l-2 px-2.5 text-sm transition-colors',
                         active
-                          ? 'border-[#c41212] bg-white text-[#111]'
-                          : 'border-transparent text-[#111]/65 hover:bg-white/60 hover:text-[#111]',
+                          ? 'border-brand bg-surface text-ink'
+                          : 'border-transparent text-ink/65 hover:bg-surface/60 hover:text-ink',
                         collapsed && 'justify-center px-0'
                       )}
                     >
-                      <Icon className={cn('h-4 w-4 shrink-0', active && 'text-[#c41212]')} aria-hidden />
+                      <Icon className={cn('h-4 w-4 shrink-0', active && 'text-brand')} aria-hidden />
                       {!collapsed && <span className="truncate">{item.title}</span>}
                     </Link>
                   </li>
@@ -101,7 +101,7 @@ export default function Sidebar() {
       <button
         type="button"
         onClick={toggle}
-        className="flex h-10 items-center justify-center gap-2 border-t border-[#111]/10 text-xs text-[#111]/50 hover:text-[#111]"
+        className="flex h-10 items-center justify-center gap-2 border-t border-ink/10 text-xs text-ink/50 hover:text-ink"
         aria-label={collapsed ? 'Цэсийг дэлгэх' : 'Цэсийг хураах'}
       >
         {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}

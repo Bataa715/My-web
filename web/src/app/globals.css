@@ -5,6 +5,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme inline {
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+}
+
 @theme {
   /* Body — Exo 2: futuristic sans, full Cyrillic coverage */
   --font-body:
@@ -74,16 +82,16 @@
   --animate-pulse-glow: pulse-glow 3s ease-in-out infinite;
 
   /* ── Cyber-learning tool (ported CSP) — scoped palette + motion ── */
-  --color-ink-900: #f3f1ee;
-  --color-ink-800: #ffffff;
-  --color-ink-700: #f8f6f2;
-  --color-ink-600: #ece8e1;
-  --color-line: #cfc9bd;
-  --color-line-bright: #111111;
-  --color-txt: #111111;
-  --color-txt-dim: #6b675f;
-  --color-cspc: #c41212;
-  --color-cspv: #111111;
+  --color-ink-900: var(--paper);
+  --color-ink-800: var(--surface);
+  --color-ink-700: color-mix(in srgb, var(--surface) 55%, var(--paper));
+  --color-ink-600: color-mix(in srgb, var(--ink) 8%, var(--paper));
+  --color-line: color-mix(in srgb, var(--ink) 22%, var(--paper));
+  --color-line-bright: var(--ink);
+  --color-txt: var(--ink);
+  --color-txt-dim: color-mix(in srgb, var(--ink) 60%, var(--paper));
+  --color-cspc: var(--brand);
+  --color-cspv: var(--ink);
   --color-state-ok: #15803d;
   --color-state-warn: #b45309;
   --color-state-err: #b91c1c;
@@ -401,19 +409,19 @@
     --card-foreground: 0 0% 8%;
     --popover: 40 20% 99%;
     --popover-foreground: 0 0% 8%;
-    --primary: 0 78% 42%;
+    --primary: var(--accent-hsl, 0 78% 42%);
     --primary-foreground: 0 0% 100%;
     --secondary: 40 10% 90%;
     --secondary-foreground: 0 0% 10%;
     --muted: 40 10% 90%;
     --muted-foreground: 0 0% 38%;
-    --accent: 0 78% 42%;
+    --accent: var(--accent-hsl, 0 78% 42%);
     --accent-foreground: 0 0% 100%;
     --destructive: 0 74% 40%;
     --destructive-foreground: 0 0% 98%;
     --border: 0 0% 12%;
     --input: 0 0% 80%;
-    --ring: 0 78% 42%;
+    --ring: var(--accent-hsl, 0 78% 42%);
     --radius: 0;
     --chart-1: 0 78% 42%;
     --chart-2: 0 0% 12%;
@@ -422,6 +430,44 @@
     --chart-5: 32 62% 45%;
     --cosmic-magenta: 0 78% 42%;
     --cosmic-cyan: 0 0% 12%;
+  }
+
+  /* ── Theme tokens: ink (text), paper (page), surface (cards), brand (accent) ── */
+  :root {
+    --ink: #111111;
+    --paper: #f3f1ee;
+    --surface: #ffffff;
+    --brand: var(--accent-l, #c41212);
+    --brand-strong: var(--accent-ls, #a50f0f);
+    color-scheme: light;
+  }
+  :root.dark {
+    --ink: #e8e6e1;
+    --paper: #111214;
+    --surface: #1a1b1f;
+    --brand: var(--accent-d, #ef4444);
+    --brand-strong: var(--accent-ds, #dc2626);
+    color-scheme: dark;
+
+    /* shadcn/ui tokens (dialogs, menus, inputs) */
+    --background: 228 7% 7%;
+    --foreground: 40 9% 90%;
+    --card: 230 8% 11%;
+    --card-foreground: 40 9% 90%;
+    --popover: 230 8% 11%;
+    --popover-foreground: 40 9% 90%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 230 6% 16%;
+    --secondary-foreground: 40 9% 90%;
+    --muted: 230 6% 16%;
+    --muted-foreground: 40 4% 62%;
+    --accent-foreground: 0 0% 100%;
+    --border: 40 6% 80%;
+    --input: 230 6% 24%;
+  }
+  /* Compact density scales the whole rem-based layout down a little */
+  :root.density-compact {
+    font-size: 15px;
   }
 
   /* Smooth cross-fade when the palette is switched */
@@ -1509,7 +1555,11 @@ html[data-edit-mode='true'] body::after {
   z-index: -10;
   pointer-events: none;
   overflow: hidden;
-  background: #f3f1ee;
+  background: var(--paper);
+}
+.dark .aot-bg__photo {
+  opacity: 0.05;
+  filter: invert(1);
 }
 .aot-bg__photo {
   position: absolute;
@@ -1530,7 +1580,7 @@ html[data-edit-mode='true'] body::after {
   font-size: clamp(3rem, 10vw, 7.5rem);
   letter-spacing: 0.06em;
   line-height: 0.9;
-  color: #111;
+  color: var(--ink);
   text-transform: uppercase;
 }
 .portal-title::before,
@@ -1540,7 +1590,7 @@ html[data-edit-mode='true'] body::after {
   left: 0;
   right: 0;
   height: 1px;
-  background: #111;
+  background: var(--ink);
 }
 .portal-title::before { top: 18%; }
 .portal-title::after { bottom: 22%; }
@@ -1656,7 +1706,7 @@ html[data-edit-mode='true'] body::after {
 
 .aot-paper {
   background-image:
-    radial-gradient(ellipse at 20% 10%, #fff 0%, transparent 42%),
+    radial-gradient(ellipse at 20% 10%, var(--surface) 0%, transparent 42%),
     radial-gradient(ellipse at 80% 90%, #e8e4dc 0%, transparent 46%);
 }
 
@@ -1691,7 +1741,7 @@ html[data-edit-mode='true'] body::after {
 .hero-glyph {
   font-family: var(--font-display), ui-serif, Georgia, serif;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(17, 17, 17, 0.07);
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--ink) 9%, transparent);
 }
 .hero-cube {
   position: relative;
@@ -1703,10 +1753,10 @@ html[data-edit-mode='true'] body::after {
 .hero-cube-face {
   position: absolute;
   inset: 0;
-  border: 1px solid #111;
+  border: 1px solid var(--ink);
   background: rgba(243, 241, 238, 0.55);
 }
-.hero-cube-front { transform: translateZ(28px); border-color: #c41212; }
+.hero-cube-front { transform: translateZ(28px); border-color: var(--brand); }
 .hero-cube-back { transform: rotateY(180deg) translateZ(28px); }
 .hero-cube-right { transform: rotateY(90deg) translateZ(28px); }
 .hero-cube-left { transform: rotateY(-90deg) translateZ(28px); }

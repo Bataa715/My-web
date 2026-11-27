@@ -348,7 +348,7 @@ function SentenceBuildAnswer({ initialWords, onSubmit, disabled, isCorrect, corr
       <Button
         onClick={() => onSubmit(chosen.join(' '))}
         disabled={disabled || chosen.length === 0}
-        className="h-11 w-full rounded-none border-0 bg-[#c41212] text-sm font-bold text-white hover:bg-[#c41212]/90 sm:h-12"
+        className="h-11 w-full rounded-none border-0 bg-brand text-sm font-bold text-white hover:bg-brand/90 sm:h-12"
       >
         Шалгах
       </Button>
@@ -374,14 +374,14 @@ function LessonView({ entry, onStart, onBack }: { entry: GrammarLessonRef; onSta
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}
-      className="mx-auto max-w-2xl space-y-8 pb-10 pt-2 text-[#111]"
+      className="mx-auto max-w-2xl space-y-8 pb-10 pt-2 text-ink"
     >
-      <div className="flex items-center gap-3 border-b border-[#111] pb-4">
+      <div className="flex items-center gap-3 border-b border-ink pb-4">
         <button onClick={onBack} className="shrink-0 p-2">
           <ChevronLeft className="h-5 w-5" />
         </button>
         <div className="flex-1">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">Хичээл</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">Хичээл</p>
           <h2 className="text-xl leading-tight">{entry.title}</h2>
         </div>
       </div>
@@ -389,16 +389,16 @@ function LessonView({ entry, onStart, onBack }: { entry: GrammarLessonRef; onSta
       <p className="text-sm font-medium">{full.rule}</p>
 
       <div className="space-y-3">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">Тайлбар</p>
-        <p className="text-sm leading-relaxed text-[#111]/70">{content.explanation}</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">Тайлбар</p>
+        <p className="text-sm leading-relaxed text-ink/70">{content.explanation}</p>
       </div>
 
       {content.table && (
-        <div className="overflow-hidden border-t border-[#111]">
+        <div className="overflow-hidden border-t border-ink">
           <div className="overflow-x-auto">
           <table className="w-full text-sm min-w-[320px]">
             <thead>
-              <tr className="border-b border-[#111] text-[#111]">
+              <tr className="border-b border-ink text-ink">
                 {content.table.headers.map((h, i) => (
                   <th key={i} className="px-4 py-2.5 text-left font-bold text-xs uppercase tracking-wider opacity-90">{h}</th>
                 ))}
@@ -419,7 +419,7 @@ function LessonView({ entry, onStart, onBack }: { entry: GrammarLessonRef; onSta
       )}
 
       <div className="space-y-3">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">Жишээнүүд</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">Жишээнүүд</p>
         <div className="space-y-3">
           {content.examples.map((ex, i) => (
             <div key={i} className="border-l-2 border-primary/30 pl-3 space-y-0.5">
@@ -431,8 +431,8 @@ function LessonView({ entry, onStart, onBack }: { entry: GrammarLessonRef; onSta
       </div>
 
       {content.tips && content.tips.length > 0 && (
-        <div className="space-y-2 border-t border-[#111] pt-6">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">Санамж</p>
+        <div className="space-y-2 border-t border-ink pt-6">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">Санамж</p>
           <ul className="space-y-1.5">
             {content.tips.map((tip, i) => (
               <li key={i} className="text-sm text-foreground/80 flex gap-2">
@@ -444,7 +444,7 @@ function LessonView({ entry, onStart, onBack }: { entry: GrammarLessonRef; onSta
         </div>
       )}
 
-      <Button onClick={onStart} className="h-12 w-full gap-2 rounded-none border-0 bg-[#c41212] text-white hover:bg-[#c41212]/90">
+      <Button onClick={onStart} className="h-12 w-full gap-2 rounded-none border-0 bg-brand text-white hover:bg-brand/90">
         <ChevronRight className="h-5 w-5" />
         Тест эхлэх
       </Button>
@@ -485,12 +485,12 @@ function LessonNode({ entry, localIdx, stars, unlocked, isCurrent, onTap }: Node
       onClick={unlocked ? onTap : undefined}
       disabled={!unlocked}
       className={cn(
-        'group flex w-full items-center gap-4 border-b border-[#111]/15 py-5 text-left sm:gap-8',
+        'group flex w-full items-center gap-4 border-b border-ink/15 py-5 text-left sm:gap-8',
         !unlocked && 'cursor-not-allowed opacity-35',
-        isCurrent && 'bg-[#c41212]/5'
+        isCurrent && 'bg-brand/5'
       )}
     >
-      <span className="w-16 shrink-0 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
+      <span className="w-16 shrink-0 text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">
         {entry.kind === 'grammar' ? 'Rule' : 'Word'}
       </span>
       <span className="min-w-0 flex-1">
@@ -500,9 +500,9 @@ function LessonNode({ entry, localIdx, stars, unlocked, isCurrent, onTap }: Node
         </span>
       </span>
       {!unlocked ? (
-        <Lock className="h-4 w-4 shrink-0 text-[#111]/30" />
+        <Lock className="h-4 w-4 shrink-0 text-ink/30" />
       ) : completed ? (
-        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#c41212]" />
+        <CheckCircle2 className="h-4 w-4 shrink-0 text-brand" />
       ) : (
         <ChevronRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
       )}
@@ -514,7 +514,7 @@ function LessonNode({ entry, localIdx, stars, unlocked, isCurrent, onTap }: Node
 
 function VocabBanner({ level }: { level: MLWord['level'] }) {
   return (
-    <p className="border-b border-[#111] pb-3 pt-10 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
+    <p className="border-b border-ink pb-3 pt-10 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand">
       {level} · {LEVEL_LABELS[level]}
     </p>
   );
@@ -522,7 +522,7 @@ function VocabBanner({ level }: { level: MLWord['level'] }) {
 
 function GrammarBanner({ section }: { section: GrammarSectionId }) {
   return (
-    <p className="border-b border-[#111] pb-3 pt-10 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
+    <p className="border-b border-ink pb-3 pt-10 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand">
       {GRAMMAR_SECTION_LABELS[section]}
     </p>
   );
@@ -744,21 +744,21 @@ export default function MyLingoPage() {
     });
     const max = Math.max(extra.goal, ...days.map(x => x.xp));
     return (
-      <div className="mb-8 grid gap-6 border-y border-[#111] py-6 sm:grid-cols-[auto_1fr_auto] sm:items-center">
+      <div className="mb-8 grid gap-6 border-y border-ink py-6 sm:grid-cols-[auto_1fr_auto] sm:items-center">
         <div className="flex items-center gap-4">
           <svg width="84" height="84" viewBox="0 0 84 84" className="-rotate-90">
-            <circle cx="42" cy="42" r={r} fill="none" stroke="#111" strokeOpacity=".1" strokeWidth="6" />
-            <motion.circle cx="42" cy="42" r={r} fill="none" stroke="#c41212" strokeWidth="6" strokeLinecap="round"
+            <circle cx="42" cy="42" r={r} fill="none" stroke="var(--ink)" strokeOpacity=".1" strokeWidth="6" />
+            <motion.circle cx="42" cy="42" r={r} fill="none" stroke="var(--brand)" strokeWidth="6" strokeLinecap="round"
               strokeDasharray={c} initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - pct) }}
               transition={{ duration: 1, ease: 'easeOut' }} />
           </svg>
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#111]/60">Өнөөдрийн зорилго</p>
-            <p className="text-2xl font-medium tabular-nums">{todayXp}<span className="text-sm text-[#111]/50"> / {extra.goal} XP</span></p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/60">Өнөөдрийн зорилго</p>
+            <p className="text-2xl font-medium tabular-nums">{todayXp}<span className="text-sm text-ink/50"> / {extra.goal} XP</span></p>
             <div className="mt-1 flex gap-1">
               {GOALS.map(g => (
                 <button key={g} onClick={() => setExtra(p => ({ ...p, goal: g }))}
-                  className={cn('border px-1.5 py-0.5 text-[10px] tabular-nums', extra.goal === g ? 'border-[#c41212] text-[#c41212]' : 'border-[#111]/20 text-[#111]/60')}>
+                  className={cn('border px-1.5 py-0.5 text-[10px] tabular-nums', extra.goal === g ? 'border-brand text-brand' : 'border-ink/20 text-ink/60')}>
                   {g}
                 </button>
               ))}
@@ -769,15 +769,15 @@ export default function MyLingoPage() {
           {days.map(x => (
             <div key={x.d} title={`${x.d}: ${x.xp} XP`} className="flex-1">
               <motion.div initial={{ height: 0 }} animate={{ height: `${Math.max(4, (x.xp / max) * 64)}px` }}
-                className={cn('w-full', x.xp >= extra.goal ? 'bg-[#c41212]' : x.xp > 0 ? 'bg-[#111]/50' : 'bg-[#111]/10')} />
+                className={cn('w-full', x.xp >= extra.goal ? 'bg-brand' : x.xp > 0 ? 'bg-ink/50' : 'bg-ink/10')} />
             </div>
           ))}
         </div>
         <div className="flex flex-col gap-2">
-          <Button onClick={() => startSpecial('daily')} className="gap-2 rounded-none border-0 bg-[#c41212] text-white hover:bg-[#c41212]/90">
+          <Button onClick={() => startSpecial('daily')} className="gap-2 rounded-none border-0 bg-brand text-white hover:bg-brand/90">
             <Shuffle className="h-4 w-4" /> Өдрийн дасгал
           </Button>
-          <Button onClick={() => startSpecial('review')} disabled={reviewIds.length === 0} variant="outline" className="gap-2 rounded-none border-[#111]/30 bg-transparent">
+          <Button onClick={() => startSpecial('review')} disabled={reviewIds.length === 0} variant="outline" className="gap-2 rounded-none border-ink/30 bg-transparent">
             <Repeat className="h-4 w-4" /> Алдаа засах ({reviewIds.length})
           </Button>
         </div>
@@ -854,7 +854,7 @@ export default function MyLingoPage() {
   // ── Quiz card ──────────────────────────────────────────────────────────────
 
   function renderQuizCard(q: QuizQuestion) {
-    const cardCls = 'space-y-3 border-y border-[#111] py-8 text-center';
+    const cardCls = 'space-y-3 border-y border-ink py-8 text-center';
     const anim = { initial: { opacity: 0, scale: 0.96 }, animate: { opacity: 1, scale: 1 } };
 
     if (q.type === 'vocab') return (
@@ -862,7 +862,7 @@ export default function MyLingoPage() {
         <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
           {q.word.level} · Монгол утгыг сонгоно уу
         </p>
-        <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-foreground">{q.word.word}<button type="button" onClick={() => speak(q.word.word, 'english')} aria-label="Сонсох" className="ml-2 inline-flex h-8 w-8 items-center justify-center border border-[#111]/20 align-middle text-[#111]/60 hover:border-[#c41212] hover:text-[#c41212]"><Volume2 className="h-4 w-4" /></button></h2>
+        <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-foreground">{q.word.word}<button type="button" onClick={() => speak(q.word.word, 'english')} aria-label="Сонсох" className="ml-2 inline-flex h-8 w-8 items-center justify-center border border-ink/20 align-middle text-ink/60 hover:border-brand hover:text-brand"><Volume2 className="h-4 w-4" /></button></h2>
         <p className="text-sm text-muted-foreground italic">&ldquo;{q.word.example}&rdquo;</p>
       </motion.div>
     );
@@ -891,10 +891,10 @@ export default function MyLingoPage() {
     );
 
     if (q.type === 'sentence_build') return (
-      <motion.div key={qIdx} {...anim} className="space-y-2 border-y border-[#111] py-8 text-center">
+      <motion.div key={qIdx} {...anim} className="space-y-2 border-y border-ink py-8 text-center">
         <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Өгүүлбэр үүсгэх</p>
         <div className="flex items-center justify-center gap-2 flex-wrap">
-          <span className="text-xl sm:text-2xl font-black text-foreground">{q.word.word}</span><button type="button" onClick={() => speak(q.word.word, 'english')} aria-label="Сонсох" className="ml-2 inline-flex h-8 w-8 items-center justify-center border border-[#111]/20 align-middle text-[#111]/60 hover:border-[#c41212] hover:text-[#c41212]"><Volume2 className="h-4 w-4" /></button>
+          <span className="text-xl sm:text-2xl font-black text-foreground">{q.word.word}</span><button type="button" onClick={() => speak(q.word.word, 'english')} aria-label="Сонсох" className="ml-2 inline-flex h-8 w-8 items-center justify-center border border-ink/20 align-middle text-ink/60 hover:border-brand hover:text-brand"><Volume2 className="h-4 w-4" /></button>
           <span className="text-muted-foreground">·</span>
           <span className="text-base text-muted-foreground">{q.word.mn}</span>
         </div>
@@ -935,10 +935,10 @@ export default function MyLingoPage() {
     }
 
     if (q.type === 'grammar_build') return (
-      <motion.div key={qIdx} {...anim} className="space-y-2 border-y border-[#111] py-8 text-center">
-        <p className="text-xs font-mono uppercase tracking-widest text-[#111]/45">Өгүүлбэр үүсгэх</p>
-        <p className="text-xs text-[#111]/45">Үгүүдийг зөв дарааллаар байрлуул</p>
-        <p className="text-xs font-mono text-[#c41212]">{q.explain}</p>
+      <motion.div key={qIdx} {...anim} className="space-y-2 border-y border-ink py-8 text-center">
+        <p className="text-xs font-mono uppercase tracking-widest text-ink/45">Өгүүлбэр үүсгэх</p>
+        <p className="text-xs text-ink/45">Үгүүдийг зөв дарааллаар байрлуул</p>
+        <p className="text-xs font-mono text-brand">{q.explain}</p>
       </motion.div>
     );
 
@@ -968,12 +968,12 @@ export default function MyLingoPage() {
           <motion.div key="map" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="flex w-full flex-col gap-0 pt-2"
           >
-            <div className="mb-8 flex items-center justify-center gap-8 border-b border-[#111] pb-4 text-[11px] font-semibold uppercase tracking-[0.16em]">
-              {loading ? <Loader2 className="h-5 w-5 animate-spin text-[#c41212]" /> : (
+            <div className="mb-8 flex items-center justify-center gap-8 border-b border-ink pb-4 text-[11px] font-semibold uppercase tracking-[0.16em]">
+              {loading ? <Loader2 className="h-5 w-5 animate-spin text-brand" /> : (
                 <>
-                  <span className="text-[#111]">{userData.xp.toLocaleString()} XP</span>
-                  <span className="text-[#c41212]">{userData.streak} streak</span>
-                  <span className="text-[#111]/45">{completedCount}/{totalLessons}</span>
+                  <span className="text-ink">{userData.xp.toLocaleString()} XP</span>
+                  <span className="text-brand">{userData.streak} streak</span>
+                  <span className="text-ink/45">{completedCount}/{totalLessons}</span>
                 </>
               )}
             </div>
@@ -985,7 +985,7 @@ export default function MyLingoPage() {
                 onClick={() => setMapTab('vocab')}
                 className={cn(
                   'text-[11px] font-semibold uppercase tracking-[0.22em]',
-                  mapTab === 'vocab' ? 'text-[#c41212]' : 'text-[#111]/40'
+                  mapTab === 'vocab' ? 'text-brand' : 'text-ink/40'
                 )}
               >
                 Үгийн сан
@@ -994,7 +994,7 @@ export default function MyLingoPage() {
                 onClick={() => setMapTab('grammar')}
                 className={cn(
                   'text-[11px] font-semibold uppercase tracking-[0.22em]',
-                  mapTab === 'grammar' ? 'text-[#c41212]' : 'text-[#111]/40'
+                  mapTab === 'grammar' ? 'text-brand' : 'text-ink/40'
                 )}
               >
                 Дүрэм
@@ -1176,7 +1176,7 @@ export default function MyLingoPage() {
               </AnimatePresence>
             </div>
 
-            <p className="hidden text-center text-[10px] uppercase tracking-[0.16em] text-[#111]/40 sm:block">Товчлуур: 1–4 / A–D сонголт · Enter илгээх</p>
+            <p className="hidden text-center text-[10px] uppercase tracking-[0.16em] text-ink/40 sm:block">Товчлуур: 1–4 / A–D сонголт · Enter илгээх</p>
             {saving && <div className="flex justify-center pt-2"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>}
           </motion.div>
         )}
@@ -1229,21 +1229,21 @@ export default function MyLingoPage() {
             </motion.div>
 
             <div className="grid grid-cols-3 gap-2 sm:gap-3">
-              <div className="space-y-1 border-t border-[#111] py-4">
-                <p className="text-xl font-medium text-[#c41212]">+{xpEarned}</p>
-                <p className="text-[10px] uppercase tracking-[0.16em] text-[#111]/45">XP олов</p>
+              <div className="space-y-1 border-t border-ink py-4">
+                <p className="text-xl font-medium text-brand">+{xpEarned}</p>
+                <p className="text-[10px] uppercase tracking-[0.16em] text-ink/45">XP олов</p>
               </div>
-              <div className="space-y-1 border-t border-[#111] py-4">
+              <div className="space-y-1 border-t border-ink py-4">
                 <p className="text-xl font-medium">{sessionCorrect.filter(Boolean).length}</p>
-                <p className="text-[10px] uppercase tracking-[0.16em] text-[#111]/45">Зөв хариулт</p>
+                <p className="text-[10px] uppercase tracking-[0.16em] text-ink/45">Зөв хариулт</p>
               </div>
-              <div className="space-y-1 border-t border-[#111] py-4">
+              <div className="space-y-1 border-t border-ink py-4">
                 <p className="text-xl font-medium">{userData.streak}</p>
-                <p className="text-[10px] uppercase tracking-[0.16em] text-[#111]/45">Streak</p>
+                <p className="text-[10px] uppercase tracking-[0.16em] text-ink/45">Streak</p>
               </div>
             </div>
 
-            <div className="space-y-2 border-t border-[#111] pt-4 text-left">
+            <div className="space-y-2 border-t border-ink pt-4 text-left">
               <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground/60">Дэлгэрэнгүй</p>
               <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
                 {questions.slice(0, sessionCorrect.length).map((q, i) => (
@@ -1252,7 +1252,7 @@ export default function MyLingoPage() {
                       ? <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
                       : <XCircle      className="h-4 w-4 text-destructive shrink-0 mt-0.5" />}
                     {(q.type === 'vocab' || q.type === 'typing') ? (
-                      <button type="button" onClick={() => speak(q.word.word, 'english')} className="text-left hover:text-[#c41212]"><span className="font-semibold">{q.word.word}</span> <span className="text-muted-foreground">→ {q.word.mn}</span></button>
+                      <button type="button" onClick={() => speak(q.word.word, 'english')} className="text-left hover:text-brand"><span className="font-semibold">{q.word.word}</span> <span className="text-muted-foreground">→ {q.word.mn}</span></button>
                     ) : q.type === 'vocab_reverse' ? (
                       <span><span className="text-muted-foreground">{q.word.mn}</span> → <span className="font-semibold">{q.word.word}</span></span>
                     ) : q.type === 'sentence_build' ? (
@@ -1270,10 +1270,10 @@ export default function MyLingoPage() {
             </div>
 
             <div className="flex gap-3">
-              <Button onClick={goToQuiz} className="flex-1 gap-2 rounded-none border-0 bg-[#c41212] text-white hover:bg-[#c41212]/90">
+              <Button onClick={goToQuiz} className="flex-1 gap-2 rounded-none border-0 bg-brand text-white hover:bg-brand/90">
                 <RotateCcw className="h-4 w-4" /> Дахин
               </Button>
-              <Button onClick={goToMap} variant="outline" className="flex-1 gap-2 rounded-none border-[#111]/30 bg-transparent">
+              <Button onClick={goToMap} variant="outline" className="flex-1 gap-2 rounded-none border-ink/30 bg-transparent">
                 <BookOpen className="h-4 w-4" /> Жагсаалт
               </Button>
             </div>

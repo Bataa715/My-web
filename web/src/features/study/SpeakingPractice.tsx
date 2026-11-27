@@ -123,7 +123,7 @@ export default function SpeakingPractice({ lang }: { lang: CurriculumLang }) {
     }
   };
 
-  if (!s) return <p className="text-center text-sm text-[#111]/55">Энэ түвшинд өгүүлбэр алга.</p>;
+  if (!s) return <p className="text-center text-sm text-ink/55">Энэ түвшинд өгүүлбэр алга.</p>;
 
   const realMode = configured === true && recorder.supported;
   const fallbackAvailable = dictation.supported;
@@ -134,7 +134,7 @@ export default function SpeakingPractice({ lang }: { lang: CurriculumLang }) {
         <span
           className={cn(
             'inline-flex items-center gap-1.5 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.16em]',
-            realMode ? 'bg-[#15803d] text-white' : 'bg-[#111]/10 text-[#111]/70'
+            realMode ? 'bg-[#15803d] text-white' : 'bg-ink/10 text-ink/70'
           )}
         >
           {configured === null ? 'Шалгаж байна…' : realMode ? 'Дуудлагын оноо (Azure Speech)' : 'Текст тааруулах горим'}
@@ -145,7 +145,7 @@ export default function SpeakingPractice({ lang }: { lang: CurriculumLang }) {
             setLevel(e.target.value as LessonLevel);
             setI(0);
           }}
-          className="border border-[#111] bg-white px-2 py-1.5 text-sm"
+          className="border border-ink bg-surface px-2 py-1.5 text-sm"
           aria-label="Түвшин"
         >
           {levels.map(l => (
@@ -157,7 +157,7 @@ export default function SpeakingPractice({ lang }: { lang: CurriculumLang }) {
       </div>
 
       {configured === false && (
-        <div className="mb-5 flex gap-2 border border-[#111]/20 bg-white p-3 text-xs text-[#111]/70">
+        <div className="mb-5 flex gap-2 border border-ink/20 bg-surface p-3 text-xs text-ink/70">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#b45309]" />
           <p>
             Жинхэнэ дуудлагын оноо (авиа бүрийн нарийвчлал, урсгал) идэвхгүй байна — серверт <code>AZURE_SPEECH_KEY</code>,{' '}
@@ -167,21 +167,21 @@ export default function SpeakingPractice({ lang }: { lang: CurriculumLang }) {
         </div>
       )}
 
-      <div className="border border-[#111] bg-white p-6">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#111]/60">Чангаар унш</p>
+      <div className="border border-ink bg-surface p-6">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/60">Чангаар унш</p>
         <p className="mt-2 text-2xl leading-snug" lang={lang === 'japanese' ? 'ja' : 'en'}>
           {s.text}
         </p>
-        {s.kana && s.kana !== s.text && <p className="mt-1 text-sm text-[#111]/55" lang="ja">{s.kana}</p>}
-        {s.romaji && <p className="text-xs text-[#111]/60">{s.romaji}</p>}
-        <p className="mt-2 text-sm text-[#111]/65">→ {s.mn}</p>
+        {s.kana && s.kana !== s.text && <p className="mt-1 text-sm text-ink/55" lang="ja">{s.kana}</p>}
+        {s.romaji && <p className="text-xs text-ink/60">{s.romaji}</p>}
+        <p className="mt-2 text-sm text-ink/65">→ {s.mn}</p>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
           {hasVoice !== false && (
             <button
               type="button"
               onClick={() => speak(lang === 'japanese' ? s.kana ?? s.text : s.text, lang, 0.85)}
-              className="inline-flex items-center gap-2 border border-[#111] px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-[#111] hover:text-white"
+              className="inline-flex items-center gap-2 border border-ink px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-ink hover:text-paper"
             >
               <Volume2 className="h-4 w-4" /> Жишээ сонсох
             </button>
@@ -194,7 +194,7 @@ export default function SpeakingPractice({ lang }: { lang: CurriculumLang }) {
               disabled={busy}
               className={cn(
                 'inline-flex items-center gap-2 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white',
-                recorder.recording ? 'bg-[#111]' : 'bg-[#c41212] hover:bg-[#a50f0f]'
+                recorder.recording ? 'bg-ink' : 'bg-brand hover:bg-brand-strong'
               )}
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : recorder.recording ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
@@ -206,7 +206,7 @@ export default function SpeakingPractice({ lang }: { lang: CurriculumLang }) {
               onClick={dictation.listening ? dictation.stop : dictation.start}
               className={cn(
                 'inline-flex items-center gap-2 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white',
-                dictation.listening ? 'bg-[#111]' : 'bg-[#c41212] hover:bg-[#a50f0f]'
+                dictation.listening ? 'bg-ink' : 'bg-brand hover:bg-brand-strong'
               )}
             >
               {dictation.listening ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
@@ -217,11 +217,11 @@ export default function SpeakingPractice({ lang }: { lang: CurriculumLang }) {
           )}
 
           {recorder.recording && (
-            <span className="h-2 w-24 bg-[#111]/10" aria-hidden>
-              <span className="block h-full bg-[#c41212] transition-all" style={{ width: `${Math.min(100, recorder.level * 200)}%` }} />
+            <span className="h-2 w-24 bg-ink/10" aria-hidden>
+              <span className="block h-full bg-brand transition-all" style={{ width: `${Math.min(100, recorder.level * 200)}%` }} />
             </span>
           )}
-          {dictation.listening && <span className="text-xs text-[#111]/55">{dictation.interim || 'Сонсож байна…'}</span>}
+          {dictation.listening && <span className="text-xs text-ink/55">{dictation.interim || 'Сонсож байна…'}</span>}
         </div>
         {(recorder.error || dictation.error || error) && (
           <p className="mt-3 text-sm text-[#b91c1c]" role="alert">
@@ -231,7 +231,7 @@ export default function SpeakingPractice({ lang }: { lang: CurriculumLang }) {
       </div>
 
       {scored && (
-        <div className="mt-5 border border-[#111] bg-white p-6">
+        <div className="mt-5 border border-ink bg-surface p-6">
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {[
               ['Нийт', scored.pron],
@@ -240,12 +240,12 @@ export default function SpeakingPractice({ lang }: { lang: CurriculumLang }) {
               ['Бүрэн байдал', scored.completeness],
             ].map(([label, v]) => (
               <div key={label as string}>
-                <p className="text-[10px] uppercase tracking-[0.16em] text-[#111]/60">{label}</p>
+                <p className="text-[10px] uppercase tracking-[0.16em] text-ink/60">{label}</p>
                 <p className={cn('text-3xl tabular-nums', scoreColor(v as number))}>{v}</p>
               </div>
             ))}
           </div>
-          <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#111]/60">Үг тус бүр</p>
+          <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/60">Үг тус бүр</p>
           <p className="mt-2 flex flex-wrap gap-x-2 gap-y-1 text-lg" lang={lang === 'japanese' ? 'ja' : 'en'}>
             {scored.words.map((w, k) => (
               <span
@@ -257,17 +257,17 @@ export default function SpeakingPractice({ lang }: { lang: CurriculumLang }) {
               </span>
             ))}
           </p>
-          <p className="mt-2 text-xs text-[#111]/60">
+          <p className="mt-2 text-xs text-ink/60">
             Ногоон ≥ 80 · улбар шар 60–79 · улаан &lt; 60. Үг дээр хулганаа аваачвал оноо, алдааны төрөл харагдана.
           </p>
-          {scored.recognized && <p className="mt-3 text-sm text-[#111]/60">Танигдсан: “{scored.recognized}”</p>}
+          {scored.recognized && <p className="mt-3 text-sm text-ink/60">Танигдсан: “{scored.recognized}”</p>}
           {playback && <audio ref={audioRef} src={playback} controls className="mt-4 h-9 w-full" />}
         </div>
       )}
 
       {matched && (
-        <div className="mt-5 border border-[#111] bg-white p-6">
-          <p className="text-[10px] uppercase tracking-[0.16em] text-[#111]/60">Текстийн тохирол (дуудлагын оноо биш)</p>
+        <div className="mt-5 border border-ink bg-surface p-6">
+          <p className="text-[10px] uppercase tracking-[0.16em] text-ink/60">Текстийн тохирол (дуудлагын оноо биш)</p>
           <p className={cn('text-3xl tabular-nums', scoreColor(matched.match))}>{matched.match}%</p>
           <p className="mt-3 flex flex-wrap gap-x-2 text-lg" lang={lang === 'japanese' ? 'ja' : 'en'}>
             {matched.tokens.map((t, k) => (
@@ -276,8 +276,8 @@ export default function SpeakingPractice({ lang }: { lang: CurriculumLang }) {
               </span>
             ))}
           </p>
-          <p className="mt-3 text-sm text-[#111]/60">Танигдсан: “{matched.recognized}”</p>
-          <p className="mt-2 text-xs text-[#111]/60">
+          <p className="mt-3 text-sm text-ink/60">Танигдсан: “{matched.recognized}”</p>
+          <p className="mt-2 text-xs text-ink/60">
             Улаанаар тэмдэглэгдсэн хэсгийг браузер таниагүй — ихэвчлэн тэр үгийг тод бус эсвэл өөрөөр дуудсаны шинж.
           </p>
         </div>
@@ -287,7 +287,7 @@ export default function SpeakingPractice({ lang }: { lang: CurriculumLang }) {
         <button
           type="button"
           onClick={() => setI(n => n + 1)}
-          className="inline-flex items-center gap-2 border border-[#111] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] hover:bg-[#111] hover:text-white"
+          className="inline-flex items-center gap-2 border border-ink px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] hover:bg-ink hover:text-paper"
         >
           Дараагийн <ArrowRight className="h-3.5 w-3.5" />
         </button>

@@ -29,7 +29,7 @@ import { toGoal } from './goals-model';
 
 type View = 'month' | 'week' | 'day';
 const WEEKDAYS = ['Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя', 'Ня'];
-const color = (c: Category) => CATEGORIES.find(x => x.id === c)?.color ?? '#c41212';
+const color = (c: Category) => CATEGORIES.find(x => x.id === c)?.color ?? 'var(--brand)';
 
 interface Item {
   key: string;
@@ -128,13 +128,13 @@ export default function CalendarApp() {
     const inMonth = view !== 'month' || fromKey(d).getMonth() === fromKey(anchor).getMonth();
     return (
       <div
-        className={cn('flex min-w-0 flex-col border-b border-r border-[#111]/10 p-1.5', tall ? 'min-h-[50vh]' : 'min-h-[92px]', !inMonth && 'bg-[#111]/[0.03] text-[#111]/40')}
+        className={cn('flex min-w-0 flex-col border-b border-r border-ink/10 p-1.5', tall ? 'min-h-[50vh]' : 'min-h-[92px]', !inMonth && 'bg-ink/[0.03] text-ink/40')}
       >
         <div className="mb-1 flex items-center justify-between">
-          <button type="button" onClick={() => { setAnchor(d); setView('day'); }} className={cn('h-6 w-6 text-xs tabular-nums', d === today && 'bg-[#c41212] text-white')} aria-label={`${d} өдрийг нээх`}>
+          <button type="button" onClick={() => { setAnchor(d); setView('day'); }} className={cn('h-6 w-6 text-xs tabular-nums', d === today && 'bg-brand text-white')} aria-label={`${d} өдрийг нээх`}>
             {fromKey(d).getDate()}
           </button>
-          <button type="button" onClick={() => setEditing({ date: d })} className="text-[#111]/30 hover:text-[#c41212]" aria-label={`${d} өдөрт нэмэх`}><Plus className="h-3.5 w-3.5" /></button>
+          <button type="button" onClick={() => setEditing({ date: d })} className="text-ink/30 hover:text-brand" aria-label={`${d} өдөрт нэмэх`}><Plus className="h-3.5 w-3.5" /></button>
         </div>
         <ul className="space-y-0.5">
           {list.slice(0, tall ? 50 : 3).map(it => (
@@ -155,7 +155,7 @@ export default function CalendarApp() {
               </button>
             </li>
           ))}
-          {!tall && list.length > 3 && <li className="px-1 text-[10px] text-[#111]/50">+{list.length - 3}</li>}
+          {!tall && list.length > 3 && <li className="px-1 text-[10px] text-ink/50">+{list.length - 3}</li>}
         </ul>
       </div>
     );
@@ -175,19 +175,19 @@ export default function CalendarApp() {
         <button type="button" onClick={() => setEditing({ date: anchor })} className={primaryButton}><Plus className="h-4 w-4" /> Нэмэх</button>
       </div>
 
-      <div className="mb-3 flex flex-wrap gap-3 text-[11px] text-[#111]/60">
+      <div className="mb-3 flex flex-wrap gap-3 text-[11px] text-ink/60">
         {CATEGORIES.map(c => <span key={c.id} className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5" style={{ background: c.color }} />{c.label}</span>)}
         <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 bg-[#b45309]" />Даалгаврын хугацаа</span>
         <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 bg-[#7c3aed]" />Зорилгын хугацаа</span>
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-24"><Loader2 className="h-6 w-6 animate-spin text-[#c41212]" aria-label="Ачаалж байна" /></div>
+        <div className="flex justify-center py-24"><Loader2 className="h-6 w-6 animate-spin text-brand" aria-label="Ачаалж байна" /></div>
       ) : (
-        <div className="overflow-x-auto border-l border-t border-[#111]/20 bg-white/70">
+        <div className="overflow-x-auto border-l border-t border-ink/20 bg-surface/70">
           {view !== 'day' && (
-            <div className="grid min-w-[640px] grid-cols-7 border-b border-[#111]/15">
-              {WEEKDAYS.map((w, i) => <div key={w} className="border-r border-[#111]/10 px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#111]/50">{view === 'week' ? `${w} ${fromKey(days[i]).getDate()}` : w}</div>)}
+            <div className="grid min-w-[640px] grid-cols-7 border-b border-ink/15">
+              {WEEKDAYS.map((w, i) => <div key={w} className="border-r border-ink/10 px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/50">{view === 'week' ? `${w} ${fromKey(days[i]).getDate()}` : w}</div>)}
             </div>
           )}
           <div className={cn('grid', view === 'day' ? 'grid-cols-1' : 'min-w-[640px] grid-cols-7')}>
@@ -196,7 +196,7 @@ export default function CalendarApp() {
         </div>
       )}
       {!loading && events.length === 0 && (
-        <p className="mt-3 flex items-center gap-2 text-sm text-[#111]/55"><CalendarDays className="h-4 w-4" /> Үйл явдал алга. Өдөр дээрх «+» эсвэл «Нэмэх» товчоор нэмээрэй.</p>
+        <p className="mt-3 flex items-center gap-2 text-sm text-ink/55"><CalendarDays className="h-4 w-4" /> Үйл явдал алга. Өдөр дээрх «+» эсвэл «Нэмэх» товчоор нэмээрэй.</p>
       )}
 
       <EventDialog value={editing} onClose={() => setEditing(null)} onSave={save} onDelete={id => { void remove(id); setEditing(null); }} />
@@ -222,23 +222,23 @@ function EventDialog({ value, onClose, onSave, onDelete }: { value: Partial<Cale
         </DialogHeader>
         <form onSubmit={e => { e.preventDefault(); onSave(draft); }} className="grid gap-3 sm:grid-cols-2">
           <input autoFocus value={draft.title ?? ''} onChange={e => set({ title: e.target.value })} placeholder="Гарчиг" aria-label="Гарчиг" required className={cn(fieldClass, 'sm:col-span-2')} />
-          <label className="text-xs text-[#111]/60">Өдөр<input type="date" value={draft.date ?? ''} onChange={e => set({ date: e.target.value })} required className={cn(fieldClass, 'mt-1')} /></label>
-          <label className="text-xs text-[#111]/60">Ангилал
+          <label className="text-xs text-ink/60">Өдөр<input type="date" value={draft.date ?? ''} onChange={e => set({ date: e.target.value })} required className={cn(fieldClass, 'mt-1')} /></label>
+          <label className="text-xs text-ink/60">Ангилал
             <select value={draft.category} onChange={e => set({ category: e.target.value as Category })} className={cn(fieldClass, 'mt-1')}>{CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
           </label>
-          <label className="text-xs text-[#111]/60">Эхлэх<input type="time" value={draft.start ?? ''} onChange={e => set({ start: e.target.value })} className={cn(fieldClass, 'mt-1')} /></label>
-          <label className="text-xs text-[#111]/60">Дуусах<input type="time" value={draft.end ?? ''} onChange={e => set({ end: e.target.value })} className={cn(fieldClass, 'mt-1')} /></label>
-          <label className="text-xs text-[#111]/60">Давтамж
+          <label className="text-xs text-ink/60">Эхлэх<input type="time" value={draft.start ?? ''} onChange={e => set({ start: e.target.value })} className={cn(fieldClass, 'mt-1')} /></label>
+          <label className="text-xs text-ink/60">Дуусах<input type="time" value={draft.end ?? ''} onChange={e => set({ end: e.target.value })} className={cn(fieldClass, 'mt-1')} /></label>
+          <label className="text-xs text-ink/60">Давтамж
             <select value={draft.recurrence} onChange={e => set({ recurrence: e.target.value as Recurrence })} className={cn(fieldClass, 'mt-1')}>
               <option value="none">Давтахгүй</option><option value="daily">Өдөр бүр</option><option value="weekly">7 хоног бүр</option><option value="monthly">Сар бүр</option>
             </select>
           </label>
-          {draft.recurrence !== 'none' && <label className="text-xs text-[#111]/60">Хүртэл (заавал биш)<input type="date" value={draft.until ?? ''} onChange={e => set({ until: e.target.value })} className={cn(fieldClass, 'mt-1')} /></label>}
+          {draft.recurrence !== 'none' && <label className="text-xs text-ink/60">Хүртэл (заавал биш)<input type="date" value={draft.until ?? ''} onChange={e => set({ until: e.target.value })} className={cn(fieldClass, 'mt-1')} /></label>}
           <textarea value={draft.notes ?? ''} onChange={e => set({ notes: e.target.value })} rows={2} placeholder="Тэмдэглэл" aria-label="Тэмдэглэл" className={cn(fieldClass, 'sm:col-span-2')} />
           <div className="flex gap-2 sm:col-span-2">
             <button type="submit" className={primaryButton}>Хадгалах</button>
             <button type="button" onClick={onClose} className={ghostButton}>Болих</button>
-            {draft.id && <button type="button" onClick={() => onDelete(draft.id!)} className={cn(ghostButton, 'ml-auto hover:text-[#c41212]')}><Trash2 className="h-3.5 w-3.5" /> Устгах</button>}
+            {draft.id && <button type="button" onClick={() => onDelete(draft.id!)} className={cn(ghostButton, 'ml-auto hover:text-brand')}><Trash2 className="h-3.5 w-3.5" /> Устгах</button>}
           </div>
         </form>
       </DialogContent>

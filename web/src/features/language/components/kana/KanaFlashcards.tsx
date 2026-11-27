@@ -321,11 +321,11 @@ export default function FlashcardGame({ type, onClose }: FlashcardGameProps) {
 
   const getLevelColor = (level: number) => {
     const colors = [
-      'bg-[#111]/40',
-      'bg-[#c41212]',
-      'bg-[#111]/70',
-      'bg-[#111]',
-      'bg-[#111]',
+      'bg-ink/40',
+      'bg-brand',
+      'bg-ink/70',
+      'bg-ink',
+      'bg-ink',
     ];
     return colors[level] || colors[0];
   };
@@ -341,7 +341,7 @@ export default function FlashcardGame({ type, onClose }: FlashcardGameProps) {
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ type: 'spring', delay: 0.2 }}
-          className="flex h-24 w-24 items-center justify-center bg-[#c41212]"
+          className="flex h-24 w-24 items-center justify-center bg-brand"
         >
           <Trophy className="w-12 h-12 text-white" />
         </motion.div>
@@ -351,15 +351,15 @@ export default function FlashcardGame({ type, onClose }: FlashcardGameProps) {
         </h2>
 
         <div className="grid grid-cols-3 gap-4 text-center">
-          <Card className="rounded-none border border-[#111] bg-transparent shadow-none">
+          <Card className="rounded-none border border-ink bg-transparent shadow-none">
             <CardContent className="p-4">
-              <div className="text-3xl text-[#c41212]">
+              <div className="text-3xl text-brand">
                 {stats.reviewed}
               </div>
               <div className="text-xs text-muted-foreground">Reviewed</div>
             </CardContent>
           </Card>
-          <Card className="rounded-none border border-[#111] bg-transparent shadow-none">
+          <Card className="rounded-none border border-ink bg-transparent shadow-none">
             <CardContent className="p-4">
               <div className="text-3xl font-bold text-green-400">
                 {stats.correct}
@@ -367,7 +367,7 @@ export default function FlashcardGame({ type, onClose }: FlashcardGameProps) {
               <div className="text-xs text-muted-foreground">Correct</div>
             </CardContent>
           </Card>
-          <Card className="rounded-none border border-[#111] bg-transparent shadow-none">
+          <Card className="rounded-none border border-ink bg-transparent shadow-none">
             <CardContent className="p-4">
               <div className="text-3xl font-bold text-amber-400">
                 {stats.bestStreak}
@@ -380,7 +380,7 @@ export default function FlashcardGame({ type, onClose }: FlashcardGameProps) {
         <div className="flex gap-4">
           <Button
             onClick={restartSession}
-            className="rounded-none bg-[#c41212] text-white hover:bg-[#a10f0f]"
+            className="rounded-none bg-brand text-white hover:bg-[#a10f0f]"
           >
             <RefreshCw className="w-4 h-4 mr-2" />
             Practice Again
@@ -420,7 +420,7 @@ export default function FlashcardGame({ type, onClose }: FlashcardGameProps) {
         <div className="flex items-center gap-4">
           <Badge
             variant="outline"
-            className="rounded-none border-[#c41212] bg-transparent text-[#c41212]"
+            className="rounded-none border-brand bg-transparent text-brand"
           >
             <Target className="w-3 h-3 mr-1" />
             {stats.reviewed} / {sessionCards.length}
@@ -442,7 +442,7 @@ export default function FlashcardGame({ type, onClose }: FlashcardGameProps) {
               <Settings className="w-5 h-5" />
             </Button>
           </DialogTrigger>
-          <DialogContent className="rounded-none border border-[#111] bg-[#f3f1ee]">
+          <DialogContent className="rounded-none border border-ink bg-paper">
             <DialogHeader>
               <DialogTitle>Settings</DialogTitle>
             </DialogHeader>
@@ -518,7 +518,7 @@ export default function FlashcardGame({ type, onClose }: FlashcardGameProps) {
       </div>
 
       {/* Progress Bar */}
-      <Progress value={progress} className="h-2 bg-white/10" />
+      <Progress value={progress} className="h-2 bg-surface/10" />
 
       {/* Flashcard */}
       <div className="flex justify-center py-8">
@@ -536,7 +536,7 @@ export default function FlashcardGame({ type, onClose }: FlashcardGameProps) {
           >
             {/* Front of card */}
             <div
-              className="absolute inset-0 flex flex-col items-center justify-center border border-[#111] bg-[#f3f1ee] p-6 backface-hidden"
+              className="absolute inset-0 flex flex-col items-center justify-center border border-ink bg-paper p-6 backface-hidden"
               style={{ backfaceVisibility: 'hidden' }}
             >
               <Badge
@@ -562,7 +562,7 @@ export default function FlashcardGame({ type, onClose }: FlashcardGameProps) {
               ) : (
                 <>
                   <motion.span
-                    className="mb-4 text-5xl text-[#c41212]"
+                    className="mb-4 text-5xl text-brand"
                     initial={{ scale: 0.8 }}
                     animate={{ scale: 1 }}
                     key={currentCard.id}
@@ -583,7 +583,7 @@ export default function FlashcardGame({ type, onClose }: FlashcardGameProps) {
 
             {/* Back of card */}
             <div
-              className="absolute inset-0 flex flex-col items-center justify-center border border-[#111] bg-[#f3f1ee] p-6 backface-hidden"
+              className="absolute inset-0 flex flex-col items-center justify-center border border-ink bg-paper p-6 backface-hidden"
               style={{
                 backfaceVisibility: 'hidden',
                 transform: 'rotateY(180deg)',
@@ -610,7 +610,7 @@ export default function FlashcardGame({ type, onClose }: FlashcardGameProps) {
               </motion.span>
 
               <motion.span
-                className="mb-2 text-3xl text-[#c41212]"
+                className="mb-2 text-3xl text-brand"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
@@ -660,12 +660,12 @@ export default function FlashcardGame({ type, onClose }: FlashcardGameProps) {
             placeholder={
               gameMode === 'character' ? 'Type romaji...' : 'Type character...'
             }
-            className="w-48 border border-[#111]/30 bg-transparent px-4 py-3 text-center text-xl focus:border-[#c41212] focus:outline-hidden"
+            className="w-48 border border-ink/30 bg-transparent px-4 py-3 text-center text-xl focus:border-brand focus:outline-hidden"
             autoFocus
           />
           <Button
             onClick={handleTypingSubmit}
-            className="rounded-none bg-[#c41212] text-white"
+            className="rounded-none bg-brand text-white"
           >
             Check
           </Button>
@@ -683,26 +683,26 @@ export default function FlashcardGame({ type, onClose }: FlashcardGameProps) {
           >
             <Button
               onClick={() => handleGrade(0)}
-              className="rounded-none border border-[#c41212] bg-transparent text-[#c41212] hover:bg-[#c41212] hover:text-white"
+              className="rounded-none border border-brand bg-transparent text-brand hover:bg-brand hover:text-white"
             >
               <X className="w-4 h-4 mr-1" />
               Again
             </Button>
             <Button
               onClick={() => handleGrade(1)}
-              className="rounded-none border border-[#111]/40 bg-transparent text-[#111] hover:border-[#111]"
+              className="rounded-none border border-ink/40 bg-transparent text-ink hover:border-ink"
             >
               Hard
             </Button>
             <Button
               onClick={() => handleGrade(2)}
-              className="rounded-none border border-[#111] bg-transparent text-[#111] hover:bg-[#111] hover:text-white"
+              className="rounded-none border border-ink bg-transparent text-ink hover:bg-ink hover:text-paper"
             >
               Good
             </Button>
             <Button
               onClick={() => handleGrade(3)}
-              className="rounded-none border border-[#111] bg-[#111] text-white hover:bg-[#111]"
+              className="rounded-none border border-ink bg-ink text-paper hover:bg-ink"
             >
               <Zap className="w-4 h-4 mr-1" />
               Easy
@@ -713,7 +713,7 @@ export default function FlashcardGame({ type, onClose }: FlashcardGameProps) {
 
       {/* Stats Overview */}
       <div className="grid grid-cols-3 gap-4 mt-8">
-        <Card className="rounded-none border border-[#111] bg-transparent shadow-none">
+        <Card className="rounded-none border border-ink bg-transparent shadow-none">
           <CardContent className="p-4 text-center">
             <div className="text-2xl font-bold text-blue-400">
               {stats.newCards}
@@ -721,7 +721,7 @@ export default function FlashcardGame({ type, onClose }: FlashcardGameProps) {
             <div className="text-xs text-muted-foreground">New</div>
           </CardContent>
         </Card>
-        <Card className="rounded-none border border-[#111] bg-transparent shadow-none">
+        <Card className="rounded-none border border-ink bg-transparent shadow-none">
           <CardContent className="p-4 text-center">
             <div className="text-2xl font-bold text-amber-400">
               {stats.learning}
@@ -729,7 +729,7 @@ export default function FlashcardGame({ type, onClose }: FlashcardGameProps) {
             <div className="text-xs text-muted-foreground">Learning</div>
           </CardContent>
         </Card>
-        <Card className="rounded-none border border-[#111] bg-transparent shadow-none">
+        <Card className="rounded-none border border-ink bg-transparent shadow-none">
           <CardContent className="p-4 text-center">
             <div className="text-2xl font-bold text-green-400">
               {stats.mastered}

@@ -43,7 +43,7 @@ export function TodayWidget() {
             {name && `, ${name}`}
           </p>
           {now && (
-            <p className="mt-1 text-sm text-[#111]/55">
+            <p className="mt-1 text-sm text-ink/55">
               {now.getFullYear()} оны {now.getMonth() + 1}-р сарын {now.getDate()}, {WEEKDAYS[now.getDay()]} ·{' '}
               {String(now.getHours()).padStart(2, '0')}:{String(now.getMinutes()).padStart(2, '0')}
             </p>
@@ -52,7 +52,7 @@ export function TodayWidget() {
         <button
           type="button"
           onClick={openCommandPalette}
-          className="inline-flex items-center gap-2 self-start border border-[#111] px-3 py-2 text-xs hover:bg-[#111] hover:text-white sm:self-auto"
+          className="inline-flex items-center gap-2 self-start border border-ink px-3 py-2 text-xs hover:bg-ink hover:text-paper sm:self-auto"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden /> Хурдан нэмэх
           <kbd className="font-mono text-[10px] opacity-60">Ctrl K</kbd>

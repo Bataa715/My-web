@@ -38,7 +38,7 @@ const COLLECTION: Record<CurriculumLang, string> = {
 
 const GRADES: { g: Grade; label: string; key: string; cls: string }[] = [
   { g: 'again', label: 'Мартсан', key: '1', cls: 'border-[#b91c1c] text-[#b91c1c] hover:bg-[#b91c1c] hover:text-white' },
-  { g: 'hard', label: 'Хэцүү', key: '2', cls: 'border-[#111]/40 hover:bg-[#111] hover:text-white' },
+  { g: 'hard', label: 'Хэцүү', key: '2', cls: 'border-ink/40 hover:bg-ink hover:text-paper' },
   { g: 'good', label: 'Санасан', key: '3', cls: 'border-[#15803d] text-[#15803d] hover:bg-[#15803d] hover:text-white' },
   { g: 'easy', label: 'Амархан', key: '4', cls: 'border-[#1d4ed8] text-[#1d4ed8] hover:bg-[#1d4ed8] hover:text-white' },
 ];
@@ -230,21 +230,21 @@ export default function ReviewSession({ lang, deck, deckNewPerDay = 5, backHref 
   if (!words || !study.loaded || queue === null) {
     return (
       <div className="flex justify-center py-20">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#111]/15 border-t-[#c41212]" aria-label="Ачаалж байна" />
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-ink/15 border-t-brand" aria-label="Ачаалж байна" />
       </div>
     );
   }
 
   if (words.length === 0) {
     return (
-      <div className="mx-auto max-w-lg border border-dashed border-[#111]/25 px-6 py-12 text-center">
+      <div className="mx-auto max-w-lg border border-dashed border-ink/25 px-6 py-12 text-center">
         <p className="text-base">Таны үгсийн сан хоосон байна.</p>
-        <p className="mt-2 text-sm text-[#111]/55">
+        <p className="mt-2 text-sm text-ink/55">
           Эхлээд үгсийн сан руу орж бэлэн багцаас нэмээрэй — тэгвэл энд өдөр бүрийн давталт гарч ирнэ.
         </p>
         <Link
           href={`/tools/${lang}/vocabulary`}
-          className="mt-6 inline-flex items-center gap-2 bg-[#c41212] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white"
+          className="mt-6 inline-flex items-center gap-2 bg-brand px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white"
         >
           Үгсийн сан руу <ArrowRight className="h-3.5 w-3.5" />
         </Link>
@@ -257,32 +257,32 @@ export default function ReviewSession({ lang, deck, deckNewPerDay = 5, backHref 
   if (!current) {
     return (
       <div className="mx-auto max-w-lg text-center">
-        <div className="border border-[#111] bg-white px-6 py-12">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">Өнөөдрийн давталт</p>
+        <div className="border border-ink bg-surface px-6 py-12">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">Өнөөдрийн давталт</p>
           <p className="mt-3 text-2xl">{sessionStats.done > 0 ? 'Дууслаа!' : 'Одоогоор давтах үг алга'}</p>
           {sessionStats.done > 0 && (
-            <p className="mt-2 text-sm text-[#111]/60">
+            <p className="mt-2 text-sm text-ink/60">
               {sessionStats.done} карт давтлаа · {sessionStats.again} удаа мартсан
             </p>
           )}
-          <p className="mt-4 text-sm text-[#111]/55">
+          <p className="mt-4 text-sm text-ink/55">
             Цээжилсэн (21+ хоног): <b className="tabular-nums">{stats.learned}</b> · Шинэ үг үлдсэн:{' '}
             <b className="tabular-nums">{stats.fresh}</b>
           </p>
-          <p className="mt-1 text-xs text-[#111]/60">
+          <p className="mt-1 text-xs text-ink/60">
             Өдөрт {deck ? deckNewPerDay : study.data.newPerDay} шинэ карт нэмэгдэнэ. Маргааш дахин ороорой.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             <button
               type="button"
               onClick={() => setQueue(null)}
-              className="inline-flex items-center gap-2 border border-[#111] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] hover:bg-[#111] hover:text-white"
+              className="inline-flex items-center gap-2 border border-ink px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] hover:bg-ink hover:text-paper"
             >
               <RotateCcw className="h-3.5 w-3.5" /> Шинэчлэх
             </button>
             <Link
               href={backHref ?? `/tools/${lang}`}
-              className="inline-flex items-center gap-2 bg-[#c41212] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-white"
+              className="inline-flex items-center gap-2 bg-brand px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-white"
             >
               Буцах <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -296,15 +296,15 @@ export default function ReviewSession({ lang, deck, deckNewPerDay = 5, backHref 
 
   return (
     <div className="mx-auto max-w-xl">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-[11px] uppercase tracking-[0.18em] text-[#111]/55">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-[11px] uppercase tracking-[0.18em] text-ink/55">
         <span className="tabular-nums">
-          Үлдсэн <b className="text-[#111]">{queue.length}</b> · Хийсэн <b className="text-[#111]">{sessionStats.done}</b>
+          Үлдсэн <b className="text-ink">{queue.length}</b> · Хийсэн <b className="text-ink">{sessionStats.done}</b>
         </span>
         {lang === 'japanese' && (
           <button
             type="button"
             onClick={() => setShowReading(v => !v)}
-            className="inline-flex items-center gap-1.5 hover:text-[#c41212]"
+            className="inline-flex items-center gap-1.5 hover:text-brand"
             aria-pressed={showReading}
           >
             {showReading ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -313,12 +313,12 @@ export default function ReviewSession({ lang, deck, deckNewPerDay = 5, backHref 
         )}
       </div>
 
-      <div className="border border-[#111] bg-white">
-        <div className="flex items-center justify-between border-b border-[#111]/10 px-5 py-2.5">
+      <div className="border border-ink bg-surface">
+        <div className="flex items-center justify-between border-b border-ink/10 px-5 py-2.5">
           <span
             className={cn(
               'text-[10px] font-semibold uppercase tracking-[0.22em]',
-              isNew ? 'text-[#1d4ed8]' : currentCard!.lapses > 1 ? 'text-[#b91c1c]' : 'text-[#111]/60'
+              isNew ? 'text-[#1d4ed8]' : currentCard!.lapses > 1 ? 'text-[#b91c1c]' : 'text-ink/60'
             )}
           >
             {isNew ? 'Шинэ үг' : currentCard!.lapses > 1 ? `Сул үг · ${currentCard!.lapses} удаа мартсан` : 'Давталт'}
@@ -327,7 +327,7 @@ export default function ReviewSession({ lang, deck, deckNewPerDay = 5, backHref 
             <button
               type="button"
               onClick={() => speak(current.speak ?? current.front, lang)}
-              className="flex h-8 w-8 items-center justify-center border border-[#111]/20 hover:border-[#c41212] hover:text-[#c41212]"
+              className="flex h-8 w-8 items-center justify-center border border-ink/20 hover:border-brand hover:text-brand"
               aria-label="Дуудлага сонсох (P)"
               title="Дуудлага сонсох (P)"
             >
@@ -341,21 +341,21 @@ export default function ReviewSession({ lang, deck, deckNewPerDay = 5, backHref 
             {current.front}
           </p>
           {lang === 'japanese' && showReading && current.reading && (
-            <p className="mt-3 text-sm tracking-wide text-[#111]/60">{current.reading}</p>
+            <p className="mt-3 text-sm tracking-wide text-ink/60">{current.reading}</p>
           )}
 
           {revealed ? (
-            <div className="mt-8 w-full border-t border-dashed border-[#111]/20 pt-6">
+            <div className="mt-8 w-full border-t border-dashed border-ink/20 pt-6">
               <p className="text-xl">{current.meaning}</p>
-              {current.extra && <p className="mt-2 whitespace-pre-line text-sm text-[#111]/55" lang={lang === 'japanese' ? 'ja' : 'en'}>{current.extra}</p>}
+              {current.extra && <p className="mt-2 whitespace-pre-line text-sm text-ink/55" lang={lang === 'japanese' ? 'ja' : 'en'}>{current.extra}</p>}
             </div>
           ) : (
             <button
               type="button"
               onClick={() => setRevealed(true)}
-              className="mt-10 border border-[#111] px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] hover:bg-[#111] hover:text-white"
+              className="mt-10 border border-ink px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] hover:bg-ink hover:text-paper"
             >
-              Хариуг харах <span className="ml-1 text-[#111]/60">(Space)</span>
+              Хариуг харах <span className="ml-1 text-ink/60">(Space)</span>
             </button>
           )}
         </div>
@@ -368,7 +368,7 @@ export default function ReviewSession({ lang, deck, deckNewPerDay = 5, backHref 
               key={g}
               type="button"
               onClick={() => grade(g)}
-              className={cn('flex flex-col items-center gap-0.5 border bg-white px-3 py-3 text-sm transition-colors', cls)}
+              className={cn('flex flex-col items-center gap-0.5 border bg-surface px-3 py-3 text-sm transition-colors', cls)}
             >
               <span>{label}</span>
               <span className="text-[10px] tabular-nums opacity-70">
@@ -379,7 +379,7 @@ export default function ReviewSession({ lang, deck, deckNewPerDay = 5, backHref 
         </div>
       )}
 
-      <p className="mt-6 text-center text-xs text-[#111]/60">
+      <p className="mt-6 text-center text-xs text-ink/60">
         Өөрийгөө шударгаар үнэл: санахгүй бол «Мартсан» — тэр үг удахгүй дахин гарна.
         {hasVoice === false && ' Энэ төхөөрөмжид энэ хэлний дуу хоолой суугаагүй тул дуудлага тоглуулах боломжгүй.'}
       </p>

@@ -30,7 +30,7 @@ export default function FeaturedGrid() {
   );
 
   return (
-    <div className="relative z-10 bg-[#f3f1ee] text-[#111]">
+    <div className="relative z-10 bg-paper text-ink">
       <PickUp />
 
       {(galleryImages.length > 0 || isEditMode) && (
@@ -48,7 +48,7 @@ export default function FeaturedGrid() {
           {visible.map((card, i) => (
             <div
               key={`${card.id}-${offset}-${i}`}
-              className="relative aspect-16/10 overflow-hidden bg-[#111]"
+              className="relative aspect-16/10 overflow-hidden bg-ink"
             >
               <div
                 className="absolute inset-0 bg-cover bg-center animate-in fade-in duration-1000"
@@ -66,7 +66,7 @@ export default function FeaturedGrid() {
               onClick={() => setOffset(i)}
               className={cn(
                 'h-1.5 w-6',
-                i === offset ? 'bg-[#c41212]' : 'bg-[#111]/20'
+                i === offset ? 'bg-brand' : 'bg-ink/20'
               )}
             />
           ))}
@@ -75,9 +75,9 @@ export default function FeaturedGrid() {
         )}
 
         {isEditMode && (
-          <div className="mx-auto mt-10 max-w-6xl border border-dashed border-[#111]/40 p-5">
+          <div className="mx-auto mt-10 max-w-6xl border border-dashed border-ink/40 p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#c41212]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand">
                 Gallery зураг засах
               </p>
               <div className="flex flex-wrap items-center gap-3">
@@ -85,7 +85,7 @@ export default function FeaturedGrid() {
                   type="button"
                   disabled={gallery.busy}
                   onClick={() => fileRef.current?.click()}
-                  className="flex items-center gap-2 border border-[#111] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors hover:bg-[#111] hover:text-white disabled:opacity-50"
+                  className="flex items-center gap-2 border border-ink px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors hover:bg-ink hover:text-paper disabled:opacity-50"
                 >
                   {gallery.busy ? (
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -113,19 +113,19 @@ export default function FeaturedGrid() {
               </p>
             )}
             {galleryImages.length === 0 && (
-              <p className="mb-3 text-xs text-[#111]/55">
+              <p className="mb-3 text-xs text-ink/55">
                 Gallery хоосон байна. "Зураг оруулах" товчоор өөрийн зургийг нэм — оруулсан зураг бүрийг дараа нь устгаж болно.
               </p>
             )}
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {galleryImages.map((img, i) => (
-                <li key={img.id} className="relative aspect-16/10 overflow-hidden bg-[#111]">
+                <li key={img.id} className="relative aspect-16/10 overflow-hidden bg-ink">
                   <div
                     className="absolute inset-0 bg-cover bg-center"
                     style={{ backgroundImage: `url(${img.url})` }}
                   />
                   {(
-                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-[#111]/75 px-1.5 py-1 text-white">
+                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-ink/75 px-1.5 py-1 text-white">
                       <button
                         type="button"
                         aria-label="Урагш"

@@ -118,7 +118,7 @@ export default function PortfolioHero() {
 
   return (
     <section
-      className="relative isolate flex min-h-[88svh] items-center overflow-hidden px-4 pb-16 pt-10 text-[#111] sm:px-8"
+      className="relative isolate flex min-h-[88svh] items-center overflow-hidden px-4 pb-16 pt-10 text-ink sm:px-8"
       onPointerMove={e => {
         if (reduce || e.pointerType !== 'mouse') return;
         const r = e.currentTarget.getBoundingClientRect();
@@ -155,13 +155,13 @@ export default function PortfolioHero() {
         <div>
           <motion.p
             {...fade(0.05)}
-            className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#c41212]"
+            className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-brand"
           >
-            <span className="h-px w-10 bg-[#c41212]" aria-hidden />
+            <span className="h-px w-10 bg-brand" aria-hidden />
             Portfolio · {new Date().getFullYear()}
           </motion.p>
 
-          <motion.p {...fade(0.12)} className="mt-8 text-lg text-[#111]/60">
+          <motion.p {...fade(0.12)} className="mt-8 text-lg text-ink/60">
             {greeting}
           </motion.p>
           <motion.h1
@@ -171,24 +171,24 @@ export default function PortfolioHero() {
           >
             <FlipText text={name || (loaded ? 'Таны нэр' : '\u00a0')} reduce={!!reduce} />
           </motion.h1>
-          <motion.p {...fade(0.26)} className="mt-4 text-[13px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
+          <motion.p {...fade(0.26)} className="mt-4 text-[13px] font-semibold uppercase tracking-[0.22em] text-brand">
             {role}
           </motion.p>
-          <motion.p {...fade(0.32)} className="mt-6 max-w-xl text-[15px] leading-relaxed text-[#111]/70">
+          <motion.p {...fade(0.32)} className="mt-6 max-w-xl text-[15px] leading-relaxed text-ink/70">
             {bio}
           </motion.p>
 
           <motion.div {...fade(0.4)} className="mt-9 flex flex-wrap items-center gap-3">
             <a
               href="#projects"
-              className="group inline-flex items-center gap-2 bg-[#c41212] px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#a50f0f]"
+              className="group inline-flex items-center gap-2 bg-brand px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-brand-strong"
             >
               Төслүүд үзэх
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
             </a>
             <a
               href="#tools"
-              className="inline-flex items-center gap-2 border border-[#111] px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors hover:bg-[#111] hover:text-white"
+              className="inline-flex items-center gap-2 border border-ink px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors hover:bg-ink hover:text-paper"
             >
               Хэрэгслүүд
             </a>
@@ -197,7 +197,7 @@ export default function PortfolioHero() {
                 href={profile.cvUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-3 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#111]/70 hover:text-[#c41212]"
+                className="inline-flex items-center gap-2 px-3 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/70 hover:text-brand"
               >
                 <FileText className="h-4 w-4" aria-hidden /> CV
               </a>
@@ -213,7 +213,7 @@ export default function PortfolioHero() {
                     target={s.href!.startsWith('mailto:') ? undefined : '_blank'}
                     rel="noopener noreferrer"
                     aria-label={s.label}
-                    className="flex h-10 w-10 items-center justify-center border border-[#111]/25 transition-colors hover:border-[#c41212] hover:text-[#c41212]"
+                    className="flex h-10 w-10 items-center justify-center border border-ink/25 transition-colors hover:border-brand hover:text-brand"
                   >
                     <s.icon className="h-4 w-4" aria-hidden />
                   </a>
@@ -226,7 +226,7 @@ export default function PortfolioHero() {
             <EditHeroDialog profile={{ ...profile, name }} ownerId={user.uid} onSave={save}>
               <button
                 type="button"
-                className="mt-8 inline-flex items-center gap-2 border border-dashed border-[#111]/40 px-4 py-2 text-xs hover:border-[#c41212] hover:text-[#c41212]"
+                className="mt-8 inline-flex items-center gap-2 border border-dashed border-ink/40 px-4 py-2 text-xs hover:border-brand hover:text-brand"
               >
                 <PencilLine className="h-4 w-4" /> Нүүрний мэдээлэл засах
               </button>
@@ -246,11 +246,11 @@ export default function PortfolioHero() {
             <div style={{ transformStyle: 'preserve-3d' }} className="relative">
               <div
                 aria-hidden
-                className="absolute -bottom-4 -right-4 h-full w-full border border-[#c41212]"
+                className="absolute -bottom-4 -right-4 h-full w-full border border-brand"
                 style={{ transform: 'translateZ(-40px)' }}
               />
               <div
-                className="relative aspect-[4/5] w-full overflow-hidden border border-[#111] bg-white shadow-[0_30px_60px_-30px_rgba(0,0,0,0.45)]"
+                className="relative aspect-[4/5] w-full overflow-hidden border border-ink bg-surface shadow-[0_30px_60px_-30px_rgba(0,0,0,0.45)]"
                 style={{ transform: 'translateZ(30px)' }}
               >
                 {profile.profileImage ? (
@@ -262,14 +262,14 @@ export default function PortfolioHero() {
                     fetchPriority="high"
                   />
                 ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[#f3f1ee]">
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-paper">
                     <span
-                      className="text-7xl tracking-[0.06em] text-[#111]"
+                      className="text-7xl tracking-[0.06em] text-ink"
                       style={{ fontFamily: 'var(--font-display), ui-serif, Georgia, serif' }}
                     >
                       {initials}
                     </span>
-                    <span className="text-[10px] uppercase tracking-[0.22em] text-[#111]/60">
+                    <span className="text-[10px] uppercase tracking-[0.22em] text-ink/60">
                       {isEditMode ? 'Засах горимд зураг нэмнэ үү' : ''}
                     </span>
                   </div>
@@ -291,7 +291,7 @@ export default function PortfolioHero() {
       <a
         href="#about"
         aria-label="Доош гүйлгэх"
-        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#111]/60 hover:text-[#c41212] md:flex"
+        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-ink/60 hover:text-brand md:flex"
       >
         Scroll
         <ArrowDown className={reduce ? 'h-4 w-4' : 'h-4 w-4 animate-bounce'} />
@@ -322,7 +322,7 @@ function EditHeroDialog({
   }, [open, profile]);
 
   const field = (key: keyof HeroProfile, label: string, placeholder = '', multiline = false) => (
-    <label className="block text-xs font-medium text-[#111]/70">
+    <label className="block text-xs font-medium text-ink/70">
       {label}
       {multiline ? (
         <textarea
@@ -330,14 +330,14 @@ function EditHeroDialog({
           value={(form[key] as string) ?? ''}
           placeholder={placeholder}
           onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
-          className="mt-1 w-full resize-y border border-[#111]/30 bg-white px-3 py-2 text-sm outline-none focus:border-[#111]"
+          className="mt-1 w-full resize-y border border-ink/30 bg-surface px-3 py-2 text-sm outline-none focus:border-ink"
         />
       ) : (
         <input
           value={(form[key] as string) ?? ''}
           placeholder={placeholder}
           onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
-          className="mt-1 w-full border border-[#111]/30 bg-white px-3 py-2 text-sm outline-none focus:border-[#111]"
+          className="mt-1 w-full border border-ink/30 bg-surface px-3 py-2 text-sm outline-none focus:border-ink"
         />
       )}
     </label>
@@ -362,27 +362,27 @@ function EditHeroDialog({
           {field('facebook', 'Facebook', 'https://facebook.com/…')}
           {field('email', 'Имэйл', 'name@example.com')}
 
-          <div className="border-t border-[#111]/10 pt-4">
+          <div className="border-t border-ink/10 pt-4">
             <label className="flex cursor-pointer items-start gap-3 text-sm">
               <input
                 type="checkbox"
                 checked={!!form.portfolioPublic}
                 onChange={e => setForm(f => ({ ...f, portfolioPublic: e.target.checked }))}
-                className="mt-1 accent-[#c41212]"
+                className="mt-1 accent-brand"
               />
               <span>
                 <b>Портфолиог нийтэд нээх</b>
-                <span className="mt-1 block text-xs text-[#111]/60">
+                <span className="mt-1 block text-xs text-ink/60">
                   Нэвтрээгүй зочид нүүр хуудсан дээрх танилцуулга, төсөл, ур чадвар, боловсрол, ажлын туршлага,
                   хоббиг харна. Үгсийн сан, санхүү, todo зэрэг бусад бүх зүйл хувийн хэвээр.
                 </span>
               </span>
             </label>
             {form.portfolioPublic && PORTFOLIO_OWNER_ID !== ownerId && (
-              <div className="mt-3 space-y-1 bg-[#f3f1ee] p-3 text-xs text-[#111]/75">
+              <div className="mt-3 space-y-1 bg-paper p-3 text-xs text-ink/75">
                 <p>Нэг удаагийн тохиргоо:</p>
                 <p>1. Vercel → Environment Variables:</p>
-                <code className="block select-all break-all bg-white px-2 py-1">
+                <code className="block select-all break-all bg-surface px-2 py-1">
                   NEXT_PUBLIC_PORTFOLIO_OWNER_ID={ownerId}
                 </code>
                 <p>2. Дахин deploy хий.</p>
@@ -403,7 +403,7 @@ function EditHeroDialog({
                 setSaving(false);
               }
             }}
-            className="bg-[#c41212] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white disabled:opacity-50"
+            className="bg-brand px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white disabled:opacity-50"
           >
             {saving ? 'Хадгалж байна…' : 'Хадгалах'}
           </button>

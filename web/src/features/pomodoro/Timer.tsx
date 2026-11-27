@@ -43,20 +43,20 @@ const modeConfig = {
   pomodoro: {
     label: 'Төвлөрөл',
     icon: Brain,
-    stroke: '#c41212',
-    textColor: 'text-[#c41212]',
+    stroke: 'var(--brand)',
+    textColor: 'text-brand',
   },
   shortBreak: {
     label: 'Богино амралт',
     icon: Coffee,
-    stroke: '#111111',
-    textColor: 'text-[#111]',
+    stroke: 'var(--ink)',
+    textColor: 'text-ink',
   },
   longBreak: {
     label: 'Урт амралт',
     icon: Zap,
-    stroke: '#111111',
-    textColor: 'text-[#111]',
+    stroke: 'var(--ink)',
+    textColor: 'text-ink',
   },
 };
 
@@ -253,7 +253,7 @@ export default function Timer() {
   return (
     <div className="flex flex-col items-center gap-8">
       {/* Mode Selector */}
-      <div className="flex gap-2 border border-[#111] p-1">
+      <div className="flex gap-2 border border-ink p-1">
         {(Object.keys(modeConfig) as Mode[]).map(m => {
           const config = modeConfig[m];
           const ModeIcon = config.icon;
@@ -264,8 +264,8 @@ export default function Timer() {
               className={cn(
                 'flex items-center gap-2 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors',
                 mode === m
-                  ? 'bg-[#c41212] text-white'
-                  : 'text-[#111]/50 hover:text-[#111]'
+                  ? 'bg-brand text-white'
+                  : 'text-ink/50 hover:text-ink'
               )}
             >
               <ModeIcon className="h-4 w-4" />
@@ -304,14 +304,14 @@ export default function Timer() {
           onClick={resetTimer}
           variant="outline"
           size="icon"
-          className="h-14 w-14 rounded-none border-[#111]/30 bg-transparent"
+          className="h-14 w-14 rounded-none border-ink/30 bg-transparent"
         >
           <RotateCw className="h-5 w-5" />
         </Button>
 
         <button
           onClick={toggleTimer}
-          className="flex h-16 items-center justify-center gap-3 bg-[#c41212] px-10 text-lg font-semibold text-white"
+          className="flex h-16 items-center justify-center gap-3 bg-brand px-10 text-lg font-semibold text-white"
         >
           <AnimatePresence mode="wait">
             {isActive ? (
@@ -344,7 +344,7 @@ export default function Timer() {
           onClick={skipToNext}
           variant="outline"
           size="icon"
-          className="h-14 w-14 rounded-none border-[#111] bg-transparent"
+          className="h-14 w-14 rounded-none border-ink bg-transparent"
         >
           <SkipForward className="h-5 w-5" />
         </Button>
@@ -353,28 +353,28 @@ export default function Timer() {
           onClick={() => setIsSettingsOpen(true)}
           variant="outline"
           size="icon"
-          className="h-14 w-14 rounded-none border-[#111] bg-transparent"
+          className="h-14 w-14 rounded-none border-ink bg-transparent"
         >
           <Settings className="h-5 w-5" />
         </Button>
       </div>
 
       <div className="mt-4 flex gap-4">
-        <div className="flex items-center gap-3 border border-[#111] px-5 py-3">
-          <Flame className="h-5 w-5 text-[#c41212]" />
+        <div className="flex items-center gap-3 border border-ink px-5 py-3">
+          <Flame className="h-5 w-5 text-brand" />
           <div>
             <p className="text-2xl">{completedPomodoros}</p>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#111]/45">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/45">
               Pomodoro
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 border border-[#111] px-5 py-3">
-          <Target className="h-5 w-5 text-[#c41212]" />
+        <div className="flex items-center gap-3 border border-ink px-5 py-3">
+          <Target className="h-5 w-5 text-brand" />
           <div>
             <p className="text-2xl">{Math.round(todayMinutes)}</p>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#111]/45">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/45">
               Минут
             </p>
           </div>
@@ -382,7 +382,7 @@ export default function Timer() {
       </div>
 
       <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
-        <DialogContent className="max-w-sm rounded-none border border-[#111] bg-[#f3f1ee]">
+        <DialogContent className="max-w-sm rounded-none border border-ink bg-paper">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Settings className="h-5 w-5 text-muted-foreground" />
@@ -393,7 +393,7 @@ export default function Timer() {
           <div className="grid gap-4 py-4">
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2 w-32">
-                <Brain className="h-4 w-4 text-[#c41212]" />
+                <Brain className="h-4 w-4 text-brand" />
                 <Label htmlFor="pomodoro-time">Төвлөрөл</Label>
               </div>
               <Input
@@ -406,12 +406,12 @@ export default function Timer() {
                     pomodoro: Number(e.target.value),
                   })
                 }
-                className="rounded-none border-[#111]/30 bg-transparent"
+                className="rounded-none border-ink/30 bg-transparent"
               />
             </div>
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2 w-32">
-                <Coffee className="h-4 w-4 text-[#111]" />
+                <Coffee className="h-4 w-4 text-ink" />
                 <Label htmlFor="short-break-time">Богино</Label>
               </div>
               <Input
@@ -424,12 +424,12 @@ export default function Timer() {
                     shortBreak: Number(e.target.value),
                   })
                 }
-                className="rounded-none border-[#111]/30 bg-transparent"
+                className="rounded-none border-ink/30 bg-transparent"
               />
             </div>
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2 w-32">
-                <Zap className="h-4 w-4 text-[#111]" />
+                <Zap className="h-4 w-4 text-ink" />
                 <Label htmlFor="long-break-time">Урт</Label>
               </div>
               <Input
@@ -442,7 +442,7 @@ export default function Timer() {
                     longBreak: Number(e.target.value),
                   })
                 }
-                className="rounded-none border-[#111]/30 bg-transparent"
+                className="rounded-none border-ink/30 bg-transparent"
               />
             </div>
           </div>
@@ -454,7 +454,7 @@ export default function Timer() {
             </DialogClose>
             <Button
               onClick={handleSettingsSave}
-              className="rounded-none bg-[#c41212] text-white"
+              className="rounded-none bg-brand text-white"
             >
               Хадгалах
             </Button>

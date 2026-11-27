@@ -81,10 +81,10 @@ export default function KanaQuiz({ data, memorized, onFinish }: Props) {
   if (!pool) {
     return (
       <div>
-        <p className="mb-4 text-sm text-[#111]/60">
+        <p className="mb-4 text-sm text-ink/60">
           Үсэг гарна — зөв уншлагыг {QUESTION_COUNT} асуултаас сонгоно. Ямар үсгээр шалгуулахаа сонго:
         </p>
-        <div className="grid gap-px border border-[#111] bg-[#111] sm:grid-cols-2">
+        <div className="grid gap-px border border-ink bg-ink sm:grid-cols-2">
           {POOLS.map(p => {
             const n = pools[p.id].length;
             return (
@@ -93,7 +93,7 @@ export default function KanaQuiz({ data, memorized, onFinish }: Props) {
                 type="button"
                 disabled={n < 4}
                 onClick={() => start(p.id)}
-                className="flex items-center justify-between gap-3 bg-white p-4 text-left transition-colors enabled:hover:bg-[#111] enabled:hover:text-white disabled:opacity-40"
+                className="flex items-center justify-between gap-3 bg-surface p-4 text-left transition-colors enabled:hover:bg-ink enabled:hover:text-paper disabled:opacity-40"
               >
                 <span>
                   <span className="block text-base">{p.label}</span>
@@ -115,7 +115,7 @@ export default function KanaQuiz({ data, memorized, onFinish }: Props) {
     const score = hits.length;
     return (
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 bg-[#111] p-6 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-4 bg-ink p-6 text-paper">
           <div>
             <p className="text-[10px] uppercase tracking-[0.22em] text-white/55">Үр дүн</p>
             <p className="text-3xl tabular-nums">
@@ -126,14 +126,14 @@ export default function KanaQuiz({ data, memorized, onFinish }: Props) {
             <button
               type="button"
               onClick={() => start(pool)}
-              className="flex items-center gap-2 border border-white/40 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] hover:bg-white hover:text-[#111]"
+              className="flex items-center gap-2 border border-white/40 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] hover:bg-surface hover:text-ink"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Дахин
             </button>
             <button
               type="button"
               onClick={() => setPool(null)}
-              className="bg-[#c41212] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] hover:opacity-90"
+              className="bg-brand px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] hover:opacity-90"
             >
               Өөр сэдэв
             </button>
@@ -141,14 +141,14 @@ export default function KanaQuiz({ data, memorized, onFinish }: Props) {
         </div>
         {misses.length > 0 ? (
           <div>
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#c41212]">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-brand">
               Давтах үсгүүд
             </p>
             <ul className="flex flex-wrap gap-2">
               {misses.map(k => (
-                <li key={k.character} className="border border-[#b91c1c] bg-white px-4 py-2 text-center">
+                <li key={k.character} className="border border-[#b91c1c] bg-surface px-4 py-2 text-center">
                   <span className="block text-2xl">{k.character}</span>
-                  <span className="text-xs text-[#111]/55">{k.romaji}</span>
+                  <span className="text-xs text-ink/55">{k.romaji}</span>
                 </li>
               ))}
             </ul>
@@ -160,7 +160,7 @@ export default function KanaQuiz({ data, memorized, onFinish }: Props) {
           <button
             type="button"
             onClick={() => onFinish(hits)}
-            className="border border-[#111] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] hover:bg-[#111] hover:text-white"
+            className="border border-ink px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] hover:bg-ink hover:text-paper"
           >
             Зөв хариулсан {hits.length} үсгийг цээжилсэн гэж тэмдэглэх
           </button>
@@ -181,21 +181,21 @@ export default function KanaQuiz({ data, memorized, onFinish }: Props) {
 
   return (
     <div className="mx-auto max-w-md">
-      <div className="mb-4 flex items-center justify-between text-xs text-[#111]/55">
+      <div className="mb-4 flex items-center justify-between text-xs text-ink/55">
         <span className="tabular-nums">
           {idx + 1} / {qs.length}
         </span>
-        <button type="button" onClick={() => setPool(null)} className="hover:text-[#c41212]">
+        <button type="button" onClick={() => setPool(null)} className="hover:text-brand">
           ✕ Гарах
         </button>
       </div>
-      <div className="mb-1 h-1 bg-[#111]/10" aria-hidden>
-        <div className="h-full bg-[#c41212] transition-all" style={{ width: `${(idx / qs.length) * 100}%` }} />
+      <div className="mb-1 h-1 bg-ink/10" aria-hidden>
+        <div className="h-full bg-brand transition-all" style={{ width: `${(idx / qs.length) * 100}%` }} />
       </div>
 
-      <div className="my-8 flex flex-col items-center border border-[#111] bg-white py-10">
+      <div className="my-8 flex flex-col items-center border border-ink bg-surface py-10">
         <span className="text-8xl leading-none">{q.kana.character}</span>
-        <span className="mt-4 text-xs text-[#111]/45">Яаж уншигдах вэ?</span>
+        <span className="mt-4 text-xs text-ink/45">Яаж уншигдах вэ?</span>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
@@ -210,10 +210,10 @@ export default function KanaQuiz({ data, memorized, onFinish }: Props) {
               onClick={() => choose(opt)}
               className={cn(
                 'flex items-center justify-center gap-2 border py-3 text-lg transition-colors',
-                !answered && 'border-[#111]/30 bg-white hover:border-[#111]',
+                !answered && 'border-ink/30 bg-surface hover:border-ink',
                 answered && right && 'border-[#15803d] bg-[#15803d]/10',
                 answered && isPicked && !right && 'border-[#b91c1c] bg-[#b91c1c]/10',
-                answered && !right && !isPicked && 'border-[#111]/15 text-[#111]/35'
+                answered && !right && !isPicked && 'border-ink/15 text-ink/35'
               )}
             >
               {opt}
@@ -231,7 +231,7 @@ export default function KanaQuiz({ data, memorized, onFinish }: Props) {
             setIdx(i => i + 1);
             setPicked(null);
           }}
-          className="mt-4 w-full bg-[#111] py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white hover:bg-[#c41212]"
+          className="mt-4 w-full bg-ink py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-paper hover:bg-brand"
           autoFocus
         >
           {idx + 1 === qs.length ? 'Үр дүн харах' : 'Дараагийнх →'}

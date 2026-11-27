@@ -80,7 +80,7 @@ export default function EnglishGrammarRulePage({
       )}
 
       {error && (
-        <p className="py-16 text-center text-sm text-[#c41212]">{error}</p>
+        <p className="py-16 text-center text-sm text-brand">{error}</p>
       )}
 
       {!loading && !error && rule && (

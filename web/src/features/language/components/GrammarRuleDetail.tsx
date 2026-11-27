@@ -164,9 +164,9 @@ export default function GrammarRuleDetail({
     editButton?: React.ReactNode;
     gradient?: string;
   }) => (
-    <div className="mb-6 flex items-end justify-between gap-4 border-b border-[#111] pb-3">
+    <div className="mb-6 flex items-end justify-between gap-4 border-b border-ink pb-3">
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">
           {String(number).padStart(2, '0')} · {titleEn}
         </p>
         <h3 className="mt-1 text-2xl">{titleMn}</h3>
@@ -176,10 +176,10 @@ export default function GrammarRuleDetail({
   );
 
   return (
-    <div className="space-y-16 text-[#111]">
-      <div className="flex flex-col gap-4 border-b border-[#111] pb-8 md:flex-row md:items-start md:justify-between">
+    <div className="space-y-16 text-ink">
+      <div className="flex flex-col gap-4 border-b border-ink pb-8 md:flex-row md:items-start md:justify-between">
         <div className="space-y-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">
             {rule.category}
           </p>
           <div className="text-2xl sm:text-3xl">
@@ -191,7 +191,7 @@ export default function GrammarRuleDetail({
               placeholder="Дүрмийн нэр..."
             />
           </div>
-          <div className="max-w-2xl text-sm leading-relaxed text-[#111]/60">
+          <div className="max-w-2xl text-sm leading-relaxed text-ink/60">
             <InlineTextEditor
               value={rule.introduction}
               onSave={newValue =>
@@ -216,7 +216,7 @@ export default function GrammarRuleDetail({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="rounded-none border-[#111]/30 bg-transparent"
+                className="rounded-none border-ink/30 bg-transparent"
               >
                 <Edit className="mr-2 h-4 w-4" />
                 Засах
@@ -227,7 +227,7 @@ export default function GrammarRuleDetail({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-none border-[#c41212] bg-transparent text-[#c41212]"
+                  className="rounded-none border-brand bg-transparent text-brand"
                 >
                   <Trash2 className="mr-2 h-4 w-4" />
                   Устгах
@@ -268,13 +268,13 @@ export default function GrammarRuleDetail({
             renderItem={(use, i) => (
               <div
                 key={i}
-                className="group relative mb-4 border-b border-[#111]/10 py-4 last:mb-0 last:border-0"
+                className="group relative mb-4 border-b border-ink/10 py-4 last:mb-0 last:border-0"
               >
                 <div className="space-y-2">
                   <p className="font-medium">
                     {use.condition}
                   </p>
-                  <p className="italic text-[#111]/50 flex items-start gap-2">
+                  <p className="italic text-ink/50 flex items-start gap-2">
                     <span>&quot;{use.example}&quot;</span>
                   </p>
                 </div>
@@ -332,9 +332,9 @@ export default function GrammarRuleDetail({
           />
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="border-t border-[#111]">
-              <div className="border-b border-[#111]/15 py-3">
-                <h4 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#c41212]">
+            <div className="border-t border-ink">
+              <div className="border-b border-ink/15 py-3">
+                <h4 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">
                   Regular Verbs
                 </h4>
               </div>
@@ -351,7 +351,7 @@ export default function GrammarRuleDetail({
                   multiline
                   placeholder="Markdown форматаар бичнэ үү..."
                 >
-                  <div className="prose prose-sm max-w-none prose-headings:text-[#111] prose-p:text-[#111]/80 prose-td:text-[#111] prose-th:text-[#111] prose-strong:text-[#111] prose-table:my-0">
+                  <div className="prose prose-sm max-w-none prose-headings:text-ink prose-p:text-ink/80 prose-td:text-ink prose-th:text-ink prose-strong:text-ink prose-table:my-0">
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>
                       {rule.form.regular}
                     </ReactMarkdown>
@@ -360,9 +360,9 @@ export default function GrammarRuleDetail({
               </div>
             </div>
 
-            <div className="border-t border-[#111]">
-              <div className="border-b border-[#111]/15 py-3">
-                <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#c41212]">
+            <div className="border-t border-ink">
+              <div className="border-b border-ink/15 py-3">
+                <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">
                   Irregular Verbs
                 </h4>
               </div>
@@ -379,7 +379,7 @@ export default function GrammarRuleDetail({
                   multiline
                   placeholder="Markdown форматаар бичнэ үү..."
                 >
-                  <div className="prose prose-sm max-w-none prose-headings:text-[#111] prose-p:text-[#111]/80 prose-td:text-[#111] prose-th:text-[#111] prose-strong:text-[#111] prose-table:my-0">
+                  <div className="prose prose-sm max-w-none prose-headings:text-ink prose-p:text-ink/80 prose-td:text-ink prose-th:text-ink prose-strong:text-ink prose-table:my-0">
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>
                       {rule.form.irregular}
                     </ReactMarkdown>
@@ -401,28 +401,28 @@ export default function GrammarRuleDetail({
             <TabsList className="mb-8 h-auto gap-8 bg-transparent p-0">
               <TabsTrigger
                 value="positive"
-                className="rounded-none border-0 bg-transparent px-0 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#111]/40 shadow-none data-[state=active]:bg-transparent data-[state=active]:text-[#c41212] data-[state=active]:shadow-none"
+                className="rounded-none border-0 bg-transparent px-0 text-[11px] font-semibold uppercase tracking-[0.22em] text-ink/40 shadow-none data-[state=active]:bg-transparent data-[state=active]:text-brand data-[state=active]:shadow-none"
               >
                 Positive
               </TabsTrigger>
               <TabsTrigger
                 value="negative"
-                className="rounded-none border-0 bg-transparent px-0 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#111]/40 shadow-none data-[state=active]:bg-transparent data-[state=active]:text-[#c41212] data-[state=active]:shadow-none"
+                className="rounded-none border-0 bg-transparent px-0 text-[11px] font-semibold uppercase tracking-[0.22em] text-ink/40 shadow-none data-[state=active]:bg-transparent data-[state=active]:text-brand data-[state=active]:shadow-none"
               >
                 Negative
               </TabsTrigger>
               <TabsTrigger
                 value="question"
-                className="rounded-none border-0 bg-transparent px-0 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#111]/40 shadow-none data-[state=active]:bg-transparent data-[state=active]:text-[#c41212] data-[state=active]:shadow-none"
+                className="rounded-none border-0 bg-transparent px-0 text-[11px] font-semibold uppercase tracking-[0.22em] text-ink/40 shadow-none data-[state=active]:bg-transparent data-[state=active]:text-brand data-[state=active]:shadow-none"
               >
                 Question
               </TabsTrigger>
             </TabsList>
 
             <TabsContent value="positive" className="mt-6">
-              <div className="border-t border-[#111]">
-                <div className="border-b border-[#111]/15 py-3">
-                  <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#c41212]">
+              <div className="border-t border-ink">
+                <div className="border-b border-ink/15 py-3">
+                  <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">
                     Positive Structure
                   </h4>
                 </div>
@@ -439,14 +439,14 @@ export default function GrammarRuleDetail({
                     multiline
                     placeholder="Бүтцийн томъёо..."
                   >
-                    <div className="prose prose-sm max-w-none prose-headings:text-[#111] prose-p:text-[#111]/80 prose-td:text-[#111] prose-th:text-[#111] prose-strong:text-[#111]">
+                    <div className="prose prose-sm max-w-none prose-headings:text-ink prose-p:text-ink/80 prose-td:text-ink prose-th:text-ink prose-strong:text-ink">
                       <ReactMarkdown remarkPlugins={[remarkGfm]}>
                         {rule.structure.positive.formula}
                       </ReactMarkdown>
                     </div>
                   </InlineTextEditor>
-                  <div className="space-y-2 border-t border-[#111]/15 pt-4">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#111]/45">
+                  <div className="space-y-2 border-t border-ink/15 pt-4">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/45">
                       Жишээнүүд
                     </p>
                     <InlineTextEditor
@@ -466,9 +466,9 @@ export default function GrammarRuleDetail({
                         {rule.structure.positive.examples.map((ex, i) => (
                           <div
                             key={i}
-                            className="flex items-center gap-3 border-b border-[#111]/10 py-2 last:border-0"
+                            className="flex items-center gap-3 border-b border-ink/10 py-2 last:border-0"
                           >
-                            <span className="text-[10px] text-[#c41212]">+</span>
+                            <span className="text-[10px] text-brand">+</span>
                             <span className="italic">{ex}</span>
                           </div>
                         ))}
@@ -480,9 +480,9 @@ export default function GrammarRuleDetail({
             </TabsContent>
 
             <TabsContent value="negative" className="mt-6">
-              <div className="border-t border-[#111]">
-                <div className="border-b border-[#111]/15 py-3">
-                  <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#c41212]">
+              <div className="border-t border-ink">
+                <div className="border-b border-ink/15 py-3">
+                  <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">
                     Negative Structure
                   </h4>
                 </div>
@@ -499,14 +499,14 @@ export default function GrammarRuleDetail({
                     multiline
                     placeholder="Бүтцийн томъёо..."
                   >
-                    <div className="prose prose-sm max-w-none prose-headings:text-[#111] prose-p:text-[#111]/80 prose-td:text-[#111] prose-th:text-[#111] prose-strong:text-[#111]">
+                    <div className="prose prose-sm max-w-none prose-headings:text-ink prose-p:text-ink/80 prose-td:text-ink prose-th:text-ink prose-strong:text-ink">
                       <ReactMarkdown remarkPlugins={[remarkGfm]}>
                         {rule.structure.negative.formula}
                       </ReactMarkdown>
                     </div>
                   </InlineTextEditor>
-                  <div className="space-y-2 border-t border-[#111]/15 pt-4">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#111]/45">
+                  <div className="space-y-2 border-t border-ink/15 pt-4">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/45">
                       Жишээнүүд
                     </p>
                     <InlineTextEditor
@@ -526,9 +526,9 @@ export default function GrammarRuleDetail({
                         {rule.structure.negative.examples.map((ex, i) => (
                           <div
                             key={i}
-                            className="flex items-center gap-3 border-b border-[#111]/10 py-2 last:border-0"
+                            className="flex items-center gap-3 border-b border-ink/10 py-2 last:border-0"
                           >
-                            <span className="text-[10px] text-[#c41212]">–</span>
+                            <span className="text-[10px] text-brand">–</span>
                             <span className="italic">{ex}</span>
                           </div>
                         ))}
@@ -540,9 +540,9 @@ export default function GrammarRuleDetail({
             </TabsContent>
 
             <TabsContent value="question" className="mt-6">
-              <div className="border-t border-[#111]">
-                <div className="border-b border-[#111]/15 py-3">
-                  <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#c41212]">
+              <div className="border-t border-ink">
+                <div className="border-b border-ink/15 py-3">
+                  <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">
                     Question Structure
                   </h4>
                 </div>
@@ -559,14 +559,14 @@ export default function GrammarRuleDetail({
                     multiline
                     placeholder="Бүтцийн томъёо..."
                   >
-                    <div className="prose prose-sm max-w-none prose-headings:text-[#111] prose-p:text-[#111]/80 prose-td:text-[#111] prose-th:text-[#111] prose-strong:text-[#111]">
+                    <div className="prose prose-sm max-w-none prose-headings:text-ink prose-p:text-ink/80 prose-td:text-ink prose-th:text-ink prose-strong:text-ink">
                       <ReactMarkdown remarkPlugins={[remarkGfm]}>
                         {rule.structure.question.formula}
                       </ReactMarkdown>
                     </div>
                   </InlineTextEditor>
-                  <div className="space-y-2 border-t border-[#111]/15 pt-4">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#111]/45">
+                  <div className="space-y-2 border-t border-ink/15 pt-4">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/45">
                       Жишээнүүд
                     </p>
                     <InlineTextEditor
@@ -586,9 +586,9 @@ export default function GrammarRuleDetail({
                         {rule.structure.question.examples.map((ex, i) => (
                           <div
                             key={i}
-                            className="flex items-center gap-3 border-b border-[#111]/10 py-2 last:border-0"
+                            className="flex items-center gap-3 border-b border-ink/10 py-2 last:border-0"
                           >
-                            <span className="text-[10px] text-[#c41212]">?</span>
+                            <span className="text-[10px] text-brand">?</span>
                             <span className="italic">{ex}</span>
                           </div>
                         ))}
@@ -616,12 +616,12 @@ export default function GrammarRuleDetail({
             renderItem={(exp, i) => (
               <div
                 key={i}
-                className="mb-3 mr-6 inline-flex border-b border-[#111]/15 pb-2"
+                className="mb-3 mr-6 inline-flex border-b border-ink/15 pb-2"
               >
                 <div className="flex items-center gap-2">
                   <span className="font-medium">{exp.word}</span>
-                  <span className="text-[#111]/30">·</span>
-                  <span className="text-sm text-[#111]/50">
+                  <span className="text-ink/30">·</span>
+                  <span className="text-sm text-ink/50">
                     {exp.translation}
                   </span>
                 </div>

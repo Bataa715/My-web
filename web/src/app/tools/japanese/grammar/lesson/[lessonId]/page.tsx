@@ -27,7 +27,7 @@ export default function JapaneseLessonPage({
       {lesson ? (
         <LessonView lang="japanese" lesson={lesson} basePath="/tools/japanese/grammar" />
       ) : (
-        <p className="py-16 text-center text-sm text-[#c41212]">
+        <p className="py-16 text-center text-sm text-brand">
           Хичээл олдсонгүй.{' '}
           <Link href="/tools/japanese/grammar" className="underline">
             Жагсаалт руу буцах

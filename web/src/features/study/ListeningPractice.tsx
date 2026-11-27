@@ -62,19 +62,19 @@ export default function ListeningPractice({ lang }: { lang: CurriculumLang }) {
     return (
       <div className="mx-auto max-w-lg border border-[#b45309] bg-[#b45309]/5 p-6 text-sm">
         <p className="font-semibold">Энэ төхөөрөмжид {lang === 'english' ? 'англи' : 'япон'} дуу хоолой суугаагүй байна.</p>
-        <p className="mt-2 text-[#111]/70">
+        <p className="mt-2 text-ink/70">
           Сонсголын дасгал нь браузерын дуу хоолойг ашигладаг. Windows: Settings → Time &amp; Language → Speech → «Add voices»
           хэсгээс {lang === 'english' ? 'English (United States)' : '日本語 (Japanese)'}-г нэмнэ. Android / iPhone дээр ихэвчлэн суусан байдаг.
         </p>
       </div>
     );
   }
-  if (!s) return <p className="text-center text-sm text-[#111]/55">Энэ түвшинд өгүүлбэр алга.</p>;
+  if (!s) return <p className="text-center text-sm text-ink/55">Энэ түвшинд өгүүлбэр алга.</p>;
 
   return (
     <div className="mx-auto max-w-2xl">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-1 border border-[#111] p-1">
+        <div className="flex gap-1 border border-ink p-1">
           {([
             ['meaning', 'Утгыг ойлгох', Headphones],
             ['dictation', 'Сонсоод бичих', PenLine],
@@ -85,7 +85,7 @@ export default function ListeningPractice({ lang }: { lang: CurriculumLang }) {
               aria-pressed={mode === id}
               className={cn(
                 'inline-flex items-center gap-1.5 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.14em]',
-                mode === id ? 'bg-[#c41212] text-white' : 'text-[#111]/60 hover:text-[#111]'
+                mode === id ? 'bg-brand text-white' : 'text-ink/60 hover:text-ink'
               )}
             >
               <Icon className="h-3.5 w-3.5" /> {label}
@@ -95,7 +95,7 @@ export default function ListeningPractice({ lang }: { lang: CurriculumLang }) {
         <select
           value={level}
           onChange={e => setLevel(e.target.value as LessonLevel)}
-          className="border border-[#111] bg-white px-2 py-1.5 text-sm"
+          className="border border-ink bg-surface px-2 py-1.5 text-sm"
           aria-label="Түвшин"
         >
           {levels.map(l => (
@@ -106,13 +106,13 @@ export default function ListeningPractice({ lang }: { lang: CurriculumLang }) {
         </select>
       </div>
 
-      <div className="mb-3 flex items-center justify-between text-[11px] uppercase tracking-[0.16em] text-[#111]/55">
+      <div className="mb-3 flex items-center justify-between text-[11px] uppercase tracking-[0.16em] text-ink/55">
         <span className="tabular-nums">
           {stats.ok} / {stats.done} зөв
         </span>
         <label className="flex items-center gap-2">
           Хурд
-          <select value={rate} onChange={e => setRate(Number(e.target.value))} className="border border-[#111]/30 bg-white px-1 py-0.5 normal-case">
+          <select value={rate} onChange={e => setRate(Number(e.target.value))} className="border border-ink/30 bg-surface px-1 py-0.5 normal-case">
             <option value={0.7}>Удаан</option>
             <option value={0.9}>Хэвийн</option>
             <option value={1.1}>Хурдан</option>
@@ -130,12 +130,12 @@ export default function ListeningPractice({ lang }: { lang: CurriculumLang }) {
         <button
           type="button"
           onClick={() => setI(n => n + 1)}
-          className="inline-flex items-center gap-2 border border-[#111] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] hover:bg-[#111] hover:text-white"
+          className="inline-flex items-center gap-2 border border-ink px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] hover:bg-ink hover:text-paper"
         >
           Дараагийн <ArrowRight className="h-3.5 w-3.5" />
         </button>
       </div>
-      <p className="mt-6 text-center text-xs text-[#111]/60">
+      <p className="mt-6 text-center text-xs text-ink/60">
         Дууг браузерын суурилагдсан дуу хоолой уншина. Эхлээд текст харахгүйгээр сонсож, хэрэгтэй бол удаашруулж дахин сонсоорой.
       </p>
     </div>
@@ -148,7 +148,7 @@ function PlayButtons({ onPlay }: { onPlay: (rate?: number) => void }) {
       <button
         type="button"
         onClick={() => onPlay()}
-        className="flex h-16 w-16 items-center justify-center rounded-full bg-[#c41212] text-white hover:bg-[#a50f0f]"
+        className="flex h-16 w-16 items-center justify-center rounded-full bg-brand text-white hover:bg-brand-strong"
         aria-label="Сонсох"
       >
         <Volume2 className="h-7 w-7" />
@@ -156,7 +156,7 @@ function PlayButtons({ onPlay }: { onPlay: (rate?: number) => void }) {
       <button
         type="button"
         onClick={() => onPlay(0.6)}
-        className="self-end border border-[#111]/30 px-2 py-1 text-[10px] uppercase tracking-[0.14em] hover:border-[#111]"
+        className="self-end border border-ink/30 px-2 py-1 text-[10px] uppercase tracking-[0.14em] hover:border-ink"
       >
         Удаан
       </button>
@@ -166,13 +166,13 @@ function PlayButtons({ onPlay }: { onPlay: (rate?: number) => void }) {
 
 function Reveal({ s, lang }: { s: Sentence; lang: CurriculumLang }) {
   return (
-    <div className="mt-5 border-t border-dashed border-[#111]/20 pt-4 text-left">
+    <div className="mt-5 border-t border-dashed border-ink/20 pt-4 text-left">
       <p className="text-lg" lang={lang === 'japanese' ? 'ja' : 'en'}>
         {s.text}
       </p>
-      {s.kana && s.kana !== s.text && <p className="text-sm text-[#111]/55" lang="ja">{s.kana}</p>}
-      {s.romaji && <p className="text-xs text-[#111]/60">{s.romaji}</p>}
-      <p className="mt-1 text-sm text-[#111]/70">→ {s.mn}</p>
+      {s.kana && s.kana !== s.text && <p className="text-sm text-ink/55" lang="ja">{s.kana}</p>}
+      {s.romaji && <p className="text-xs text-ink/60">{s.romaji}</p>}
+      <p className="mt-1 text-sm text-ink/70">→ {s.mn}</p>
     </div>
   );
 }
@@ -197,9 +197,9 @@ function MeaningItem({
   const [picked, setPicked] = useState<string | null>(null);
 
   return (
-    <div className="border border-[#111] bg-white p-6 text-center">
+    <div className="border border-ink bg-surface p-6 text-center">
       <PlayButtons onPlay={onPlay} />
-      <p className="mt-4 text-xs text-[#111]/60">Сонссон өгүүлбэрийн утга аль нь вэ?</p>
+      <p className="mt-4 text-xs text-ink/60">Сонссон өгүүлбэрийн утга аль нь вэ?</p>
       <div className="mt-4 grid gap-2 text-left">
         {options.map(o => (
           <button
@@ -212,10 +212,10 @@ function MeaningItem({
             }}
             className={cn(
               'flex items-center justify-between border px-4 py-2.5 text-sm',
-              !picked && 'border-[#111]/25 hover:border-[#111]',
+              !picked && 'border-ink/25 hover:border-ink',
               picked && o === s.mn && 'border-[#15803d] bg-[#15803d]/10',
               picked === o && o !== s.mn && 'border-[#b91c1c] bg-[#b91c1c]/10',
-              picked && o !== s.mn && picked !== o && 'border-[#111]/10 text-[#111]/60'
+              picked && o !== s.mn && picked !== o && 'border-ink/10 text-ink/60'
             )}
           >
             {o}
@@ -257,9 +257,9 @@ function DictationItem({
   const diff = result ? diffWords(ref, value, lang) : [];
 
   return (
-    <div className="border border-[#111] bg-white p-6 text-center">
+    <div className="border border-ink bg-surface p-6 text-center">
       <PlayButtons onPlay={onPlay} />
-      <p className="mt-4 text-xs text-[#111]/60">
+      <p className="mt-4 text-xs text-ink/60">
         Сонссоноо бич{lang === 'japanese' ? ' (хирагана/катакана' + (s.romaji ? ' эсвэл ромажи)' : ')') : ''}.
       </p>
       <form
@@ -277,9 +277,9 @@ function DictationItem({
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
-          className="min-w-0 flex-1 border border-[#111]/30 px-3 py-2 text-base outline-none focus:border-[#111]"
+          className="min-w-0 flex-1 border border-ink/30 px-3 py-2 text-base outline-none focus:border-ink"
         />
-        <button type="submit" disabled={!!result || !value.trim()} className="bg-[#111] px-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white disabled:opacity-40">
+        <button type="submit" disabled={!!result || !value.trim()} className="bg-ink px-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-paper disabled:opacity-40">
           Шалгах
         </button>
       </form>
@@ -290,7 +290,7 @@ function DictationItem({
             setResult({ score: 0 });
             onDone(false, '(харсан)');
           }}
-          className="mt-3 inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-[#111]/60 hover:text-[#c41212]"
+          className="mt-3 inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-ink/60 hover:text-brand"
         >
           <Eye className="h-3.5 w-3.5" /> Хариу харах
         </button>

@@ -20,8 +20,8 @@ export function VocabOverview({
 }) {
   const pct = total ? Math.round((memorized / total) * 100) : 0;
   return (
-    <section aria-label="Таны ахиц" className="border border-[#111] bg-white">
-      <div className="grid grid-cols-3 divide-x divide-[#111]/15">
+    <section aria-label="Таны ахиц" className="border border-ink bg-surface">
+      <div className="grid grid-cols-3 divide-x divide-ink/15">
         {[
           { v: total, l: 'Нийт үг' },
           { v: memorized, l: 'Цээжилсэн' },
@@ -29,20 +29,20 @@ export function VocabOverview({
         ].map(s => (
           <div key={s.l} className="px-3 py-4 text-center">
             <div className="text-2xl tabular-nums">{s.v}</div>
-            <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#111]/45">
+            <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/45">
               {s.l}
             </div>
           </div>
         ))}
       </div>
-      <div className="flex items-center gap-3 border-t border-[#111]/15 px-4 py-3">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#c41212]">
+      <div className="flex items-center gap-3 border-t border-ink/15 px-4 py-3">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand">
           Цээжлэлтийн явц
         </span>
-        <div className="h-1.5 flex-1 bg-[#111]/10" aria-hidden>
-          <div className="h-full bg-[#c41212] transition-all" style={{ width: `${pct}%` }} />
+        <div className="h-1.5 flex-1 bg-ink/10" aria-hidden>
+          <div className="h-full bg-brand transition-all" style={{ width: `${pct}%` }} />
         </div>
-        <span className="text-sm tabular-nums text-[#111]/60">{pct}%</span>
+        <span className="text-sm tabular-nums text-ink/60">{pct}%</span>
       </div>
     </section>
   );
@@ -69,14 +69,14 @@ export function PracticeModes({
   return (
     <section aria-labelledby="practice-h">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="practice-h" className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
+        <h2 id="practice-h" className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brand">
           Дасгал хийх
         </h2>
-        <p className="text-xs text-[#111]/50">
+        <p className="text-xs text-ink/50">
           {scopeLabel} — <span className="tabular-nums">{available}</span> үгээр
         </p>
       </div>
-      <div className="grid gap-px border border-[#111] bg-[#111] sm:grid-cols-3">
+      <div className="grid gap-px border border-ink bg-ink sm:grid-cols-3">
         {MODES.map(m => {
           const enough = available >= m.min;
           return (
@@ -85,7 +85,7 @@ export function PracticeModes({
               type="button"
               disabled={!enough}
               onClick={() => onStart(m.id)}
-              className="group flex flex-col gap-1 bg-white p-4 text-left transition-colors enabled:hover:bg-[#111] enabled:hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="group flex flex-col gap-1 bg-surface p-4 text-left transition-colors enabled:hover:bg-ink enabled:hover:text-paper disabled:cursor-not-allowed disabled:opacity-50"
             >
               <span className="text-lg">{m.title}</span>
               <span className="text-xs opacity-60">{m.what}</span>
@@ -120,7 +120,7 @@ export function PackList<W>({
   const [busyId, setBusyId] = useState<string | null>(null);
 
   return (
-    <section aria-labelledby="packs-h" className="border border-[#111] bg-white">
+    <section aria-labelledby="packs-h" className="border border-ink bg-surface">
       <button
         type="button"
         onClick={() => setOpen(o => !o)}
@@ -128,30 +128,30 @@ export function PackList<W>({
         className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left"
       >
         <span>
-          <span id="packs-h" className="block text-[11px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
+          <span id="packs-h" className="block text-[11px] font-semibold uppercase tracking-[0.22em] text-brand">
             Бэлэн сангууд
           </span>
-          <span className="block text-xs text-[#111]/55">
+          <span className="block text-xs text-ink/55">
             Сэдвээр, түвшнээр бэлтгэсэн үгсийг нэг товчоор өөрийн санд нэм.
           </span>
         </span>
-        <span className="text-sm text-[#111]/50">{open ? 'Хаах' : 'Нээх'}</span>
+        <span className="text-sm text-ink/50">{open ? 'Хаах' : 'Нээх'}</span>
       </button>
 
       {open && (
-        <ul className="divide-y divide-[#111]/15 border-t border-[#111]/15">
+        <ul className="divide-y divide-ink/15 border-t border-ink/15">
           {packs.map(pack => {
             const fresh = pack.words.filter(w => !hasWord(w));
             const complete = fresh.length === 0;
             const busy = busyId === pack.id;
             return (
               <li key={pack.id} className="flex items-center gap-4 px-4 py-3">
-                <span className="w-10 shrink-0 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#c41212]">
+                <span className="w-10 shrink-0 text-[10px] font-semibold uppercase tracking-[0.16em] text-brand">
                   {pack.level}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm">{pack.title}</span>
-                  <span className="block text-[11px] tabular-nums text-[#111]/45">
+                  <span className="block text-[11px] tabular-nums text-ink/45">
                     {pack.words.length} үг
                     {!complete && fresh.length < pack.words.length && ` · ${fresh.length} шинэ`}
                   </span>
@@ -173,8 +173,8 @@ export function PackList<W>({
                       }
                     }}
                     className={cn(
-                      'flex items-center gap-1.5 border border-[#111] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors',
-                      'hover:bg-[#111] hover:text-white disabled:opacity-50'
+                      'flex items-center gap-1.5 border border-ink px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors',
+                      'hover:bg-ink hover:text-paper disabled:opacity-50'
                     )}
                   >
                     {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Plus className="h-3.5 w-3.5" aria-hidden />}

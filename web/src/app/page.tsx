@@ -77,20 +77,20 @@ function VisitorGate({ children }: { children: ReactNode }) {
   if (!pub || pub.status === 'loading') {
     return (
       <div className="flex min-h-[70vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#111]/15 border-t-[#c41212]" aria-label="Ачаалж байна" />
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-ink/15 border-t-brand" aria-label="Ачаалж байна" />
       </div>
     );
   }
   if (pub.status !== 'ready') {
     return (
       <div className="flex min-h-[70vh] items-center justify-center px-4">
-        <div className="max-w-md border border-[#111] bg-white p-8 text-center">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">Хувийн сайт</p>
+        <div className="max-w-md border border-ink bg-surface p-8 text-center">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">Хувийн сайт</p>
           <p className="mt-3 text-xl">Энэ портфолио одоогоор нийтэд нээлттэй биш байна.</p>
-          <p className="mt-2 text-sm text-[#111]/65">Эзэмшигч бол нэвтэрч орно уу.</p>
+          <p className="mt-2 text-sm text-ink/65">Эзэмшигч бол нэвтэрч орно уу.</p>
           <Link
             href="/login"
-            className="mt-6 inline-flex bg-[#c41212] px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white"
+            className="mt-6 inline-flex bg-brand px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white"
           >
             Нэвтрэх
           </Link>

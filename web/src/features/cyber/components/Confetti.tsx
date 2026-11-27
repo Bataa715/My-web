@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
-const COLORS = ['#c41212', '#111111', '#15803d', '#b45309', '#e5483a', '#cfc9bd'];
+const COLORS = ['var(--brand)', 'var(--ink)', '#15803d', '#b45309', '#e5483a', '#cfc9bd'];
 
 /**
  * Хамааралгүй (dependency-free) confetti баяр. `show` үнэн болмогц ~2.2 сек

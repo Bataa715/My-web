@@ -37,26 +37,26 @@ export default function GrammarList({
 
   if (rules.length === 0) {
     return (
-      <p className="py-16 text-center text-sm text-[#111]/45">Дүрэм олдсонгүй.</p>
+      <p className="py-16 text-center text-sm text-ink/45">Дүрэм олдсонгүй.</p>
     );
   }
 
   return (
-    <ul className="divide-y divide-[#111]">
+    <ul className="divide-y divide-ink">
       {rules.map(rule => (
         <li key={rule.id} className="group relative">
           <Link
             href={`${pathname}/${rule.id}`}
             className="flex items-center gap-4 py-6 sm:gap-8"
           >
-            <span className="w-20 shrink-0 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
+            <span className="w-20 shrink-0 text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">
               {rule.category}
             </span>
             <span className="min-w-0 flex-1 text-lg">{rule.title}</span>
             <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
           </Link>
           {isEditMode && rule.id && (
-            <div className="absolute right-0 top-1/2 z-10 flex -translate-y-1/2 gap-1 bg-[#f3f1ee] pr-8">
+            <div className="absolute right-0 top-1/2 z-10 flex -translate-y-1/2 gap-1 bg-paper pr-8">
               <EditGrammarRuleDialog
                 rule={rule}
                 onUpdateRule={onUpdateRule}
@@ -68,7 +68,7 @@ export default function GrammarList({
               </EditGrammarRuleDialog>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-[#c41212]">
+                  <Button variant="ghost" size="icon" className="h-8 w-8 text-brand">
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </AlertDialogTrigger>
@@ -84,7 +84,7 @@ export default function GrammarList({
                     <AlertDialogCancel>Цуцлах</AlertDialogCancel>
                     <AlertDialogAction
                       onClick={() => onDeleteRule(rule.id!)}
-                      className="bg-[#c41212] hover:bg-[#c41212]/90"
+                      className="bg-brand hover:bg-brand/90"
                     >
                       Устгах
                     </AlertDialogAction>

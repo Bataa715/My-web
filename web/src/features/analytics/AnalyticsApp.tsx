@@ -19,25 +19,25 @@ const TIP = { contentStyle: { borderRadius: 0, border: '1px solid #111', fontSiz
 
 function Tile({ label, value, delta, sub }: { label: string; value: React.ReactNode; delta?: number | null; sub?: string }) {
   return (
-    <div className="border-b border-r border-[#111]/10 p-4">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#111]/50">{label}</p>
+    <div className="border-b border-r border-ink/10 p-4">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/50">{label}</p>
       <p className="mt-1 text-2xl tabular-nums">{value}</p>
       {delta !== undefined && delta !== null && (
-        <p className={cn('mt-0.5 inline-flex items-center gap-1 text-[11px]', delta >= 0 ? 'text-[#15803d]' : 'text-[#c41212]')}>
+        <p className={cn('mt-0.5 inline-flex items-center gap-1 text-[11px]', delta >= 0 ? 'text-[#15803d]' : 'text-brand')}>
           {delta >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
           {delta > 0 ? '+' : ''}
           {delta}% өмнөхөөс
         </p>
       )}
-      {sub && <p className="mt-0.5 text-[11px] text-[#111]/50">{sub}</p>}
+      {sub && <p className="mt-0.5 text-[11px] text-ink/50">{sub}</p>}
     </div>
   );
 }
 
 function Panel({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn('border border-[#111]/15 bg-white/70 p-4', className)}>
-      <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#111]/70">{title}</h2>
+    <section className={cn('border border-ink/15 bg-surface/70 p-4', className)}>
+      <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/70">{title}</h2>
       {children}
     </section>
   );
@@ -104,14 +104,14 @@ export default function AnalyticsApp() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 sm:px-8">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#c41212]">Workspace</p>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-brand">Workspace</p>
       <h1 className="mt-1 text-3xl sm:text-4xl" style={{ fontFamily: 'var(--font-display), ui-serif, Georgia, serif' }}>Analytics</h1>
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
         {(['day', 'week', 'month', 'year'] as const).map(p => (
           <Chip key={p} active={period === p} onClick={() => setPeriod(p)}>{{ day: 'Өдөр', week: '7 хоног', month: 'Сар', year: 'Жил' }[p]}</Chip>
         ))}
-        <span className="mx-1 h-4 w-px bg-[#111]/15" />
+        <span className="mx-1 h-4 w-px bg-ink/15" />
         <button type="button" onClick={() => move(-1)} className={ghostButton} aria-label="Өмнөх үе"><ChevronLeft className="h-4 w-4" /></button>
         <button type="button" onClick={() => setAnchor(today)} className={ghostButton}>Одоо</button>
         <button type="button" onClick={() => move(1)} disabled={range.to >= today} className={ghostButton} aria-label="Дараагийн үе"><ChevronRight className="h-4 w-4" /></button>
@@ -119,10 +119,10 @@ export default function AnalyticsApp() {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-24"><Loader2 className="h-6 w-6 animate-spin text-[#c41212]" aria-label="Ачаалж байна" /></div>
+        <div className="flex justify-center py-24"><Loader2 className="h-6 w-6 animate-spin text-brand" aria-label="Ачаалж байна" /></div>
       ) : (
         <>
-          <div className="mt-5 grid grid-cols-2 border-l border-t border-[#111]/20 bg-white/70 md:grid-cols-4">
+          <div className="mt-5 grid grid-cols-2 border-l border-t border-ink/20 bg-surface/70 md:grid-cols-4">
             <Tile label="Үйл ажиллагаа" value={now.actions} delta={change(now.actions, before.actions)} sub={`${now.activeDays} идэвхтэй өдөр`} />
             <Tile label="Хэл сурсан" value={`${studyTotal} мин`} />
             <Tile label="Төвлөрөл" value={`${now.focusMinutes} мин`} delta={change(now.focusMinutes, before.focusMinutes)} sub={`${now.focusSessions} pomodoro`} />
@@ -134,20 +134,20 @@ export default function AnalyticsApp() {
           </div>
 
           {now.actions === 0 && studyTotal === 0 && money.income + money.expense === 0 ? (
-            <p className="mt-6 border border-dashed border-[#111]/30 p-10 text-center text-sm text-[#111]/55">
+            <p className="mt-6 border border-dashed border-ink/30 p-10 text-center text-sm text-ink/55">
               Энэ хугацаанд бүртгэгдсэн үйл ажиллагаа алга. Даалгавар дуусгах, хичээл үзэх, дасгал хийх бүрт энд тооцогдоно.
             </p>
           ) : period === 'day' ? (
             <Panel title="Өдрийн үйл ажиллагаа" className="mt-5">
               {dayEvents.length === 0 ? (
-                <p className="text-sm text-[#111]/55">Энэ өдөр бүртгэгдсэн үйлдэл алга.</p>
+                <p className="text-sm text-ink/55">Энэ өдөр бүртгэгдсэн үйлдэл алга.</p>
               ) : (
                 <ul className="space-y-1.5">
                   {dayEvents.map(e => (
                     <li key={e.id} className="flex items-center gap-3 text-sm">
-                      <span className="w-12 tabular-nums text-[11px] text-[#111]/50">{new Date(e.at).toLocaleTimeString('mn-MN', { hour: '2-digit', minute: '2-digit' })}</span>
+                      <span className="w-12 tabular-nums text-[11px] text-ink/50">{new Date(e.at).toLocaleTimeString('mn-MN', { hour: '2-digit', minute: '2-digit' })}</span>
                       <span className="flex-1 truncate">{e.label}</span>
-                      <span className="text-[10px] uppercase tracking-[0.12em] text-[#111]/40">{AREA_LABEL[e.area]}</span>
+                      <span className="text-[10px] uppercase tracking-[0.12em] text-ink/40">{AREA_LABEL[e.area]}</span>
                     </li>
                   ))}
                 </ul>
@@ -162,7 +162,7 @@ export default function AnalyticsApp() {
                     <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval="preserveStartEnd" />
                     <YAxis tick={AXIS} tickLine={false} axisLine={false} allowDecimals={false} />
                     <Tooltip {...TIP} formatter={v => [v, 'Үйлдэл']} />
-                    <Bar dataKey="actions" fill="#c41212" isAnimationActive={false} />
+                    <Bar dataKey="actions" fill="var(--brand)" isAnimationActive={false} />
                   </BarChart>
                 </ResponsiveContainer>
               </Panel>
@@ -176,36 +176,36 @@ export default function AnalyticsApp() {
                     <Tooltip {...TIP} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
                     <Bar dataKey="english" name="Англи" stackId="s" fill="#2563eb" isAnimationActive={false} />
-                    <Bar dataKey="japanese" name="Япон" stackId="s" fill="#111111" isAnimationActive={false} />
+                    <Bar dataKey="japanese" name="Япон" stackId="s" fill="var(--ink)" isAnimationActive={false} />
                   </BarChart>
                 </ResponsiveContainer>
               </Panel>
 
               <Panel title="Чиглэлээр">
                 {now.byArea.length === 0 ? (
-                  <p className="text-sm text-[#111]/55">Өгөгдөл алга.</p>
+                  <p className="text-sm text-ink/55">Өгөгдөл алга.</p>
                 ) : (
                   <ul className="space-y-2">
                     {now.byArea.map(a => (
                       <li key={a.area} className="flex items-center gap-3 text-sm">
                         <span className="w-28 shrink-0 truncate">{a.label}</span>
-                        <div className="h-2 flex-1 bg-[#111]/10"><div className="h-full bg-[#c41212]" style={{ width: `${(a.count / now.byArea[0].count) * 100}%` }} /></div>
-                        <span className="w-8 text-right tabular-nums text-[#111]/60">{a.count}</span>
+                        <div className="h-2 flex-1 bg-ink/10"><div className="h-full bg-brand" style={{ width: `${(a.count / now.byArea[0].count) * 100}%` }} /></div>
+                        <span className="w-8 text-right tabular-nums text-ink/60">{a.count}</span>
                       </li>
                     ))}
                   </ul>
                 )}
                 {(best || worst) && (
-                  <div className="mt-4 grid gap-2 border-t border-[#111]/10 pt-3 text-sm sm:grid-cols-2">
+                  <div className="mt-4 grid gap-2 border-t border-ink/10 pt-3 text-sm sm:grid-cols-2">
                     {best && <p><span className="text-[#15803d]">▲ Хамгийн их өссөн:</span> {best.label} (+{best.delta})</p>}
-                    {worst && <p><span className="text-[#c41212]">▼ Хамгийн их буурсан:</span> {worst.label} ({worst.delta})</p>}
+                    {worst && <p><span className="text-brand">▼ Хамгийн их буурсан:</span> {worst.label} ({worst.delta})</p>}
                   </div>
                 )}
               </Panel>
 
               <Panel title={`Санхүү · орлого ${formatMnt(money.income)} · зарлага ${formatMnt(money.expense)}`}>
                 {money.income + money.expense === 0 ? (
-                  <p className="text-sm text-[#111]/55">Энэ хугацаанд гүйлгээ бүртгээгүй.</p>
+                  <p className="text-sm text-ink/55">Энэ хугацаанд гүйлгээ бүртгээгүй.</p>
                 ) : (
                   <ResponsiveContainer width="100%" height={220}>
                     <BarChart data={moneySeries} margin={{ top: 4, right: 4, left: 8, bottom: 0 }}>
@@ -215,7 +215,7 @@ export default function AnalyticsApp() {
                       <Tooltip {...TIP} formatter={v => formatMnt(Number(v))} />
                       <Legend wrapperStyle={{ fontSize: 11 }} />
                       <Bar dataKey="income" name="Орлого" fill="#15803d" isAnimationActive={false} />
-                      <Bar dataKey="expense" name="Зарлага" fill="#c41212" isAnimationActive={false} />
+                      <Bar dataKey="expense" name="Зарлага" fill="var(--brand)" isAnimationActive={false} />
                     </BarChart>
                   </ResponsiveContainer>
                 )}
@@ -223,7 +223,7 @@ export default function AnalyticsApp() {
             </div>
           )}
 
-          <p className="mt-6 flex items-start gap-2 text-xs text-[#111]/50">
+          <p className="mt-6 flex items-start gap-2 text-xs text-ink/50">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             Бүх тоо таны бүртгэсэн бодит үйл ажиллагаанаас тооцогдоно. Хоёр үзүүлэлт зэрэг өссөн нь нэг нь нөгөөгийнхөө шалтгаан гэсэн үг биш.
           </p>

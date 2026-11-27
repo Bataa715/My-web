@@ -10,9 +10,9 @@ import { num, str, type Stored } from '@/hooks/use-collection';
 export type Recurrence = 'none' | 'daily' | 'weekly' | 'monthly';
 export const CATEGORIES = [
   { id: 'study', label: 'Суралцах', color: '#2563eb' },
-  { id: 'work', label: 'Ажил', color: '#111111' },
+  { id: 'work', label: 'Ажил', color: '#475569' },
   { id: 'fitness', label: 'Дасгал', color: '#15803d' },
-  { id: 'personal', label: 'Хувийн', color: '#c41212' },
+  { id: 'personal', label: 'Хувийн', color: 'var(--brand)' },
 ] as const;
 export type Category = (typeof CATEGORIES)[number]['id'];
 

@@ -75,12 +75,12 @@ export default function PoemNotebook() {
       breadcrumbs={[{ label: 'Нүүр', href: '/' }, { label: 'Хэрэгслүүд', href: '/#tools' }, { label: 'Шүлгийн дэвтэр' }]}
       className="max-w-6xl"
     >
-      <div className="grid min-h-[70vh] border border-[#111] bg-white/60 md:grid-cols-[300px_minmax(0,1fr)]">
+      <div className="grid min-h-[70vh] border border-ink bg-surface/60 md:grid-cols-[300px_minmax(0,1fr)]">
         {/* ── List ─────────────────────────────────────────── */}
-        <aside className={cn('flex min-w-0 flex-col border-[#111] md:border-r', selected && 'hidden md:flex')}>
-          <div className="flex items-center gap-2 border-b border-[#111]/15 p-3">
-            <label className="flex flex-1 items-center gap-2 border border-[#111]/20 bg-white px-2.5 py-2 focus-within:border-[#111]">
-              <Search className="h-4 w-4 shrink-0 text-[#111]/40" aria-hidden />
+        <aside className={cn('flex min-w-0 flex-col border-ink md:border-r', selected && 'hidden md:flex')}>
+          <div className="flex items-center gap-2 border-b border-ink/15 p-3">
+            <label className="flex flex-1 items-center gap-2 border border-ink/20 bg-surface px-2.5 py-2 focus-within:border-ink">
+              <Search className="h-4 w-4 shrink-0 text-ink/40" aria-hidden />
               <input
                 value={query}
                 onChange={e => setQuery(e.target.value)}
@@ -94,26 +94,26 @@ export default function PoemNotebook() {
               onClick={newPoem}
               aria-label="Шинэ шүлэг"
               title="Шинэ шүлэг"
-              className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#c41212] text-white hover:bg-[#a50f0f]"
+              className="flex h-10 w-10 shrink-0 items-center justify-center bg-brand text-white hover:bg-brand-strong"
             >
               <Plus className="h-5 w-5" />
             </button>
           </div>
 
-          <p className="px-4 pt-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#111]/50">
+          <p className="px-4 pt-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-ink/50">
             {poems.length} шүлэг
           </p>
 
           {loading ? (
             <div className="flex flex-1 items-center justify-center py-16">
-              <Loader2 className="h-6 w-6 animate-spin text-[#c41212]" aria-label="Ачаалж байна" />
+              <Loader2 className="h-6 w-6 animate-spin text-brand" aria-label="Ачаалж байна" />
             </div>
           ) : shown.length === 0 ? (
-            <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-16 text-center text-sm text-[#111]/55">
-              <Feather className="h-8 w-8 text-[#c41212]" strokeWidth={1.4} aria-hidden />
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-16 text-center text-sm text-ink/55">
+              <Feather className="h-8 w-8 text-brand" strokeWidth={1.4} aria-hidden />
               {poems.length === 0 ? 'Дэвтэр хоосон байна. Анхны шүлгээ бичээрэй.' : 'Хайлтад тохирох шүлэг алга.'}
               {poems.length === 0 && (
-                <button type="button" onClick={newPoem} className="mt-1 border border-[#111] px-4 py-2 text-xs hover:bg-[#111] hover:text-white">
+                <button type="button" onClick={newPoem} className="mt-1 border border-ink px-4 py-2 text-xs hover:bg-ink hover:text-paper">
                   Шинэ шүлэг бичих
                 </button>
               )}
@@ -128,17 +128,17 @@ export default function PoemNotebook() {
                     aria-current={p.id === selectedId}
                     className={cn(
                       'relative block w-full border-l-2 px-4 py-3 text-left transition-colors',
-                      p.id === selectedId ? 'border-[#c41212] bg-[#f3f1ee]' : 'border-transparent hover:bg-[#f3f1ee]/70'
+                      p.id === selectedId ? 'border-brand bg-paper' : 'border-transparent hover:bg-paper/70'
                     )}
                   >
                     <span className="flex items-center gap-1.5">
-                      {p.favorite && <Star className="h-3 w-3 shrink-0 fill-[#c41212] text-[#c41212]" aria-label="Дуртай" />}
-                      <span className={cn('truncate text-[15px]', !p.title.trim() && 'text-[#111]/45')} style={POEM_FONT}>
+                      {p.favorite && <Star className="h-3 w-3 shrink-0 fill-brand text-brand" aria-label="Дуртай" />}
+                      <span className={cn('truncate text-[15px]', !p.title.trim() && 'text-ink/45')} style={POEM_FONT}>
                         {p.title.trim() || UNTITLED}
                       </span>
                     </span>
-                    <span className="mt-0.5 block truncate text-xs text-[#111]/55">{firstLine(p.body) || '…'}</span>
-                    <span className="mt-1 block text-[10px] tabular-nums text-[#111]/40">{formatDate(p.updatedAt)}</span>
+                    <span className="mt-0.5 block truncate text-xs text-ink/55">{firstLine(p.body) || '…'}</span>
+                    <span className="mt-1 block text-[10px] tabular-nums text-ink/40">{formatDate(p.updatedAt)}</span>
                   </button>
                 </li>
               ))}
@@ -161,8 +161,8 @@ export default function PoemNotebook() {
               onSave={flush}
             />
           ) : (
-            <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center text-sm text-[#111]/50">
-              <BookOpen className="h-10 w-10 text-[#111]/25" strokeWidth={1.2} aria-hidden />
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center text-sm text-ink/50">
+              <BookOpen className="h-10 w-10 text-ink/25" strokeWidth={1.2} aria-hidden />
               Зүүн талаас шүлэг сонго эсвэл шинээр бич.
             </div>
           )}
@@ -244,7 +244,7 @@ function PoemEditor({
     }
   };
 
-  const toolButton = 'flex h-9 w-9 items-center justify-center border border-transparent text-[#111]/60 hover:border-[#111]/20 hover:text-[#111]';
+  const toolButton = 'flex h-9 w-9 items-center justify-center border border-transparent text-ink/60 hover:border-ink/20 hover:text-ink';
 
   return (
     <div
@@ -256,11 +256,11 @@ function PoemEditor({
         }
       }}
     >
-      <div className="flex items-center gap-1 border-b border-[#111]/15 px-2 py-2 sm:px-4">
+      <div className="flex items-center gap-1 border-b border-ink/15 px-2 py-2 sm:px-4">
         <button type="button" onClick={onBack} className={cn(toolButton, 'md:hidden')} aria-label="Жагсаалт руу буцах">
           <ArrowLeft className="h-4 w-4" />
         </button>
-        <span className="flex items-center gap-1.5 px-2 text-[11px] text-[#111]/50" aria-live="polite">
+        <span className="flex items-center gap-1.5 px-2 text-[11px] text-ink/50" aria-live="polite">
           {saving ? (
             <>
               <Loader2 className="h-3 w-3 animate-spin" aria-hidden /> Хадгалж байна…
@@ -275,7 +275,7 @@ function PoemEditor({
           <button
             type="button"
             onClick={() => onReadingChange(!reading)}
-            className={cn(toolButton, reading && 'border-[#111]/20 text-[#c41212]')}
+            className={cn(toolButton, reading && 'border-ink/20 text-brand')}
             aria-pressed={reading}
             aria-label={reading ? 'Засах горим' : 'Унших горим'}
             title={reading ? 'Засах' : 'Унших'}
@@ -290,12 +290,12 @@ function PoemEditor({
             aria-label="Дуртай"
             title="Дуртай"
           >
-            <Star className={cn('h-4 w-4', poem.favorite && 'fill-[#c41212] text-[#c41212]')} />
+            <Star className={cn('h-4 w-4', poem.favorite && 'fill-brand text-brand')} />
           </button>
           <button type="button" onClick={copy} className={toolButton} aria-label="Хуулах" title="Хуулах">
             {copied ? <Check className="h-4 w-4 text-[#15803d]" /> : <Copy className="h-4 w-4" />}
           </button>
-          <button type="button" onClick={onDelete} className={cn(toolButton, 'hover:text-[#c41212]')} aria-label="Устгах" title="Устгах">
+          <button type="button" onClick={onDelete} className={cn(toolButton, 'hover:text-brand')} aria-label="Устгах" title="Устгах">
             <Trash2 className="h-4 w-4" />
           </button>
         </div>
@@ -313,11 +313,11 @@ function PoemEditor({
             style={POEM_FONT}
           >
             <h2 className="text-3xl sm:text-4xl">{poem.title.trim() || UNTITLED}</h2>
-            <span aria-hidden className="mx-auto mt-4 block h-[2px] w-12 bg-[#c41212]" />
+            <span aria-hidden className="mx-auto mt-4 block h-[2px] w-12 bg-brand" />
             <div className="mx-auto mt-8 max-w-xl whitespace-pre-wrap text-lg leading-[1.9] sm:text-xl">
               {poem.body.trim() || '…'}
             </div>
-            <p className="mt-10 font-sans text-[11px] uppercase tracking-[0.22em] text-[#111]/40">{formatDate(poem.createdAt)}</p>
+            <p className="mt-10 font-sans text-[11px] uppercase tracking-[0.22em] text-ink/40">{formatDate(poem.createdAt)}</p>
           </motion.article>
         ) : (
           <motion.div
@@ -340,7 +340,7 @@ function PoemEditor({
               }}
               placeholder="Гарчиг"
               aria-label="Шүлгийн гарчиг"
-              className="w-full bg-transparent text-3xl outline-none placeholder:text-[#111]/25 sm:text-4xl"
+              className="w-full bg-transparent text-3xl outline-none placeholder:text-ink/25 sm:text-4xl"
               style={POEM_FONT}
             />
             <textarea
@@ -350,14 +350,14 @@ function PoemEditor({
               placeholder={'Энд бичнэ үү…\n\nБадаг хооронд хоосон мөр үлдээгээрэй.'}
               aria-label="Шүлгийн текст"
               spellCheck={false}
-              className="mt-6 w-full flex-1 resize-none overflow-hidden bg-transparent text-lg leading-[1.9] outline-none placeholder:text-[#111]/25 sm:text-xl"
+              className="mt-6 w-full flex-1 resize-none overflow-hidden bg-transparent text-lg leading-[1.9] outline-none placeholder:text-ink/25 sm:text-xl"
               style={POEM_FONT}
             />
           </motion.div>
         )}
       </AnimatePresence>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[#111]/15 px-5 py-2.5 text-[11px] tabular-nums text-[#111]/50 sm:px-10">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-ink/15 px-5 py-2.5 text-[11px] tabular-nums text-ink/50 sm:px-10">
         <span>{stats.stanzas} бадаг</span>
         <span>{stats.lines} мөр</span>
         <span>{stats.words} үг</span>

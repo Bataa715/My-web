@@ -151,7 +151,7 @@ const Header = () => {
           className={cn(
             'grid grid-cols-[1fr_auto_1fr] items-center px-4 md:px-8 h-16 md:h-20 border-b transition-colors duration-300',
             isScrolled
-              ? 'bg-[#f3f1ee]/95 border-[#111]/15'
+              ? 'bg-paper/95 border-ink/15'
               : 'bg-transparent border-transparent'
           )}
         >
@@ -211,14 +211,14 @@ const Header = () => {
                   <nav className="mt-4 space-y-4 overflow-y-auto pb-8 pl-4 pr-4" aria-label="Workspace">
                     {WORKSPACE_NAV.filter(g => g.id !== 'main').map(group => (
                       <div key={group.id}>
-                        <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#111]/40">{group.title}</p>
+                        <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/40">{group.title}</p>
                         {group.items.map(item => (
                           <SheetClose asChild key={item.id}>
                             <Link
                               href={item.href}
                               className={cn(
                                 'flex items-center gap-3 px-3 py-2 text-base transition-colors',
-                                isActive(pathname, item.href) ? 'text-[#c41212]' : 'text-[#111]/70 hover:text-[#111]'
+                                isActive(pathname, item.href) ? 'text-brand' : 'text-ink/70 hover:text-ink'
                               )}
                             >
                               <item.icon className="h-4 w-4" />
@@ -245,8 +245,8 @@ const Header = () => {
                     className={cn(
                       'relative px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors duration-200',
                       isActive
-                        ? 'text-[#111]'
-                        : 'text-[#111]/50 hover:text-[#111]'
+                        ? 'text-ink'
+                        : 'text-ink/50 hover:text-ink'
                     )}
                   >
                     {link.label}
@@ -262,7 +262,7 @@ const Header = () => {
           <div className="justify-self-center min-w-0 px-2">
             <Link
               href="/"
-              className="brand-mark block text-base text-[#111] hover:text-[#c41212] sm:text-lg md:text-xl"
+              className="brand-mark block text-base text-ink hover:text-brand sm:text-lg md:text-xl"
             >
               {SITE_NAME}
             </Link>
@@ -272,7 +272,7 @@ const Header = () => {
             {!user && !isUserLoading && (
               <Link
                 href="/login"
-                className="border border-[#111] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors hover:bg-[#111] hover:text-white"
+                className="border border-ink px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors hover:bg-ink hover:text-paper"
               >
                 Нэвтрэх
               </Link>

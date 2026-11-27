@@ -182,7 +182,7 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
   return (
     <section className="mb-12" aria-labelledby="today-heading">
       {/* Stat strip */}
-      <div className="grid grid-cols-3 border border-[#111] bg-white">
+      <div className="grid grid-cols-3 border border-ink bg-surface">
         <Stat icon={Flame} label="Цуврал" value={`${days}`} unit="өдөр" accent={days > 0} />
         <Stat
           icon={Timer}
@@ -199,26 +199,26 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
 
       {/* Today plan */}
       <div className="mt-8">
-        <h2 id="today-heading" className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">
+        <h2 id="today-heading" className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand">
           Өнөөдөр юу сурах вэ
         </h2>
-        <ol className="divide-y divide-[#111]/15 border border-[#111] bg-white">
+        <ol className="divide-y divide-ink/15 border border-ink bg-surface">
           {actions.map((a, i) => (
             <li key={a.id}>
-              <Link href={a.href} className="group flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-[#f3f1ee]">
+              <Link href={a.href} className="group flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-paper">
                 <span
                   className={cn(
                     'flex h-7 w-7 shrink-0 items-center justify-center border text-xs tabular-nums',
-                    a.done ? 'border-[#15803d] bg-[#15803d] text-white' : i === 0 ? 'border-[#c41212] text-[#c41212]' : 'border-[#111]/30 text-[#111]/60'
+                    a.done ? 'border-[#15803d] bg-[#15803d] text-white' : i === 0 ? 'border-brand text-brand' : 'border-ink/30 text-ink/60'
                   )}
                 >
                   {a.done ? <Check className="h-4 w-4" /> : i + 1}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className={cn('block truncate text-sm', a.done && 'text-[#111]/60 line-through')}>{a.title}</span>
-                  <span className="block truncate text-xs text-[#111]/60">{a.detail}</span>
+                  <span className={cn('block truncate text-sm', a.done && 'text-ink/60 line-through')}>{a.title}</span>
+                  <span className="block truncate text-xs text-ink/60">{a.detail}</span>
                 </span>
-                <span className="hidden text-[11px] tabular-nums text-[#111]/60 sm:block">~{a.minutes} мин</span>
+                <span className="hidden text-[11px] tabular-nums text-ink/60 sm:block">~{a.minutes} мин</span>
                 <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
               </Link>
             </li>
@@ -228,10 +228,10 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
 
       {/* Progress */}
       <div className="mt-8 grid gap-4 md:grid-cols-2">
-        <div className="border border-[#111] bg-white p-4">
+        <div className="border border-ink bg-surface p-4">
           <div className="flex items-baseline justify-between">
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#111]/55">Сүүлийн 7 хоног</h3>
-            <span className="text-[11px] tabular-nums text-[#111]/60">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55">Сүүлийн 7 хоног</h3>
+            <span className="text-[11px] tabular-nums text-ink/60">
               {weekMinutes} мин · {weekAnswered ? Math.round((weekCorrect / weekAnswered) * 100) : 0}% зөв
             </span>
           </div>
@@ -243,21 +243,21 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
                 <div key={w.day} className="flex h-full flex-1 flex-col items-center gap-1">
                   <div className="relative w-full flex-1">
                     <div
-                      className={cn('absolute inset-x-0 bottom-0', m >= goal ? 'bg-[#15803d]' : m > 0 ? 'bg-[#c41212]' : 'bg-[#111]/10')}
+                      className={cn('absolute inset-x-0 bottom-0', m >= goal ? 'bg-[#15803d]' : m > 0 ? 'bg-brand' : 'bg-ink/10')}
                       style={{ height: `${Math.max(3, (m / maxWeekMin) * 100)}%` }}
                       title={`${Math.round(m)} мин`}
                     />
                   </div>
-                  <span className="text-[10px] text-[#111]/60">{WEEKDAY_MN[date.getDay()]}</span>
+                  <span className="text-[10px] text-ink/60">{WEEKDAY_MN[date.getDay()]}</span>
                 </div>
               );
             })}
           </div>
-          <p className="mt-2 text-[10px] text-[#111]/60">Ногоон = өдрийн зорилго биелсэн. Хугацааг хуудас идэвхтэй үед л тоолно.</p>
+          <p className="mt-2 text-[10px] text-ink/60">Ногоон = өдрийн зорилго биелсэн. Хугацааг хуудас идэвхтэй үед л тоолно.</p>
         </div>
 
-        <div className="border border-[#111] bg-white p-4">
-          <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#111]/55">Ур чадвар</h3>
+        <div className="border border-ink bg-surface p-4">
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55">Ур чадвар</h3>
           <div className="mt-3 space-y-3">
             <Meter label="Дүрмийн хичээл" value={grammarDone / lessons.length} text={`${grammarDone}/${lessons.length}${grammarAvg !== null ? ` · дундаж ${grammarAvg}%` : ''}`} />
             <Meter
@@ -271,7 +271,7 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
               ))}
           </div>
           {weak.length > 0 && (
-            <div className="mt-4 border-t border-[#111]/10 pt-3">
+            <div className="mt-4 border-t border-ink/10 pt-3">
               <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#b91c1c]">Давтагддаг алдаа</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {weak.map(w => (
@@ -290,13 +290,13 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
       </div>
 
       {/* Goals */}
-      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#111]/60">
+      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-ink/60">
         <label className="flex items-center gap-2">
           Өдрийн зорилго
           <select
             value={d.goalMinutes}
             onChange={e => study.setGoals({ goalMinutes: Number(e.target.value) })}
-            className="border border-[#111]/30 bg-white px-1.5 py-1"
+            className="border border-ink/30 bg-surface px-1.5 py-1"
           >
             {[15, 30, 45, 60, 90].map(m => (
               <option key={m} value={m}>
@@ -310,7 +310,7 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
           <select
             value={d.newPerDay}
             onChange={e => study.setGoals({ newPerDay: Number(e.target.value) })}
-            className="border border-[#111]/30 bg-white px-1.5 py-1"
+            className="border border-ink/30 bg-surface px-1.5 py-1"
           >
             {[5, 10, 15, 20, 30].map(n => (
               <option key={n} value={n}>
@@ -319,7 +319,7 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
             ))}
           </select>
         </label>
-        {!study.loaded && <span className="text-[#111]/60">Синк хийж байна…</span>}
+        {!study.loaded && <span className="text-ink/60">Синк хийж байна…</span>}
       </div>
     </section>
   );
@@ -343,17 +343,17 @@ function Stat({
   bar?: number;
 }) {
   return (
-    <div className="relative border-r border-[#111]/15 p-4 last:border-r-0">
-      <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#111]/60">
-        <Icon className={cn('h-3.5 w-3.5', accent ? 'text-[#c41212]' : '')} aria-hidden /> {label}
+    <div className="relative border-r border-ink/15 p-4 last:border-r-0">
+      <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/60">
+        <Icon className={cn('h-3.5 w-3.5', accent ? 'text-brand' : '')} aria-hidden /> {label}
       </p>
       <p className="mt-1 text-2xl tabular-nums sm:text-3xl">
         {value}
-        {unit && <span className="ml-1 text-xs text-[#111]/60">{unit}</span>}
+        {unit && <span className="ml-1 text-xs text-ink/60">{unit}</span>}
       </p>
       {bar !== undefined && (
-        <div className="absolute inset-x-0 bottom-0 h-1 bg-[#111]/5">
-          <div className={cn('h-full', bar >= 1 ? 'bg-[#15803d]' : 'bg-[#c41212]')} style={{ width: `${bar * 100}%` }} />
+        <div className="absolute inset-x-0 bottom-0 h-1 bg-ink/5">
+          <div className={cn('h-full', bar >= 1 ? 'bg-[#15803d]' : 'bg-brand')} style={{ width: `${bar * 100}%` }} />
         </div>
       )}
     </div>
@@ -364,11 +364,11 @@ function Meter({ label, value, text, muted }: { label: string; value: number; te
   return (
     <div>
       <div className="flex justify-between text-xs">
-        <span className={muted ? 'text-[#111]/55' : ''}>{label}</span>
-        <span className="tabular-nums text-[#111]/55">{text}</span>
+        <span className={muted ? 'text-ink/55' : ''}>{label}</span>
+        <span className="tabular-nums text-ink/55">{text}</span>
       </div>
-      <div className="mt-1 h-1.5 bg-[#111]/10">
-        <div className={cn('h-full', muted ? 'bg-[#111]/40' : 'bg-[#c41212]')} style={{ width: `${Math.min(100, value * 100)}%` }} />
+      <div className="mt-1 h-1.5 bg-ink/10">
+        <div className={cn('h-full', muted ? 'bg-ink/40' : 'bg-brand')} style={{ width: `${Math.min(100, value * 100)}%` }} />
       </div>
     </div>
   );
@@ -380,14 +380,14 @@ function ReminderToggle() {
   const [tested, setTested] = useState<'idle' | 'ok' | 'fail'>('idle');
   if (state === 'unsupported' || state === 'unconfigured') return null;
   if (state === 'denied') {
-    return <p className="mt-4 text-xs text-[#111]/60">Мэдэгдэл хаалттай — браузерын тохиргооноос энэ сайтад зөвшөөрнө үү.</p>;
+    return <p className="mt-4 text-xs text-ink/60">Мэдэгдэл хаалттай — браузерын тохиргооноос энэ сайтад зөвшөөрнө үү.</p>;
   }
   const on = state === 'on';
   const toggleIn = <T extends string>(list: T[], v: T) => (list.includes(v) ? list.filter(x => x !== v) : [...list, v]);
   const chip = (active: boolean) =>
-    cn('border px-2 py-1 text-[11px] transition-colors', active ? 'border-[#c41212] bg-[#c41212] text-white' : 'border-[#111]/25 hover:border-[#111]');
+    cn('border px-2 py-1 text-[11px] transition-colors', active ? 'border-brand bg-brand text-white' : 'border-ink/25 hover:border-ink');
   return (
-    <div className="mt-4 border border-[#111]/15 bg-white px-4 py-3 text-xs">
+    <div className="mt-4 border border-ink/15 bg-surface px-4 py-3 text-xs">
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -395,20 +395,20 @@ function ReminderToggle() {
           onClick={on ? disable : enable}
           className={cn(
             'inline-flex items-center gap-1.5 border px-2 py-1 transition-colors disabled:opacity-50',
-            on ? 'border-[#15803d] text-[#15803d]' : 'border-[#111]/30 hover:border-[#111]'
+            on ? 'border-[#15803d] text-[#15803d]' : 'border-ink/30 hover:border-ink'
           )}
         >
           {on ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}
           {on ? 'Сануулга асаалттай' : 'Компьютер / утсанд сануулга авах'}
         </button>
-        <button type="button" onClick={() => setOpen(o => !o)} className="ml-auto text-[#111]/60 underline-offset-2 hover:underline">
+        <button type="button" onClick={() => setOpen(o => !o)} className="ml-auto text-ink/60 underline-offset-2 hover:underline">
           {open ? 'Хаах' : 'Тохиргоо'}
         </button>
       </div>
       {open && (
-        <div className="mt-3 space-y-3 border-t border-[#111]/10 pt-3">
+        <div className="mt-3 space-y-3 border-t border-ink/10 pt-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="w-16 text-[#111]/60">Цаг</span>
+            <span className="w-16 text-ink/60">Цаг</span>
             <button type="button" className={chip(prefs.slots.includes('morning'))} onClick={() => setPrefs({ ...prefs, slots: toggleIn(prefs.slots, 'morning') })}>
               ☀️ Өглөө 09:00
             </button>
@@ -417,7 +417,7 @@ function ReminderToggle() {
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="w-16 text-[#111]/60">Сэдэв</span>
+            <span className="w-16 text-ink/60">Сэдэв</span>
             {(Object.keys(SUBJECTS) as ReminderSubject[]).map(k => (
               <button key={k} type="button" className={chip(prefs.subjects.includes(k))} onClick={() => setPrefs({ ...prefs, subjects: toggleIn(prefs.subjects, k) })}>
                 {SUBJECTS[k].emoji} {SUBJECTS[k].label}
@@ -428,14 +428,14 @@ function ReminderToggle() {
             <button
               type="button"
               onClick={async () => setTested((await sendTest(prefs.slots[0] ?? 'evening')) ? 'ok' : 'fail')}
-              className="border border-[#111]/30 px-2 py-1 hover:border-[#111]"
+              className="border border-ink/30 px-2 py-1 hover:border-ink"
             >
               Туршилтын мэдэгдэл илгээх
             </button>
           )}
           {tested === 'ok' && <span className="ml-2 text-[#15803d]">Илгээлээ — дэлгэцийн буланд гарч ирнэ.</span>}
-          {tested === 'fail' && <span className="ml-2 text-[#c41212]">Илгээж чадсангүй.</span>}
-          <p className="text-[#111]/50">
+          {tested === 'fail' && <span className="ml-2 text-brand">Илгээж чадсангүй.</span>}
+          <p className="text-ink/50">
             Компьютер дээр: Chrome/Edge-ээр сайтыг апп болгон суулгавал (хаягийн мөрний ⊕ товч) браузер хаалттай үед ч Windows/macOS-ийн мэдэгдэл ирнэ.
           </p>
         </div>
