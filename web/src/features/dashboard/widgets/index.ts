@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { resolveLayout, type DashboardLayout } from '../layout';
 import { TodayWidget } from './today';
+import { UpcomingWidget } from './upcoming';
 import { ActivityFeedWidget, LevelWidget, MissionsWidget } from './progress';
 import { CyberWidget, EnglishWidget, FullStackWidget, JapaneseWidget } from './learning';
 import { FinanceWidget, FitnessWidget, FocusWidget, HabitsWidget, PoemsWidget, TasksWidget } from './life';
@@ -20,6 +21,7 @@ export const WIDGETS: WidgetDef[] = [
   { id: 'level', title: 'Түвшин ба XP', span: 1, Component: LevelWidget },
   { id: 'missions', title: 'Өдрийн даалгавар', span: 2, Component: MissionsWidget },
   { id: 'tasks', title: 'Даалгаврууд', span: 2, Component: TasksWidget },
+  { id: 'upcoming', title: 'Ойрын 7 хоног', span: 1, Component: UpcomingWidget },
   { id: 'focus', title: 'Төвлөрөл', span: 1, Component: FocusWidget },
   { id: 'habits', title: 'Зуршил', span: 2, Component: HabitsWidget },
   { id: 'english', title: 'Англи хэл', span: 1, Component: EnglishWidget },

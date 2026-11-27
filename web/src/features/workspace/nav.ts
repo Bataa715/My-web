@@ -42,9 +42,14 @@ export const WORKSPACE_NAV: NavGroup[] = [
     items: [tool('notes', 'note markdown knowledge'), tool('journal', 'journal mood сэтгэл'), tool('ideas', 'idea inbox'), tool('bookmarks', 'link url'), tool('poems', 'poem шүлэг')],
   },
   {
+    id: 'plan',
+    title: 'Төлөвлөх',
+    items: [tool('goals', 'goal milestone'), tool('calendar', 'calendar event хуваарь'), tool('todo', 'task ажил')],
+  },
+  {
     id: 'life',
     title: 'Амьдрал',
-    items: [tool('todo', 'task ажил'), tool('habits', 'habit'), tool('pomodoro', 'focus timer'), tool('finance', 'money мөнгө'), tool('fitness', 'workout'), tool('typing', 'typing')],
+    items: [tool('habits', 'habit'), tool('pomodoro', 'focus timer'), tool('finance', 'money мөнгө'), tool('fitness', 'workout'), tool('typing', 'typing')],
   },
 ];
 

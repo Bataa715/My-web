@@ -22,6 +22,8 @@ export const PUBLIC_ROUTES = [
   '/tools/journal',
   '/tools/ideas',
   '/tools/bookmarks',
+  '/tools/goals',
+  '/tools/calendar',
   '/tools/english',
   '/tools/english/grammar',
   '/tools/english/vocabulary',
