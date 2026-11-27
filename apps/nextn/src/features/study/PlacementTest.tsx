@@ -79,14 +79,14 @@ export default function PlacementTest({ lang }: { lang: CurriculumLang }) {
               </li>
             ))}
           </ul>
-          <p className="mt-5 text-xs text-[#111]/50">
+          <p className="mt-5 text-xs text-[#111]/60">
             Сонсох, ярих, бичих чадварыг энэ тест автоматаар үнэлэхгүй — тэдгээрийг AI багшийн «Ярилцах», «Засуулах»
             хэсэгт дадлагажуулна. Тест {lang === 'english' ? 'C1' : 'N2'} хүртэлх түвшинг тогтооно.
           </p>
           {prev && (
             <p className="mt-5 border-t border-[#111]/10 pt-4 text-sm">
               Өмнөх үр дүн: <b>{prev.level}</b>{' '}
-              <span className="text-[#111]/50">({new Date(prev.at).toLocaleDateString('mn-MN')})</span>
+              <span className="text-[#111]/60">({new Date(prev.at).toLocaleDateString('mn-MN')})</span>
             </p>
           )}
           <button
@@ -216,8 +216,8 @@ export default function PlacementTest({ lang }: { lang: CurriculumLang }) {
         <p className={cn(q.skill === 'kana' ? 'text-center text-6xl' : jp && q.skill === 'vocabulary' ? 'text-center text-3xl' : 'text-base')} lang={jp ? 'ja' : undefined}>
           {q.prompt}
         </p>
-        {q.skill === 'kana' && <p className="mt-2 text-center text-xs text-[#111]/50">Энэ үсгийн дуудлага аль нь вэ?</p>}
-        {q.skill === 'vocabulary' && jp && <p className="mt-2 text-center text-xs text-[#111]/50">Утга нь аль нь вэ?</p>}
+        {q.skill === 'kana' && <p className="mt-2 text-center text-xs text-[#111]/60">Энэ үсгийн дуудлага аль нь вэ?</p>}
+        {q.skill === 'vocabulary' && jp && <p className="mt-2 text-center text-xs text-[#111]/60">Утга нь аль нь вэ?</p>}
 
         <div className="mt-6 grid gap-2 sm:grid-cols-2">
           {q.options.map((o, oi) => (
@@ -240,7 +240,7 @@ export default function PlacementTest({ lang }: { lang: CurriculumLang }) {
             type="button"
             disabled={idx === 0}
             onClick={() => setIdx(i => Math.max(0, i - 1))}
-            className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-[#111]/50 hover:text-[#111] disabled:opacity-30"
+            className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-[#111]/60 hover:text-[#111] disabled:opacity-30"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Өмнөх
           </button>
@@ -252,7 +252,7 @@ export default function PlacementTest({ lang }: { lang: CurriculumLang }) {
               if (idx < questions.length - 1) setIdx(i => i + 1);
               else finish(next);
             }}
-            className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-[#111]/50 hover:text-[#c41212]"
+            className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-[#111]/60 hover:text-[#c41212]"
           >
             <X className="h-3.5 w-3.5" /> Мэдэхгүй
           </button>

@@ -7,7 +7,7 @@ export default function KanjiPage() {
   return (
     <ToolPageShell
       title="Ханз 漢字"
-      description="JLPT N5 ба N4-ийн ханз: утга, он/кун уншлага, жишээ үг, давталт, тест."
+      description="JLPT N5, N4, N3-ын ханз: утга, он/кун уншлага, жишээ үг, давталт, тест."
       breadcrumbs={[
         { label: 'Хэрэгслүүд', href: '/#tools' },
         { label: 'Япон хэл', href: '/tools/japanese' },

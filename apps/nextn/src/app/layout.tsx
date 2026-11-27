@@ -14,6 +14,8 @@ import { JetBrains_Mono, Exo_2, Cormorant_Garamond } from 'next/font/google';
 import { SITE_NAME } from '@/lib/brand';
 import { SITE_DESCRIPTION, SITE_URL } from '@/lib/site';
 import PwaRegister from '@/features/pwa/PwaRegister';
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
 // Code / numeric contexts only (kept for pre, code, kbd, samp)
 const jetbrainsMono = JetBrains_Mono({
@@ -148,6 +150,8 @@ export default function RootLayout({
                 <Toaster />
                 <UiTranslator />
                 <PwaRegister />
+                <Analytics />
+                <SpeedInsights />
               </I18nProvider>
             </EditModeProvider>
           </SupabaseClientProvider>

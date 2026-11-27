@@ -18,6 +18,8 @@ import {
 import { cn } from '@/lib/utils';
 import { ArrowUp } from 'lucide-react';
 import HomeProviders from '@/features/portfolio/context/HomeProviders';
+import { useSupabase } from '@/supabase';
+import { PublicPortfolioProvider, usePublicPortfolio } from '@/features/portfolio/public';
 
 // Lazy load heavy components for better performance
 const PortfolioHero = dynamic(() => import('@/features/home/PortfolioHero'), {
@@ -33,6 +35,10 @@ const ToolsSection = dynamic(() => import('@/features/home/ToolsSection'), {
   loading: () => <div className="w-full min-h-[280px]" />,
 });
 
+const ContactSection = dynamic(() => import('@/features/home/ContactSection'), {
+  loading: () => null,
+});
+
 const Education = dynamic(() => import('@/features/portfolio/sections/Education'), {
   loading: () => <div className="w-full min-h-[400px]" />,
 });
@@ -45,11 +51,54 @@ const Projects = dynamic(() => import('@/features/portfolio/sections/Projects'),
 
 
 export default function HomePage() {
+  const { user } = useSupabase();
+  if (!user) {
+    // Visitor: read-only public portfolio
+    return (
+      <PublicPortfolioProvider>
+        <HomeProviders>
+          <VisitorGate>
+            <HomePageInner />
+          </VisitorGate>
+        </HomeProviders>
+      </PublicPortfolioProvider>
+    );
+  }
   return (
     <HomeProviders>
       <HomePageInner />
     </HomeProviders>
   );
+}
+
+/** Shows the portfolio only when its owner has published it. */
+function VisitorGate({ children }: { children: ReactNode }) {
+  const pub = usePublicPortfolio();
+  if (!pub || pub.status === 'loading') {
+    return (
+      <div className="flex min-h-[70vh] items-center justify-center">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#111]/15 border-t-[#c41212]" aria-label="Ачаалж байна" />
+      </div>
+    );
+  }
+  if (pub.status !== 'ready') {
+    return (
+      <div className="flex min-h-[70vh] items-center justify-center px-4">
+        <div className="max-w-md border border-[#111] bg-white p-8 text-center">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c41212]">Хувийн сайт</p>
+          <p className="mt-3 text-xl">Энэ портфолио одоогоор нийтэд нээлттэй биш байна.</p>
+          <p className="mt-2 text-sm text-[#111]/65">Эзэмшигч бол нэвтэрч орно уу.</p>
+          <Link
+            href="/login"
+            className="mt-6 inline-flex bg-[#c41212] px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white"
+          >
+            Нэвтрэх
+          </Link>
+        </div>
+      </div>
+    );
+  }
+  return <>{children}</>;
 }
 
 /** Fixed order — the home page no longer has a per-section visibility setting. */
@@ -136,6 +185,10 @@ function HomePageInner() {
         ))}
       </div>
 
+      <Suspense fallback={null}>
+        <ContactSection />
+      </Suspense>
+
       <Suspense fallback={<div className="w-full min-h-[280px]" />}>
         <ToolsSection />
       </Suspense>
@@ -149,6 +202,7 @@ function HomePageInner() {
           { id: 'hero', label: 'Нүүр' },
           { id: 'about', label: 'Миний тухай' },
           ...SECTIONS.map(s => ({ id: s.id, label: s.title })),
+          { id: 'contact', label: 'Холбоо барих' },
           { id: 'tools', label: 'Хэрэгслүүд' },
         ]}
       />

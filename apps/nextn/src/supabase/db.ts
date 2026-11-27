@@ -148,7 +148,7 @@ function encode(value: any): any {
 }
 
 /** JSON stored in Postgres -> app value (Timestamp instances restored). */
-function decode(value: any): any {
+export function decode(value: any): any {
   if (Array.isArray(value)) return value.map(decode);
   if (isPlainObject(value)) {
     const keys = Object.keys(value);

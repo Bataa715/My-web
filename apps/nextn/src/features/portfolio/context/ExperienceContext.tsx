@@ -10,6 +10,7 @@ import React, {
 import type { Experience } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { useSupabase } from '@/supabase';
+import { usePublicPortfolio } from '@/features/portfolio/public';
 import {
   collection,
   onSnapshot,
@@ -39,12 +40,18 @@ const ExperienceContext = createContext<ExperienceContextType | undefined>(
 
 export function ExperienceProvider({ children }: { children: ReactNode }) {
   const { firestore, user } = useSupabase();
+  const pub = usePublicPortfolio();
   const [experiences, setExperiences] = useState<Experience[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
   useEffect(() => {
     if (!user || !firestore) {
+      if (pub) {
+        setExperiences(pub.collections.experiences.map(d => ({ id: d.id, ...d.data }) as Experience));
+        setLoading(pub.status === 'loading');
+        return;
+      }
       setLoading(false);
       setExperiences([]);
       return;
@@ -63,7 +70,7 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
       () => setLoading(false)
     );
     return unsub;
-  }, [user, firestore]);
+  }, [pub, user, firestore]);
 
   const addExperience = async (exp: Omit<Experience, 'id' | 'createdAt'>) => {
     if (!user || !firestore) return;

@@ -10,6 +10,7 @@ import React, {
 import type { Skill } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { useSupabase, useMemoSupabase } from '@/supabase';
+import { usePublicPortfolio } from '@/features/portfolio/public';
 import {
   collection,
   onSnapshot,
@@ -42,6 +43,7 @@ const initialSkillsData: Omit<Skill, 'id' | 'createdAt'>[] = [];
 
 export function SkillsProvider({ children }: { children: ReactNode }) {
   const { firestore, user } = useSupabase();
+  const pub = usePublicPortfolio();
   const [skills, setSkills] = useState<Skill[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
@@ -53,6 +55,15 @@ export function SkillsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!skillsCollectionRef || !user) {
+      if (!user && pub) {
+        setSkills(
+          pub.collections.skills
+            .map(d => ({ id: d.id, ...d.data, createdAt: (d.data.createdAt as Timestamp)?.toDate?.() }) as Skill)
+            .sort((a, b) => ((a.createdAt as Date)?.getTime?.() ?? 0) - ((b.createdAt as Date)?.getTime?.() ?? 0))
+        );
+        setLoading(pub.status === 'loading');
+        return;
+      }
       if (!user) {
         setLoading(false);
         setSkills([]);
@@ -95,7 +106,7 @@ export function SkillsProvider({ children }: { children: ReactNode }) {
       }
     );
     return () => unsubscribe();
-  }, [skillsCollectionRef, toast, user, firestore]);
+  }, [pub, skillsCollectionRef, toast, user, firestore]);
 
   const addSkillGroup = async (group: Omit<Skill, 'id' | 'createdAt'>) => {
     if (!skillsCollectionRef) return;

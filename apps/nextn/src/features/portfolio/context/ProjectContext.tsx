@@ -10,6 +10,7 @@ import React, {
 import type { Project } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { useSupabase } from '@/supabase';
+import { usePublicPortfolio } from '@/features/portfolio/public';
 import {
   collection,
   onSnapshot,
@@ -42,12 +43,22 @@ const initialProjects: Omit<Project, 'id' | 'createdAt'>[] = [];
 
 export function ProjectProvider({ children }: { children: ReactNode }) {
   const { firestore, user } = useSupabase();
+  const pub = usePublicPortfolio();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
   useEffect(() => {
     if (!user || !firestore) {
+      if (pub) {
+        setProjects(
+          pub.collections.projects
+            .map(d => ({ id: d.id, ...d.data, createdAt: (d.data.createdAt as Timestamp)?.toDate?.() }) as Project)
+            .sort((a, b) => ((b.createdAt as Date)?.getTime?.() ?? 0) - ((a.createdAt as Date)?.getTime?.() ?? 0))
+        );
+        setLoading(pub.status === 'loading');
+        return;
+      }
       setLoading(false);
       setProjects([]);
       return;
@@ -95,7 +106,7 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
     );
 
     return () => unsubscribe();
-  }, [firestore, user, toast]);
+  }, [pub, firestore, user, toast]);
 
   const addProject = async (project: Omit<Project, 'id' | 'createdAt'>) => {
     if (!firestore || !user) {

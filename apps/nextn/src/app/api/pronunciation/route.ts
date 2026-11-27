@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { checkLimits, LIMIT_MESSAGE } from '@/lib/rate-limit';
 
 /**
  * Pronunciation assessment via Azure AI Speech (REST, short audio).
@@ -40,10 +41,10 @@ function fail(status: number, error: string, message: string) {
   return NextResponse.json({ error, message }, { status });
 }
 
-async function verifyUser(token: string | null): Promise<boolean> {
+async function verifyUser(token: string | null): Promise<string | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!token || !url || !key) return false;
+  if (!token || !url || !key) return null;
   try {
     const res = await fetch(`${url}/rest/v1/rpc/app_me`, {
       method: 'POST',
@@ -51,11 +52,11 @@ async function verifyUser(token: string | null): Promise<boolean> {
       body: '{}',
       cache: 'no-store',
     });
-    if (!res.ok) return false;
+    if (!res.ok) return null;
     const user = (await res.json()) as { id?: string } | null;
-    return !!user?.id;
+    return user?.id ?? null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -68,9 +69,10 @@ export async function POST(req: Request) {
   if (!key || (!region && !endpoint)) {
     return fail(503, 'not_configured', 'Дуудлагын үнэлгээ тохируулагдаагүй (AZURE_SPEECH_KEY / AZURE_SPEECH_REGION алга).');
   }
-  if (!(await verifyUser(req.headers.get('x-session-token')))) {
-    return fail(401, 'unauthorized', 'Нэвтэрсэн байх шаардлагатай.');
-  }
+  const userId = await verifyUser(req.headers.get('x-session-token'));
+  if (!userId) return fail(401, 'unauthorized', 'Нэвтэрсэн байх шаардлагатай.');
+  const limit = await checkLimits('PRONUNCIATION', userId);
+  if (!limit.ok) return fail(429, 'rate_limited', LIMIT_MESSAGE[limit.reason!]);
 
   const url = new URL(req.url);
   const lang = url.searchParams.get('lang') as keyof typeof LOCALE | null;

@@ -236,7 +236,15 @@ const Header = () => {
             </Link>
           </div>
 
-          <div className="justify-self-end">
+          <div className="flex items-center gap-2 justify-self-end">
+            {!user && !isUserLoading && (
+              <Link
+                href="/login"
+                className="border border-[#111] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors hover:bg-[#111] hover:text-white"
+              >
+                Нэвтрэх
+              </Link>
+            )}
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <Button

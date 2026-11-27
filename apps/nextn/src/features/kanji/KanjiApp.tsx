@@ -11,7 +11,7 @@ import { speak, useHasVoice } from '@/features/study/speech';
 import { KANJI, kanjiCardId, type Kanji } from './data';
 
 type Tab = 'list' | 'review' | 'quiz';
-type Level = 'N5' | 'N4';
+type Level = 'N5' | 'N4' | 'N3';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'list', label: 'Жагсаалт' },
@@ -60,7 +60,7 @@ export default function KanjiApp() {
           ))}
         </div>
         <div className="flex gap-1 border border-[#111]/30 p-1">
-          {(['N5', 'N4'] as Level[]).map(l => (
+          {(['N5', 'N4', 'N3'] as Level[]).map(l => (
             <button
               key={l}
               onClick={() => setLevel(l)}
@@ -150,7 +150,7 @@ function ListTab({ list }: { list: Kanji[] }) {
             <span className="text-7xl leading-none" lang="ja">
               {sel.char}
             </span>
-            <span className="text-right text-[11px] uppercase tracking-[0.14em] text-[#111]/50">
+            <span className="text-right text-[11px] uppercase tracking-[0.14em] text-[#111]/60">
               JLPT {sel.level}
               <br />
               {sel.strokes} зураас
@@ -159,9 +159,9 @@ function ListTab({ list }: { list: Kanji[] }) {
           <div className="space-y-4 p-5">
             <p className="text-lg">{sel.mn}</p>
             <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm" lang="ja">
-              <dt className="text-[11px] uppercase tracking-[0.14em] text-[#111]/45">音 он</dt>
+              <dt className="text-[11px] uppercase tracking-[0.14em] text-[#111]/60">音 он</dt>
               <dd>{sel.on.join('・') || '—'}</dd>
-              <dt className="text-[11px] uppercase tracking-[0.14em] text-[#111]/45">訓 кун</dt>
+              <dt className="text-[11px] uppercase tracking-[0.14em] text-[#111]/60">訓 кун</dt>
               <dd>{sel.kun.join('・') || '—'}</dd>
             </dl>
             <div>
@@ -173,7 +173,7 @@ function ListTab({ list }: { list: Kanji[] }) {
                       <button
                         type="button"
                         onClick={() => speak(e.reading, 'japanese')}
-                        className="text-[#111]/45 hover:text-[#c41212]"
+                        className="text-[#111]/60 hover:text-[#c41212]"
                         aria-label={`${e.word} сонсох`}
                       >
                         <Volume2 className="h-4 w-4" />
@@ -186,7 +186,7 @@ function ListTab({ list }: { list: Kanji[] }) {
                 ))}
               </ul>
             </div>
-            <p className="text-[11px] leading-relaxed text-[#111]/45">
+            <p className="text-[11px] leading-relaxed text-[#111]/60">
               音 (онъёми) — хятад гаралтай уншлага, ихэвчлэн нийлмэл үгэнд. 訓 (кунъёми) — япон уншлага, ихэвчлэн ганцаараа эсвэл
               хираганатай (жишээ нь 食べる).
             </p>
@@ -296,7 +296,7 @@ function QuizTab({ list, level }: { list: Kanji[]; level: Level }) {
         <p className="text-6xl" lang="ja">
           {q.prompt}
         </p>
-        <p className="mt-2 text-xs text-[#111]/50">{q.sub}</p>
+        <p className="mt-2 text-xs text-[#111]/60">{q.sub}</p>
         <div className="mt-6 grid gap-2 sm:grid-cols-2">
           {q.options.map((o, i) => (
             <button
@@ -310,7 +310,7 @@ function QuizTab({ list, level }: { list: Kanji[]; level: Level }) {
                 picked === null && 'border-[#111]/25 hover:border-[#111]',
                 picked !== null && i === q.answer && 'border-[#15803d] bg-[#15803d]/10',
                 picked === i && i !== q.answer && 'border-[#b91c1c] bg-[#b91c1c]/10',
-                picked !== null && i !== q.answer && picked !== i && 'border-[#111]/10 text-[#111]/40'
+                picked !== null && i !== q.answer && picked !== i && 'border-[#111]/10 text-[#111]/60'
               )}
             >
               {o}

@@ -38,6 +38,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
+import { usePublicPortfolio } from '@/features/portfolio/public';
 
 const displayLabelMap: Record<string, string> = {
   'Төрсөн өдөр': 'Bday',
@@ -58,7 +59,13 @@ export default function About() {
   const [saving, setSaving] = useState(false);
   const [hobbyIndex, setHobbyIndex] = useState(0);
 
+  const pub = usePublicPortfolio();
+
   useEffect(() => {
+    if (!user && pub) {
+      setPersonalInfo((pub.profile?.personalInfo as PersonalInfoType[]) || []);
+      return;
+    }
     if (isUserLoading || !user || !firestore) return;
 
     const fetchUserData = async () => {
@@ -75,7 +82,7 @@ export default function About() {
     };
 
     fetchUserData();
-  }, [user, firestore, isUserLoading]);
+  }, [user, firestore, isUserLoading, pub]);
 
   const orderedInfo = useMemo(() => {
     if (!personalInfo.length) return [];

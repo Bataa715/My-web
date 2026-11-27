@@ -269,7 +269,7 @@ export default function ReviewSession({ lang, deck, deckNewPerDay = 5, backHref 
             Цээжилсэн (21+ хоног): <b className="tabular-nums">{stats.learned}</b> · Шинэ үг үлдсэн:{' '}
             <b className="tabular-nums">{stats.fresh}</b>
           </p>
-          <p className="mt-1 text-xs text-[#111]/45">
+          <p className="mt-1 text-xs text-[#111]/60">
             Өдөрт {deck ? deckNewPerDay : study.data.newPerDay} шинэ карт нэмэгдэнэ. Маргааш дахин ороорой.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
@@ -318,7 +318,7 @@ export default function ReviewSession({ lang, deck, deckNewPerDay = 5, backHref 
           <span
             className={cn(
               'text-[10px] font-semibold uppercase tracking-[0.22em]',
-              isNew ? 'text-[#1d4ed8]' : currentCard!.lapses > 1 ? 'text-[#b91c1c]' : 'text-[#111]/45'
+              isNew ? 'text-[#1d4ed8]' : currentCard!.lapses > 1 ? 'text-[#b91c1c]' : 'text-[#111]/60'
             )}
           >
             {isNew ? 'Шинэ үг' : currentCard!.lapses > 1 ? `Сул үг · ${currentCard!.lapses} удаа мартсан` : 'Давталт'}
@@ -341,7 +341,7 @@ export default function ReviewSession({ lang, deck, deckNewPerDay = 5, backHref 
             {current.front}
           </p>
           {lang === 'japanese' && showReading && current.reading && (
-            <p className="mt-3 text-sm tracking-wide text-[#111]/50">{current.reading}</p>
+            <p className="mt-3 text-sm tracking-wide text-[#111]/60">{current.reading}</p>
           )}
 
           {revealed ? (
@@ -355,7 +355,7 @@ export default function ReviewSession({ lang, deck, deckNewPerDay = 5, backHref 
               onClick={() => setRevealed(true)}
               className="mt-10 border border-[#111] px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] hover:bg-[#111] hover:text-white"
             >
-              Хариуг харах <span className="ml-1 text-[#111]/40">(Space)</span>
+              Хариуг харах <span className="ml-1 text-[#111]/60">(Space)</span>
             </button>
           )}
         </div>
@@ -379,7 +379,7 @@ export default function ReviewSession({ lang, deck, deckNewPerDay = 5, backHref 
         </div>
       )}
 
-      <p className="mt-6 text-center text-xs text-[#111]/45">
+      <p className="mt-6 text-center text-xs text-[#111]/60">
         Өөрийгөө шударгаар үнэл: санахгүй бол «Мартсан» — тэр үг удахгүй дахин гарна.
         {hasVoice === false && ' Энэ төхөөрөмжид энэ хэлний дуу хоолой суугаагүй тул дуудлага тоглуулах боломжгүй.'}
       </p>

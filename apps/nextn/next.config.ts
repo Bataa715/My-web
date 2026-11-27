@@ -44,6 +44,8 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    // Whose portfolio visitors see on the public home page (users/<id>)
+    NEXT_PUBLIC_PORTFOLIO_OWNER_ID: process.env.NEXT_PUBLIC_PORTFOLIO_OWNER_ID,
   },
   typescript: {
     // Type errors are fixed — fail the build if new ones appear.

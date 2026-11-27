@@ -3,5 +3,11 @@
   "devCommand": "nx serve nextn",
   "installCommand": "npm install --legacy-peer-deps",
   "outputDirectory": "apps/nextn/.next",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- apps package.json package-lock.json vercel.json nx.json"
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- apps package.json package-lock.json vercel.json nx.json",
+  "crons": [
+    {
+      "path": "/api/cron/reminders",
+      "schedule": "0 12 * * *"
+    }
+  ]
 }

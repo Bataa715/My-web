@@ -57,7 +57,7 @@ export default function JapaneseToolsPage() {
           {
             id: 'kanji',
             title: 'Ханз 漢字',
-            what: 'JLPT N5 (102) ба N4 (45) ханз — утга, он/кун уншлага, жишээ үг.',
+            what: 'JLPT N5 (102), N4 (45), N3 (75) ханз — утга, он/кун уншлага, жишээ үг.',
             why: 'Өдөрт 5 шинэ ханз давталтаар цээжилнэ; тестээр шалгана.',
             href: '/tools/japanese/kanji',
           },

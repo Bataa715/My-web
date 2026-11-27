@@ -10,6 +10,7 @@ import React, {
 import type { Education } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { useSupabase } from '@/supabase';
+import { usePublicPortfolio } from '@/features/portfolio/public';
 import {
   collection,
   onSnapshot,
@@ -57,12 +58,31 @@ const initialEducation: Omit<Education, 'id' | 'createdAt'>[] = [];
 
 export function EducationProvider({ children }: { children: ReactNode }) {
   const { firestore, user } = useSupabase();
+  const pub = usePublicPortfolio();
   const [education, setEducation] = useState<Education[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
   useEffect(() => {
     if (!user || !firestore) {
+      if (pub) {
+        setEducation(
+          pub.collections.education
+            .map(
+              d =>
+                ({
+                  id: d.id,
+                  ...d.data,
+                  startDate: toDate(d.data.startDate),
+                  endDate: toDate(d.data.endDate),
+                  createdAt: toDate(d.data.createdAt),
+                }) as Education
+            )
+            .sort((a, b) => (a.startDate as Date).getTime() - (b.startDate as Date).getTime())
+        );
+        setLoading(pub.status === 'loading');
+        return;
+      }
       setLoading(false);
       setEducation([]);
       return;
@@ -111,7 +131,7 @@ export function EducationProvider({ children }: { children: ReactNode }) {
       }
     );
     return () => unsubscribe();
-  }, [firestore, user, toast]);
+  }, [pub, firestore, user, toast]);
 
   const addEducation = async (edu: Omit<Education, 'id' | 'createdAt'>) => {
     if (!firestore || !user) {

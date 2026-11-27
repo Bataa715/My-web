@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { useSupabase } from '@/supabase';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import IntroOverlay from '@/components/layout/IntroOverlay';
 
@@ -17,13 +17,11 @@ export default function MainLayout({
   const router = useRouter();
   const { user, isUserLoading } = useSupabase();
 
-  const isPublicPath = useMemo(() => {
-    return (
-      pathname === '/login' ||
-      pathname === '/signup' ||
-      pathname.startsWith('/portfolio')
-    );
-  }, [pathname]);
+  /** Login / signup: rendered bare, without the site shell. */
+  const isAuthPage = pathname === '/login' || pathname === '/signup';
+  /** Home and portfolio pages: open to visitors (read-only portfolio). */
+  const isVisitorPage = pathname === '/' || pathname.startsWith('/portfolio');
+  const isPublicPath = isAuthPage || isVisitorPage;
 
   // Hard-cap auth wait at 2.5s. If Supabase hasn't responded by then,
   // assume signed-out and redirect — prevents infinite spinner.
@@ -54,7 +52,7 @@ export default function MainLayout({
     }
   }, [stillWaitingForAuth, user, isPublicPath, router, pathname]);
 
-  if ((stillWaitingForAuth || !user) && !isPublicPath) {
+  if ((stillWaitingForAuth || !user) && !isPublicPath || (stillWaitingForAuth && isVisitorPage)) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div
@@ -65,7 +63,7 @@ export default function MainLayout({
     );
   }
 
-  if (isPublicPath) {
+  if (isAuthPage) {
     return <>{children}</>;
   }
 

@@ -2,13 +2,15 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check, Flame, Target, Timer } from 'lucide-react';
+import { ArrowRight, Bell, BellOff, Check, Flame, Target, Timer } from 'lucide-react';
+import { useReminders } from '@/features/pwa/reminders';
 import { useSupabase } from '@/supabase';
 import { collection, getDocs } from '@/supabase/db';
 import { CURRICULA, type CurriculumLang } from '@/features/language/curriculum';
 import { useCurriculumProgress } from '@/features/language/components/curriculum/useCurriculumProgress';
 import { cn } from '@/lib/utils';
 import { MASTERED_INTERVAL } from './srs';
+import { KANJI } from '@/features/kanji/data';
 import { WEEKDAY_MN } from './dates';
 import { streak, todayLog, useStudy, weakTopics, weekLogs } from './useStudy';
 
@@ -135,7 +137,7 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
     const kanjiCards = Object.entries(d.cards).filter(([id]) => id.startsWith('kanji:'));
     const kanjiDue = kanjiCards.filter(([, c]) => c.due <= now).length;
     const kanjiPrereq = (d.placement?.skills.kana ?? 100) >= 80;
-    if (kanjiPrereq && (kanjiDue > 0 || kanjiCards.length < 147)) {
+    if (kanjiPrereq && (kanjiDue > 0 || kanjiCards.length < KANJI.length)) {
       actions.push({
         id: 'kanji',
         title: kanjiDue > 0 ? `Ханз: ${kanjiDue} давтах` : kanjiCards.length === 0 ? 'Ханз сурч эхлэх' : 'Ханз: шинэ 5',
@@ -204,16 +206,16 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
                 <span
                   className={cn(
                     'flex h-7 w-7 shrink-0 items-center justify-center border text-xs tabular-nums',
-                    a.done ? 'border-[#15803d] bg-[#15803d] text-white' : i === 0 ? 'border-[#c41212] text-[#c41212]' : 'border-[#111]/30 text-[#111]/50'
+                    a.done ? 'border-[#15803d] bg-[#15803d] text-white' : i === 0 ? 'border-[#c41212] text-[#c41212]' : 'border-[#111]/30 text-[#111]/60'
                   )}
                 >
                   {a.done ? <Check className="h-4 w-4" /> : i + 1}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className={cn('block truncate text-sm', a.done && 'text-[#111]/45 line-through')}>{a.title}</span>
-                  <span className="block truncate text-xs text-[#111]/50">{a.detail}</span>
+                  <span className={cn('block truncate text-sm', a.done && 'text-[#111]/60 line-through')}>{a.title}</span>
+                  <span className="block truncate text-xs text-[#111]/60">{a.detail}</span>
                 </span>
-                <span className="hidden text-[11px] tabular-nums text-[#111]/40 sm:block">~{a.minutes} мин</span>
+                <span className="hidden text-[11px] tabular-nums text-[#111]/60 sm:block">~{a.minutes} мин</span>
                 <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
               </Link>
             </li>
@@ -226,7 +228,7 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
         <div className="border border-[#111] bg-white p-4">
           <div className="flex items-baseline justify-between">
             <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#111]/55">Сүүлийн 7 хоног</h3>
-            <span className="text-[11px] tabular-nums text-[#111]/50">
+            <span className="text-[11px] tabular-nums text-[#111]/60">
               {weekMinutes} мин · {weekAnswered ? Math.round((weekCorrect / weekAnswered) * 100) : 0}% зөв
             </span>
           </div>
@@ -243,12 +245,12 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
                       title={`${Math.round(m)} мин`}
                     />
                   </div>
-                  <span className="text-[10px] text-[#111]/45">{WEEKDAY_MN[date.getDay()]}</span>
+                  <span className="text-[10px] text-[#111]/60">{WEEKDAY_MN[date.getDay()]}</span>
                 </div>
               );
             })}
           </div>
-          <p className="mt-2 text-[10px] text-[#111]/40">Ногоон = өдрийн зорилго биелсэн. Хугацааг хуудас идэвхтэй үед л тоолно.</p>
+          <p className="mt-2 text-[10px] text-[#111]/60">Ногоон = өдрийн зорилго биелсэн. Хугацааг хуудас идэвхтэй үед л тоолно.</p>
         </div>
 
         <div className="border border-[#111] bg-white p-4">
@@ -314,7 +316,7 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
             ))}
           </select>
         </label>
-        {!study.loaded && <span className="text-[#111]/40">Синк хийж байна…</span>}
+        {!study.loaded && <span className="text-[#111]/60">Синк хийж байна…</span>}
       </div>
     </section>
   );
@@ -339,12 +341,12 @@ function Stat({
 }) {
   return (
     <div className="relative border-r border-[#111]/15 p-4 last:border-r-0">
-      <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#111]/50">
+      <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#111]/60">
         <Icon className={cn('h-3.5 w-3.5', accent ? 'text-[#c41212]' : '')} aria-hidden /> {label}
       </p>
       <p className="mt-1 text-2xl tabular-nums sm:text-3xl">
         {value}
-        {unit && <span className="ml-1 text-xs text-[#111]/45">{unit}</span>}
+        {unit && <span className="ml-1 text-xs text-[#111]/60">{unit}</span>}
       </p>
       {bar !== undefined && (
         <div className="absolute inset-x-0 bottom-0 h-1 bg-[#111]/5">
@@ -366,5 +368,29 @@ function Meter({ label, value, text, muted }: { label: string; value: number; te
         <div className={cn('h-full', muted ? 'bg-[#111]/40' : 'bg-[#c41212]')} style={{ width: `${Math.min(100, value * 100)}%` }} />
       </div>
     </div>
+  );
+}
+
+function ReminderToggle() {
+  const { state, enable, disable } = useReminders();
+  if (state === 'unsupported' || state === 'unconfigured') return null;
+  if (state === 'denied') {
+    return <span className="text-[#111]/60">Мэдэгдэл хаалттай (браузерын тохиргооноос зөвшөөрнө үү)</span>;
+  }
+  const on = state === 'on';
+  return (
+    <button
+      type="button"
+      disabled={state === 'busy'}
+      onClick={on ? disable : enable}
+      className={cn(
+        'inline-flex items-center gap-1.5 border px-2 py-1 transition-colors disabled:opacity-50',
+        on ? 'border-[#15803d] text-[#15803d]' : 'border-[#111]/30 hover:border-[#111]'
+      )}
+      title="Өдөр хичээллээгүй бол орой 20:00 цагт сануулна"
+    >
+      {on ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}
+      {on ? 'Сануулга асаалттай' : 'Өдрийн сануулга'}
+    </button>
   );
 }

@@ -135,7 +135,7 @@ export default function ListeningPractice({ lang }: { lang: CurriculumLang }) {
           Дараагийн <ArrowRight className="h-3.5 w-3.5" />
         </button>
       </div>
-      <p className="mt-6 text-center text-xs text-[#111]/45">
+      <p className="mt-6 text-center text-xs text-[#111]/60">
         Дууг браузерын суурилагдсан дуу хоолой уншина. Эхлээд текст харахгүйгээр сонсож, хэрэгтэй бол удаашруулж дахин сонсоорой.
       </p>
     </div>
@@ -171,7 +171,7 @@ function Reveal({ s, lang }: { s: Sentence; lang: CurriculumLang }) {
         {s.text}
       </p>
       {s.kana && s.kana !== s.text && <p className="text-sm text-[#111]/55" lang="ja">{s.kana}</p>}
-      {s.romaji && <p className="text-xs text-[#111]/45">{s.romaji}</p>}
+      {s.romaji && <p className="text-xs text-[#111]/60">{s.romaji}</p>}
       <p className="mt-1 text-sm text-[#111]/70">→ {s.mn}</p>
     </div>
   );
@@ -199,7 +199,7 @@ function MeaningItem({
   return (
     <div className="border border-[#111] bg-white p-6 text-center">
       <PlayButtons onPlay={onPlay} />
-      <p className="mt-4 text-xs text-[#111]/50">Сонссон өгүүлбэрийн утга аль нь вэ?</p>
+      <p className="mt-4 text-xs text-[#111]/60">Сонссон өгүүлбэрийн утга аль нь вэ?</p>
       <div className="mt-4 grid gap-2 text-left">
         {options.map(o => (
           <button
@@ -215,7 +215,7 @@ function MeaningItem({
               !picked && 'border-[#111]/25 hover:border-[#111]',
               picked && o === s.mn && 'border-[#15803d] bg-[#15803d]/10',
               picked === o && o !== s.mn && 'border-[#b91c1c] bg-[#b91c1c]/10',
-              picked && o !== s.mn && picked !== o && 'border-[#111]/10 text-[#111]/40'
+              picked && o !== s.mn && picked !== o && 'border-[#111]/10 text-[#111]/60'
             )}
           >
             {o}
@@ -259,7 +259,7 @@ function DictationItem({
   return (
     <div className="border border-[#111] bg-white p-6 text-center">
       <PlayButtons onPlay={onPlay} />
-      <p className="mt-4 text-xs text-[#111]/50">
+      <p className="mt-4 text-xs text-[#111]/60">
         Сонссоноо бич{lang === 'japanese' ? ' (хирагана/катакана' + (s.romaji ? ' эсвэл ромажи)' : ')') : ''}.
       </p>
       <form
@@ -290,7 +290,7 @@ function DictationItem({
             setResult({ score: 0 });
             onDone(false, '(харсан)');
           }}
-          className="mt-3 inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-[#111]/45 hover:text-[#c41212]"
+          className="mt-3 inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-[#111]/60 hover:text-[#c41212]"
         >
           <Eye className="h-3.5 w-3.5" /> Хариу харах
         </button>

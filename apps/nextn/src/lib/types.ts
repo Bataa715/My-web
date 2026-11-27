@@ -121,6 +121,13 @@ export type Project = {
   live?: string;
   category: string;
   image?: string;
+  /** Case study (shown on /portfolio/projects/<id>) */
+  role?: string;
+  problem?: string;
+  solution?: string;
+  result?: string;
+  /** Extra screenshots (URLs or data URLs) */
+  gallery?: string[];
   createdAt?: Date | Timestamp;
 };
 
@@ -169,6 +176,8 @@ export type UserProfile = {
   facebook?: string;
   email?: string;
   cvUrl?: string;
+  /** Show the portfolio sections to visitors (see public_portfolio SQL function) */
+  portfolioPublic?: boolean;
   learningGoals?: {
     english: boolean;
     japanese: boolean;

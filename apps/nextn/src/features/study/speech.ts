@@ -10,11 +10,44 @@ export function speakableText(text: string): string {
   return text.split('→')[0].replace(/[（(][^)）]*[)）]/g, '').replace(/["“”]/g, '').trim();
 }
 
-/** Text-to-speech through the browser's built-in voices (real audio, no server). */
-export function speak(text: string, lang: CurriculumLang, rate = 0.9) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
-  const clean = speakableText(text);
-  if (!clean) return false;
+/* ───────────── Server voices (Azure neural TTS), when configured ───────────── */
+
+let serverTts: Promise<boolean> | null = null;
+/** Resolves true when /api/tts is configured (checked once per page load). */
+export function serverTtsAvailable(): Promise<boolean> {
+  if (typeof window === 'undefined') return Promise.resolve(false);
+  serverTts ??= fetch('/api/tts')
+    .then(r => (r.ok ? r.json() : { configured: false }))
+    .then(j => !!j.configured)
+    .catch(() => false);
+  return serverTts;
+}
+
+const audioCache = new Map<string, string>();
+let current: HTMLAudioElement | null = null;
+
+async function speakServer(text: string, lang: CurriculumLang, rate: number): Promise<boolean> {
+  const key = `${lang}|${rate}|${text}`;
+  let url = audioCache.get(key);
+  if (!url) {
+    const { getSessionToken } = await import('@/supabase/client');
+    const res = await fetch('/api/tts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-session-token': getSessionToken() ?? '' },
+      body: JSON.stringify({ lang, text, rate }),
+    });
+    if (!res.ok) return false;
+    url = URL.createObjectURL(await res.blob());
+    audioCache.set(key, url);
+  }
+  current?.pause();
+  current = new Audio(url);
+  await current.play();
+  return true;
+}
+
+function speakBrowser(clean: string, lang: CurriculumLang, rate: number) {
+  if (!('speechSynthesis' in window)) return false;
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(clean);
   u.lang = SPEECH_LANG[lang];
@@ -32,6 +65,23 @@ export function speak(text: string, lang: CurriculumLang, rate = 0.9) {
 }
 
 /**
+ * Speak a sentence. Uses natural server voices when configured, otherwise
+ * (or if that fails) the browser's built-in voice. Fire-and-forget.
+ */
+export function speak(text: string, lang: CurriculumLang, rate = 0.9) {
+  if (typeof window === 'undefined') return false;
+  const clean = speakableText(text);
+  if (!clean) return false;
+  serverTtsAvailable()
+    .then(ok => (ok ? speakServer(clean, lang, rate) : false))
+    .catch(() => false)
+    .then(done => {
+      if (!done) speakBrowser(clean, lang, rate);
+    });
+  return true;
+}
+
+/**
  * Whether this device has a voice for the language. Voices load
  * asynchronously, so this re-checks when the browser reports them.
  * `null` = not known yet.
@@ -39,19 +89,26 @@ export function speak(text: string, lang: CurriculumLang, rate = 0.9) {
 export function useHasVoice(lang: CurriculumLang): boolean | null {
   const [has, setHas] = useState<boolean | null>(null);
   useEffect(() => {
+    let alive = true;
+    // Server voices cover every device, even without installed voices.
+    serverTtsAvailable().then(ok => alive && ok && setHas(true));
     if (!('speechSynthesis' in window)) {
-      setHas(false);
-      return;
+      serverTtsAvailable().then(ok => alive && setHas(ok));
+      return () => {
+        alive = false;
+      };
     }
     const check = () => {
       const voices = window.speechSynthesis.getVoices();
       if (voices.length === 0) return;
-      setHas(voices.some(v => v.lang.toLowerCase().startsWith(SPEECH_LANG[lang].slice(0, 2))));
+      const local = voices.some(v => v.lang.toLowerCase().startsWith(SPEECH_LANG[lang].slice(0, 2)));
+      setHas(h => (h === true ? true : local));
     };
     check();
     window.speechSynthesis.addEventListener('voiceschanged', check);
     const t = window.setTimeout(() => setHas(h => (h === null ? false : h)), 2500);
     return () => {
+      alive = false;
       window.speechSynthesis.removeEventListener('voiceschanged', check);
       window.clearTimeout(t);
     };

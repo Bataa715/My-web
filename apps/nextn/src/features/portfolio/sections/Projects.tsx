@@ -92,6 +92,14 @@ function ProjectRow({ project }: { project: Project }) {
       </div>
 
       <div className="flex shrink-0 items-center gap-3">
+        {project.id && (
+          <Link
+            href={`/portfolio/projects/${project.id}`}
+            className="inline-flex items-center gap-1.5 bg-[#111] px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#c41212]"
+          >
+            Дэлгэрэнгүй
+          </Link>
+        )}
         {project.live && (
           <Link
             href={project.live}

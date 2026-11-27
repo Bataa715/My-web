@@ -16,6 +16,7 @@ import { useSyncedState } from '@/hooks/use-synced-state';
 import type { CurriculumLang } from '@/features/language/curriculum';
 import { newCard, review, type CardState, type Grade } from './srs';
 import { dayKey, lastDays } from './dates';
+import { markStudiedToday } from '@/features/pwa/reminders';
 
 export interface DayLog {
   /** Active study time, ms */
@@ -76,6 +77,7 @@ function pruneLog(log: Record<string, DayLog>): Record<string, DayLog> {
 }
 
 function bumpDay(data: StudyData, patch: Partial<DayLog>): StudyData {
+  markStudiedToday();
   const key = dayKey();
   const today = { ...EMPTY_DAY, ...data.log[key] };
   for (const [k, v] of Object.entries(patch) as [keyof DayLog, number][]) today[k] += v;

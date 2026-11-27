@@ -168,12 +168,12 @@ export default function SpeakingPractice({ lang }: { lang: CurriculumLang }) {
       )}
 
       <div className="border border-[#111] bg-white p-6">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#111]/45">Чангаар унш</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#111]/60">Чангаар унш</p>
         <p className="mt-2 text-2xl leading-snug" lang={lang === 'japanese' ? 'ja' : 'en'}>
           {s.text}
         </p>
         {s.kana && s.kana !== s.text && <p className="mt-1 text-sm text-[#111]/55" lang="ja">{s.kana}</p>}
-        {s.romaji && <p className="text-xs text-[#111]/45">{s.romaji}</p>}
+        {s.romaji && <p className="text-xs text-[#111]/60">{s.romaji}</p>}
         <p className="mt-2 text-sm text-[#111]/65">→ {s.mn}</p>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -240,12 +240,12 @@ export default function SpeakingPractice({ lang }: { lang: CurriculumLang }) {
               ['Бүрэн байдал', scored.completeness],
             ].map(([label, v]) => (
               <div key={label as string}>
-                <p className="text-[10px] uppercase tracking-[0.16em] text-[#111]/50">{label}</p>
+                <p className="text-[10px] uppercase tracking-[0.16em] text-[#111]/60">{label}</p>
                 <p className={cn('text-3xl tabular-nums', scoreColor(v as number))}>{v}</p>
               </div>
             ))}
           </div>
-          <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#111]/45">Үг тус бүр</p>
+          <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#111]/60">Үг тус бүр</p>
           <p className="mt-2 flex flex-wrap gap-x-2 gap-y-1 text-lg" lang={lang === 'japanese' ? 'ja' : 'en'}>
             {scored.words.map((w, k) => (
               <span
@@ -257,7 +257,7 @@ export default function SpeakingPractice({ lang }: { lang: CurriculumLang }) {
               </span>
             ))}
           </p>
-          <p className="mt-2 text-xs text-[#111]/50">
+          <p className="mt-2 text-xs text-[#111]/60">
             Ногоон ≥ 80 · улбар шар 60–79 · улаан &lt; 60. Үг дээр хулганаа аваачвал оноо, алдааны төрөл харагдана.
           </p>
           {scored.recognized && <p className="mt-3 text-sm text-[#111]/60">Танигдсан: “{scored.recognized}”</p>}
@@ -267,7 +267,7 @@ export default function SpeakingPractice({ lang }: { lang: CurriculumLang }) {
 
       {matched && (
         <div className="mt-5 border border-[#111] bg-white p-6">
-          <p className="text-[10px] uppercase tracking-[0.16em] text-[#111]/50">Текстийн тохирол (дуудлагын оноо биш)</p>
+          <p className="text-[10px] uppercase tracking-[0.16em] text-[#111]/60">Текстийн тохирол (дуудлагын оноо биш)</p>
           <p className={cn('text-3xl tabular-nums', scoreColor(matched.match))}>{matched.match}%</p>
           <p className="mt-3 flex flex-wrap gap-x-2 text-lg" lang={lang === 'japanese' ? 'ja' : 'en'}>
             {matched.tokens.map((t, k) => (
@@ -277,7 +277,7 @@ export default function SpeakingPractice({ lang }: { lang: CurriculumLang }) {
             ))}
           </p>
           <p className="mt-3 text-sm text-[#111]/60">Танигдсан: “{matched.recognized}”</p>
-          <p className="mt-2 text-xs text-[#111]/45">
+          <p className="mt-2 text-xs text-[#111]/60">
             Улаанаар тэмдэглэгдсэн хэсгийг браузер таниагүй — ихэвчлэн тэр үгийг тод бус эсвэл өөрөөр дуудсаны шинж.
           </p>
         </div>

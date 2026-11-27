@@ -6,6 +6,7 @@ import { ArrowDown, ArrowRight, FileText, Github, Instagram, Facebook, Mail, Pen
 import { useSupabase } from '@/supabase';
 import { doc, getDoc, updateDoc } from '@/supabase/db';
 import { useEditMode } from '@/providers/EditModeContext';
+import { PORTFOLIO_OWNER_ID, usePublicPortfolio } from '@/features/portfolio/public';
 import type { UserProfile } from '@/lib/types';
 import {
   Dialog,
@@ -20,7 +21,17 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 
 type HeroProfile = Pick<
   UserProfile,
-  'name' | 'bio' | 'profileImage' | 'greeting' | 'role' | 'github' | 'instagram' | 'facebook' | 'email' | 'cvUrl'
+  | 'name'
+  | 'bio'
+  | 'profileImage'
+  | 'greeting'
+  | 'role'
+  | 'github'
+  | 'instagram'
+  | 'facebook'
+  | 'email'
+  | 'cvUrl'
+  | 'portfolioPublic'
 >;
 
 const EMPTY: HeroProfile = { name: '', bio: '', profileImage: '' };
@@ -37,7 +48,16 @@ export default function PortfolioHero() {
   const [profile, setProfile] = useState<HeroProfile>(EMPTY);
   const [loaded, setLoaded] = useState(false);
 
+  const pub = usePublicPortfolio();
+
   useEffect(() => {
+    if (!user && pub) {
+      if (pub.status !== 'loading') {
+        setProfile({ ...EMPTY, ...(pub.profile as HeroProfile | null) });
+        setLoaded(true);
+      }
+      return;
+    }
     if (!firestore || !user) return;
     let cancelled = false;
     getDoc(doc(firestore, 'users', user.uid))
@@ -49,7 +69,7 @@ export default function PortfolioHero() {
     return () => {
       cancelled = true;
     };
-  }, [firestore, user]);
+  }, [firestore, user, pub]);
 
   const name = profile.name || user?.displayName || '';
   const greeting = profile.greeting || 'Сайн байна уу, би';
@@ -165,7 +185,7 @@ export default function PortfolioHero() {
           )}
 
           {isEditMode && user && (
-            <EditHeroDialog profile={{ ...profile, name }} onSave={save}>
+            <EditHeroDialog profile={{ ...profile, name }} ownerId={user.uid} onSave={save}>
               <button
                 type="button"
                 className="mt-8 inline-flex items-center gap-2 border border-dashed border-[#111]/40 px-4 py-2 text-xs hover:border-[#c41212] hover:text-[#c41212]"
@@ -201,7 +221,7 @@ export default function PortfolioHero() {
                 >
                   {initials}
                 </span>
-                <span className="text-[10px] uppercase tracking-[0.22em] text-[#111]/40">
+                <span className="text-[10px] uppercase tracking-[0.22em] text-[#111]/60">
                   {isEditMode ? 'Засах горимд зураг нэмнэ үү' : ''}
                 </span>
               </div>
@@ -213,7 +233,7 @@ export default function PortfolioHero() {
       <a
         href="#about"
         aria-label="Доош гүйлгэх"
-        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#111]/45 hover:text-[#c41212] md:flex"
+        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#111]/60 hover:text-[#c41212] md:flex"
       >
         Scroll
         <ArrowDown className={reduce ? 'h-4 w-4' : 'h-4 w-4 animate-bounce'} />
@@ -226,10 +246,12 @@ export default function PortfolioHero() {
 
 function EditHeroDialog({
   profile,
+  ownerId,
   onSave,
   children,
 }: {
   profile: HeroProfile;
+  ownerId: string;
   onSave: (p: HeroProfile) => Promise<void>;
   children: React.ReactNode;
 }) {
@@ -281,6 +303,37 @@ function EditHeroDialog({
           {field('instagram', 'Instagram', 'https://instagram.com/…')}
           {field('facebook', 'Facebook', 'https://facebook.com/…')}
           {field('email', 'Имэйл', 'name@example.com')}
+
+          <div className="border-t border-[#111]/10 pt-4">
+            <label className="flex cursor-pointer items-start gap-3 text-sm">
+              <input
+                type="checkbox"
+                checked={!!form.portfolioPublic}
+                onChange={e => setForm(f => ({ ...f, portfolioPublic: e.target.checked }))}
+                className="mt-1 accent-[#c41212]"
+              />
+              <span>
+                <b>Портфолиог нийтэд нээх</b>
+                <span className="mt-1 block text-xs text-[#111]/60">
+                  Нэвтрээгүй зочид нүүр хуудсан дээрх танилцуулга, төсөл, ур чадвар, боловсрол, ажлын туршлага,
+                  хоббиг харна. Үгсийн сан, санхүү, todo зэрэг бусад бүх зүйл хувийн хэвээр.
+                </span>
+              </span>
+            </label>
+            {form.portfolioPublic && PORTFOLIO_OWNER_ID !== ownerId && (
+              <div className="mt-3 space-y-1 bg-[#f3f1ee] p-3 text-xs text-[#111]/75">
+                <p>Нэг удаагийн тохиргоо:</p>
+                <p>
+                  1. Supabase → SQL Editor дээр <code>supabase/migrations/0003_public_portfolio.sql</code>-г ажиллуул.
+                </p>
+                <p>2. Vercel → Environment Variables:</p>
+                <code className="block select-all break-all bg-white px-2 py-1">
+                  NEXT_PUBLIC_PORTFOLIO_OWNER_ID={ownerId}
+                </code>
+                <p>3. Дахин deploy хий.</p>
+              </div>
+            )}
+          </div>
         </div>
         <DialogFooter>
           <button

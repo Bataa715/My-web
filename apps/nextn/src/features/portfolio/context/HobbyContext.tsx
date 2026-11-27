@@ -10,6 +10,7 @@ import React, {
 import type { Hobby } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { useSupabase } from '@/supabase';
+import { usePublicPortfolio } from '@/features/portfolio/public';
 import {
   collection,
   onSnapshot,
@@ -52,12 +53,22 @@ const initialHobbies: Omit<Hobby, 'id' | 'createdAt'>[] = [];
 
 export function HobbyProvider({ children }: { children: ReactNode }) {
   const { firestore, user } = useSupabase();
+  const pub = usePublicPortfolio();
   const [hobbies, setHobbies] = useState<Hobby[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
   useEffect(() => {
     if (!user || !firestore) {
+      if (pub) {
+        setHobbies(
+          pub.collections.hobbies
+            .map(d => ({ id: d.id, ...d.data, createdAt: toDateSafe(d.data.createdAt) }) as Hobby)
+            .sort((a, b) => (a.createdAt as Date).getTime() - (b.createdAt as Date).getTime())
+        );
+        setLoading(pub.status === 'loading');
+        return;
+      }
       setLoading(false);
       setHobbies([]);
       return;
@@ -106,7 +117,7 @@ export function HobbyProvider({ children }: { children: ReactNode }) {
       }
     );
     return () => unsubscribe();
-  }, [firestore, user, toast]);
+  }, [pub, firestore, user, toast]);
 
   const addHobby = async (hobby: Omit<Hobby, 'id' | 'createdAt'>) => {
     if (!firestore || !user) {

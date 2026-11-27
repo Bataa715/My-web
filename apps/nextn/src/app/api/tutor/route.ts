@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { buildSystemPrompt, parseTutorOutput } from '@/features/tutor/prompts';
 import type { TutorError, TutorRequest } from '@/features/tutor/types';
+import { checkLimits, LIMIT_MESSAGE } from '@/lib/rate-limit';
 
 /**
  * AI language tutor endpoint.
@@ -10,6 +11,7 @@ import type { TutorError, TutorRequest } from '@/features/tutor/types';
  *   ANTHROPIC_API_KEY   required; without it the endpoint answers 503 "not_configured"
  *   TUTOR_MODEL         optional model id (default below)
  *   ANTHROPIC_BASE_URL  optional API base URL (e.g. a proxy); default https://api.anthropic.com
+ *   TUTOR_PER_10MIN / TUTOR_PER_DAY / TUTOR_PER_MONTH  request limits (see lib/rate-limit.ts)
  *
  * Only signed-in users of this site may call it: the browser's session token is
  * checked against Supabase (`app_me`) before any model call is made.
@@ -72,18 +74,6 @@ async function verifyUser(token: string | null): Promise<string | null> {
   }
 }
 
-/* ── Simple per-user rate limit (per server instance) ── */
-const WINDOW_MS = 10 * 60_000;
-const MAX_CALLS = 60;
-const calls = new Map<string, number[]>();
-function rateLimited(userId: string): boolean {
-  const now = Date.now();
-  const recent = (calls.get(userId) ?? []).filter(t => now - t < WINDOW_MS);
-  recent.push(now);
-  calls.set(userId, recent);
-  return recent.length > MAX_CALLS;
-}
-
 export async function POST(req: Request) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
@@ -96,9 +86,8 @@ export async function POST(req: Request) {
 
   const userId = await verifyUser(req.headers.get('x-session-token'));
   if (!userId) return fail(401, 'unauthorized', 'Нэвтэрсэн байх шаардлагатай.');
-  if (rateLimited(userId)) {
-    return fail(429, 'rate_limited', 'Хэт олон хүсэлт илгээлээ. Хэдэн минут хүлээгээд дахин оролдоно уу.');
-  }
+  const limit = await checkLimits('TUTOR', userId);
+  if (!limit.ok) return fail(429, 'rate_limited', LIMIT_MESSAGE[limit.reason!]);
 
   let body: TutorRequest;
   try {

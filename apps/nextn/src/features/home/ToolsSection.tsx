@@ -1,12 +1,14 @@
 'use client';
 
 import Link from 'next/link';
+import { useSupabase } from '@/supabase';
 import {
   ArrowRight,
   BookOpenText,
   Code2,
   Dumbbell,
   Languages,
+  Lock,
   ListChecks,
   ShieldCheck,
   Timer,
@@ -82,6 +84,7 @@ export const homeTools = [
 ];
 
 export default function ToolsSection() {
+  const { user } = useSupabase();
   return (
     <section
       id="tools"
@@ -89,9 +92,14 @@ export default function ToolsSection() {
       className="relative scroll-mt-24 bg-[#f3f1ee] px-4 pb-24 pt-10 text-[#111] sm:px-8"
     >
       <h2 className="portal-title">Tools</h2>
-      <p className="mt-6 text-center text-xs uppercase tracking-[0.2em] text-[#111]/45">
+      <p className="mt-6 text-center text-xs uppercase tracking-[0.2em] text-[#111]/60">
         {homeTools.length} хэрэгсэл · хэл · код · бүтээмж
       </p>
+      {!user && (
+        <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-[#111]/60">
+          <Lock className="h-3.5 w-3.5" aria-hidden /> Хувийн хэрэгслүүд — ашиглахын тулд нэвтэрнэ.
+        </p>
+      )}
       <ul className="mx-auto mt-14 grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2">
         {homeTools.map((tool, i) => {
           const Icon = tool.icon;
@@ -115,7 +123,7 @@ export default function ToolsSection() {
                     {tool.tag}
                   </span>
                   <span className="mt-1.5 block text-lg">{tool.title}</span>
-                  <span className="mt-0.5 block truncate text-xs text-[#111]/50 transition-colors group-hover:text-white/75 group-focus-visible:text-white/75">
+                  <span className="mt-0.5 block truncate text-xs text-[#111]/60 transition-colors group-hover:text-white/75 group-focus-visible:text-white/75">
                     {tool.description}
                   </span>
                 </span>

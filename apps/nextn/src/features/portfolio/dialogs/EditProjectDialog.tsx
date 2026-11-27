@@ -104,6 +104,11 @@ const projectSchema = z.object({
     .or(z.literal('')),
   category: z.string().min(1, 'Төслийн ангилал заавал байх ёстой.'),
   image: z.string().optional().or(z.literal('')),
+  role: z.string().max(120).optional().or(z.literal('')),
+  problem: z.string().max(2000).optional().or(z.literal('')),
+  solution: z.string().max(3000).optional().or(z.literal('')),
+  result: z.string().max(2000).optional().or(z.literal('')),
+  gallery: z.string().max(4000).optional().or(z.literal('')),
 });
 
 export function EditProjectDialog({
@@ -140,13 +145,25 @@ export function EditProjectDialog({
         link: project.link || '',
         live: project.live || '',
         image: project.image || '',
+        role: project.role || '',
+        problem: project.problem || '',
+        solution: project.solution || '',
+        result: project.result || '',
+        gallery: (project.gallery ?? []).join('\n'),
       });
     }
   }, [open, project, form]);
 
   const onSubmit = async (values: z.infer<typeof projectSchema>) => {
     if (project.id) {
-      await updateProject(project.id, values);
+      const { gallery, ...rest } = values;
+      await updateProject(project.id, {
+        ...rest,
+        gallery: (gallery ?? '')
+          .split('\n')
+          .map(u => u.trim())
+          .filter(Boolean),
+      });
     }
     setOpen(false);
   };
@@ -222,6 +239,71 @@ export function EditProjectDialog({
                     <FormLabel>Тайлбар</FormLabel>
                     <FormControl>
                       <Textarea rows={4} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="role"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Миний үүрэг</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Жишээ: Ганцаараа бүтээсэн — frontend, backend, дизайн" {...field} value={field.value ?? ''} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="problem"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Асуудал</FormLabel>
+                    <FormControl>
+                      <Textarea rows={3} placeholder="Ямар асуудлыг шийдэхийн тулд хийсэн бэ?" {...field} value={field.value ?? ''} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="solution"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Шийдэл</FormLabel>
+                    <FormControl>
+                      <Textarea rows={3} placeholder="Юуг яаж хийсэн бэ? Гол техникийн шийдлүүд." {...field} value={field.value ?? ''} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="result"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Үр дүн</FormLabel>
+                    <FormControl>
+                      <Textarea rows={3} placeholder="Юу өөрчлөгдсөн бэ? Тоо, хэрэглэгч, сурсан зүйл." {...field} value={field.value ?? ''} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="gallery"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Нэмэлт зургийн URL (мөр бүрт нэг)</FormLabel>
+                    <FormControl>
+                      <Textarea rows={3} placeholder="https://…" {...field} value={field.value ?? ''} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
