@@ -14,7 +14,7 @@ import { getSupabaseClient } from '@/supabase/client';
 import { decode } from '@/supabase/db';
 import type { UserProfile } from '@/lib/types';
 
-export type PublicCollection = 'projects' | 'skills' | 'education' | 'experiences' | 'hobbies';
+export type PublicCollection = 'projects' | 'skills' | 'education' | 'experiences' | 'hobbies' | 'certificates' | 'blog';
 
 export interface PublicDoc {
   id: string;
@@ -34,6 +34,8 @@ const EMPTY: PublicPortfolio['collections'] = {
   education: [],
   experiences: [],
   hobbies: [],
+  certificates: [],
+  blog: [],
 };
 
 export const PORTFOLIO_OWNER_ID = process.env.NEXT_PUBLIC_PORTFOLIO_OWNER_ID || '';
@@ -62,6 +64,9 @@ async function load(): Promise<PublicPortfolio> {
         education: col('education'),
         experiences: col('experiences'),
         hobbies: col('hobbies'),
+        // Older versions of the database function do not return these yet
+        certificates: col('certificates'),
+        blog: col('blog'),
       },
     };
   } catch {

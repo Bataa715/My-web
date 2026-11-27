@@ -20,6 +20,10 @@ import { ArrowUp } from 'lucide-react';
 import HomeProviders from '@/features/portfolio/context/HomeProviders';
 import { useSupabase } from '@/supabase';
 import { PublicPortfolioProvider, usePublicPortfolio } from '@/features/portfolio/public';
+import { usePortfolioLayout } from '@/features/portfolio/portfolio-data';
+import { normalizeOrder, type SectionId } from '@/features/portfolio/layout';
+import SectionOrderDialog from '@/features/portfolio/SectionOrderDialog';
+import { useEditMode } from '@/providers/EditModeContext';
 
 // Lazy load heavy components for better performance
 const PortfolioHero = dynamic(() => import('@/features/home/PortfolioHero'), {
@@ -45,6 +49,8 @@ const Education = dynamic(() => import('@/features/portfolio/sections/Education'
 const Skills = dynamic(() => import('@/features/portfolio/sections/Skills'), {
   loading: () => <div className="w-full min-h-[400px]" />,
 });
+const Certificates = dynamic(() => import('@/features/portfolio/sections/Certificates'), { loading: () => null });
+const BlogSection = dynamic(() => import('@/features/portfolio/blog/BlogViews').then(m => m.BlogSection), { loading: () => null });
 const Projects = dynamic(() => import('@/features/portfolio/sections/Projects'), {
   loading: () => <div className="w-full min-h-[400px]" />,
 });
@@ -101,38 +107,29 @@ function VisitorGate({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-/** Fixed order — the home page no longer has a per-section visibility setting. */
-const SECTIONS: { id: string; title: string; component: ReactNode }[] = [
-  {
-    id: 'education',
-    title: 'Боловсрол',
-    component: (
-      <Suspense fallback={<div className="w-full min-h-[400px]" />}>
-        <Education />
-      </Suspense>
-    ),
-  },
-  {
-    id: 'skills',
-    title: 'Ур чадвар',
-    component: (
-      <Suspense fallback={<div className="w-full min-h-[400px]" />}>
-        <Skills />
-      </Suspense>
-    ),
-  },
-  {
-    id: 'projects',
-    title: 'Миний төслүүд',
-    component: (
-      <Suspense fallback={<div className="w-full min-h-[400px]" />}>
-        <Projects />
-      </Suspense>
-    ),
-  },
-];
+const lazy = (node: ReactNode, min = 400) => <Suspense fallback={<div className="w-full" style={{ minHeight: min }} />}>{node}</Suspense>;
+
+/** Every orderable section; the owner sets the order and hides sections in edit mode. */
+const SECTION_VIEWS: Record<SectionId, { title: string; framed: boolean; node: ReactNode }> = {
+  about: { title: 'Миний тухай', framed: false, node: lazy(<About />) },
+  education: { title: 'Боловсрол', framed: true, node: lazy(<Education />) },
+  skills: { title: 'Ур чадвар', framed: true, node: lazy(<Skills />) },
+  projects: { title: 'Миний төслүүд', framed: true, node: lazy(<Projects />) },
+  certificates: { title: 'Сертификат', framed: true, node: lazy(<Certificates />, 0) },
+  blog: { title: 'Блог', framed: true, node: lazy(<BlogSection />, 0) },
+  contact: { title: 'Холбоо барих', framed: false, node: lazy(<ContactSection />, 0) },
+  tools: { title: 'Хэрэгслүүд', framed: false, node: lazy(<ToolsSection />, 280) },
+};
 
 function HomePageInner() {
+  const layout = usePortfolioLayout();
+  const { user } = useSupabase();
+  const { isEditMode } = useEditMode();
+  const canArrange = !!user && isEditMode;
+  const shown = useMemo(
+    () => (layout.ready ? normalizeOrder(layout.order).filter(id => canArrange || !layout.hidden.includes(id)) : []),
+    [layout.ready, layout.order, layout.hidden, canArrange]
+  );
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const hash = window.location.hash.replace('#', '');
@@ -166,32 +163,20 @@ function HomePageInner() {
         <FeaturedGrid />
       </Suspense>
 
-      <Suspense fallback={<div className="w-full min-h-[400px]" />}>
-        <About />
-      </Suspense>
-
-
-      {/* DYNAMIC SECTIONS */}
+      {/* ORDERED SECTIONS (owner's order, hidden ones left out) */}
       <div className="relative">
-        {SECTIONS.map((section, idx) => (
-          <SectionFrame
-            key={section.id}
-            id={section.id}
-            index={idx + 1}
-            isFirst={idx === 0}
-          >
-            {section.component}
-          </SectionFrame>
-        ))}
+        {shown.map((id, idx) =>
+          SECTION_VIEWS[id].framed ? (
+            <SectionFrame key={id} id={id} index={idx + 1} isFirst={idx === 0}>
+              {SECTION_VIEWS[id].node}
+            </SectionFrame>
+          ) : (
+            <div key={id}>{SECTION_VIEWS[id].node}</div>
+          )
+        )}
       </div>
 
-      <Suspense fallback={null}>
-        <ContactSection />
-      </Suspense>
-
-      <Suspense fallback={<div className="w-full min-h-[280px]" />}>
-        <ToolsSection />
-      </Suspense>
+      {canArrange && <SectionOrderDialog order={layout.order} hidden={layout.hidden} onSave={layout.save} />}
 
 
       {/* BACK TO TOP */}
@@ -200,10 +185,7 @@ function HomePageInner() {
       <SectionDots
         sections={[
           { id: 'hero', label: 'Нүүр' },
-          { id: 'about', label: 'Миний тухай' },
-          ...SECTIONS.map(s => ({ id: s.id, label: s.title })),
-          { id: 'contact', label: 'Холбоо барих' },
-          { id: 'tools', label: 'Хэрэгслүүд' },
+          ...shown.map(id => ({ id, label: SECTION_VIEWS[id].title })),
         ]}
       />
     </HomeShell>

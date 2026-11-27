@@ -178,6 +178,9 @@ export type UserProfile = {
   cvUrl?: string;
   /** Show the portfolio sections to visitors (see public_portfolio SQL function) */
   portfolioPublic?: boolean;
+  /** home page section order and hidden sections (see features/portfolio/layout.ts) */
+  sectionOrder?: string[];
+  hiddenSections?: string[];
   learningGoals?: {
     english: boolean;
     japanese: boolean;
