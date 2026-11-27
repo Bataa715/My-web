@@ -136,3 +136,16 @@ export function toIcs(events: CalendarEvent[], now = new Date()): string {
   lines.push('END:VCALENDAR');
   return lines.join('\r\n');
 }
+
+/** Due date of the next copy of a repeating task (from its due date, or today when it had none or is overdue). */
+export function nextDueDate(due: string, recurrence: Recurrence, today: string): string {
+  if (recurrence === 'none') return due;
+  const base = due && due >= today ? due : today;
+  if (recurrence === 'daily') return addDays(base, 1);
+  if (recurrence === 'weekly') return addDays(base, 7);
+  const d = fromKey(base);
+  const day = d.getDate();
+  const next = new Date(d.getFullYear(), d.getMonth() + 1, 1, 12);
+  next.setDate(Math.min(day, new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate()));
+  return toKey(next);
+}

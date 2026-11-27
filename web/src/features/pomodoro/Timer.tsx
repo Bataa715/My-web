@@ -117,7 +117,7 @@ const CircularProgress = ({
   );
 };
 
-export default function Timer() {
+export default function Timer({ taskLabel = '' }: { taskLabel?: string }) {
   // Settings + today's stats are saved to Supabase (localStorage cache).
   const [settings, setSettings] = useSyncedState(
     'pomodoro-settings',
@@ -205,7 +205,7 @@ export default function Timer() {
       if (mode === 'pomodoro') {
         setCompletedPomodoros(prev => prev + 1);
         const newCount = completedPomodoros + 1;
-        recordActivity('focus.session', `${new Date().toDateString()}:${newCount}`, { amount: settings.pomodoro });
+        recordActivity('focus.session', `${new Date().toDateString()}:${newCount}`, { amount: settings.pomodoro, label: taskLabel ? `Pomodoro: ${taskLabel}` : undefined });
         // Every 4 pomodoros, take a long break
         if (newCount % 4 === 0) {
           switchMode('longBreak');

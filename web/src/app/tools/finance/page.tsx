@@ -1,5 +1,7 @@
 'use client';
 
+import BudgetPanel from '@/features/finance/BudgetPanel';
+import { monthTotals, previousMonth, toCsv } from '@/features/finance/budget';
 import { recordActivity } from '@/features/progress/recorder';
 import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -21,6 +23,7 @@ import {
   TrendingUp,
   TrendingDown,
   Wallet,
+  Download,
   Plus,
   Trash2,
   PiggyBank,
@@ -320,6 +323,21 @@ export default function FinancePage() {
 
   const categories = form.type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
 
+  const prevTotals = useMemo(() => monthTotals(transactions, previousMonth(selectedMonth)), [transactions, selectedMonth]);
+  const pctChange = (now: number, before: number) => (before ? Math.round(((now - before) / before) * 100) : null);
+  const expenseChange = pctChange(monthlyStats.expense, prevTotals.expense);
+  const incomeChange = pctChange(monthlyStats.income, prevTotals.income);
+
+  const exportCsv = () => {
+    const blob = new Blob([toCsv(transactions)], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `myword-finance-${format(new Date(), 'yyyy-MM-dd')}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
@@ -386,6 +404,17 @@ export default function FinancePage() {
             />
           </div>
 
+          {(expenseChange !== null || incomeChange !== null) && (
+            <p className="text-xs text-ink/60">
+              Өмнөх сартай харьцуулахад:{' '}
+              {incomeChange !== null && <span className={incomeChange >= 0 ? 'text-[#15803d]' : 'text-brand'}>орлого {incomeChange > 0 ? '+' : ''}{incomeChange}%</span>}
+              {incomeChange !== null && expenseChange !== null && ' · '}
+              {expenseChange !== null && <span className={expenseChange <= 0 ? 'text-[#15803d]' : 'text-brand'}>зарлага {expenseChange > 0 ? '+' : ''}{expenseChange}%</span>}
+            </p>
+          )}
+
+          <BudgetPanel txs={transactions} month={selectedMonth} categories={EXPENSE_CATEGORIES} />
+
           {/* ── Month selector + type filter + add button ─────────────── */}
           <div className="flex flex-wrap items-center gap-2">
             <Select value={selectedMonth} onValueChange={setSelectedMonth}>
@@ -419,9 +448,13 @@ export default function FinancePage() {
               </TabsList>
             </Tabs>
 
+            <Button size="sm" variant="outline" className="ml-auto h-9 gap-1.5" onClick={exportCsv} disabled={!transactions.length} title="Бүх гүйлгээг CSV (Excel) файлаар татах">
+              <Download className="h-4 w-4" />
+              CSV
+            </Button>
             <Button
               size="sm"
-              className="ml-auto h-9 gap-1.5"
+              className="h-9 gap-1.5"
               onClick={() => setShowAdd(true)}
             >
               <Plus className="h-4 w-4" />

@@ -4,8 +4,11 @@ import { motion } from 'framer-motion';
 import Timer from '@/features/pomodoro/Timer';
 import { Timer as TimerIcon } from 'lucide-react';
 import ToolPageShell from '@/features/tools/ToolPageShell';
+import FocusPanel from '@/features/pomodoro/FocusPanel';
+import { useSyncedState } from '@/hooks/use-synced-state';
 
 export default function PomodoroPage() {
+  const [task, setTask] = useSyncedState<string>('focus-task', '');
   return (
     <ToolPageShell
       title="Pomodoro Timer"
@@ -22,8 +25,9 @@ export default function PomodoroPage() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.2, duration: 0.5 }}
         >
-          <Timer />
+          <Timer taskLabel={task} />
         </motion.div>
+        <FocusPanel task={task} onTask={setTask} />
       </div>
     </ToolPageShell>
   );

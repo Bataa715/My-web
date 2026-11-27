@@ -1793,3 +1793,22 @@ html[data-edit-mode='true'] body::after {
   .reveal-stagger[data-reveal] > *:nth-child(5) { transition-delay: 0.28s; }
   .reveal-stagger[data-reveal] > *:nth-child(n + 6) { transition-delay: 0.35s; }
 }
+
+/* ── Print: when a page has a .print-area, print only that ── */
+@media print {
+  body:has(.print-area) * {
+    visibility: hidden;
+  }
+  body:has(.print-area) .print-area,
+  body:has(.print-area) .print-area * {
+    visibility: visible;
+  }
+  body:has(.print-area) .print-area {
+    display: block !important;
+    position: absolute;
+    inset: 0;
+    padding: 2cm;
+    color: #000;
+    background: #fff;
+  }
+}

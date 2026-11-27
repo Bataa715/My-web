@@ -8,7 +8,7 @@ import type { Poem } from './poem-utils';
 import { recordActivity } from '@/features/progress/recorder';
 
 const SAVE_DELAY_MS = 700;
-type Patch = Partial<Pick<Poem, 'title' | 'body' | 'favorite'>>;
+type Patch = Partial<Pick<Poem, 'title' | 'body' | 'favorite' | 'collection'>>;
 
 /**
  * Poems live in `users/<uid>/poems/<id>`. Edits show up at once and are
@@ -39,6 +39,7 @@ export function usePoems() {
               title: data.title ?? '',
               body: data.body ?? '',
               favorite: Boolean(data.favorite),
+              collection: typeof data.collection === 'string' ? data.collection : '',
               createdAt: Number(data.createdAt) || 0,
               updatedAt: Number(data.updatedAt) || 0,
               ...local.get(d.id),
@@ -88,7 +89,7 @@ export function usePoems() {
   const create = useCallback(async () => {
     if (!firestore || !path) return null;
     const now = Date.now();
-    const data = { title: '', body: '', favorite: false, createdAt: now, updatedAt: now };
+    const data = { title: '', body: '', favorite: false, collection: '', createdAt: now, updatedAt: now };
     try {
       const ref = await addDoc(collection(firestore, path), data);
       setPoems(list => (list.some(p => p.id === ref.id) ? list : [{ id: ref.id, ...data }, ...list]));

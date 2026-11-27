@@ -11,6 +11,7 @@ import {
   Loader2,
   PenLine,
   Plus,
+  Printer,
   Search,
   Star,
   Trash2,
@@ -38,9 +39,15 @@ export default function PoemNotebook() {
   const [query, setQuery] = useState('');
   const [reading, setReading] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [collection, setCollection] = useState<string | null>(null);
 
   const sorted = useMemo(() => sortPoems(poems), [poems]);
-  const shown = useMemo(() => sorted.filter(p => matchesQuery(p, query)), [sorted, query]);
+  const shown = useMemo(() => sorted.filter(p => matchesQuery(p, query) && (!collection || p.collection === collection)), [sorted, query, collection]);
+  const collections = useMemo(() => [...new Set(poems.map(p => p.collection).filter(Boolean))].sort(), [poems]);
+  const totals = useMemo(
+    () => poems.reduce((s, p) => { const st = poemStats(p.body); return { lines: s.lines + st.lines, words: s.words + st.words }; }, { lines: 0, words: 0 }),
+    [poems]
+  );
   const selected = poems.find(p => p.id === selectedId) ?? null;
 
   // Desktop starts on the latest poem; phones start on the list.
@@ -101,8 +108,16 @@ export default function PoemNotebook() {
           </div>
 
           <p className="px-4 pt-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-ink/50">
-            {poems.length} шүлэг
+            {poems.length} шүлэг · {totals.lines} мөр · {poems.filter(p => p.favorite).length} дуртай
           </p>
+          {collections.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 px-3 pt-2">
+              <button type="button" onClick={() => setCollection(null)} className={cn('border px-2 py-0.5 text-[11px]', !collection ? 'border-brand bg-brand text-white' : 'border-ink/20')}>Бүгд</button>
+              {collections.map(c => (
+                <button key={c} type="button" onClick={() => setCollection(collection === c ? null : c)} className={cn('border px-2 py-0.5 text-[11px]', collection === c ? 'border-brand bg-brand text-white' : 'border-ink/20')}>{c}</button>
+              ))}
+            </div>
+          )}
 
           {loading ? (
             <div className="flex flex-1 items-center justify-center py-16">
@@ -156,6 +171,7 @@ export default function PoemNotebook() {
               saving={saving}
               onReadingChange={setReading}
               onChange={patch => update(selected.id, patch)}
+              collections={collections}
               onBack={() => leave(null)}
               onDelete={() => setConfirmDelete(true)}
               onSave={flush}
@@ -205,12 +221,14 @@ function PoemEditor({
   onBack,
   onDelete,
   onSave,
+  collections,
 }: {
   poem: Poem;
   reading: boolean;
   saving: boolean;
   onReadingChange: (v: boolean) => void;
-  onChange: (patch: Partial<Pick<Poem, 'title' | 'body' | 'favorite'>>) => void;
+  onChange: (patch: Partial<Pick<Poem, 'title' | 'body' | 'favorite' | 'collection'>>) => void;
+  collections: string[];
   onBack: () => void;
   onDelete: () => void;
   onSave: () => void;
@@ -292,6 +310,9 @@ function PoemEditor({
           >
             <Star className={cn('h-4 w-4', poem.favorite && 'fill-brand text-brand')} />
           </button>
+          <button type="button" onClick={() => window.print()} className={toolButton} aria-label="PDF болгох / хэвлэх" title="PDF болгох / хэвлэх">
+            <Printer className="h-4 w-4" />
+          </button>
           <button type="button" onClick={copy} className={toolButton} aria-label="Хуулах" title="Хуулах">
             {copied ? <Check className="h-4 w-4 text-[#15803d]" /> : <Copy className="h-4 w-4" />}
           </button>
@@ -300,6 +321,13 @@ function PoemEditor({
           </button>
         </div>
       </div>
+
+      {/* Only this is printed (PDF export via the browser's print dialog). */}
+      <article className="print-area hidden text-center" style={POEM_FONT} aria-hidden>
+        <h1 style={{ fontSize: 28 }}>{poem.title.trim() || UNTITLED}</h1>
+        <div style={{ whiteSpace: 'pre-wrap', fontSize: 16, lineHeight: 1.9, marginTop: 24 }}>{poem.body.trim()}</div>
+        <p style={{ marginTop: 32, fontSize: 11, opacity: 0.6 }}>{formatDate(poem.createdAt)}</p>
+      </article>
 
       <AnimatePresence mode="wait" initial={false}>
         {reading ? (
@@ -361,6 +389,17 @@ function PoemEditor({
         <span>{stats.stanzas} бадаг</span>
         <span>{stats.lines} мөр</span>
         <span>{stats.words} үг</span>
+        <label className="flex items-center gap-1.5">
+          <span className="sr-only">Цуглуулга</span>
+          <input
+            list="poem-collections"
+            value={poem.collection}
+            onChange={e => onChange({ collection: e.target.value.slice(0, 40) })}
+            placeholder="+ цуглуулга"
+            className="w-28 border-b border-ink/20 bg-transparent text-[11px] outline-none focus:border-ink"
+          />
+          <datalist id="poem-collections">{collections.map(c => <option key={c} value={c} />)}</datalist>
+        </label>
         <span className="ml-auto">Бичсэн: {formatDate(poem.createdAt)}</span>
       </div>
     </div>

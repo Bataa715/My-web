@@ -9,48 +9,24 @@ import { dayKey, lastDays, WEEKDAY_MN } from '@/features/study/dates';
 import { cn } from '@/lib/utils';
 import { recordActivity } from '@/features/progress/recorder';
 
-import { HABITS_KEY, INITIAL_HABITS, toggleHabit, type Habit, type HabitState } from '@/features/habits/model';
+import { HABITS_KEY, INITIAL_HABITS, WEEKDAYS_MN, habitStreak, isScheduled, missedByWeekday, scheduleLabel, toggleHabit, type HabitState } from '@/features/habits/model';
 
 const EMOJIS = ['📚', '💻', '🏃', '💧', '🧘', '🇬🇧', '🇯🇵', '✍️', '🛌', '🥗', '🎸', '🧹'];
-
-function streakOf(id: string, done: Record<string, string[]>): { current: number; best: number } {
-  let current = 0;
-  let best = 0;
-  let run = 0;
-  const today = dayKey();
-  // current: count back from today (today may still be open, so start from yesterday if not done)
-  const d = new Date();
-  if (!(done[today] ?? []).includes(id)) d.setDate(d.getDate() - 1);
-  while ((done[dayKey(d)] ?? []).includes(id)) {
-    current++;
-    d.setDate(d.getDate() - 1);
-  }
-  // best: scan all recorded days in order
-  const days = Object.keys(done).sort();
-  let prev: string | null = null;
-  for (const day of days) {
-    if (!(done[day] ?? []).includes(id)) continue;
-    if (prev) {
-      const p = new Date(`${prev}T12:00`);
-      p.setDate(p.getDate() + 1);
-      run = dayKey(p) === day ? run + 1 : 1;
-    } else run = 1;
-    best = Math.max(best, run);
-    prev = day;
-  }
-  return { current, best: Math.max(best, current) };
-}
 
 export default function HabitsPage() {
   const [state, setState, loaded] = useSyncedState<HabitState>(HABITS_KEY, INITIAL_HABITS);
   const [name, setName] = useState('');
   const [emoji, setEmoji] = useState('📚');
+  const [days, setDays] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
   const today = dayKey();
   const week = lastDays(7);
   const heat = lastDays(26 * 7);
 
   const doneToday = state.done[today] ?? [];
-  const pct = state.habits.length ? doneToday.filter(id => state.habits.some(h => h.id === id)).length / state.habits.length : 0;
+  const plannedToday = state.habits.filter(h => isScheduled(h, today));
+  const pct = plannedToday.length ? plannedToday.filter(h => doneToday.includes(h.id)).length / plannedToday.length : 0;
+  const missed = useMemo(() => missedByWeekday(state, today), [state, today]);
+  const worst = [...missed].filter(m => m.planned >= 3).sort((a, b) => b.rate - a.rate)[0];
 
   const toggle = (id: string, day = today) => {
     if (!(state.done[day] ?? []).includes(id)) recordActivity('habit.done', `${id}:${day}`, { label: state.habits.find(h => h.id === id)?.name });
@@ -62,7 +38,7 @@ export default function HabitsPage() {
     if (!n) return;
     setState(prev => ({
       ...prev,
-      habits: [...prev.habits, { id: `${Date.now().toString(36)}`, name: n.slice(0, 60), emoji, createdAt: today }],
+      habits: [...prev.habits, { id: `${Date.now().toString(36)}`, name: n.slice(0, 60), emoji, createdAt: today, ...(days.length < 7 ? { days } : {}) }],
     }));
     setName('');
   };
@@ -73,8 +49,8 @@ export default function HabitsPage() {
   };
 
   const streaks = useMemo(
-    () => Object.fromEntries(state.habits.map(h => [h.id, streakOf(h.id, state.done)])),
-    [state]
+    () => Object.fromEntries(state.habits.map(h => [h.id, habitStreak(h, state.done, today)])),
+    [state, today]
   );
   const perfectDays = Object.entries(state.done).filter(
     ([, ids]) => state.habits.length > 0 && state.habits.every(h => ids.includes(h.id))
@@ -131,7 +107,8 @@ export default function HabitsPage() {
                     aria-label={`${h.name} — ${on ? 'хийсэн' : 'хийгээгүй'}`}
                     className={cn(
                       'flex h-10 w-10 items-center justify-center border text-lg transition-colors',
-                      on ? 'border-brand bg-brand text-white' : 'border-ink/25 hover:border-brand'
+                      on ? 'border-brand bg-brand text-white' : 'border-ink/25 hover:border-brand',
+                      !isScheduled(h, today) && !on && 'opacity-40'
                     )}
                   >
                     {on ? <Check className="h-5 w-5" /> : h.emoji}
@@ -140,7 +117,7 @@ export default function HabitsPage() {
                     <p className={cn('truncate text-sm font-medium', on && 'text-ink/50 line-through')}>{h.name}</p>
                     <p className="flex items-center gap-2 text-[11px] text-ink/60">
                       <Flame className={cn('h-3 w-3', s.current > 0 ? 'text-brand' : 'text-ink/30')} />
-                      {s.current} өдөр · шилдэг {s.best}
+                      {s.current} дараалан · шилдэг {s.best} · {scheduleLabel(h)}
                     </p>
                   </div>
                   <div className="hidden gap-1 sm:flex" aria-label="Сүүлийн 7 хоног">
@@ -186,6 +163,19 @@ export default function HabitsPage() {
             <button onClick={add} className="flex h-10 items-center gap-1 bg-brand px-4 text-xs font-semibold uppercase tracking-[0.14em] text-white">
               <Plus className="h-4 w-4" /> Нэмэх
             </button>
+            <div className="flex w-full flex-wrap gap-1" role="group" aria-label="Аль өдрүүдэд">
+              {[1, 2, 3, 4, 5, 6, 0].map(wd => (
+                <button
+                  key={wd}
+                  type="button"
+                  aria-pressed={days.includes(wd)}
+                  onClick={() => setDays(list => (list.includes(wd) ? (list.length > 1 ? list.filter(x => x !== wd) : list) : [...list, wd]))}
+                  className={cn('h-7 w-9 border text-[11px]', days.includes(wd) ? 'border-ink bg-ink text-paper' : 'border-ink/20 text-ink/50')}
+                >
+                  {WEEKDAYS_MN[wd]}
+                </button>
+              ))}
+            </div>
           </li>
         </ul>
       </section>
@@ -203,7 +193,7 @@ export default function HabitsPage() {
                   key={d}
                   title={`${d}: ${n}/${state.habits.length}`}
                   className={cn('h-3.5 w-3.5', d === today && 'outline outline-1 outline-ink')}
-                  style={{ background: ratio === 0 ? 'rgba(17,17,17,.07)' : `rgba(196,18,18,${0.25 + ratio * 0.75})` }}
+                  style={{ background: ratio === 0 ? 'color-mix(in srgb, var(--ink) 7%, transparent)' : `color-mix(in srgb, var(--brand) ${Math.round((0.25 + ratio * 0.75) * 100)}%, transparent)` }}
                 />
               );
             })}
@@ -212,9 +202,29 @@ export default function HabitsPage() {
         <div className="mt-2 flex items-center gap-2 text-[10px] text-ink/60">
           Бага
           {[0, 0.33, 0.66, 1].map(x => (
-            <span key={x} className="h-3 w-3" style={{ background: x === 0 ? 'rgba(17,17,17,.07)' : `rgba(196,18,18,${0.25 + x * 0.75})` }} />
+            <span key={x} className="h-3 w-3" style={{ background: x === 0 ? 'color-mix(in srgb, var(--ink) 7%, transparent)' : `color-mix(in srgb, var(--brand) ${Math.round((0.25 + x * 0.75) * 100)}%, transparent)` }} />
           ))}
           Их
+        </div>
+      </section>
+
+      {/* Missed-day analysis */}
+      <section className="mt-12">
+        <h2 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/60">Аль өдөр их алгасдаг вэ (8 долоо хоног)</h2>
+        <p className="mb-4 text-xs text-ink/55">
+          {worst && worst.rate > 0 ? `${worst.label} гарагт хамгийн их алгасдаг (${Math.round(worst.rate * 100)}%). Тэр өдрийн цагаа урьдчилан төлөвлөөрэй.` : 'Хангалттай өгөгдөл хуримтлагдаагүй байна.'}
+        </p>
+        <div className="flex h-28 max-w-md items-end gap-2" role="img" aria-label={missed.map(m => `${m.label} ${Math.round(m.rate * 100)}%`).join(', ')}>
+          {[1, 2, 3, 4, 5, 6, 0].map(wd => {
+            const m = missed[wd];
+            return (
+              <div key={wd} className="flex flex-1 flex-col items-center gap-1">
+                <span className="text-[10px] tabular-nums text-ink/55">{m.planned ? `${Math.round(m.rate * 100)}%` : '—'}</span>
+                <div className={cn('w-full', m === worst ? 'bg-brand' : 'bg-ink/25')} style={{ height: `${m.rate * 72 + 2}px` }} />
+                <span className="text-[10px] text-ink/60">{m.label}</span>
+              </div>
+            );
+          })}
         </div>
       </section>
     </ToolPageShell>

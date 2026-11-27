@@ -17,7 +17,7 @@ type Level = MLWord['level'] | 'ALL';
 const DURATIONS = [30, 60, 120] as const;
 
 interface Run { day: string; wpm: number; acc: number; secs: number }
-interface TypingState { best: number; runs: Run[] }
+interface TypingState { best: number; runs: Run[]; /** expected character → how often it was mistyped */ missed?: Record<string, number> }
 
 function buildText(level: Level, n = 14) {
   const pool = WORDS.filter(w => level === 'ALL' || w.level === level);
@@ -36,12 +36,15 @@ export default function TypingPage() {
   const [errors, setErrors] = useState(0);
   const [keys, setKeys] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [runMissed, setRunMissed] = useState<Record<string, number>>({});
+  const [customOpen, setCustomOpen] = useState(false);
+  const [customText, setCustomText] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const caretRef = useRef<HTMLSpanElement>(null);
 
-  const reset = useCallback((lv: Level = level) => {
-    setSource(buildText(lv));
-    setTyped(''); setStartAt(null); setErrors(0); setKeys(0); setFinished(false);
+  const reset = useCallback((lv: Level = level, custom?: string) => {
+    setSource(custom ? { text: custom, words: [] } : buildText(lv));
+    setTyped(''); setStartAt(null); setErrors(0); setKeys(0); setFinished(false); setRunMissed({});
     setTimeout(() => inputRef.current?.focus(), 0);
   }, [level]);
 
@@ -65,10 +68,14 @@ export default function TypingPage() {
     if (finished) return;
     setFinished(true);
     const run: Run = { day: dayKey(), wpm, acc: Math.min(100, acc), secs: Math.round(elapsed) };
-    setStore(prev => ({ best: Math.max(prev.best, run.wpm), runs: [...prev.runs, run].slice(-60) }));
+    setStore(prev => {
+      const missed = { ...(prev.missed ?? {}) };
+      for (const [ch, n] of Object.entries(runMissed)) missed[ch] = (missed[ch] ?? 0) + n;
+      return { best: Math.max(prev.best, run.wpm), runs: [...prev.runs, run].slice(-60), missed };
+    });
     recordActivity('typing.run', String(Date.now()), { amount: run.wpm });
     markStudiedToday();
-  }, [finished, wpm, acc, elapsed, setStore]);
+  }, [finished, wpm, acc, elapsed, setStore, runMissed]);
 
   useEffect(() => {
     if (startAt && !finished && (elapsed >= secs || typed.length >= text.length)) finish();
@@ -84,12 +91,26 @@ export default function TypingPage() {
     if (v.length > typed.length) {
       const i = v.length - 1;
       setKeys(k => k + 1);
-      if (v[i] !== text[i]) setErrors(e => e + 1);
+      if (v[i] !== text[i]) {
+        setErrors(e => e + 1);
+        const expected = text[i] === ' ' ? '␣' : text[i];
+        setRunMissed(m => ({ ...m, [expected]: (m[expected] ?? 0) + 1 }));
+      }
     }
     setTyped(v.slice(0, text.length));
   };
 
   const recent = store.runs.slice(-20);
+  const weakKeys = Object.entries(store.missed ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const runWeak = Object.entries(runMissed).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const practiceWeak = () => {
+    const letters = weakKeys.map(([ch]) => ch).filter(ch => /\p{L}/u.test(ch));
+    if (!letters.length) return;
+    // Words from the lesson pool that contain the most-missed letters
+    const pool = WORDS.map(w => w.example).filter(ex => letters.some(l => ex.toLowerCase().includes(l.toLowerCase())));
+    const text = [...pool].sort(() => Math.random() - 0.5).slice(0, 10).join(' ');
+    if (text) reset(level, text);
+  };
   const maxWpm = Math.max(40, ...recent.map(r => r.wpm));
   const isRecord = finished && wpm > 0 && wpm >= store.best;
 
@@ -127,7 +148,25 @@ export default function TypingPage() {
           ))}
         </div>
         <span className="flex items-center gap-1 text-ink/60"><Trophy className="h-3.5 w-3.5 text-brand" /> {store.best} WPM</span>
+        <button onClick={() => setCustomOpen(o => !o)} className={cn('px-2 py-1', customOpen ? 'bg-ink text-paper' : 'text-ink/60 hover:text-brand')}>Өөрийн текст</button>
       </div>
+
+      {customOpen && (
+        <form
+          onSubmit={e => {
+            e.preventDefault();
+            const t = customText.replace(/\s+/g, ' ').trim().slice(0, 2000);
+            if (t) {
+              reset(level, t);
+              setCustomOpen(false);
+            }
+          }}
+          className="mt-4 flex flex-col gap-2 border border-ink/20 p-3"
+        >
+          <textarea value={customText} onChange={e => setCustomText(e.target.value)} rows={3} placeholder="Дасгал хийх текстээ энд буулгана уу (англи, монгол, код…)" aria-label="Өөрийн текст" className="w-full resize-y border border-ink/20 bg-surface px-3 py-2 text-sm outline-none focus:border-ink" />
+          <button type="submit" disabled={!customText.trim()} className="self-start bg-brand px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-white disabled:opacity-40">Энэ текстээр эхлэх</button>
+        </form>
+      )}
 
       <div className="mt-8 grid grid-cols-3 text-center">
         {[
@@ -207,7 +246,29 @@ export default function TypingPage() {
           </p>
           <p className="mt-2 text-5xl font-medium tabular-nums">{wpm} <span className="text-lg text-ink/50">WPM</span></p>
           <p className="mt-1 text-sm text-ink/60">{Math.min(100, acc)}% нарийвчлал · {errors} алдаа</p>
+          {runWeak.length > 0 && (
+            <p className="mt-2 text-xs text-ink/60">
+              Энэ удаа алдсан: {runWeak.map(([ch, n]) => <span key={ch} className="mx-0.5 inline-block border border-ink/20 px-1.5 font-mono">{ch}×{n}</span>)}
+            </p>
+          )}
         </motion.div>
+      )}
+
+      {weakKeys.length > 0 && (
+        <section className="mt-12">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/60">Хамгийн их алддаг тэмдэгт</h2>
+            <button onClick={practiceWeak} className="text-xs text-brand hover:underline">Эдгээр үсгээр дасгал хийх →</button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {weakKeys.map(([ch, n]) => (
+              <span key={ch} className="flex items-baseline gap-1.5 border border-ink/20 px-3 py-2">
+                <span className="font-mono text-lg">{ch}</span>
+                <span className="text-[11px] tabular-nums text-ink/55">{n}</span>
+              </span>
+            ))}
+          </div>
+        </section>
       )}
 
       {recent.length > 1 && (

@@ -1,5 +1,6 @@
 'use client';
 
+import PersonalRecords from '@/features/fitness/PersonalRecords';
 import { recordActivity } from '@/features/progress/recorder';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -700,6 +701,7 @@ export default function FitnessPage() {
                 </TabsContent>
                 <TabsContent value="history" className="mt-4">
                   <WorkoutHistory logs={workoutLogs} />
+                  <PersonalRecords logs={workoutLogs} />
                 </TabsContent>
               </Tabs>
             </div>

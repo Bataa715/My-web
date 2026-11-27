@@ -1,5 +1,7 @@
 'use client';
 
+import { nextDueDate, type Recurrence } from '@/features/planning/calendar-model';
+import { dayKey } from '@/features/study/dates';
 import { useState, useEffect, FormEvent } from 'react';
 import { useSupabase, useMemoSupabase } from '@/supabase';
 import {
@@ -61,6 +63,7 @@ interface Todo {
   completed: boolean;
   priority: 'high' | 'medium' | 'low';
   dueDate?: string;
+  recurrence?: Recurrence;
   category?: string;
   createdAt: Timestamp;
 }
@@ -205,6 +208,11 @@ const TodoItem = ({
             <Flag className="h-3 w-3" />
             {priority.label}
           </span>
+          {todo.recurrence && todo.recurrence !== 'none' && (
+            <span className="text-xs px-2 py-0.5 rounded-full bg-muted/50 text-muted-foreground" title="Давтагдах даалгавар">
+              🔁 {{ daily: 'өдөр бүр', weekly: '7 хоног бүр', monthly: 'сар бүр' }[todo.recurrence]}
+            </span>
+          )}
           {todo.dueDate && (
             <span
               className={cn(
@@ -247,6 +255,7 @@ export default function TodoPage() {
   const [priority, setPriority] = useState<'high' | 'medium' | 'low'>('medium');
   const [dueDate, setDueDate] = useState('');
   const [category, setCategory] = useState('');
+  const [recurrence, setRecurrence] = useState<Recurrence>('none');
 
   const todosRef = useMemoSupabase(
     () =>
@@ -294,9 +303,11 @@ export default function TodoPage() {
         priority,
         dueDate: dueDate || null,
         category: category || null,
+        recurrence,
         createdAt: serverTimestamp(),
       });
       setNewTask('');
+      setRecurrence('none');
       setPriority('medium');
       setDueDate('');
       setCategory('');
@@ -313,7 +324,20 @@ export default function TodoPage() {
     const todoDoc = doc(firestore, `users/${user.uid}/todos`, id);
     try {
       await updateDoc(todoDoc, { completed: !completed });
-      if (!completed) recordActivity('task.done', id, { label: todos.find(t => t.id === id)?.task });
+      const todo = todos.find(t => t.id === id);
+      if (!completed) recordActivity('task.done', id, { label: todo?.task });
+      // A repeating task gets its next copy as soon as this one is done.
+      if (!completed && todo?.recurrence && todo.recurrence !== 'none' && todosRef) {
+        await addDoc(todosRef, {
+          task: todo.task,
+          completed: false,
+          priority: todo.priority,
+          dueDate: nextDueDate(todo.dueDate ?? '', todo.recurrence, dayKey()),
+          category: todo.category ?? null,
+          recurrence: todo.recurrence,
+          createdAt: serverTimestamp(),
+        });
+      }
     } catch (error) {
       console.error('Error toggling todo:', error);
     }
@@ -538,6 +562,20 @@ export default function TodoPage() {
                 onChange={e => setDueDate(e.target.value)}
                 className="bg-background/50 border-border/50 rounded-xl"
               />
+            </div>
+            <div className="space-y-2">
+              <Label>Давтамж</Label>
+              <Select value={recurrence} onValueChange={v => setRecurrence(v as Recurrence)}>
+                <SelectTrigger className="bg-background/50 border-border/50 rounded-xl">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Давтахгүй</SelectItem>
+                  <SelectItem value="daily">Өдөр бүр</SelectItem>
+                  <SelectItem value="weekly">7 хоног бүр</SelectItem>
+                  <SelectItem value="monthly">Сар бүр</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <DialogFooter className="gap-2 pt-4">
               <DialogClose asChild>

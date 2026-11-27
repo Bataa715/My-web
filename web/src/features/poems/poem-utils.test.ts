@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { firstLine, isEmptyPoem, matchesQuery, poemStats, sortPoems, type Poem } from './poem-utils';
 
 const poem = (over: Partial<Poem>): Poem => ({
-  id: 'x', title: '', body: '', favorite: false, createdAt: 0, updatedAt: 0, ...over,
+  id: 'x', title: '', body: '', favorite: false, collection: '', createdAt: 0, updatedAt: 0, ...over,
 });
 
 describe('poem utils', () => {

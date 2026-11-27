@@ -3,6 +3,8 @@ export interface Poem {
   title: string;
   body: string;
   favorite: boolean;
+  /** optional collection name, '' = none */
+  collection: string;
   createdAt: number;
   updatedAt: number;
 }
