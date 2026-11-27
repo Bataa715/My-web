@@ -6,9 +6,9 @@
     "node": "22.x || 24.x"
   },
   "scripts": {
-    "dev": "next dev web -p 9002",
-    "build": "next build web --webpack",
-    "start": "next start web",
+    "dev": "cd web && next dev -p 9002",
+    "build": "cd web && next build --webpack",
+    "start": "cd web && next start",
     "typecheck": "tsc --noEmit -p web/tsconfig.json",
     "test": "vitest run --root web",
     "test:watch": "vitest --root web",

@@ -1,6 +1,6 @@
 {
   "buildCommand": "npm run build",
-  "devCommand": "next dev web --port $PORT",
+  "devCommand": "cd web && next dev --port $PORT",
   "installCommand": "npm ci",
   "outputDirectory": "web/.next",
   "ignoreCommand": "git diff --quiet HEAD^ HEAD -- web package.json package-lock.json vercel.json",
