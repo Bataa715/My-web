@@ -5,6 +5,7 @@ import { useSupabase } from '@/supabase';
 import { addDoc, collection, deleteDoc, doc, onSnapshot, updateDoc } from '@/supabase/db';
 import { useToast } from '@/hooks/use-toast';
 import type { Poem } from './poem-utils';
+import { recordActivity } from '@/features/progress/recorder';
 
 const SAVE_DELAY_MS = 700;
 type Patch = Partial<Pick<Poem, 'title' | 'body' | 'favorite'>>;
@@ -76,6 +77,7 @@ export function usePoems() {
   const update = useCallback(
     (id: string, patch: Patch) => {
       pending.current.set(id, { ...pending.current.get(id), ...patch });
+      if (patch.body?.trim()) recordActivity('poem.write', id);
       setPoems(list => list.map(p => (p.id === id ? { ...p, ...patch, updatedAt: Date.now() } : p)));
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => void flush(), SAVE_DELAY_MS);

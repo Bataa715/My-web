@@ -1,5 +1,6 @@
 'use client';
 
+import { recordActivity } from '@/features/progress/recorder';
 import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ToolPageShell from '@/features/tools/ToolPageShell';
@@ -286,7 +287,7 @@ export default function FinancePage() {
     if (!user || !firestore) return;
     setSaving(true);
     try {
-      await addDoc(collection(firestore, 'users', user.uid, 'finances'), {
+      const ref = await addDoc(collection(firestore, 'users', user.uid, 'finances'), {
         amount,
         type: form.type,
         category: form.category,
@@ -294,6 +295,7 @@ export default function FinancePage() {
         date: form.date,
         createdAt: serverTimestamp(),
       });
+      recordActivity('finance.log', ref.id);
       setShowAdd(false);
       resetForm();
       toast({ title: form.type === 'income' ? '✓ Орлого нэмлээ' : '✓ Зарлага нэмлээ' });

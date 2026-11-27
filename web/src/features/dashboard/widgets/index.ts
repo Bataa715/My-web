@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { resolveLayout, type DashboardLayout } from '../layout';
 import { TodayWidget } from './today';
+import { ActivityFeedWidget, LevelWidget, MissionsWidget } from './progress';
 import { CyberWidget, EnglishWidget, FullStackWidget, JapaneseWidget } from './learning';
 import { FinanceWidget, FitnessWidget, FocusWidget, HabitsWidget, PoemsWidget, TasksWidget } from './life';
 
@@ -16,6 +17,8 @@ export interface WidgetDef {
 
 export const WIDGETS: WidgetDef[] = [
   { id: 'today', title: 'Өнөөдөр', span: 3, Component: TodayWidget },
+  { id: 'level', title: 'Түвшин ба XP', span: 1, Component: LevelWidget },
+  { id: 'missions', title: 'Өдрийн даалгавар', span: 2, Component: MissionsWidget },
   { id: 'tasks', title: 'Даалгаврууд', span: 2, Component: TasksWidget },
   { id: 'focus', title: 'Төвлөрөл', span: 1, Component: FocusWidget },
   { id: 'habits', title: 'Зуршил', span: 2, Component: HabitsWidget },
@@ -26,6 +29,7 @@ export const WIDGETS: WidgetDef[] = [
   { id: 'finance', title: 'Санхүү', span: 1, Component: FinanceWidget },
   { id: 'fitness', title: 'Фитнесс', span: 1, Component: FitnessWidget },
   { id: 'poems', title: 'Шүлгийн дэвтэр', span: 1, Component: PoemsWidget },
+  { id: 'activity', title: 'Сүүлийн үйл ажиллагаа', span: 2, Component: ActivityFeedWidget },
 ];
 
 export const WIDGET_BY_ID = new Map(WIDGETS.map(w => [w.id, w]));

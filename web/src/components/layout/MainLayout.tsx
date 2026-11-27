@@ -4,13 +4,14 @@ import { usePathname, useRouter } from 'next/navigation';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { useSupabase } from '@/supabase';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import IntroOverlay from '@/components/layout/IntroOverlay';
 import TitleReveal from '@/components/motion/TitleReveal';
 import Sidebar from '@/features/workspace/Sidebar';
 import CommandPalette from '@/features/workspace/CommandPalette';
 import { isWorkspacePath } from '@/features/workspace/nav';
+import { ActivityProvider } from '@/features/progress/ActivityProvider';
 
 export default function MainLayout({
   children,
@@ -72,8 +73,9 @@ export default function MainLayout({
   }
 
   /* Transparent shell — the fixed AOT plate (z −10) is the backdrop. */
+  const Wrap = user ? ActivityProvider : Fragment;
   return (
-    <>
+    <Wrap>
       <IntroOverlay />
       <TitleReveal />
       <a
@@ -116,6 +118,6 @@ export default function MainLayout({
         <Footer />
       </div>
       {user && <CommandPalette />}
-    </>
+    </Wrap>
   );
 }

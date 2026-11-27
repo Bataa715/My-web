@@ -10,6 +10,8 @@ import { speak } from '@/features/study/speech';
 import { markStudiedToday } from '@/features/pwa/reminders';
 import { dayKey } from '@/features/study/dates';
 import { cn } from '@/lib/utils';
+import { recordActivity } from '@/features/progress/recorder';
+
 
 type Level = MLWord['level'] | 'ALL';
 const DURATIONS = [30, 60, 120] as const;
@@ -64,6 +66,7 @@ export default function TypingPage() {
     setFinished(true);
     const run: Run = { day: dayKey(), wpm, acc: Math.min(100, acc), secs: Math.round(elapsed) };
     setStore(prev => ({ best: Math.max(prev.best, run.wpm), runs: [...prev.runs, run].slice(-60) }));
+    recordActivity('typing.run', String(Date.now()), { amount: run.wpm });
     markStudiedToday();
   }, [finished, wpm, acc, elapsed, setStore]);
 

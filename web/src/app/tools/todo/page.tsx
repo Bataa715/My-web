@@ -32,6 +32,8 @@ import {
   Zap,
 } from 'lucide-react';
 import ToolPageShell from '@/features/tools/ToolPageShell';
+import { recordActivity } from '@/features/progress/recorder';
+
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -311,6 +313,7 @@ export default function TodoPage() {
     const todoDoc = doc(firestore, `users/${user.uid}/todos`, id);
     try {
       await updateDoc(todoDoc, { completed: !completed });
+      if (!completed) recordActivity('task.done', id, { label: todos.find(t => t.id === id)?.task });
     } catch (error) {
       console.error('Error toggling todo:', error);
     }

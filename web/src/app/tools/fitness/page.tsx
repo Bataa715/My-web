@@ -1,5 +1,6 @@
 'use client';
 
+import { recordActivity } from '@/features/progress/recorder';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ToolPageShell from '@/features/tools/ToolPageShell';
@@ -535,7 +536,8 @@ export default function FitnessPage() {
   const handleLogWorkout = async (log: Omit<WorkoutLog, 'id' | 'date'>) => {
     if (!logsRef) return;
     try {
-      await addDoc(logsRef, { ...log, date: serverTimestamp() });
+      const ref = await addDoc(logsRef, { ...log, date: serverTimestamp() });
+      recordActivity('workout.log', ref.id, { label: `Дасгал: ${log.exerciseName}`, amount: log.duration || undefined });
       toast({ title: 'Амжилттай', description: 'Дасгал бүртгэгдлээ.' });
       fetchData();
     } catch (e) { console.error(e); toast({ title: 'Алдаа', variant: 'destructive' }); }

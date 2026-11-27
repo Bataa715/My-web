@@ -11,6 +11,7 @@
  * same key on one page would overwrite each other.
  */
 
+import { recordActivity } from '@/features/progress/recorder';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useSyncedState } from '@/hooks/use-synced-state';
 import type { CurriculumLang } from '@/features/language/curriculum';
@@ -139,9 +140,18 @@ export function useStudy(lang: CurriculumLang) {
   const addStudyTime = useCallback(
     (ms: number) => {
       if (ms < 1000) return;
-      setData(prev => bumpDay({ ...INITIAL, ...prev }, { ms: Math.round(ms) }));
+      setData(prev => {
+        const next = bumpDay({ ...INITIAL, ...prev }, { ms: Math.round(ms) });
+        // Every full 15 minutes of real study time earns XP once per day.
+        const day = dayKey();
+        const mins = Math.floor((next.log[day]?.ms ?? 0) / 60_000);
+        for (let m = 15; m <= mins; m += 15) {
+          recordActivity('study.minutes', `${lang}:${day}:${m}`, { area: lang, amount: 15, label: `${lang === 'english' ? 'Англи' : 'Япон'} хэл ${m} мин` });
+        }
+        return next;
+      });
     },
-    [setData]
+    [setData, lang]
   );
 
   const setPlacement = useCallback(

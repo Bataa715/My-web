@@ -7,6 +7,8 @@ import ToolPageShell from '@/features/tools/ToolPageShell';
 import { useSyncedState } from '@/hooks/use-synced-state';
 import { dayKey, lastDays, WEEKDAY_MN } from '@/features/study/dates';
 import { cn } from '@/lib/utils';
+import { recordActivity } from '@/features/progress/recorder';
+
 import { HABITS_KEY, INITIAL_HABITS, toggleHabit, type Habit, type HabitState } from '@/features/habits/model';
 
 const EMOJIS = ['📚', '💻', '🏃', '💧', '🧘', '🇬🇧', '🇯🇵', '✍️', '🛌', '🥗', '🎸', '🧹'];
@@ -50,7 +52,10 @@ export default function HabitsPage() {
   const doneToday = state.done[today] ?? [];
   const pct = state.habits.length ? doneToday.filter(id => state.habits.some(h => h.id === id)).length / state.habits.length : 0;
 
-  const toggle = (id: string, day = today) => setState(prev => toggleHabit(prev, id, day));
+  const toggle = (id: string, day = today) => {
+    if (!(state.done[day] ?? []).includes(id)) recordActivity('habit.done', `${id}:${day}`, { label: state.habits.find(h => h.id === id)?.name });
+    setState(prev => toggleHabit(prev, id, day));
+  };
 
   const add = () => {
     const n = name.trim();

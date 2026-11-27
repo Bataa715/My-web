@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useReducer } from 'react'
+import { useCloudMirror } from '@/hooks/use-cloud-mirror'
 import { PATH, ACHIEVEMENTS } from '../data/curriculum.js'
 import { MAX_HEARTS, HEART_REGEN_MS, GEMS_PER_HEART, GEMS_REFILL_ALL } from '../data/game.js'
 import { questsForDay, questProgress, SRS_DAYS, DAY_MS } from '../data/rewards.js'
@@ -313,6 +314,14 @@ export function StoreProvider({ children }) {
       localStorage.setItem(KEY, JSON.stringify(state))
     } catch {}
   }, [state])
+
+  // Mirror progress to the account so it follows the user across devices.
+  useCloudMirror({
+    key: 'fullstack-progress',
+    value: state,
+    apply: (v) => dispatch({ type: 'hydrate', state: v }),
+    score: (v) => (v?.xp || 0) + Object.keys(v?.completed || {}).length,
+  })
 
   useEffect(() => {
     const id = setInterval(() => dispatch({ type: 'tick' }), 5000)

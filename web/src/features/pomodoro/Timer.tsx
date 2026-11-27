@@ -28,6 +28,8 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useSyncedState } from '@/hooks/use-synced-state';
+import { recordActivity } from '@/features/progress/recorder';
+
 
 const defaultTimeSettings = {
   pomodoro: 25,
@@ -203,6 +205,7 @@ export default function Timer() {
       if (mode === 'pomodoro') {
         setCompletedPomodoros(prev => prev + 1);
         const newCount = completedPomodoros + 1;
+        recordActivity('focus.session', `${new Date().toDateString()}:${newCount}`, { amount: settings.pomodoro });
         // Every 4 pomodoros, take a long break
         if (newCount % 4 === 0) {
           switchMode('longBreak');

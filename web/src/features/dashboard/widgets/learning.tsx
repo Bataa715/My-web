@@ -8,6 +8,14 @@ import type { CurriculumLang } from '@/features/language/curriculum/types';
 import { dayKey } from '@/features/study/dates';
 import { Meter, Stat, WidgetCard, WidgetSkeleton } from '../WidgetCard';
 import { useLocalJson } from '../data';
+import { useSyncedState } from '@/hooks/use-synced-state';
+
+/** Account copy first (works on every device), this browser's copy as a fallback. */
+function useCourseSave<T>(cloudKey: string, localKey: string) {
+  const [cloud, , loaded] = useSyncedState<{ v: T | null; at: number }>(cloudKey, { v: null, at: 0 });
+  const local = useLocalJson<T>(localKey);
+  return { value: cloud.v ?? local.value, ready: local.ready && (loaded || cloud.v !== null || local.value !== null) };
+}
 
 /* ── English / Japanese (shared study engine) ────────── */
 
@@ -76,7 +84,7 @@ interface FullStackSave {
 }
 
 export function FullStackWidget() {
-  const { value, ready } = useLocalJson<FullStackSave>('aylal.progress.v2');
+  const { value, ready } = useCourseSave<FullStackSave>('fullstack-progress', 'aylal.progress.v2');
   const today = dayKey();
   const todayXp = value?.todayDay === today ? value.todayXp ?? 0 : 0;
   const goal = value?.dailyGoal ?? 60;
@@ -88,7 +96,7 @@ export function FullStackWidget() {
         <WidgetSkeleton />
       ) : !value ? (
         <div className="flex flex-1 flex-col items-start justify-center gap-3 text-sm text-[#111]/55">
-          <p>Энэ төхөөрөмж дээр эхлээгүй байна.</p>
+          <p>Одоогоор эхлээгүй байна.</p>
           <Link href="/tools/fullstack" className="border border-[#111] px-3 py-1.5 text-xs text-[#111] hover:bg-[#111] hover:text-white">
             Аялал эхлэх
           </Link>
@@ -125,7 +133,7 @@ interface CyberSave {
 }
 
 export function CyberWidget() {
-  const { value, ready } = useLocalJson<CyberSave>('csp:progress:v1');
+  const { value, ready } = useCourseSave<CyberSave>('cyber-progress', 'csp:progress:v1');
   const tests = value?.history ?? [];
   const totals = tests.reduce((s, t) => ({ c: s.c + (t.correct || 0), n: s.n + (t.total || 0) }), { c: 0, n: 0 });
 
@@ -135,7 +143,7 @@ export function CyberWidget() {
         <WidgetSkeleton />
       ) : !value ? (
         <div className="flex flex-1 flex-col items-start justify-center gap-3 text-sm text-[#111]/55">
-          <p>Энэ төхөөрөмж дээр эхлээгүй байна.</p>
+          <p>Одоогоор эхлээгүй байна.</p>
           <Link href="/tools/cyber" className="border border-[#111] px-3 py-1.5 text-xs text-[#111] hover:bg-[#111] hover:text-white">
             Эхлэх
           </Link>

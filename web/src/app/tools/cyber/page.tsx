@@ -2,6 +2,7 @@
 
 import ToolPageShell from '@/features/tools/ToolPageShell';
 import { Learn } from '@/features/cyber/components/Learn';
+import CyberCloudSync from '@/features/cyber/CyberCloudSync';
 
 export default function CyberLearningPage() {
   return (
@@ -13,6 +14,7 @@ export default function CyberLearningPage() {
         { label: 'Cyber Security' },
       ]}
     >
+      <CyberCloudSync />
       <Learn />
     </ToolPageShell>
   );

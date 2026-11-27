@@ -2,6 +2,7 @@
 // Per-question статистик, Leitner spaced-repetition, streak, XP, roadmap явц,
 // diagnostic үр дүн, achievement-уудыг хянана.
 
+import { recordActivity } from '@/features/progress/recorder';
 import { create } from '@/features/cyber/lib/store';
 import type { Domain, Question } from '@/features/cyber/quiz/questions';
 
@@ -130,6 +131,21 @@ export const ACHIEVEMENTS: { id: string; icon: string; title: string; check: (s:
   { id: 'roadmap-10', icon: '🚀', title: 'Roadmap 10 хоног', check: (s) => Object.keys(s.roadmap.doneTasks).filter((k) => s.roadmap.doneTasks[k]).length >= 30 },
 ];
 
+/** Plain data of the progress state (no actions) — what gets saved and synced. */
+export type ProgressData = Omit<ProgressState, 'setLang' | 'markLessonDone' | 'recordQuiz' | 'toggleTask' | 'setRoadmapDay' | 'markDailyDone' | 'resetAll'>;
+
+export function progressData(s: ProgressState): ProgressData {
+  const { setLang, markLessonDone, recordQuiz, toggleTask, setRoadmapDay, markDailyDone, resetAll, ...data } = s;
+  void setLang; void markLessonDone; void recordQuiz; void toggleTask; void setRoadmapDay; void markDailyDone; void resetAll;
+  return data;
+}
+
+/** Replace the whole progress (used when a newer copy arrives from the account). */
+export function replaceProgress(data: ProgressData) {
+  useProgress.setState({ ...EMPTY, ...data });
+  save(useProgress.getState());
+}
+
 export const useProgress = create<ProgressState>((set, get) => ({
   ...load(),
 
@@ -206,6 +222,7 @@ export const useProgress = create<ProgressState>((set, get) => ({
       mode === 'diagnostic' ? { done: true, at: now, pct, byDomain } : s.diagnostic;
 
     const history = [rec, ...s.history].slice(0, 60);
+    recordActivity('cyber.quiz', rec.id, { label: `Кибер тест: ${rec.label}`, amount: rec.total });
 
     const next: ProgressState = {
       ...s,

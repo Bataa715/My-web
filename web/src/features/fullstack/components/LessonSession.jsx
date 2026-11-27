@@ -5,6 +5,7 @@ import Exercise, { emptyValue, isAnswered, isCorrect, correctText, isSelfChecked
 import Md from './Md.jsx'
 import LessonReader from './LessonReader.jsx'
 import { sfx } from '../lib/sound.js'
+import { recordActivity } from '@/features/progress/recorder'
 import { useStore } from '../state/store.jsx'
 import { XP_PER_EXERCISE, XP_LESSON_BONUS, levelFor } from '../data/curriculum.js'
 import { comboMultiplier } from '../data/game.js'
@@ -177,6 +178,8 @@ export default function LessonSession({ lesson, onExit }) {
     const gems = lesson.kind === 'boss' ? 60 : perfect ? 15 : 8
 
     dispatch({ type: 'finishLesson', lessonId: lesson.id, xp: totalXp, perfect, gems, ephemeral: Boolean(lesson.ephemeral), boss: battle })
+    // Site-wide XP: once per lesson (practice sets are not lessons)
+    if (!lesson.ephemeral) recordActivity('fullstack.lesson', lesson.id, { label: `Full Stack: ${lesson.title}` })
 
     // тэмдгүүд
     if (!lesson.ephemeral) {

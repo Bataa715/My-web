@@ -9,6 +9,8 @@ import { useSyncedState } from '@/hooks/use-synced-state';
 import { dayKey } from '@/features/study/dates';
 import { HABITS_KEY, INITIAL_HABITS, toggleHabit, type HabitState } from '@/features/habits/model';
 import { cn } from '@/lib/utils';
+import { recordActivity } from '@/features/progress/recorder';
+
 import { Meter, Stat, WidgetCard, WidgetEmpty, WidgetSkeleton } from '../WidgetCard';
 import { formatMnt, monthKey, toMillis, useUserCollection } from '../data';
 
@@ -32,6 +34,7 @@ export function TasksWidget() {
   const complete = (id: string) => {
     if (!firestore || !user) return;
     void updateDoc(doc(firestore, `users/${user.uid}/todos`, id), { completed: true });
+    recordActivity('task.done', id, { label: open.find(t => t.id === id)?.task });
   };
 
   return (
@@ -97,7 +100,10 @@ export function HabitsWidget() {
                   <button
                     type="button"
                     disabled={!loaded}
-                    onClick={() => setState(prev => toggleHabit(prev, h.id, today))}
+                    onClick={() => {
+                      if (!on) recordActivity('habit.done', `${h.id}:${today}`, { label: h.name });
+                      setState(prev => toggleHabit(prev, h.id, today));
+                    }}
                     aria-pressed={on}
                     className={cn(
                       'flex w-full items-center gap-2 border px-2.5 py-2 text-left text-sm transition-colors disabled:opacity-50',
