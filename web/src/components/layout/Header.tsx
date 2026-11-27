@@ -132,7 +132,7 @@ const Header = () => {
   const handleLogout = async () => {
     try {
       if (auth) {
-        await signOut(auth);
+        if (!(await signOut(auth))) return;
         setIsEditMode(false);
         toast({ title: 'Амжилттай гарлаа.' });
         router.push('/login');

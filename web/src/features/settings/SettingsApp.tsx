@@ -13,6 +13,7 @@ import { ACCENTS, type ThemeMode } from '@/lib/appearance';
 import { ConfirmDelete, ghostButton, primaryButton } from '@/components/common/workspace-ui';
 import { cn } from '@/lib/utils';
 import ReminderToggle from '@/features/pwa/ReminderToggle';
+import SyncConflicts from './SyncConflicts';
 import { exportUserData, restoreUserData, validateBackup, type Backup } from './backup';
 
 function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
@@ -189,6 +190,10 @@ export default function SettingsApp() {
         <ReminderToggle />
       </Section>
 
+      <Section title="Офлайн ба синк" description="Интернэтгүй үед хийсэн өөрчлөлт энэ төхөөрөмжид хадгалагдаж, холбогдмогц илгээгдэнэ. Өөр төхөөрөмж дээр зэрэг өөрчилсөн бол нөгөө хувилбар энд үлдэнэ.">
+        <SyncConflicts />
+      </Section>
+
       <Section title="Өгөгдөл" description="Бүх өгөгдлөө JSON файлаар татаж авах эсвэл нөөцөөс сэргээх.">
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={exportData} disabled={busy !== null} className={primaryButton}>
@@ -208,8 +213,7 @@ export default function SettingsApp() {
           type="button"
           onClick={async () => {
             if (!auth) return;
-            await signOut(auth);
-            router.push('/login');
+            if (await signOut(auth)) router.push('/login');
           }}
           className={ghostButton}
         >

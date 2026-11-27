@@ -5,7 +5,7 @@ export const USER_COLLECTIONS = [
   'todos', 'poems', 'notes', 'journal', 'ideas', 'bookmarks', 'goals', 'events',
   'finances', 'budgets', 'subscriptions', 'books', 'snippets', 'aiConversations',
   'workoutLogs', 'bodyStats', 'fitnessExercises', 'activity', 'appState', 'settings',
-  'projects', 'skills', 'education', 'experiences', 'hobbies', 'englishGrammar', 'japaneseGrammar',
+  'projects', 'skills', 'education', 'experiences', 'hobbies', 'englishGrammar', 'japaneseGrammar', 'syncConflicts',
 ] as const;
 
 export interface Backup {

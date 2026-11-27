@@ -8,6 +8,8 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSessionToken, setSessionToken } from './client';
+import { flushPendingWrites } from './db';
+import { clearOfflineData, queuedOps } from './offline';
 
 export interface User {
   /** User id (UUID). Kept as `uid` for existing call sites. */
@@ -117,13 +119,26 @@ export function createUserWithEmailAndPassword(
   });
 }
 
-export async function signOut(auth: Auth): Promise<void> {
+/** Signs out; returns false when the user chose to stay because offline changes are unsent. */
+export async function signOut(auth: Auth): Promise<boolean> {
+  // Send anything written offline, then forget this account's data on the device
+  await flushPendingWrites().catch(() => {});
+  const unsent = (await queuedOps()).length;
+  if (
+    unsent > 0 &&
+    typeof window !== 'undefined' &&
+    !window.confirm(`${unsent} өөрчлөлт интернэтгүй үед хийгдсэн бөгөөд хараахан илгээгдээгүй байна. Одоо гарвал тэдгээр нь устна. Гарах уу?`)
+  ) {
+    return false;
+  }
+  await clearOfflineData();
   try {
     await auth.client.rpc('app_logout'); // best effort: invalidate server side
   } finally {
     setSessionToken(null);
     emit(auth, null);
   }
+  return true;
 }
 
 /**

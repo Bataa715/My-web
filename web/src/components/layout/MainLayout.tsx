@@ -14,6 +14,7 @@ import { isWorkspacePath } from '@/features/workspace/nav';
 import { ActivityProvider } from '@/features/progress/ActivityProvider';
 import AppearanceSync from '@/features/settings/AppearanceSync';
 import AgendaSync from '@/features/pwa/AgendaSync';
+import SyncIndicator from '@/features/pwa/SyncIndicator';
 import { APPEARANCE_KEY, sanitizeAppearance } from '@/lib/appearance';
 
 /** Page chosen in Settings → Workspace (read straight from storage so it is ready on first render). */
@@ -132,6 +133,7 @@ export default function MainLayout({
       {user && <CommandPalette />}
       {user && <AppearanceSync />}
       {user && <AgendaSync />}
+      {user && <SyncIndicator />}
     </Wrap>
   );
 }
