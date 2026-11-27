@@ -21,7 +21,11 @@ import {
   Home,
   Globe,
   ArrowLeft,
+  LayoutDashboard,
+  Search,
 } from 'lucide-react';
+import { openCommandPalette } from '@/features/workspace/CommandPalette';
+import { WORKSPACE_NAV, isActive } from '@/features/workspace/nav';
 import { useEditMode } from '@/providers/EditModeContext';
 import { useState, useEffect, useRef, useCallback, type MouseEvent } from 'react';
 import { cn } from '@/lib/utils';
@@ -90,9 +94,15 @@ const Header = () => {
     return () => window.removeEventListener('hashchange', syncHash);
   }, [pathname]);
 
-  const mainLinks = [{ href: '/', label: t('common.home'), icon: Home }];
+  const { user, isUserLoading, auth } = useSupabase();
 
-  const isLinkActive = (href: string) => pathname === '/' && hash !== '#tools';
+  const mainLinks = [
+    { href: '/', label: t('common.home'), icon: Home },
+    ...(user ? [{ href: '/dashboard', label: 'Самбар', icon: LayoutDashboard }] : []),
+  ];
+
+  const isLinkActive = (href: string) =>
+    href === '/' ? pathname === '/' && hash !== '#tools' : isActive(pathname, href);
 
   const handleNavClick = (
     event: MouseEvent<HTMLAnchorElement>,
@@ -106,8 +116,6 @@ const Header = () => {
     setHash('');
     setIsOpen(false);
   };
-
-  const { user, isUserLoading, auth } = useSupabase();
 
   useEffect(() => {
     if (!user) return;
@@ -199,6 +207,29 @@ const Header = () => {
                     </Link>
                   ))}
                 </nav>
+                {user && (
+                  <nav className="mt-4 space-y-4 overflow-y-auto pb-8 pl-4 pr-4" aria-label="Workspace">
+                    {WORKSPACE_NAV.filter(g => g.id !== 'main').map(group => (
+                      <div key={group.id}>
+                        <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#111]/40">{group.title}</p>
+                        {group.items.map(item => (
+                          <SheetClose asChild key={item.id}>
+                            <Link
+                              href={item.href}
+                              className={cn(
+                                'flex items-center gap-3 px-3 py-2 text-base transition-colors',
+                                isActive(pathname, item.href) ? 'text-[#c41212]' : 'text-[#111]/70 hover:text-[#111]'
+                              )}
+                            >
+                              <item.icon className="h-4 w-4" />
+                              {item.title}
+                            </Link>
+                          </SheetClose>
+                        ))}
+                      </div>
+                    ))}
+                  </nav>
+                )}
               </SheetContent>
             </Sheet>
 
@@ -245,6 +276,11 @@ const Header = () => {
               >
                 Нэвтрэх
               </Link>
+            )}
+            {user && (
+              <Button variant="ghost" size="icon" onClick={openCommandPalette} aria-label="Хайх (Ctrl+K)" title="Хайх (Ctrl+K)">
+                <Search className="h-5 w-5" />
+              </Button>
             )}
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>

@@ -7,25 +7,8 @@ import ToolPageShell from '@/features/tools/ToolPageShell';
 import { useSyncedState } from '@/hooks/use-synced-state';
 import { dayKey, lastDays, WEEKDAY_MN } from '@/features/study/dates';
 import { cn } from '@/lib/utils';
+import { HABITS_KEY, INITIAL_HABITS, toggleHabit, type Habit, type HabitState } from '@/features/habits/model';
 
-interface Habit {
-  id: string;
-  name: string;
-  emoji: string;
-  createdAt: string;
-}
-interface HabitState {
-  habits: Habit[];
-  /** day → ids of habits done that day */
-  done: Record<string, string[]>;
-}
-
-const STARTER: Habit[] = [
-  { id: 'en', name: 'Англи хэл 15 мин', emoji: '🇬🇧', createdAt: '' },
-  { id: 'ja', name: 'Япон хэл 15 мин', emoji: '🇯🇵', createdAt: '' },
-  { id: 'code', name: 'Код бичих', emoji: '💻', createdAt: '' },
-  { id: 'move', name: 'Дасгал хөдөлгөөн', emoji: '🏃', createdAt: '' },
-];
 const EMOJIS = ['📚', '💻', '🏃', '💧', '🧘', '🇬🇧', '🇯🇵', '✍️', '🛌', '🥗', '🎸', '🧹'];
 
 function streakOf(id: string, done: Record<string, string[]>): { current: number; best: number } {
@@ -57,7 +40,7 @@ function streakOf(id: string, done: Record<string, string[]>): { current: number
 }
 
 export default function HabitsPage() {
-  const [state, setState, loaded] = useSyncedState<HabitState>('habits', { habits: STARTER, done: {} });
+  const [state, setState, loaded] = useSyncedState<HabitState>(HABITS_KEY, INITIAL_HABITS);
   const [name, setName] = useState('');
   const [emoji, setEmoji] = useState('📚');
   const today = dayKey();
@@ -67,14 +50,7 @@ export default function HabitsPage() {
   const doneToday = state.done[today] ?? [];
   const pct = state.habits.length ? doneToday.filter(id => state.habits.some(h => h.id === id)).length / state.habits.length : 0;
 
-  const toggle = (id: string, day = today) =>
-    setState(prev => {
-      const list = prev.done[day] ?? [];
-      const next = list.includes(id) ? list.filter(x => x !== id) : [...list, id];
-      const done = { ...prev.done, [day]: next };
-      if (next.length === 0) delete done[day];
-      return { ...prev, done };
-    });
+  const toggle = (id: string, day = today) => setState(prev => toggleHabit(prev, id, day));
 
   const add = () => {
     const n = name.trim();

@@ -1,0 +1,61 @@
+import { Home, LayoutDashboard, type LucideIcon } from 'lucide-react';
+import { TOOLS, type ToolEntry } from '@/lib/tools';
+
+export interface NavItem {
+  id: string;
+  title: string;
+  href: string;
+  icon: LucideIcon;
+  /** Extra words the command palette matches on */
+  keywords?: string;
+}
+
+export interface NavGroup {
+  id: string;
+  title: string;
+  items: NavItem[];
+}
+
+const tool = (id: string, keywords?: string): NavItem => {
+  const t = TOOLS.find(x => x.id === id) as ToolEntry;
+  return { id: t.id, title: t.title, href: t.href, icon: t.icon, keywords: [t.description, keywords].filter(Boolean).join(' ') };
+};
+
+/** Private workspace navigation, grouped the way the sidebar shows it. */
+export const WORKSPACE_NAV: NavGroup[] = [
+  {
+    id: 'main',
+    title: 'Ерөнхий',
+    items: [
+      { id: 'dashboard', title: 'Хянах самбар', href: '/dashboard', icon: LayoutDashboard, keywords: 'dashboard home өнөөдөр' },
+      { id: 'home', title: 'Портфолио', href: '/', icon: Home, keywords: 'portfolio нүүр' },
+    ],
+  },
+  {
+    id: 'learning',
+    title: 'Суралцах',
+    items: [tool('english', 'english'), tool('japanese', 'japanese nihongo'), tool('fullstack', 'coding код'), tool('cyber', 'security')],
+  },
+  {
+    id: 'brain',
+    title: 'Бичих',
+    items: [tool('poems', 'poem шүлэг note')],
+  },
+  {
+    id: 'life',
+    title: 'Амьдрал',
+    items: [tool('todo', 'task ажил'), tool('habits', 'habit'), tool('pomodoro', 'focus timer'), tool('finance', 'money мөнгө'), tool('fitness', 'workout'), tool('typing', 'typing')],
+  },
+];
+
+export const ALL_NAV_ITEMS: NavItem[] = WORKSPACE_NAV.flatMap(g => g.items);
+
+/** Routes that render inside the workspace shell (sidebar) for signed-in users. */
+export function isWorkspacePath(pathname: string) {
+  return pathname === '/dashboard' || pathname.startsWith('/tools/');
+}
+
+export function isActive(pathname: string, href: string) {
+  if (href === '/') return pathname === '/';
+  return pathname === href || pathname.startsWith(href + '/');
+}

@@ -8,6 +8,9 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import IntroOverlay from '@/components/layout/IntroOverlay';
 import TitleReveal from '@/components/motion/TitleReveal';
+import Sidebar from '@/features/workspace/Sidebar';
+import CommandPalette from '@/features/workspace/CommandPalette';
+import { isWorkspacePath } from '@/features/workspace/nav';
 
 export default function MainLayout({
   children,
@@ -94,13 +97,25 @@ export default function MainLayout({
         <div className="relative z-50">
           <Header />
         </div>
-        <main id="main-content" className="portal-page relative z-10">
-          <AnimatePresence mode="wait" initial={false}>
-            {children}
-          </AnimatePresence>
-        </main>
+        {user && isWorkspacePath(pathname) ? (
+          <div className="relative z-10 flex">
+            <Sidebar />
+            <main id="main-content" className="portal-page relative min-w-0 flex-1">
+              <AnimatePresence mode="wait" initial={false}>
+                {children}
+              </AnimatePresence>
+            </main>
+          </div>
+        ) : (
+          <main id="main-content" className="portal-page relative z-10">
+            <AnimatePresence mode="wait" initial={false}>
+              {children}
+            </AnimatePresence>
+          </main>
+        )}
         <Footer />
       </div>
+      {user && <CommandPalette />}
     </>
   );
 }
