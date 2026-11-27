@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { ACCENTS, type ThemeMode } from '@/lib/appearance';
 import { ConfirmDelete, ghostButton, primaryButton } from '@/components/common/workspace-ui';
 import { cn } from '@/lib/utils';
+import ReminderToggle from '@/features/pwa/ReminderToggle';
 import { exportUserData, restoreUserData, validateBackup, type Backup } from './backup';
 
 function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
@@ -182,6 +183,10 @@ export default function SettingsApp() {
           onChange={setLanguage}
           options={languages.map(l => ({ v: l.code, label: `${l.flag} ${l.name}` }))}
         />
+      </Section>
+
+      <Section title="Сануулга" description="Хичээл, хугацаа дөхсөн даалгавар, subscription төлбөр, хийгээгүй зуршлын мэдэгдэл (өглөө 09:00, орой 20:00).">
+        <ReminderToggle />
       </Section>
 
       <Section title="Өгөгдөл" description="Бүх өгөгдлөө JSON файлаар татаж авах эсвэл нөөцөөс сэргээх.">

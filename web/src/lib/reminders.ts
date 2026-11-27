@@ -5,12 +5,25 @@
 export type ReminderSlot = 'morning' | 'evening';
 export type ReminderSubject = 'english' | 'japanese' | 'fullstack' | 'habits' | 'typing';
 
+/** Extra alerts built from the user's own data (see `AgendaItem`). */
+export type AlertKind = 'deadlines' | 'subscriptions' | 'habits';
+export const ALERTS: Record<AlertKind, { label: string; emoji: string }> = {
+  deadlines: { label: 'Хугацаа (даалгавар, зорилго, үйл явдал)', emoji: '📅' },
+  subscriptions: { label: 'Subscription төлбөр', emoji: '💳' },
+  habits: { label: 'Хийгээгүй зуршил', emoji: '✅' },
+};
+
 export interface ReminderPrefs {
   slots: ReminderSlot[];
   subjects: ReminderSubject[];
+  alerts: AlertKind[];
 }
 
-export const DEFAULT_PREFS: ReminderPrefs = { slots: ['evening'], subjects: ['english', 'japanese'] };
+export const DEFAULT_PREFS: ReminderPrefs = {
+  slots: ['evening'],
+  subjects: ['english', 'japanese'],
+  alerts: ['deadlines', 'subscriptions', 'habits'],
+};
 
 export const SUBJECTS: Record<ReminderSubject, { label: string; emoji: string; url: string; nudge: string }> = {
   english: { label: 'Англи хэл', emoji: '🇬🇧', url: '/tools/english', nudge: 'давталтын үгс, шинэ хичээл' },
@@ -29,7 +42,10 @@ export function sanitizePrefs(input: unknown): ReminderPrefs {
   const subjects = Array.isArray(o.subjects)
     ? (Object.keys(SUBJECTS) as ReminderSubject[]).filter(s => (o.subjects as unknown[]).includes(s))
     : DEFAULT_PREFS.subjects;
-  return { slots, subjects: subjects.length ? subjects : DEFAULT_PREFS.subjects };
+  const alerts = Array.isArray(o.alerts)
+    ? (Object.keys(ALERTS) as AlertKind[]).filter(a => (o.alerts as unknown[]).includes(a))
+    : DEFAULT_PREFS.alerts;
+  return { slots, subjects: subjects.length ? subjects : DEFAULT_PREFS.subjects, alerts };
 }
 
 /** Which slot a cron run at this UTC hour belongs to (09:00 / 20:00 Ulaanbaatar). */

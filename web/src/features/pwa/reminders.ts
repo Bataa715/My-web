@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getSessionToken } from '@/supabase/client';
 import { dayKey } from '@/features/study/dates';
 import { useSyncedState } from '@/hooks/use-synced-state';
-import { DEFAULT_PREFS, type ReminderPrefs, type ReminderSlot } from '@/lib/reminders';
+import { DEFAULT_PREFS, sanitizePrefs, type ReminderPrefs, type ReminderSlot } from '@/lib/reminders';
+import { PUSH_CHANGED, SENT_KEY } from './AgendaSync';
 
 const ACTIVITY_KEY = 'reminder-activity-day';
 
@@ -36,7 +37,9 @@ export function markStudiedToday() {
 export function useReminders() {
   const [state, setState] = useState<'unsupported' | 'unconfigured' | 'off' | 'on' | 'denied' | 'busy'>('busy');
   const [publicKey, setPublicKey] = useState<string | null>(null);
-  const [prefs, setPrefsState] = useSyncedState<ReminderPrefs>('reminder-prefs', DEFAULT_PREFS);
+  const [storedPrefs, setPrefsState] = useSyncedState<ReminderPrefs>('reminder-prefs', DEFAULT_PREFS);
+  // Older saved prefs have no `alerts`; normalise so the UI always has every field
+  const prefs = useMemo(() => sanitizePrefs(storedPrefs), [storedPrefs]);
 
   useEffect(() => {
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
@@ -75,6 +78,14 @@ export function useReminders() {
         body: JSON.stringify({ subscription: sub.toJSON(), prefs }),
       });
       setState(res.ok ? 'on' : 'off');
+      if (res.ok) {
+        try {
+          localStorage.removeItem(SENT_KEY); // send the agenda again for the new subscription
+        } catch {
+          /* ignore */
+        }
+        window.dispatchEvent(new Event(PUSH_CHANGED));
+      }
     } catch {
       setState('off');
     }
@@ -105,6 +116,7 @@ export function useReminders() {
       await fetch('/api/push/subscribe', { method: 'DELETE', headers: headers() });
     } finally {
       setState('off');
+      window.dispatchEvent(new Event(PUSH_CHANGED));
     }
   }, []);
 
