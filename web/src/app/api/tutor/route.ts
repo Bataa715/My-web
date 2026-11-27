@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { buildSystemPrompt, parseTutorOutput } from '@/features/tutor/prompts';
 import type { TutorError, TutorRequest } from '@/features/tutor/types';
 import { checkLimits, LIMIT_MESSAGE } from '@/lib/rate-limit';
+import { verifyUser } from '@/lib/verify-user';
 
 /**
  * AI language tutor endpoint.
@@ -47,31 +48,6 @@ const schema = z.object({
 
 function fail(status: number, error: TutorError['error'], message: string) {
   return NextResponse.json<TutorError>({ error, message }, { status });
-}
-
-/* ── Session check against the site's own Supabase auth ── */
-async function verifyUser(token: string | null): Promise<string | null> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!token || !url || !key) return null;
-  try {
-    const res = await fetch(`${url}/rest/v1/rpc/app_me`, {
-      method: 'POST',
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        'Content-Type': 'application/json',
-        'x-session-token': token,
-      },
-      body: '{}',
-      cache: 'no-store',
-    });
-    if (!res.ok) return null;
-    const user = (await res.json()) as { id?: string } | null;
-    return user?.id ?? null;
-  } catch {
-    return null;
-  }
 }
 
 export async function POST(req: Request) {

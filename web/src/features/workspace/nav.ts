@@ -1,4 +1,4 @@
-import { BarChart3, Home, LayoutDashboard, Settings, type LucideIcon } from 'lucide-react';
+import { BarChart3, Bot, Home, LayoutDashboard, Settings, type LucideIcon } from 'lucide-react';
 import { TOOLS, type ToolEntry } from '@/lib/tools';
 
 export interface NavItem {
@@ -28,6 +28,7 @@ export const WORKSPACE_NAV: NavGroup[] = [
     title: 'Ерөнхий',
     items: [
       { id: 'dashboard', title: 'Хянах самбар', href: '/dashboard', icon: LayoutDashboard, keywords: 'dashboard home өнөөдөр' },
+      { id: 'assistant', title: 'MyWord AI', href: '/assistant', icon: Bot, keywords: 'ai assistant chat туслах асуух' },
       { id: 'analytics', title: 'Analytics', href: '/analytics', icon: BarChart3, keywords: 'analytics тайлан статистик report' },
       { id: 'home', title: 'Портфолио', href: '/', icon: Home, keywords: 'portfolio нүүр' },
       { id: 'settings', title: 'Тохиргоо', href: '/settings', icon: Settings, keywords: 'settings theme dark загвар өнгө' },
@@ -51,7 +52,12 @@ export const WORKSPACE_NAV: NavGroup[] = [
   {
     id: 'life',
     title: 'Амьдрал',
-    items: [tool('habits', 'habit'), tool('pomodoro', 'focus timer'), tool('finance', 'money мөнгө'), tool('fitness', 'workout'), tool('typing', 'typing')],
+    items: [tool('habits', 'habit'), tool('pomodoro', 'focus timer'), tool('finance', 'money мөнгө'), tool('fitness', 'workout'), tool('reading', 'book ном'), tool('subscriptions', 'subscription төлбөр')],
+  },
+  {
+    id: 'dev',
+    title: 'Хэрэгсэл',
+    items: [tool('devtools', 'json base64 regex jwt hash uuid timestamp'), tool('snippets', 'snippet code sql python'), tool('typing', 'typing'), tool('decide', 'random wheel'), tool('clock', 'timezone world clock')],
   },
 ];
 
@@ -59,7 +65,7 @@ export const ALL_NAV_ITEMS: NavItem[] = WORKSPACE_NAV.flatMap(g => g.items);
 
 /** Routes that render inside the workspace shell (sidebar) for signed-in users. */
 export function isWorkspacePath(pathname: string) {
-  return pathname === '/dashboard' || pathname === '/analytics' || pathname === '/settings' || pathname.startsWith('/tools/');
+  return pathname === '/dashboard' || pathname === '/analytics' || pathname === '/settings' || pathname === '/assistant' || pathname.startsWith('/tools/');
 }
 
 export function isActive(pathname: string, href: string) {
