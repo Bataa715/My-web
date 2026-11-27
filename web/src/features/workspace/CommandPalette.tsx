@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CornerDownLeft, Feather, ListChecks, Loader2, Plus, Search, Timer, Wallet } from 'lucide-react';
+import { CornerDownLeft, Feather, Lightbulb, ListChecks, Loader2, NotebookPen, Plus, Search, Timer, Wallet } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { useSupabase } from '@/supabase';
 import { addDoc, collection, getDocs, serverTimestamp } from '@/supabase/db';
@@ -29,6 +29,7 @@ interface Entry {
 interface Found {
   todos: { id: string; task: string; completed: boolean }[];
   poems: { id: string; title: string; body: string }[];
+  notes: { id: string; title: string; body: string }[];
 }
 
 const norm = (s: string) => s.toLowerCase().trim();
@@ -75,18 +76,20 @@ export default function CommandPalette() {
     let cancelled = false;
     (async () => {
       try {
-        const [todos, poems] = await Promise.all([
+        const [todos, poems, notes] = await Promise.all([
           getDocs(collection(firestore, `users/${user.uid}/todos`)),
           getDocs(collection(firestore, `users/${user.uid}/poems`)),
+          getDocs(collection(firestore, `users/${user.uid}/notes`)),
         ]);
         if (cancelled) return;
         setFound({
           todos: todos.docs.map(d => ({ id: d.id, task: String(d.data().task ?? ''), completed: Boolean(d.data().completed) })),
           poems: poems.docs.map(d => ({ id: d.id, title: String(d.data().title ?? ''), body: String(d.data().body ?? '') })),
+          notes: notes.docs.filter(d => !d.data().archived).map(d => ({ id: d.id, title: String(d.data().title ?? ''), body: String(d.data().body ?? '') })),
         });
       } catch (e) {
         console.error('Command palette search failed:', e);
-        if (!cancelled) setFound({ todos: [], poems: [] });
+        if (!cancelled) setFound({ todos: [], poems: [], notes: [] });
       }
     })();
     return () => {
@@ -123,6 +126,21 @@ export default function CommandPalette() {
     [firestore, user, toast]
   );
 
+  const addIdea = useCallback(
+    async (text: string) => {
+      if (!firestore || !user) return;
+      const now = Date.now();
+      try {
+        await addDoc(collection(firestore, `users/${user.uid}/ideas`), { text, category: 'Бусад', archived: false, convertedTo: '', createdAt: now, updatedAt: now });
+        toast({ title: 'Санааны санд хадгаллаа' });
+        setOpen(false);
+      } catch {
+        toast({ title: 'Хадгалж чадсангүй', variant: 'destructive' });
+      }
+    },
+    [firestore, user, toast]
+  );
+
   const addPoem = useCallback(
     async (text: string) => {
       if (!firestore || !user) return;
@@ -146,6 +164,7 @@ export default function CommandPalette() {
       const text = query.trim();
       out.push(
         { id: 'add-task', group: 'Хурдан нэмэх', title: `Даалгавар нэмэх: “${text}”`, icon: Plus, run: () => addTask(text) },
+        { id: 'add-idea', group: 'Хурдан нэмэх', title: `Санаа болгон хадгалах: “${text}”`, icon: Lightbulb, run: () => addIdea(text) },
         { id: 'add-poem', group: 'Хурдан нэмэх', title: `Шүлгийн дэвтэрт хадгалах: “${text}”`, icon: Feather, run: () => addPoem(text) }
       );
     }
@@ -154,6 +173,8 @@ export default function CommandPalette() {
       { id: 'act-pomodoro', group: 'Үйлдэл', title: 'Pomodoro эхлүүлэх', icon: Timer, run: () => go('/tools/pomodoro') },
       { id: 'act-expense', group: 'Үйлдэл', title: 'Зарлага бүртгэх', icon: Wallet, run: () => go('/tools/finance') },
       { id: 'act-poem', group: 'Үйлдэл', title: 'Шинэ шүлэг бичих', icon: Feather, run: () => go('/tools/poems') },
+      { id: 'act-note', group: 'Үйлдэл', title: 'Тэмдэглэл бичих', icon: NotebookPen, run: () => go('/tools/notes') },
+      { id: 'act-journal', group: 'Үйлдэл', title: 'Өнөөдрийн тэмдэглэл', icon: NotebookPen, run: () => go('/tools/journal') },
     ];
     out.push(...actions.filter(a => !q || norm(a.title).includes(q)));
 
@@ -180,6 +201,16 @@ export default function CommandPalette() {
             icon: ListChecks,
             run: () => go('/tools/todo'),
           })),
+        ...found.notes
+          .filter(n => norm(`${n.title} ${n.body}`).includes(q))
+          .slice(0, 6)
+          .map(n => ({
+            id: `note-${n.id}`,
+            group: 'Тэмдэглэл',
+            title: n.title.trim() || n.body.split('\n').find(l => l.trim()) || 'Гарчиггүй',
+            icon: NotebookPen,
+            run: () => go('/tools/notes'),
+          })),
         ...found.poems
           .filter(p => norm(`${p.title} ${p.body}`).includes(q))
           .slice(0, 6)
@@ -193,7 +224,7 @@ export default function CommandPalette() {
       );
     }
     return out;
-  }, [query, found, user, go, addTask, addPoem]);
+  }, [query, found, user, go, addTask, addPoem, addIdea]);
 
   useEffect(() => setActive(0), [query]);
   useEffect(() => {

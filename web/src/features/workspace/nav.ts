@@ -38,8 +38,8 @@ export const WORKSPACE_NAV: NavGroup[] = [
   },
   {
     id: 'brain',
-    title: 'Бичих',
-    items: [tool('poems', 'poem шүлэг note')],
+    title: 'Second Brain',
+    items: [tool('notes', 'note markdown knowledge'), tool('journal', 'journal mood сэтгэл'), tool('ideas', 'idea inbox'), tool('bookmarks', 'link url'), tool('poems', 'poem шүлэг')],
   },
   {
     id: 'life',
