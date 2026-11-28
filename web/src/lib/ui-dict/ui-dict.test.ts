@@ -18,3 +18,12 @@ describe('UI dictionary', () => {
     expect(translateUi('огт байхгүй мөр', 'en')).toBeNull();
   });
 });
+
+describe('UI dictionary — exams and writing', () => {
+  it('translates the new learning pages', () => {
+    expect(translateUi('Жишиг шалгалт', 'en')).toBeTruthy();
+    expect(translateUi('AI-гүй шалгах', 'ja')).toBe('AIなしでチェック');
+    expect(translateUi('Зурлагын дараалал', 'ja')).toBe('書き順');
+    expect(translateUi('Бичих дасгал: Remote work', 'en')).toBe('Writing practice: Remote work');
+  });
+});

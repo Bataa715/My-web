@@ -30,6 +30,11 @@ const schema = z.object({
 
 const fail = (status: number, error: string, message: string) => NextResponse.json({ error, message }, { status });
 
+/** Lets the page know whether AI answers are available (no key → the browser assistant is used). */
+export async function GET() {
+  return NextResponse.json({ configured: !!process.env.ANTHROPIC_API_KEY });
+}
+
 export async function POST(req: Request) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) return fail(503, 'not_configured', 'MyWord AI тохируулагдаагүй байна: серверт ANTHROPIC_API_KEY алга.');

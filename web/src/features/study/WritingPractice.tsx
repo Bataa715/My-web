@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Clock, Loader2, PenLine, Send, Trash2 } from 'lucide-react';
+import { Clock, ListChecks, Loader2, PenLine, Send, Trash2 } from 'lucide-react';
 import type { CurriculumLang } from '@/features/language/curriculum';
 import { num, str, useCollection, type Stored } from '@/hooks/use-collection';
 import { callTutor, TutorCallError } from '@/features/tutor/client';
@@ -12,6 +12,7 @@ import { ConfirmDelete } from '@/components/common/workspace-ui';
 import { cn } from '@/lib/utils';
 import { MAX_SUBMISSION, WRITING_PROMPTS, feedbackRequest, lengthUnit, textLength, type WritingPrompt } from './writing';
 import { useStudy, useStudyTimer } from './useStudy';
+import { localWritingReport } from './writing-check';
 
 interface Writing extends Stored {
   lang: string;
@@ -20,6 +21,8 @@ interface Writing extends Stored {
   title: string;
   text: string;
   feedback: string;
+  /** 'ai' or 'local' (rule-based check without AI) */
+  source: string;
 }
 
 const toWriting = (id: string, d: Record<string, unknown>): Writing => ({
@@ -30,6 +33,7 @@ const toWriting = (id: string, d: Record<string, unknown>): Writing => ({
   title: str(d.title),
   text: str(d.text),
   feedback: str(d.feedback),
+  source: str(d.source) || 'ai',
   createdAt: num(d.createdAt),
   updatedAt: num(d.updatedAt),
 });
@@ -47,7 +51,8 @@ export default function WritingPractice({ lang }: { lang: CurriculumLang }) {
   const [text, setText] = useState('');
   const [startedAt, setStartedAt] = useState(0);
   const [now, setNow] = useState(Date.now());
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'ai' | 'local' | null>(null);
+  const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<Writing | null>(null);
@@ -83,27 +88,50 @@ export default function WritingPractice({ lang }: { lang: CurriculumLang }) {
     setError('');
   };
 
+  /** Save the text with its feedback and close the editor. */
+  const save = async (p: WritingPrompt, feedback: string, source: 'ai' | 'local') => {
+    const id = await add({ lang, promptId: p.id, level: p.level, title: p.title, text: text.slice(0, MAX_SUBMISSION), feedback, source });
+    recordActivity('writing.practice', id ?? `${p.id}:${Date.now()}`, { area: lang, label: `Бичих дасгал: ${p.title}`, amount: textLength(lang, text) });
+    try {
+      localStorage.removeItem(DRAFT_KEY(lang, p.id));
+    } catch {
+      /* ignore */
+    }
+    setPrompt(null);
+    setText('');
+    if (id) setOpenId(id);
+  };
+
+  /** Rule-based check in the browser — works without an AI key or a connection. */
+  const checkLocally = async (reason = '') => {
+    if (!prompt || !text.trim()) return;
+    setBusy('local');
+    setNotice(reason);
+    try {
+      await save(prompt, localWritingReport(lang, prompt, text).markdown, 'local');
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const submit = async () => {
     if (!prompt || !text.trim() || busy) return;
-    setBusy(true);
+    setBusy('ai');
     setError('');
+    setNotice('');
     try {
       const res = await callTutor({ lang, mode: 'ask', level: prompt.level, topic: prompt.title, messages: [{ role: 'user', content: feedbackRequest(lang, prompt, text) }] });
-      const feedback = res.mode === 'ask' ? res.data.markdown : '';
-      const id = await add({ lang, promptId: prompt.id, level: prompt.level, title: prompt.title, text: text.slice(0, MAX_SUBMISSION), feedback });
-      recordActivity('writing.practice', id ?? `${prompt.id}:${Date.now()}`, { area: lang, label: `Бичих дасгал: ${prompt.title}`, amount: textLength(lang, text) });
-      try {
-        localStorage.removeItem(DRAFT_KEY(lang, prompt.id));
-      } catch {
-        /* ignore */
-      }
-      setPrompt(null);
-      setText('');
-      if (id) setOpenId(id);
+      await save(prompt, res.mode === 'ask' ? res.data.markdown : '', 'ai');
+      setBusy(null);
     } catch (e) {
-      setError(e instanceof TutorCallError ? e.message : 'Алдаа гарлаа. Дахин оролдоно уу.');
-    } finally {
-      setBusy(false);
+      setBusy(null);
+      const code = e instanceof TutorCallError ? e.code : 'upstream';
+      // No AI available → fall back to the local check instead of failing
+      if (code === 'not_configured' || code === 'network' || code === 'rate_limited') {
+        await checkLocally(code === 'not_configured' ? 'AI тохируулагдаагүй тул автомат (AI-гүй) шалгалт хийлээ.' : 'AI-д хандаж чадсангүй — автомат (AI-гүй) шалгалт хийлээ.');
+      } else {
+        setError(e instanceof TutorCallError ? e.message : 'Алдаа гарлаа. Дахин оролдоно уу.');
+      }
     }
   };
 
@@ -139,8 +167,11 @@ export default function WritingPractice({ lang }: { lang: CurriculumLang }) {
             <Clock className="h-3.5 w-3.5" />
             {startedAt ? (left >= 0 ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} үлдсэн` : `${Math.ceil(-left / 60)} мин хэтэрсэн`) : `${prompt.minutes} мин (бичиж эхлэхэд явна)`}
           </span>
-          <button type="button" onClick={submit} disabled={busy || len === 0} className="ml-auto inline-flex items-center gap-2 bg-brand px-5 py-2.5 font-semibold text-white disabled:opacity-40">
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} AI-аар үнэлүүлэх
+          <button type="button" onClick={() => void checkLocally()} disabled={!!busy || len === 0} className="ml-auto inline-flex items-center gap-2 border border-ink px-4 py-2.5 hover:bg-ink hover:text-paper disabled:opacity-40" title="Урт, бүтэц, давталт, түгээмэл алдааг шууд шалгана">
+            {busy === 'local' ? <Loader2 className="h-4 w-4 animate-spin" /> : <ListChecks className="h-4 w-4" />} AI-гүй шалгах
+          </button>
+          <button type="button" onClick={submit} disabled={!!busy || len === 0} className="inline-flex items-center gap-2 bg-brand px-5 py-2.5 font-semibold text-white disabled:opacity-40">
+            {busy === 'ai' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} AI-аар үнэлүүлэх
           </button>
         </div>
         {error && <p className="mt-3 border border-brand/40 bg-brand/5 px-3 py-2 text-sm text-brand" role="alert">{error}</p>}
@@ -171,6 +202,8 @@ export default function WritingPractice({ lang }: { lang: CurriculumLang }) {
         ))}
       </ul>
 
+      {notice && <p className="mt-6 border border-ink/20 bg-surface px-3 py-2 text-sm" role="status">{notice}</p>}
+
       {history.length > 0 && (
         <section className="mt-10">
           <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55">Миний бичвэрүүд</h2>
@@ -180,7 +213,7 @@ export default function WritingPractice({ lang }: { lang: CurriculumLang }) {
                 <div className="flex items-center gap-3">
                   <button type="button" onClick={() => setOpenId(openId === w.id ? null : w.id)} className="min-w-0 flex-1 text-left" aria-expanded={openId === w.id}>
                     <span className="text-sm">{w.title}</span>
-                    <span className="ml-2 text-[11px] text-ink/45">{w.level} · {new Date(w.createdAt).toLocaleDateString('mn-MN')} · {textLength(lang, w.text)} {lengthUnit(lang)}</span>
+                    <span className="ml-2 text-[11px] text-ink/45">{w.source === 'local' ? 'автомат · ' : 'AI · '}{w.level} · {new Date(w.createdAt).toLocaleDateString('mn-MN')} · {textLength(lang, w.text)} {lengthUnit(lang)}</span>
                   </button>
                   <button type="button" onClick={() => setConfirm(w)} className="p-1.5 text-ink/40 hover:text-brand" aria-label="Устгах"><Trash2 className="h-4 w-4" /></button>
                 </div>

@@ -5,6 +5,7 @@ import { PART4 } from './part4';
 import { PART5 } from './part5';
 import { PART6 } from './part6';
 import { PART7 } from './part7';
+import { PART8 } from './part8';
 
 export type UiLang = 'mn' | 'en' | 'ja';
 
@@ -21,7 +22,7 @@ const EXACT = new Map<string, { en: string; ja: string }>();
 /** Strings containing `{}` placeholders for interpolated values */
 const PATTERNS: Pattern[] = [];
 
-for (const [mn, en, ja] of [...PART1, ...PART2, ...PART3, ...PART4, ...PART5, ...PART6, ...PART7]) {
+for (const [mn, en, ja] of [...PART1, ...PART2, ...PART3, ...PART4, ...PART5, ...PART6, ...PART7, ...PART8]) {
   const key = norm(mn);
   if (key.includes('{}')) {
     const source = key

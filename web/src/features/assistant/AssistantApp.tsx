@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { ArrowLeft, Bot, Loader2, Lock, MessageSquarePlus, SendHorizontal, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowLeft, Bot, Cpu, Loader2, Lock, MessageSquarePlus, SendHorizontal, Sparkles, Trash2 } from 'lucide-react';
 import { getSessionToken } from '@/supabase/client';
 import { num, str, useCollection, type Stored } from '@/hooks/use-collection';
 import { useSyncedState } from '@/hooks/use-synced-state';
@@ -17,7 +17,9 @@ import { habitConsistency, periodRange, summarize } from '@/features/analytics/a
 import { dayKey } from '@/features/study/dates';
 import { ConfirmDelete, iconButton } from '@/components/common/workspace-ui';
 import { cn } from '@/lib/utils';
-import { CONTEXT_SOURCES, buildContext, type ContextSource } from './context';
+import { CONTEXT_SOURCES, buildContext, type ContextData, type ContextSource } from './context';
+import { localReply } from './local';
+import { TOOLS } from '@/lib/tools';
 import { titleFrom } from './prompt';
 
 interface Message {
@@ -26,6 +28,8 @@ interface Message {
   at: number;
   /** what personal data went with this message */
   shared?: string[];
+  /** answered by the on-device assistant (no AI key) */
+  local?: boolean;
 }
 interface Conversation extends Stored {
   title: string;
@@ -41,6 +45,7 @@ const toConversation = (id: string, d: Record<string, unknown>): Conversation =>
         content: str(m.content),
         at: num(m.at),
         shared: Array.isArray(m.shared) ? (m.shared as string[]) : undefined,
+        local: m.local === true ? true : undefined,
       }))
     : [],
   createdAt: num(d.createdAt),
@@ -84,8 +89,20 @@ export default function AssistantApp() {
     endRef.current?.scrollIntoView({ block: 'end' });
   }, [active?.messages.length, sending]);
 
-  const contextText = () => {
-    if (!sources.length) return '';
+  /** AI available? null while checking. Without a key the on-device assistant answers. */
+  const [aiReady, setAiReady] = useState<boolean | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/assistant')
+      .then(r => r.json())
+      .then(j => alive && setAiReady(!!j?.configured))
+      .catch(() => alive && setAiReady(false));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const contextData = (): ContextData => {
     const today = dayKey();
     const week = periodRange('week', today);
     const learnLine = (label: string, s: typeof english) => {
@@ -93,7 +110,7 @@ export default function AssistantApp() {
       return { label, line: `өнөөдөр ${Math.round(t.ms / 60_000)}/${s.data.goalMinutes} мин, цуваа ${streak(s.data)} өдөр, давтах үг ${Object.values(s.data.cards).filter(c => c.due <= Date.now()).length}` };
     };
     const doneToday = habits.done[today] ?? [];
-    return buildContext(sources, {
+    return {
       tasks: todos.docs.filter(d => !d.data.completed).map(d => ({ task: String(d.data.task ?? ''), due: String(d.data.dueDate ?? ''), priority: String(d.data.priority ?? '') })),
       goals: goals.docs.map(d => toGoal(d.id, d.data)).filter(g => g.status === 'active').map(g => ({ title: g.title, progress: goalProgress(g), deadline: g.deadline, area: g.area })),
       learning: [
@@ -108,7 +125,14 @@ export default function AssistantApp() {
       },
       activity: summarize(events, week).byArea.map(a => ({ area: a.label, count: a.count })),
       notes: notes.docs.map(d => toNote(d.id, d.data)).filter(n => !n.archived).map(n => ({ title: n.title, tags: n.tags })),
-    });
+    };
+  };
+  const contextText = () => (sources.length ? buildContext(sources, contextData()) : '');
+
+  /** On-device answer: uses all of the user's data, which never leaves the browser. */
+  const answerLocally = (convId: string, history: Message[], content: string) => {
+    const reply = localReply(content, { today: dayKey(), data: contextData(), tools: TOOLS.map(t => ({ title: t.title, description: t.description, href: t.href })) });
+    update(convId, { messages: [...history, { role: 'assistant', content: reply.markdown, at: Date.now(), local: true }] }, true);
   };
 
   const send = async (text: string) => {
@@ -131,13 +155,23 @@ export default function AssistantApp() {
     history = [...history, userMsg];
     setDraft('');
 
+    if (aiReady === false) {
+      answerLocally(convId, history, content);
+      setSending(false);
+      return;
+    }
     try {
       const res = await fetch('/api/assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-session-token': getSessionToken() ?? '' },
         body: JSON.stringify({ messages: history.slice(-20).map(m => ({ role: m.role, content: m.content })), context: contextText() || undefined }),
       });
-      const json = (await res.json().catch(() => null)) as { text?: string; message?: string } | null;
+      const json = (await res.json().catch(() => null)) as { text?: string; message?: string; error?: string } | null;
+      if (res.status === 503 && json?.error === 'not_configured') {
+        setAiReady(false);
+        answerLocally(convId, history, content);
+        return;
+      }
       if (!res.ok || !json?.text) throw new Error(json?.message ?? `Алдаа (${res.status})`);
       update(convId, { messages: [...history, { role: 'assistant', content: json.text, at: Date.now() }] }, true);
     } catch (e) {
@@ -200,6 +234,11 @@ export default function AssistantApp() {
               <div className="py-6 text-center">
                 <Bot className="mx-auto h-10 w-10 text-brand" strokeWidth={1.3} aria-hidden />
                 <p className="mt-3 text-sm text-ink/60">Ойлголт тайлбарлах, дасгал гаргах, код шалгах, өдрөө төлөвлөх — монголоор.</p>
+                {aiReady === false && (
+                  <p className="mx-auto mt-3 max-w-xl border border-ink/15 bg-surface px-3 py-2 text-xs text-ink/65">
+                    AI тохируулагдаагүй тул <b>төхөөрөмж дээрх туслах</b> хариулна: өдрийн төлөвлөгөө, 7 хоногийн тойм, хичээлээс дасгал, хичээл ба тэмдэглэлээс тайлбар. Таны өгөгдөл энэ browser-оос гарахгүй.
+                  </p>
+                )}
                 <div className="mx-auto mt-5 grid max-w-xl gap-2 sm:grid-cols-2">
                   {QUICK.map(q => (
                     <button key={q} type="button" onClick={() => send(q)} className="border border-ink/20 px-3 py-2 text-left text-xs hover:border-brand">{q}</button>
@@ -212,7 +251,9 @@ export default function AssistantApp() {
                 <div className={cn('max-w-[88%] px-4 py-3 text-sm', m.role === 'user' ? 'bg-ink text-paper' : 'border border-ink/15 bg-paper')}>
                   {m.role === 'assistant' ? (
                     <>
-                      <p className="mb-1.5 flex items-center gap-1 text-[10px] uppercase tracking-[0.16em] text-ink/45"><Sparkles className="h-3 w-3" /> AI-ийн хариулт</p>
+                      <p className="mb-1.5 flex items-center gap-1 text-[10px] uppercase tracking-[0.16em] text-ink/45">
+                        {m.local ? <><Cpu className="h-3 w-3" /> Төхөөрөмж дээрх туслах</> : <><Sparkles className="h-3 w-3" /> AI-ийн хариулт</>}
+                      </p>
                       <div className="prose prose-sm prose-neutral max-w-none dark:prose-invert prose-pre:bg-ink prose-pre:text-paper">
                         <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
                       </div>
@@ -270,6 +311,9 @@ export default function AssistantApp() {
             ))}
           </ul>
           <p className="mt-4 text-[11px] text-ink/45">Тэмдэглэл, өдрийн тэмдэглэлийн агуулга, санхүү хэзээ ч автоматаар илгээгдэхгүй.</p>
+          {aiReady === false && (
+            <p className="mt-3 border-t border-ink/10 pt-3 text-[11px] text-ink/55">AI тохируулагдаагүй: төхөөрөмж дээрх туслах таны бүх өгөгдлийг зөвхөн энэ browser дотор ашиглана — гадагш юу ч илгээгдэхгүй.</p>
+          )}
         </aside>
       </div>
 

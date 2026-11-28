@@ -102,9 +102,6 @@ export default function MockExam({ lang }: { lang: CurriculumLang }) {
             <span className="tabular-nums">{examMinutes(preview)} минут</span>
           </li>
         </ul>
-        {meta.counts.reading === undefined && lang === 'japanese' && (
-          <p className="mt-3 text-xs text-ink/55">N2–N1 түвшинд одоогоор ханз ба дүрмийн хэсэг л байна; уншлага, сонсголыг AI багштай дасгалжуулаарай.</p>
-        )}
         <button type="button" onClick={start} disabled={!preview.length} className="mt-6 inline-flex items-center gap-2 bg-brand px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white hover:bg-brand-strong disabled:opacity-40">
           Шалгалт эхлэх <ArrowRight className="h-4 w-4" />
         </button>

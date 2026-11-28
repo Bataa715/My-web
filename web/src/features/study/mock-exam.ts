@@ -8,6 +8,7 @@ import { WORDS, type MLWord } from '@/features/language/data/mylingo-words';
 import { JAPANESE_PACKS } from '@/features/language/data/japanese';
 import { KANJI, type Kanji } from '@/features/kanji/data';
 import { READING } from './placement';
+import { EXAM_READING, EXAM_WORDS } from './exam-content';
 
 export type SectionId = 'vocabulary' | 'kanji' | 'grammar' | 'reading';
 
@@ -41,13 +42,14 @@ export const EXAM_LEVELS: Record<CurriculumLang, ExamLevel[]> = {
   english: [
     { id: 'A2', label: 'A1–A2', grammar: 'beginner', words: ['A1', 'A2'], reading: ['A2'], counts: { vocabulary: 10, grammar: 12, reading: 3 } },
     { id: 'B1', label: 'B1–B2', grammar: 'intermediate', words: ['B1', 'B2'], reading: ['B1', 'B2'], counts: { vocabulary: 10, grammar: 15, reading: 5 } },
-    { id: 'C1', label: 'C1–C2', grammar: 'advanced', words: ['C1', 'B2'], reading: ['B2'], counts: { vocabulary: 10, grammar: 15, reading: 3 } },
+    { id: 'C1', label: 'C1–C2', grammar: 'advanced', words: ['C1', 'B2'], reading: ['C1', 'B2'], counts: { vocabulary: 10, grammar: 15, reading: 5 } },
   ],
   japanese: [
     { id: 'N5', label: 'JLPT N5', grammar: 'beginner', words: ['N5'], kanji: ['N5'], reading: ['N5'], counts: { vocabulary: 10, kanji: 8, grammar: 12, reading: 3 } },
     { id: 'N4', label: 'JLPT N4', grammar: 'intermediate', words: ['N4'], kanji: ['N4'], reading: ['N4'], counts: { vocabulary: 10, kanji: 8, grammar: 12, reading: 3 } },
-    { id: 'N3', label: 'JLPT N3', grammar: 'upper', words: ['N4'], kanji: ['N3', 'N4'], reading: ['N4'], counts: { vocabulary: 6, kanji: 10, grammar: 14, reading: 3 } },
-    { id: 'N2', label: 'JLPT N2–N1', grammar: 'advanced', words: [], kanji: ['N3', 'N2', 'N1'], reading: [], counts: { kanji: 12, grammar: 16 } },
+    { id: 'N3', label: 'JLPT N3', grammar: 'upper', words: ['N3'], kanji: ['N3', 'N4'], reading: ['N3', 'N4'], counts: { vocabulary: 10, kanji: 10, grammar: 14, reading: 4 } },
+    { id: 'N2', label: 'JLPT N2', grammar: 'advanced', words: ['N2'], kanji: ['N2', 'N3'], reading: ['N2'], counts: { vocabulary: 10, kanji: 10, grammar: 14, reading: 3 } },
+    { id: 'N1', label: 'JLPT N1', grammar: 'advanced', words: ['N1'], kanji: ['N1', 'N2'], reading: ['N1'], counts: { vocabulary: 10, kanji: 10, grammar: 14, reading: 3 } },
   ],
 };
 
@@ -97,6 +99,20 @@ export function buildExam(lang: CurriculumLang, levelId: string, rand: Rand = Ma
           ...choice(w.mn, pool.map(x => x.mn), rand),
           why: `${w.word} — ${w.mn}. ${w.example}`,
           topic: `Vocabulary ${w.level}`,
+        });
+      }
+    } else if (level.words.some(w => w in EXAM_WORDS)) {
+      // N3–N1: word → meaning, with the reading shown in the explanation
+      const pool = level.words.flatMap(l => EXAM_WORDS[l as keyof typeof EXAM_WORDS] ?? []);
+      for (const [word, reading, mn] of shuffle(pool, rand).slice(0, level.counts.vocabulary)) {
+        out.push({
+          id: `v-${word}`,
+          section: 'vocabulary',
+          prompt: `「${word}」の意味は？`,
+          targetLang: true,
+          ...choice(mn, pool.map(x => x[2]), rand),
+          why: `${word}（${reading}）— ${mn}`,
+          topic: 'Үгсийн сан',
         });
       }
     } else {
@@ -149,7 +165,7 @@ export function buildExam(lang: CurriculumLang, levelId: string, rand: Rand = Ma
 
   // Reading: whole passages with their questions
   if (level.counts.reading) {
-    const passages = READING[lang].filter(r => level.reading.includes(r.band));
+    const passages = [...READING[lang], ...EXAM_READING[lang]].filter(r => level.reading.includes(r.band));
     let n = 0;
     for (const [pi, r] of shuffle(passages, rand).entries()) {
       for (const [qi, q] of r.qs.entries()) {
