@@ -53,6 +53,8 @@ export const RULES = {
   'goal.milestone': { xp: 20, area: 'goals', label: 'Алхам биелүүлсэн' },
   'goal.done': { xp: 100, area: 'goals', label: 'Зорилго биелүүлсэн' },
   'book.finished': { xp: 50, area: 'knowledge', label: 'Ном дуусгасан' },
+  'exam.mock': { xp: 40, area: 'english', label: 'Жишиг шалгалт' },
+  'writing.practice': { xp: 20, area: 'english', label: 'Бичих дасгал' },
   'mission.claim': { xp: 0, area: 'missions', label: 'Өдрийн даалгавар' },
 } as const satisfies Record<string, { xp: number; area: Area; label: string }>;
 

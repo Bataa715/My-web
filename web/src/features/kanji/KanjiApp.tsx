@@ -12,7 +12,7 @@ import { KANJI, kanjiCardId, type Kanji } from './data';
 import StrokeOrder from './StrokeOrder';
 
 type Tab = 'list' | 'review' | 'quiz';
-type Level = 'N5' | 'N4' | 'N3';
+type Level = 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'list', label: 'Жагсаалт' },
@@ -61,7 +61,7 @@ export default function KanjiApp() {
           ))}
         </div>
         <div className="flex gap-1 border border-ink/30 p-1">
-          {(['N5', 'N4', 'N3'] as Level[]).map(l => (
+          {(['N5', 'N4', 'N3', 'N2', 'N1'] as Level[]).map(l => (
             <button
               key={l}
               onClick={() => setLevel(l)}

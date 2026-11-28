@@ -1,0 +1,19 @@
+'use client';
+
+import ToolPageShell from '@/features/tools/ToolPageShell';
+import MockExam from '@/features/study/MockExam';
+
+export default function Page() {
+  return (
+    <ToolPageShell
+      title="Жишиг шалгалт"
+      breadcrumbs={[
+        { label: 'Хэрэгслүүд', href: '/#tools' },
+        { label: 'Англи хэл', href: '/tools/english' },
+        { label: 'Жишиг шалгалт' },
+      ]}
+    >
+      <MockExam lang="english" />
+    </ToolPageShell>
+  );
+}

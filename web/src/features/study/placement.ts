@@ -59,7 +59,7 @@ function withAnswer(correct: string, distractors: string[]): { options: string[]
 
 /* ───────────── Reading passages (hand-written, level-tagged) ───────────── */
 
-const READING: Record<CurriculumLang, { band: string; passage: string; qs: { q: string; options: string[]; answer: number; why: string }[] }[]> = {
+export const READING: Record<CurriculumLang, { band: string; passage: string; qs: { q: string; options: string[]; answer: number; why: string }[] }[]> = {
   english: [
     {
       band: 'A2',
