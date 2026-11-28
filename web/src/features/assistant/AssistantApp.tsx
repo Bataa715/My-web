@@ -78,7 +78,11 @@ export default function AssistantApp() {
   const sorted = useMemo(() => [...items].sort((a, b) => b.updatedAt - a.updatedAt), [items]);
   const active = items.find(c => c.id === activeId) ?? null;
 
-  useEffect(() => endRef.current?.scrollIntoView({ block: 'end' }), [active?.messages.length, sending]);
+  // Braces matter: newer browsers return a Promise from scrollIntoView, and an
+  // effect must not return anything but a cleanup function (React crashes on unmount).
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: 'end' });
+  }, [active?.messages.length, sending]);
 
   const contextText = () => {
     if (!sources.length) return '';

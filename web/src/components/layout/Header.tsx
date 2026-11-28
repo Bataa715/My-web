@@ -25,7 +25,7 @@ import {
   Search,
 } from 'lucide-react';
 import { openCommandPalette } from '@/features/workspace/CommandPalette';
-import { WORKSPACE_NAV, isActive } from '@/features/workspace/nav';
+import { ACCOUNT_LINKS, isActive } from '@/features/workspace/nav';
 import { useEditMode } from '@/providers/EditModeContext';
 import { useState, useEffect, useRef, useCallback, type MouseEvent } from 'react';
 import { cn } from '@/lib/utils';
@@ -209,9 +209,8 @@ const Header = () => {
                 </nav>
                 {user && (
                   <nav className="mt-4 space-y-4 overflow-y-auto pb-8 pl-4 pr-4" aria-label="Workspace">
-                    {WORKSPACE_NAV.filter(g => g.id !== 'main').map(group => (
+                    {[{ id: 'more', items: ACCOUNT_LINKS }].map(group => (
                       <div key={group.id}>
-                        <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/40">{group.title}</p>
                         {group.items.map(item => (
                           <SheetClose asChild key={item.id}>
                             <Link
@@ -339,6 +338,13 @@ const Header = () => {
                       Тохиргоо
                     </DropdownMenuSubTrigger>
                     <DropdownMenuSubContent className="min-w-[200px]">
+                      {ACCOUNT_LINKS.map(item => (
+                        <DropdownMenuItem key={item.id} onClick={() => router.push(item.href)}>
+                          <item.icon className="h-4 w-4" />
+                          <span className="flex-1">{item.title}</span>
+                        </DropdownMenuItem>
+                      ))}
+                      <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={() => setIsEditMode(!isEditMode)}>
                         {isEditMode ? (
                           <Eye className="h-4 w-4" />

@@ -31,7 +31,10 @@ describe('habits', () => {
 describe('workspace nav', () => {
   it('shows the sidebar on the dashboard and tool pages only', () => {
     expect(isWorkspacePath('/dashboard')).toBe(true);
-    expect(isWorkspacePath('/tools/poems')).toBe(true);
+    expect(isWorkspacePath('/analytics')).toBe(true);
+    // tools are full-screen pages without the sidebar
+    expect(isWorkspacePath('/tools/poems')).toBe(false);
+    expect(isWorkspacePath('/settings')).toBe(false);
     expect(isWorkspacePath('/')).toBe(false);
     expect(isWorkspacePath('/portfolio/projects/1')).toBe(false);
   });

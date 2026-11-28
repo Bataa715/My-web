@@ -62,14 +62,25 @@ export const WORKSPACE_NAV: NavGroup[] = [
   },
 ];
 
+/** Everything, for the command palette (Ctrl+K). */
 export const ALL_NAV_ITEMS: NavItem[] = WORKSPACE_NAV.flatMap(g => g.items);
 
-/** Routes that render inside the workspace shell (sidebar) for signed-in users. */
+/**
+ * The sidebar only switches between the overview pages. Tools open as their
+ * own full-screen pages (from the home page's tools section or Ctrl+K), and
+ * AI / Settings live in the header menu.
+ */
+export const SIDEBAR_NAV: NavItem[] = ALL_NAV_ITEMS.filter(i => i.id === 'dashboard' || i.id === 'analytics');
+
+/** Routes that render inside the sidebar shell for signed-in users. */
 export function isWorkspacePath(pathname: string) {
-  return pathname === '/dashboard' || pathname === '/analytics' || pathname === '/settings' || pathname === '/assistant' || pathname.startsWith('/tools/');
+  return SIDEBAR_NAV.some(i => pathname === i.href);
 }
 
 export function isActive(pathname: string, href: string) {
   if (href === '/') return pathname === '/';
   return pathname === href || pathname.startsWith(href + '/');
 }
+
+/** Pages reached from the header menu (desktop dropdown and phone menu). */
+export const ACCOUNT_LINKS: NavItem[] = ALL_NAV_ITEMS.filter(i => i.id === 'analytics' || i.id === 'assistant' || i.id === 'settings');

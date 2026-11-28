@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { WORKSPACE_NAV, isActive } from './nav';
+import { SIDEBAR_NAV, isActive } from './nav';
 import { openCommandPalette } from './CommandPalette';
 
 const COLLAPSE_KEY = 'workspace-sidebar-collapsed';
@@ -64,11 +64,8 @@ export default function Sidebar() {
       </div>
 
       <nav className="flex-1 overflow-y-auto px-2 pb-4">
-        {WORKSPACE_NAV.map(group => (
-          <div key={group.id} className="mt-4 first:mt-1">
-            {!collapsed && (
-              <p className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/40">{group.title}</p>
-            )}
+        {[{ id: 'overview', items: SIDEBAR_NAV }].map(group => (
+          <div key={group.id} className="mt-1">
             <ul className="space-y-0.5">
               {group.items.map(item => {
                 const active = isActive(pathname, item.href);
