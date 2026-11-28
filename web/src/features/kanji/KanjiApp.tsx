@@ -9,6 +9,7 @@ import { MASTERED_INTERVAL } from '@/features/study/srs';
 import { useStudy, useStudyTimer } from '@/features/study/useStudy';
 import { speak, useHasVoice } from '@/features/study/speech';
 import { KANJI, kanjiCardId, type Kanji } from './data';
+import StrokeOrder from './StrokeOrder';
 
 type Tab = 'list' | 'review' | 'quiz';
 type Level = 'N5' | 'N4' | 'N3';
@@ -164,6 +165,10 @@ function ListTab({ list }: { list: Kanji[] }) {
               <dt className="text-[11px] uppercase tracking-[0.14em] text-ink/60">訓 кун</dt>
               <dd>{sel.kun.join('・') || '—'}</dd>
             </dl>
+            <div>
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-brand">Зурлагын дараалал</p>
+              <StrokeOrder char={sel.char} />
+            </div>
             <div>
               <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-brand">Жишээ үг</p>
               <ul className="space-y-2">
