@@ -48,7 +48,7 @@ export const WORKSPACE_NAV: NavGroup[] = [
   {
     id: 'plan',
     title: 'Төлөвлөх',
-    items: [tool('goals', 'goal milestone'), tool('calendar', 'calendar event хуваарь'), tool('todo', 'task ажил')],
+    items: [tool('goals', 'goal milestone'), tool('vision', 'vision board couple хос 2026'), tool('calendar', 'calendar event хуваарь'), tool('todo', 'task ажил')],
   },
   {
     id: 'life',
@@ -58,7 +58,7 @@ export const WORKSPACE_NAV: NavGroup[] = [
   {
     id: 'dev',
     title: 'Хэрэгсэл',
-    items: [tool('devtools', 'json base64 regex jwt hash uuid timestamp'), tool('snippets', 'snippet code sql python'), tool('typing', 'typing'), tool('decide', 'random wheel'), tool('clock', 'timezone world clock')],
+    items: [tool('devtools', 'json base64 regex jwt hash uuid timestamp'), tool('snippets', 'snippet code sql python'), tool('typing', 'typing'), tool('photobooth', 'photo booth camera зураг хос'), tool('decide', 'random wheel'), tool('clock', 'timezone world clock')],
   },
 ];
 

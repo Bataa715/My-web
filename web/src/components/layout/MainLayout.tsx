@@ -38,7 +38,12 @@ export default function MainLayout({
   /** Login / signup: rendered bare, without the site shell. */
   const isAuthPage = pathname === '/login' || pathname === '/signup';
   /** Home and portfolio pages: open to visitors (read-only portfolio). */
-  const isVisitorPage = pathname === '/' || pathname.startsWith('/portfolio');
+  const isVisitorPage =
+    pathname === '/' ||
+    pathname.startsWith('/portfolio') ||
+    // the two-person tools: the partner joins through a shared link, no account
+    pathname === '/tools/photobooth' ||
+    pathname === '/tools/vision';
   const isPublicPath = isAuthPage || isVisitorPage;
 
   // Hard-cap auth wait at 2.5s. If Supabase hasn't responded by then,

@@ -1,5 +1,7 @@
 import {
   BookOpenText,
+  Camera,
+  Heart,
   CalendarCheck,
   Code2,
   Dumbbell,
@@ -60,6 +62,8 @@ export const TOOLS: ToolEntry[] = [
   { id: 'subscriptions', icon: CreditCard, title: 'Subscription', description: 'Сарын төлбөр · Сунгалт', href: '/tools/subscriptions', tag: 'MONEY' },
   { id: 'devtools', icon: SquareTerminal, title: 'Developer Toolkit', description: 'JSON · Regex · JWT · Hash', href: '/tools/devtools', tag: 'DEV' },
   { id: 'snippets', icon: Braces, title: 'Snippet', description: 'SQL · Python · JS · CSS', href: '/tools/snippets', tag: 'DEV' },
+  { id: 'vision', icon: Heart, title: 'Vision Board 2026', description: 'Хосоороо · 6 алхам · Wallpaper', href: '/tools/vision', tag: 'US' },
+  { id: 'photobooth', icon: Camera, title: 'Photobooth', description: 'Хоёулаа · Камер · Тууз', href: '/tools/photobooth', tag: 'US' },
   { id: 'decide', icon: Dices, title: 'Шийдвэр гаргагч', description: 'Жинтэй сонголтын хүрд', href: '/tools/decide', tag: 'FUN' },
   { id: 'clock', icon: Globe2, title: 'Дэлхийн цаг', description: 'Цагийн бүс · Хөрвүүлэх', href: '/tools/clock', tag: 'TIME' },
   { id: 'typing', icon: Keyboard, title: 'Шивэлт', description: 'WPM · Нарийвчлал · Англи өгүүлбэр', href: '/tools/typing', tag: 'SKILL' },

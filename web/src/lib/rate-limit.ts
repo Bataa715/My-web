@@ -62,7 +62,7 @@ export interface LimitResult {
 
 /** Counts one request and reports whether it is within all limits. */
 export async function checkLimits(
-  prefix: 'TUTOR' | 'ASSISTANT' | 'PRONUNCIATION' | 'TTS' | 'CONTACT' | 'PUSH_TEST',
+  prefix: 'TUTOR' | 'ASSISTANT' | 'PRONUNCIATION' | 'TTS' | 'CONTACT' | 'PUSH_TEST' | 'COUPLE',
   userId: string
 ): Promise<LimitResult> {
   const now = new Date();
