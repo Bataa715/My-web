@@ -531,7 +531,7 @@ function Join({
         </p>
         <label className="mt-8 block max-w-xs">
           <span className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-60">Чиний нэр</span>
-          <input className={input} value={name} maxLength={24} onChange={e => setName(e.target.value)} placeholder="Жишээ: Саруул" />
+          <input className={input} value={name} maxLength={24} onChange={e => setName(e.target.value)} placeholder="Жишээ: Энхээ" />
         </label>
         <button className={btnDark} onClick={onJoin}>
           <Camera className="h-4 w-4" /> Хагасаа авах

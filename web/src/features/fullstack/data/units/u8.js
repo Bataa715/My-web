@@ -201,7 +201,7 @@ export default {
         sections: [
           {
             h: 'Модуль (%) — тойрог',
-            code: { lang: 'js', src: "const team = ['Бат', 'Саруул', 'Тэмүүлэн']\nfor (let i = 0; i < 5; i++) console.log(i, team[i % team.length])" },
+            code: { lang: 'js', src: "const team = ['Бат', 'Энхээ', 'Тэмүүлэн']\nfor (let i = 0; i < 5; i++) console.log(i, team[i % team.length])" },
           },
         ],
         terms: [['Round-robin', 'Ээлжээр тойрог хэлбэрээр хуваарилах.']],

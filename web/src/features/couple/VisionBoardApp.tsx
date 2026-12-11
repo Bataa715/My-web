@@ -152,7 +152,7 @@ function Home() {
               </label>
               <label>
                 <span className={label}>Хайртын чинь нэр</span>
-                <input className={field} value={partner} maxLength={20} onChange={e => setPartner(e.target.value)} placeholder="Саруул" />
+                <input className={field} value={partner} maxLength={20} onChange={e => setPartner(e.target.value)} placeholder="Энхээ" />
               </label>
             </div>
             <label className="block">
