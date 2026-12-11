@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import Md from './Md.jsx'
-import { runChallenge } from '../lib/runner.js'
+import { runJs, runPython, preloadPython } from '../lib/sandbox.js'
 import { sfx } from '../lib/sound.js'
 import { shuffledDistinct, shuffledBank, orderSeed, bankSeed, matchSeed } from '../lib/shuffle.js'
 import { NEW_TYPES } from './exerciseTypes.jsx'
@@ -382,13 +382,26 @@ function CodeEx({ ex, value, onChange, locked }) {
   const showHint = hint.isOpen('hint')
   const showSolution = hint.isOpen('solution')
   const taRef = useRef(null)
+  const [running, setRunning] = useState(false)
+  const isPy = ex.lang === 'python'
+  useEffect(() => {
+    if (isPy) preloadPython()
+  }, [isPy])
 
-  const run = () => {
-    const res = runChallenge(v.source, ex.fn, ex.cases)
-    setOut(res)
-    if (res.ok) sfx.complete()
-    else sfx.wrong()
-    onChange({ ...v, passed: res.ok, ran: true })
+  // Code runs in an isolated worker with a time limit: an endless loop can no longer freeze the page
+  const run = async () => {
+    if (running) return
+    setRunning(true)
+    try {
+      const res = await (isPy ? runPython : runJs)({ source: v.source, fn: ex.fn, cases: ex.cases })
+      const ok = !res.error && res.results.length > 0 && res.results.every((r) => r.pass)
+      setOut({ ...res, ok })
+      if (ok) sfx.complete()
+      else sfx.wrong()
+      onChange({ ...v, passed: ok, ran: true })
+    } finally {
+      setRunning(false)
+    }
   }
 
   const onKeyDown = (e) => {
@@ -396,10 +409,11 @@ function CodeEx({ ex, value, onChange, locked }) {
       e.preventDefault()
       const ta = taRef.current
       const s = ta.selectionStart
-      const next = v.source.slice(0, s) + '  ' + v.source.slice(ta.selectionEnd)
+      const indent = isPy ? '    ' : '  '
+      const next = v.source.slice(0, s) + indent + v.source.slice(ta.selectionEnd)
       onChange({ ...v, source: next })
       requestAnimationFrame(() => {
-        ta.selectionStart = ta.selectionEnd = s + 2
+        ta.selectionStart = ta.selectionEnd = s + indent.length
       })
     }
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
@@ -419,7 +433,7 @@ function CodeEx({ ex, value, onChange, locked }) {
           <span className="dot" style={{ background: '#ff5f57' }} />
           <span className="dot" style={{ background: '#febc2e' }} />
           <span className="dot" style={{ background: '#28c840' }} />
-          <span style={{ marginLeft: 6 }}>{ex.fn}.js</span>
+          <span style={{ marginLeft: 6 }}>{ex.fn}.{isPy ? 'py' : 'js'}</span>
         </div>
         <textarea
           ref={taRef}
@@ -435,8 +449,8 @@ function CodeEx({ ex, value, onChange, locked }) {
       </div>
 
       <div className="code-actions">
-        <button className="btn btn-blue" onClick={run} disabled={locked}>
-          ▶ Ажиллуулах
+        <button className="btn btn-blue" onClick={run} disabled={locked || running}>
+          {running ? (isPy ? '⏳ Python ажиллаж байна…' : '⏳ Ажиллаж байна…') : '▶ Ажиллуулах'}
         </button>
         <button className="btn btn-ghost" onClick={() => hint.toggle('hint')}>
           💡 Сануулга{hint.cost('hint')}
@@ -474,7 +488,10 @@ function CodeEx({ ex, value, onChange, locked }) {
         </div>
       )}
 
-      {out?.error && <div className="err-box">{out.error}</div>}
+      {out?.logs?.length > 0 && (
+        <pre className="console-out">{out.logs.map((l) => (l.level === 'error' ? '⚠ ' : '') + l.text).join('\n')}</pre>
+      )}
+      {out?.error && <div className="err-box" style={{ whiteSpace: 'pre-wrap' }}>{out.error}</div>}
 
       {out && out.results.length > 0 && (
         <div className="tests">

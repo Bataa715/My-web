@@ -172,21 +172,21 @@ export default {
           q: 'Программ хангамжийн инженер өдөр тутам ямар төрлийн технологи ашиглах магадлалтай вэ?',
           options: ['Сүлжээний свич', 'Цахилгаан хэлхээ', 'Роутер', 'Программчлалын хэл'],
           a: 3,
-          why: 'Инженерүүд программчлалын хэл, хөгжүүлэлтийн орчин, framework, өгөгдлийн сан, сервер ашигладаг. (Quiz-ийн асуулт)',
+          why: 'Инженерүүд программчлалын хэл, хөгжүүлэлтийн орчин, framework, өгөгдлийн сан, сервер ашигладаг.',
         },
         {
           t: 'choice',
           q: 'Инженер кодоо хянуулахаар илгээхэд юуг ашиглах вэ?',
           options: ['Bug report', 'Analysis software', 'Merge request', 'MVP'],
           a: 2,
-          why: 'Merge request нь кодыг хянуулахаар илгээх арга. (Quiz-ийн асуулт)',
+          why: 'Merge request нь кодыг хянуулахаар илгээх арга.',
         },
         {
           t: 'choice',
           q: 'Дараах даалгавруудаас алийг нь senior инженер хийдэг ч junior хийдэггүй вэ?',
           options: ['Шийдэл зохиох', 'Код тестлэх', 'Код бичих', 'Код баримтжуулах'],
           a: 0,
-          why: 'Junior нь код бичих, тестлэх, байршуулах, баримтжуулахад төвлөрдөг; senior нь нэмээд төлөвлөлт, зохиомжийг хариуцна. (Quiz-ийн асуулт)',
+          why: 'Junior нь код бичих, тестлэх, байршуулах, баримтжуулахад төвлөрдөг; senior нь нэмээд төлөвлөлт, зохиомжийг хариуцна.',
         },
         {
           t: 'choice',
@@ -405,7 +405,7 @@ export default {
           q: 'Дараахаас аль нь soft skill-ийн жишээ вэ?',
           options: ['Cloud computing', 'Testing', 'Adaptability', 'Agile development'],
           a: 2,
-          why: 'Adaptability бол soft skill; бусад гурав нь hard skill. (Quiz-ийн асуулт)',
+          why: 'Adaptability бол soft skill; бусад гурав нь hard skill.',
         },
         {
           t: 'choice',
@@ -417,7 +417,7 @@ export default {
             'Easy skills ба soft skills',
           ],
           a: 0,
-          why: 'The job requirements for any role will be a combination of hard skills and soft skills. (Quiz-ийн асуулт)',
+          why: 'The job requirements for any role will be a combination of hard skills and soft skills.',
         },
         {
           t: 'choice',

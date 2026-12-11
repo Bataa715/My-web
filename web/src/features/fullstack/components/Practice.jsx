@@ -90,8 +90,11 @@ export default function Practice({ onOpen }) {
       state.mistakes
         .map((m) => {
           const lesson = LESSON_BY_ID[m.lessonId]
-          const ex = lesson?.exercises?.[m.exerciseIndex]
-          return ex ? { ...m, ex: tagged(lesson, ex, m.exerciseIndex) } : null
+          // Lessons get edited over time: trust the saved question text over the saved position
+          let index = m.exerciseIndex
+          if (m.q && lesson?.exercises?.[index]?.q !== m.q) index = lesson?.exercises?.findIndex((e) => e.q === m.q) ?? -1
+          const ex = index >= 0 ? lesson?.exercises?.[index] : null
+          return ex ? { ...m, exerciseIndex: index, ex: tagged(lesson, ex, index) } : null
         })
         .filter(Boolean),
     [state.mistakes],

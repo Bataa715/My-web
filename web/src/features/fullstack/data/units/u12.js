@@ -148,7 +148,7 @@ export default {
             'Flowchart бол алгоритмын үндсэн, өндөр түвшний тайлбар',
           ],
           a: 0,
-          why: 'Бусад гурав нь pseudocode-ийн шинж. Flowchart нь зурган илэрхийлэл. (Quiz-ийн асуулт)',
+          why: 'Бусад гурав нь pseudocode-ийн шинж. Flowchart нь зурган илэрхийлэл.',
         },
         {
           t: 'match',
@@ -382,14 +382,14 @@ export default {
           q: 'Дараахаас аль нь программчлалын логикийн төрөл вэ?',
           options: ['Moving', 'Deciding', 'Hopping', 'Looping'],
           a: 3,
-          why: 'Хоёр төрлийн логик бол branching ба looping. (Quiz-ийн асуулт)',
+          why: 'Хоёр төрлийн логик бол branching ба looping.',
         },
         {
           t: 'choice',
           q: 'Boolean хувьсагч ямар утгатай байж болох вэ?',
           options: ['1, 2', '0, 1, 2', '0, -1', '0, 1'],
           a: 3,
-          why: 'Boolean зөвхөн хоёр утгатай: 0 (худал) эсвэл 1 (үнэн). (Quiz-ийн асуулт)',
+          why: 'Boolean зөвхөн хоёр утгатай: 0 (худал) эсвэл 1 (үнэн).',
         },
         {
           t: 'choice',

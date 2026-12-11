@@ -140,14 +140,14 @@ export default {
             'Технологийн стекийн сонголт нь программын архитектурыг чиглүүлдэг',
           ],
           a: 0,
-          why: 'Архитектур нь blueprint болж үйлчилдэг. Мөн архитектур нь tech stack-ийг чиглүүлдэг — эсрэгээр биш. (Quiz-ийн асуулт)',
+          why: 'Архитектур нь blueprint болж үйлчилдэг. Мөн архитектур нь tech stack-ийг чиглүүлдэг — эсрэгээр биш.',
         },
         {
           t: 'choice',
           q: 'Software design document (SDD)-д юу орох ёстой вэ?',
           options: ['Test case-ууд', 'Хязгаарлалт ба хамаарал', 'Обьектын тодорхойлолт', 'Код'],
           a: 1,
-          why: 'SDD нь assumptions, dependencies, constraints, шаардлага, зорилт, аргачлалыг агуулна. (Quiz-ийн асуулт)',
+          why: 'SDD нь assumptions, dependencies, constraints, шаардлага, зорилт, аргачлалыг агуулна.',
         },
         {
           t: 'choice',
@@ -367,7 +367,7 @@ export default {
           q: 'Сайн бүтэцтэй зохиомж дахь бүрэлдэхүүн хэсгүүд ямар байх ёстой вэ?',
           options: ['tightly coupled', 'loosely cohesive', 'tightly constrained', 'loosely coupled'],
           a: 3,
-          why: 'Сайн бүтэцтэй зохиомж нь cohesive ба loosely coupled модулиудтай байх ёстой. (Quiz-ийн асуулт)',
+          why: 'Сайн бүтэцтэй зохиомж нь cohesive ба loosely coupled модулиудтай байх ёстой.',
         },
         {
           t: 'choice',
@@ -379,7 +379,7 @@ export default {
             'Дээрх бүгд — төлөвлөх, харилцах, чиглүүлэх гурвуулаа',
           ],
           a: 3,
-          why: 'UML-ийн дөрвөн давуу тал бүгд зөв. (Quiz-ийн асуулт)',
+          why: 'UML-ийн дөрвөн давуу тал бүгд зөв.',
         },
         {
           t: 'choice',
@@ -561,7 +561,7 @@ export default {
           q: 'Обьектын зураг төслийг юу гэж нэрлэдэг вэ?',
           options: ['A method', 'A class', 'A property', 'An instance'],
           a: 1,
-          why: 'Класс бол обьектын зураг төсөл (blueprint/template). (Quiz-ийн асуулт)',
+          why: 'Класс бол обьектын зураг төсөл (blueprint/template).',
         },
         {
           t: 'choice',

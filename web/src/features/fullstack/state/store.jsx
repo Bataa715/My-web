@@ -52,6 +52,7 @@ function makeInitial() {
     cards: {}, // нэр томьёоны түлхүүр -> { n, at }
     quests: { day: null, list: [], progress: {}, claimed: {} },
     srs: {}, // key -> { step, due, lessonId, exerciseIndex }
+    solved: {}, // practice problem id -> { langs: ['js'|'python'|'sql'], at }
   }
 }
 
@@ -71,6 +72,7 @@ export function migrateState(raw) {
   s.chests = Array.isArray(raw.chests) ? raw.chests : []
   s.cards = raw.cards && typeof raw.cards === 'object' ? raw.cards : {}
   s.srs = raw.srs && typeof raw.srs === 'object' ? raw.srs : {}
+  s.solved = raw.solved && typeof raw.solved === 'object' ? raw.solved : {}
   s.hearts = Number.isFinite(raw.hearts) ? Math.max(0, Math.min(MAX_HEARTS, raw.hearts)) : MAX_HEARTS
   s.heartsAt = Number.isFinite(raw.heartsAt) ? raw.heartsAt : Date.now()
   return s
@@ -241,6 +243,30 @@ function reducer(state, action) {
         completed,
         history,
         lifetime: { ...s.lifetime, lessons: s.lifetime.lessons + (ephemeral ? 0 : 1) },
+      }
+    }
+
+    case 'solveProblem': {
+      // XP once per problem; a smaller bonus for solving it again in another language
+      const { id, lang, xp } = action
+      const prev = state.solved[id]
+      if (prev?.langs?.includes(lang)) return state
+      const gain = prev ? Math.round(xp / 3) : xp
+      const s = rollDay(state)
+      const d = today()
+      let streak = s.streak
+      if (s.lastDay !== d) {
+        const gap = s.lastDay ? daysBetween(s.lastDay, d) : 999
+        streak = gap === 1 ? s.streak + 1 : 1
+      }
+      return {
+        ...addProgress(s, 'xp', gain),
+        xp: s.xp + gain,
+        todayXp: s.todayXp + gain,
+        streak,
+        lastDay: d,
+        history: { ...s.history, [d]: (s.history[d] || 0) + gain },
+        solved: { ...s.solved, [id]: { langs: [...(prev?.langs || []), lang], at: Date.now() } },
       }
     }
 

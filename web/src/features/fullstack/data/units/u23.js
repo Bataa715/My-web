@@ -135,7 +135,7 @@ export default {
           q: 'JavaScript-ийг ихээр ашигладаг вэб аппуудын жишээ',
           options: ['Google Docs', 'Netflix', 'Trello', 'Хэвлэмэл ном'],
           a: [0, 1, 2],
-          why: 'Видеонд дурдсан жишээ аппууд.',
+          why: 'Эдгээр нь JavaScript-ийн түгээмэл хэрэглээ.',
         },
         {
           t: 'choice',
@@ -473,7 +473,7 @@ export default {
       exercises: [
         {
           t: 'choice',
-          q: '`add("a", "b")` нь видеон дахь add функцийн хувьд юу буцаах вэ?',
+          q: '`function add(a, b) { return a + b }` бол `add("a", "b")` юу буцаах вэ?',
           options: ['"ab"', 'NaN', 'Алдаа', 'undefined'],
           a: 0,
           why: 'Мөр гэж ойлгогдох тул залгана.',
@@ -662,7 +662,7 @@ export default {
           {
             h: 'Template literal',
             p: [
-              'Видеон дахь жишээнүүд мэдээллийг **template literal**-аар хэвлэдэг: backtick хашилт дотор долларын тэмдэг ба буржгар хаалтаар утга оруулна. ' +
+              'Доорх жишээнүүд мэдээллийг **template literal**-аар хэвлэдэг: backtick хашилт дотор долларын тэмдэг ба буржгар хаалтаар утга оруулна. ' +
                 '`\\n` нь мөр таслана.',
             ],
             example: '// backtick дотор:  Нэр: ${employee.name}\\nЦалин: ${employee.salary}',

@@ -26,23 +26,6 @@ export default {
           'Харин ямар ч апп **хэрэглэгч хүсэлт гаргамагц** бүтээгдэж эхэлдэггүй — тодорхой **шатуудыг** дамждаг.',
         sections: [
           {
-            h: 'Танилцуулга: IBM Bob — AI туслах',
-            p: [
-              'Курсийн эхэнд IBM өөрийн **Bob** хэрэгслийг танилцуулдаг. Bob бол **энгийн хэлээр (natural language)** тайлбарласнаар ' +
-                'апп хурдан бүтээхэд тусалдаг IBM-ийн **AI-д суурилсан «vibe coding»** хэрэгсэл. Юу бүтээхийг **тайлбарлахад** Bob ' +
-                'кодыг **бичих, debug хийх, хүргэх (ship)**-д тусална.',
-            ],
-            list: [
-              'Энгийн хэлээр тайлбараас **ажилладаг код үүсгэх**.',
-              'Хөгжүүлэлтийн ажлын урсгалыг **AI-аар хурдасгах**.',
-              '**Харилцан ярианы** хэлбэрээр кодыг debug хийж сайжруулах.',
-              'Аппыг **хоосноос эхлэхгүйгээр** хурдан бүтээх.',
-            ],
-            note:
-              'AI туслах хурдасгадаг ч **шаардлага, дизайн, тест, PEP 8**-ийг ойлгох нь хэвээр чиний үүрэг — энэ нэгжийн хичээлүүд яг үүнийг заана. ' +
-              'Туршиж үзэх: ibm.biz/coursera-bob',
-          },
-          {
             h: 'Жишээ: зочид буудлын захиалгын апп',
             p: [
               'Хэрэглэгч ажилчдынхаа өдөр тутмын ажлыг хянах апп, эсвэл захиалга үүсгэхээс **check-out** хүртэл удирдах зочид буудлын вэб апп хүссэн гэж бод. ' +
@@ -166,30 +149,6 @@ export default {
           q: 'Maintenance шатанд нэмж буй шинэ feature бүх өмнөх шатыг дамжих ёстой.',
           a: true,
           why: 'New features must go through all previous phases.',
-        },
-        {
-          t: 'choice',
-          q: 'IBM Bob гэж юу вэ?',
-          options: [
-            'Python-ы тест framework',
-            'Энгийн хэлээр тайлбараас код бичихэд тусалдаг AI-д суурилсан vibe coding хэрэгсэл',
-            'Flask-ийн extension',
-            'Өгөгдлийн сан',
-          ],
-          a: 1,
-          why: 'Bob бол IBM-ийн AI-powered vibe coding tool.',
-        },
-        {
-          t: 'multi',
-          q: 'IBM Bob-оор юу хийж болох вэ?',
-          options: [
-            'Энгийн хэлний тайлбараас ажилладаг код үүсгэх',
-            'Харилцан ярианы хэлбэрээр debug хийж сайжруулах',
-            'Хоосноос эхлэхгүйгээр апп хурдан бүтээх',
-            'Шаардлага, тестийг огт хийх шаардлагагүй болгох',
-          ],
-          a: [0, 1, 2],
-          why: 'AI туслах хурдасгадаг ч шаардлага, тест хөгжүүлэгчийн үүрэг хэвээр.',
         },
       ],
     },
@@ -515,7 +474,7 @@ export default {
             'test_ угтвартай метод бичих',
             'assertEqual зэрэг assertion нэмэх',
           ],
-          why: 'Видеон дахь дараалал.',
+          why: 'Зөв дараалал.',
         },
         {
           t: 'tf',
@@ -634,7 +593,7 @@ export default {
           t: 'order',
           q: 'Package үүсгэх алхмуудыг эрэмбэл',
           items: ['Package-ийн нэртэй хавтас үүсгэх', 'Хоосон __init__.py үүсгэх', 'Module-уудаа үүсгэх', '__init__.py-д module-уудыг reference хийх'],
-          why: 'Видеон дахь дараалал.',
+          why: 'Зөв дараалал.',
         },
         {
           t: 'tf',
@@ -665,37 +624,45 @@ export default {
       kind: 'code',
       icon: '⌨️',
       title: 'Python цехийн код',
-      subtitle: 'PEP 8 шалгагч, mini unittest, module зам',
+      subtitle: 'PEP 8 шалгагч, mini unittest, dictionary ба мөчлөг',
       teach: {
         lead:
-          'Энэ сургалтын кодын даалгавар **JavaScript**-ээр ажилладаг тул Python-ы ойлголтуудыг **JS функц** болгон бичнэ. ' +
-          'Логик нь яг адилхан — PEP 8 нэрийг шалгах, **assertEqual**-ийг дуурайх, шатны дарааллыг тодорхойлох.',
+          'Одоо жинхэнэ **Python** бичнэ — код чинь браузер дотор ажиллах Python (Pyodide)-оор шалгагдана. ' +
+          'PEP 8 нэрийг **regex**-ээр шалгах, `assertEqual`-ийг өөрөө бичих, жагсаалт шүүх, шатны дараалал тодорхойлох.',
         sections: [
           {
             h: 'Regular expression-ээр нэр шалгах',
-            example:
-              '/^[a-z][a-z0-9_]*$/.test("comp_surface")   // snake_case\n/^[A-Z][A-Za-z0-9]*$/.test("LambCage")      // CamelCase\n/^[A-Z][A-Z0-9_]*$/.test("MAX_SIZE")        // UPPER_CASE',
+            p: ['`re.fullmatch(загвар, мөр)` нь **мөр бүхэлдээ** загварт таарвал Match объект, эс бөгөөс `None` буцаана.'],
+            code: {
+              lang: 'python',
+              src: 'import re\n\nprint(bool(re.fullmatch(r"[a-z][a-z0-9_]*", "comp_surface")))   # snake_case → True\nprint(bool(re.fullmatch(r"[A-Z][A-Za-z0-9]*", "LambCage")))      # CamelCase → True\nprint(bool(re.fullmatch(r"[A-Z][A-Z0-9_]*", "MAX_SIZE")))        # UPPER_CASE → True\nprint(bool(re.fullmatch(r"[a-z][a-z0-9_]*", "compSurface")))    # том үсэгтэй → False',
+            },
           },
           {
-            h: 'assertEqual-ийн логик',
-            example: 'actual === expected ? "OK" : "AssertionError: " + actual + " != " + expected',
+            h: 'List comprehension ба модуль арифметик',
+            code: {
+              lang: 'python',
+              src: 'names = ["test_square", "helper", "test_double"]\nprint([n for n in names if n.startswith("test")])\n\nphases = ["plan", "build", "ship"]\ni = phases.index("ship")\nprint(phases[(i + 1) % len(phases)])   # төгсгөлөөс эхэнд эргэнэ → plan',
+            },
           },
         ],
         terms: [
-          ['RegExp', 'Мөрийн загвар — ^ эхлэл, $ төгсгөл, [a-z] үсгийн муж.'],
-          ['indexOf', 'Массивт элементийн байрлалыг олно, байхгүй бол -1.'],
+          ['re.fullmatch', 'Мөр бүхэлдээ загварт таарч буйг шалгана.'],
+          ['list comprehension', '`[x for x in xs if нөхцөл]` — шүүж/хувиргаж шинэ жагсаалт үүсгэх.'],
+          ['%', 'Үлдэгдэл: `(i + 1) % n` нь жагсаалтын төгсгөлөөс эхэнд эргүүлдэг.'],
         ],
-        recap: ['Нэрлэх дүрмийг **regex**-ээр шалгана.', 'assertEqual = тэнцүү бол OK, үгүй бол **AssertionError**.'],
+        recap: ['Нэрлэх дүрмийг **re.fullmatch**-ээр шалгана.', 'assertEqual = тэнцүү бол OK, үгүй бол **AssertionError**.', 'Эргэлдэх дараалал: **(i + 1) % len(xs)**.'],
       },
       exercises: [
         {
           t: 'code',
+          lang: 'python',
           q: 'PEP 8 нэрийн ангилагч',
           brief:
-            'Нэр авч PEP 8-ийн ангилал буцаах `pep8Kind` функц бич: бүгд том үсэг/тоо/доогуур зураас (том үсгээр эхэлсэн) → `"constant"`; ' +
-            'том үсгээр эхэлсэн, доогуур зураасгүй, жижиг үсэг агуулсан → `"class"`; жижиг үсгээр эхэлсэн, зөвхөн жижиг үсэг/тоо/доогуур зураас → `"function"`; бусад → `"invalid"`.',
-          fn: 'pep8Kind',
-          starter: 'function pep8Kind(name) {\n  \n}\n',
+            'Нэр авч PEP 8-ийн ангилал буцаах `pep8_kind(name)` функц бич: том үсгээр эхэлсэн, зөвхөн том үсэг/тоо/`_` → `"constant"`; ' +
+            'том үсгээр эхэлсэн, `_`-гүй, жижиг үсэг агуулсан → `"class"`; жижиг үсгээр эхэлсэн, зөвхөн жижиг үсэг/тоо/`_` → `"function"`; бусад → `"invalid"`.',
+          fn: 'pep8_kind',
+          starter: 'import re\n\ndef pep8_kind(name):\n    pass\n',
           cases: [
             { args: ['MAX_FILE_UPLOAD_SIZE'], expect: 'constant' },
             { args: ['LambSquirrelCage'], expect: 'class' },
@@ -703,58 +670,59 @@ export default {
             { args: ['compSurface'], expect: 'invalid' },
             { args: ['lamb_Squirrel'], expect: 'invalid' },
           ],
-          hint: 'Эхлээд constant-ийг (/^[A-Z][A-Z0-9_]*$/), дараа нь class-ийг (/^[A-Z][A-Za-z0-9]*$/), дараа нь function-ийг (/^[a-z][a-z0-9_]*$/) шалга.',
+          hint: 'Эхлээд constant-ийг (`[A-Z][A-Z0-9_]*`), дараа нь class-ийг (`[A-Z][A-Za-z0-9]*`), дараа нь function-ийг (`[a-z][a-z0-9_]*`) `re.fullmatch`-ээр шалга.',
           solution:
-            'function pep8Kind(name) {\n  if (/^[A-Z][A-Z0-9_]*$/.test(name)) return "constant";\n  if (/^[A-Z][A-Za-z0-9]*$/.test(name)) return "class";\n  if (/^[a-z][a-z0-9_]*$/.test(name)) return "function";\n  return "invalid";\n}',
+            'import re\n\ndef pep8_kind(name):\n    if re.fullmatch(r"[A-Z][A-Z0-9_]*", name):\n        return "constant"\n    if re.fullmatch(r"[A-Z][A-Za-z0-9]*", name):\n        return "class"\n    if re.fullmatch(r"[a-z][a-z0-9_]*", name):\n        return "function"\n    return "invalid"',
         },
         {
           t: 'code',
+          lang: 'python',
           q: 'Mini assertEqual',
           brief:
-            'unittest-ийн `assertEqual`-ийг дуурайх `assertEqual(actual, expected)` функц бич: тэнцүү бол `"OK"`, эс бөгөөс `"AssertionError: <actual> != <expected>"` мөр буцаа.',
-          fn: 'assertEqual',
-          starter: 'function assertEqual(actual, expected) {\n  \n}\n',
+            'unittest-ийн `assertEqual`-ийг дуурайх `assert_equal(actual, expected)` функц бич: тэнцүү бол `"OK"`, эс бөгөөс `"AssertionError: <actual> != <expected>"` мөр буцаа.',
+          fn: 'assert_equal',
+          starter: 'def assert_equal(actual, expected):\n    pass\n',
           cases: [
             { args: [4, 4], expect: 'OK' },
             { args: [8, 4], expect: 'AssertionError: 8 != 4' },
             { args: ['a', 'b'], expect: 'AssertionError: a != b' },
           ],
-          hint: 'return actual === expected ? "OK" : "AssertionError: " + actual + " != " + expected;',
-          solution:
-            'function assertEqual(actual, expected) {\n  return actual === expected ? "OK" : "AssertionError: " + actual + " != " + expected;\n}',
+          hint: 'f-string: `f"AssertionError: {actual} != {expected}"`',
+          solution: 'def assert_equal(actual, expected):\n    if actual == expected:\n        return "OK"\n    return f"AssertionError: {actual} != {expected}"',
         },
         {
           t: 'code',
+          lang: 'python',
           q: 'Тест ажиллуулагч',
-          brief:
-            'Тестийн нэрсийн массив авч unittest-ийн дүрмээр **ажиллах** тестүүдийн тоог буцаах `countRunnable` функц бич (зөвхөн `"test"`-ээр эхэлсэн нэр ажиллана).',
-          fn: 'countRunnable',
-          starter: 'function countRunnable(names) {\n  \n}\n',
+          brief: 'Тестийн нэрсийн жагсаалт авч unittest-ийн дүрмээр **ажиллах** тестүүдийн тоог (`"test"`-ээр эхэлсэн нэр) буцаах `count_runnable(names)` функц бич.',
+          fn: 'count_runnable',
+          starter: 'def count_runnable(names):\n    pass\n',
           cases: [
             { args: [['test_square', 'test_doubler']], expect: 2 },
             { args: [['test_square', 'helper', 'square_test']], expect: 1 },
             { args: [[]], expect: 0 },
           ],
-          hint: 'return names.filter((n) => n.startsWith("test")).length;',
-          solution: 'function countRunnable(names) {\n  return names.filter((n) => n.startsWith("test")).length;\n}',
+          hint: '`len([n for n in names if n.startswith("test")])`',
+          solution: 'def count_runnable(names):\n    return len([n for n in names if n.startswith("test")])',
         },
         {
           t: 'code',
+          lang: 'python',
           q: 'Дараагийн шат',
           brief:
-            'Апп хөгжүүлэлтийн шатын нэр авч **дараагийн** шатыг буцаах `nextPhase` функц бич. Дараалал: `requirement gathering, analysis, design, code and test, user and system test, production, maintenance`. ' +
-            'maintenance-ийн дараа `"requirement gathering"` (шинэ feature дахин мөчлөг эхэлнэ). Танигдаагүй бол `"unknown"`.',
-          fn: 'nextPhase',
-          starter: 'function nextPhase(phase) {\n  \n}\n',
+            'Апп хөгжүүлэлтийн шатын нэр авч **дараагийн** шатыг буцаах `next_phase(phase)` функц бич. Дараалал: `requirement gathering, analysis, design, code and test, user and system test, production, maintenance`. ' +
+            'maintenance-ийн дараа `"requirement gathering"`. Танигдаагүй бол `"unknown"`.',
+          fn: 'next_phase',
+          starter: 'PHASES = ["requirement gathering", "analysis", "design", "code and test",\n          "user and system test", "production", "maintenance"]\n\ndef next_phase(phase):\n    pass\n',
           cases: [
             { args: ['analysis'], expect: 'design' },
             { args: ['code and test'], expect: 'user and system test' },
             { args: ['maintenance'], expect: 'requirement gathering' },
             { args: ['deploy'], expect: 'unknown' },
           ],
-          hint: 'Массивт байрлалыг indexOf-оор олоод (i + 1) % length.',
+          hint: '`if phase not in PHASES: return "unknown"`, дараа нь `PHASES[(PHASES.index(phase) + 1) % len(PHASES)]`.',
           solution:
-            'function nextPhase(phase) {\n  const P = ["requirement gathering", "analysis", "design", "code and test", "user and system test", "production", "maintenance"];\n  const i = P.indexOf(phase);\n  if (i === -1) return "unknown";\n  return P[(i + 1) % P.length];\n}',
+            'PHASES = ["requirement gathering", "analysis", "design", "code and test",\n          "user and system test", "production", "maintenance"]\n\ndef next_phase(phase):\n    if phase not in PHASES:\n        return "unknown"\n    return PHASES[(PHASES.index(phase) + 1) % len(PHASES)]',
         },
       ],
     },

@@ -1,3 +1,5 @@
+import Problems from './components/Problems.jsx'
+import CodeLab from './components/CodeLab.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import JourneyMap from './components/JourneyMap.jsx'
@@ -13,6 +15,8 @@ import { setSoundEnabled, sfx } from './lib/sound.js'
 const TABS = [
   { id: 'map', label: 'Аялал', icon: '🗺️' },
   { id: 'practice', label: 'Дасгал', icon: '🎯' },
+  { id: 'problems', label: 'Бодлого', icon: '🧩' },
+  { id: 'lab', label: 'Лаб', icon: '💻' },
   { id: 'library', label: 'Дэвтэр', icon: '📓' },
   { id: 'profile', label: 'Профайл', icon: '🧑‍🚀' },
 ]
@@ -133,6 +137,8 @@ export default function App() {
   const screens = {
     map: <JourneyMap onOpen={setActive} />,
     practice: <Practice onOpen={setActive} />,
+    problems: <Problems />,
+    lab: <CodeLab />,
     library: <Library />,
     profile: <Profile />,
   }

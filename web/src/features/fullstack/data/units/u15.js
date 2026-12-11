@@ -164,14 +164,14 @@ export default {
             'Энэ нь HTTP зэрэг харилцааны протоколоор харилцан үйлчлэлээ зохицуулдаг олон сервис агуулна',
           ],
           a: 3,
-          why: 'Distributed system нь олон сервис HTTP зэрэг протоколоор харилцдаг. Бусад нь data access object, component-based architecture, component-ийн тодорхойлолт. (Quiz-ийн асуулт)',
+          why: 'Distributed system нь олон сервис HTTP зэрэг протоколоор харилцдаг. Бусад нь data access object, component-based architecture, component-ийн тодорхойлолт.',
         },
         {
           t: 'choice',
           q: '"Бусад компонентыг өөрчлөхгүйгээр компонентод зан төлөв нэмэх чадвар" гэсэн мэдэгдлийг ямар нэр томьёо хамгийн сайн тодорхойлох вэ?',
           options: ['Reusable', 'Independent', 'Encapsulation', 'Extensibility'],
           a: 3,
-          why: 'Extensibility нь бусдыг өөрчлөхгүйгээр зан төлөв нэмэх чадвар. (Quiz-ийн асуулт)',
+          why: 'Extensibility нь бусдыг өөрчлөхгүйгээр зан төлөв нэмэх чадвар.',
         },
         {
           t: 'choice',
@@ -405,7 +405,7 @@ export default {
           t: 'tf',
           q: 'Программын аппликейшны архитектурыг peer-to-peer БОЛОН event-driven хоёуланг нь зохиож болно.',
           a: true,
-          why: 'Тийм — хэв маягуудыг хослуулж болно. Гэхдээ P2P ба 2-tier хамт байж болохгүй. (Quiz-ийн асуулт)',
+          why: 'Тийм — хэв маягуудыг хослуулж болно. Гэхдээ P2P ба 2-tier хамт байж болохгүй.',
         },
         {
           t: 'choice',

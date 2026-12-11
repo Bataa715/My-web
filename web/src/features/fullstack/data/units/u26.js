@@ -304,7 +304,7 @@ export default {
             '@app.route("/") decorator-тай функц бичих',
             'app.run(debug=True)',
           ],
-          why: 'Видеон дахь дараалал.',
+          why: 'Зөв дараалал.',
         },
         {
           t: 'blank',
@@ -694,34 +694,45 @@ export default {
       kind: 'code',
       icon: '⌨️',
       title: 'Flask-ийн логик код',
-      subtitle: 'Статус ангилагч, route matcher, query parser',
+      subtitle: 'Статус ангилагч, route matcher, query parser — Python-оор',
       teach: {
-        lead: 'Flask-ийн дотор ажилладаг логикуудыг **JavaScript**-ээр дуурайж бичье: статус кодыг ангилах, **dynamic route** таарах эсэх, **query string** задлах, CRUD → method.',
+        lead:
+          'Flask дотор ажилладаг логикуудыг **Python**-оор өөрөө бичиж үзье: статус кодыг ангилах, **dynamic route** таарах эсэх, ' +
+          '**query string**-ээс утга авах, CRUD-ыг HTTP method руу хөрвүүлэх. Ингэснээр framework «ид шид» биш болно.',
         sections: [
           {
             h: 'Route таарах санаа',
             p: ['Pattern ба замыг `/`-ээр хувааж, хэсэг бүрийг харьцуул. `<нэр>` хэсэг бол **параметр**, бусад нь **яг ижил** байх ёстой.'],
-            example: '"/book/<isbn>".split("/")   // ["", "book", "<isbn>"]\n"/book/123".split("/")      // ["", "book", "123"]',
+            code: {
+              lang: 'python',
+              src: 'print("/book/<isbn>".split("/"))   # [\'\', \'book\', \'<isbn>\']\nprint("/book/123".split("/"))      # [\'\', \'book\', \'123\']\n\nseg = "<isbn>"\nprint(seg.startswith("<") and seg.endswith(">"), seg[1:-1])',
+            },
           },
           {
             h: 'Query string задлах',
-            example: '"course=Capstone&rating=10".split("&").map((kv) => kv.split("="))',
+            code: {
+              lang: 'python',
+              src: 'query = "course=Capstone&rating=10"\npairs = [kv.split("=", 1) for kv in query.split("&")]\nprint(pairs)\nprint(dict(pairs).get("rating"), dict(pairs).get("missing"))',
+            },
+            note: 'Бодит Flask-д `request.args.get("rating")` яг ингэж ажилладаг: түлхүүр байхгүй бол `None`.',
           },
         ],
         terms: [
-          ['split', 'Мөрийг тусгаарлагчаар хуваах.'],
-          ['Math.floor', 'Доош бүхэлчлэх — 404 / 100 = 4.04 → 4.'],
+          ['str.split', 'Мөрийг тусгаарлагчаар хуваах.'],
+          ['//', 'Бүхэл хуваалт: `404 // 100 == 4`.'],
+          ['dict.get', 'Түлхүүр байхгүй бол алдаа биш `None` (эсвэл өгсөн анхны утга) буцаана.'],
         ],
-        recap: ['Статусын ангилал = **Math.floor(code / 100)**.', 'Route = хэсэг бүрийг харьцуулах; `<...>` = параметр.'],
+        recap: ['Статусын ангилал = **code // 100**.', 'Route = хэсэг бүрийг харьцуулах; `<...>` = параметр.', 'Query = `&`-ээр, дараа нь `=`-ээр хуваах.'],
       },
       exercises: [
         {
           t: 'code',
+          lang: 'python',
           q: 'HTTP статусын ангилал',
           brief:
-            'Статус код авч ангиллыг буцаах `statusClass` функц бич: 100–199 → `"informational"`, 200–299 → `"success"`, 300–399 → `"redirect"`, 400–499 → `"client error"`, 500–599 → `"server error"`, бусад → `"invalid"`.',
-          fn: 'statusClass',
-          starter: 'function statusClass(code) {\n  \n}\n',
+            'Статус код авч ангиллыг буцаах `status_class(code)` функц бич: 100–199 → `"informational"`, 200–299 → `"success"`, 300–399 → `"redirect"`, 400–499 → `"client error"`, 500–599 → `"server error"`, бусад → `"invalid"`.',
+          fn: 'status_class',
+          starter: 'def status_class(code):\n    pass\n',
           cases: [
             { args: [200], expect: 'success' },
             { args: [302], expect: 'redirect' },
@@ -730,17 +741,18 @@ export default {
             { args: [101], expect: 'informational' },
             { args: [700], expect: 'invalid' },
           ],
-          hint: 'const names = { 1: "informational", 2: "success", 3: "redirect", 4: "client error", 5: "server error" }; return names[Math.floor(code / 100)] || "invalid";',
+          hint: '`names = {1: "informational", 2: "success", ...}` гээд `names.get(code // 100, "invalid")` — гэхдээ 100-аас бага, 599-өөс их кодыг эхэлж шалга.',
           solution:
-            'function statusClass(code) {\n  if (code < 100 || code > 599) return "invalid";\n  const names = { 1: "informational", 2: "success", 3: "redirect", 4: "client error", 5: "server error" };\n  return names[Math.floor(code / 100)];\n}',
+            'def status_class(code):\n    if code < 100 or code > 599:\n        return "invalid"\n    names = {1: "informational", 2: "success", 3: "redirect", 4: "client error", 5: "server error"}\n    return names[code // 100]',
         },
         {
           t: 'code',
+          lang: 'python',
           q: 'Dynamic route matcher',
           brief:
-            'Flask pattern (`"/book/<isbn>"`) ба замыг (`"/book/123"`) авч таарвал параметрүүдийн обьект (`{ isbn: "123" }`), таарахгүй бол `null` буцаах `matchRoute` функц бич. Хэсгийн тоо ижил байх ёстой.',
-          fn: 'matchRoute',
-          starter: 'function matchRoute(pattern, path) {\n  \n}\n',
+            'Flask pattern (`"/book/<isbn>"`) ба замыг (`"/book/123"`) авч таарвал параметрүүдийн dict (`{"isbn": "123"}`), таарахгүй бол `None` буцаах `match_route(pattern, path)` функц бич.',
+          fn: 'match_route',
+          starter: 'def match_route(pattern, path):\n    pass\n',
           cases: [
             { args: ['/book/<isbn>', '/book/123'], expect: { isbn: '123' } },
             { args: ['/user/<name>/posts/<id>', '/user/bat/posts/7'], expect: { name: 'bat', id: '7' } },
@@ -748,34 +760,35 @@ export default {
             { args: ['/health', '/health'], expect: {} },
             { args: ['/book/<isbn>', '/book/1/extra'], expect: null },
           ],
-          hint: 'const p = pattern.split("/"), s = path.split("/"); if (p.length !== s.length) return null; давталтад p[i] нь "<" -ээр эхэлбэл params-д нэм, үгүй бол p[i] !== s[i] үед null.',
+          hint: 'Хоёуланг `/`-ээр хувааж уртыг харьцуул. Хэсэг бүрт: `<`-ээр эхэлбэл `params[нэр] = утга`, үгүй бол ижил биш үед `None`.',
           solution:
-            'function matchRoute(pattern, path) {\n  const p = pattern.split("/");\n  const s = path.split("/");\n  if (p.length !== s.length) return null;\n  const params = {};\n  for (let i = 0; i < p.length; i++) {\n    if (p[i].startsWith("<") && p[i].endsWith(">")) {\n      params[p[i].slice(1, -1)] = s[i];\n    } else if (p[i] !== s[i]) {\n      return null;\n    }\n  }\n  return params;\n}',
+            'def match_route(pattern, path):\n    p, s = pattern.split("/"), path.split("/")\n    if len(p) != len(s):\n        return None\n    params = {}\n    for a, b in zip(p, s):\n        if a.startswith("<") and a.endswith(">"):\n            params[a[1:-1]] = b\n        elif a != b:\n            return None\n    return params',
         },
         {
           t: 'code',
+          lang: 'python',
           q: 'request.args.get()',
-          brief:
-            'Query string (`"course=Capstone&rating=10"`) ба түлхүүр авч утгыг буцаах `argsGet` функц бич. Түлхүүр байхгүй эсвэл query хоосон бол `null` (Python-ы None).',
-          fn: 'argsGet',
-          starter: 'function argsGet(query, key) {\n  \n}\n',
+          brief: 'Query string (`"course=Capstone&rating=10"`) ба түлхүүр авч утгыг буцаах `args_get(query, key)` функц бич. Түлхүүр байхгүй эсвэл query хоосон бол `None`.',
+          fn: 'args_get',
+          starter: 'def args_get(query, key):\n    pass\n',
           cases: [
             { args: ['course=Capstone&rating=10', 'rating'], expect: '10' },
             { args: ['course=Capstone&rating=10', 'course'], expect: 'Capstone' },
             { args: ['course=Capstone', 'rating'], expect: null },
             { args: ['', 'q'], expect: null },
           ],
-          hint: 'query-г "&"-ээр хувааж, тус бүрийг "="-ээр хувааж түлхүүрийг харьцуул.',
+          hint: 'Хоосон query-г эхлээд шалга. Дараа нь `for pair in query.split("&"):` → `k, _, v = pair.partition("=")`.',
           solution:
-            'function argsGet(query, key) {\n  if (!query) return null;\n  for (const pair of query.split("&")) {\n    const [k, v] = pair.split("=");\n    if (k === key) return v;\n  }\n  return null;\n}',
+            'def args_get(query, key):\n    if not query:\n        return None\n    for pair in query.split("&"):\n        k, _, v = pair.partition("=")\n        if k == key:\n            return v\n    return None',
         },
         {
           t: 'code',
+          lang: 'python',
           q: 'CRUD → HTTP method',
           brief:
-            'CRUD үйлдлийн нэр (`"create"`, `"read"`, `"update"`, `"delete"`) авч Flask-д харгалзах HTTP method-ыг буцаах `crudMethod` функц бич: create → `"POST"`, read → `"GET"`, update → `"PUT"`, delete → `"DELETE"`. Том жижиг үсэг хамаагүй. Бусад → `"UNKNOWN"`.',
-          fn: 'crudMethod',
-          starter: 'function crudMethod(action) {\n  \n}\n',
+            'CRUD үйлдлийн нэр авч харгалзах HTTP method-ыг буцаах `crud_method(action)` функц бич: create → `"POST"`, read → `"GET"`, update → `"PUT"`, delete → `"DELETE"`. Том жижиг үсэг ялгахгүй; бусад → `"UNKNOWN"`.',
+          fn: 'crud_method',
+          starter: 'def crud_method(action):\n    pass\n',
           cases: [
             { args: ['create'], expect: 'POST' },
             { args: ['Read'], expect: 'GET' },
@@ -783,9 +796,8 @@ export default {
             { args: ['delete'], expect: 'DELETE' },
             { args: ['patch'], expect: 'UNKNOWN' },
           ],
-          hint: 'const map = { create: "POST", read: "GET", update: "PUT", delete: "DELETE" }; return map[action.toLowerCase()] || "UNKNOWN";',
-          solution:
-            'function crudMethod(action) {\n  const map = { create: "POST", read: "GET", update: "PUT", delete: "DELETE" };\n  return map[action.toLowerCase()] || "UNKNOWN";\n}',
+          hint: 'dict + `.get(action.lower(), "UNKNOWN")`',
+          solution: 'def crud_method(action):\n    methods = {"create": "POST", "read": "GET", "update": "PUT", "delete": "DELETE"}\n    return methods.get(action.lower(), "UNKNOWN")',
         },
       ],
     },
@@ -859,10 +871,10 @@ export default {
         },
         {
           t: 'choice',
-          q: '`/search` endpoint-д q параметр дутуу ирсэн. Видеон дахь жишээ ямар статус буцаасан бэ?',
+          q: '`/search` endpoint-д шаардлагатай q параметр дутуу ирлээ. Аль статус кодыг буцаах нь зөв бэ?',
           options: ['200', '404', '422', '500'],
           a: 2,
-          why: 'input parameter missing — 422.',
+          why: '422 Unprocessable Entity — хүсэлт ирсэн ч шаардлагатай параметр дутуу/буруу. (Flask-д 400 Bad Request ч түгээмэл.)',
         },
         {
           t: 'blank',

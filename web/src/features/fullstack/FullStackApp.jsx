@@ -4,6 +4,7 @@ import './styles.css'
 import './diagrams.css'
 import './exercises.css'
 import './rewards.css'
+import './lab.css'
 import App from './App.jsx'
 import { StoreProvider } from './state/store.jsx'
 

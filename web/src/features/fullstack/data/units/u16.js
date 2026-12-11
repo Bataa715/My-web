@@ -159,14 +159,14 @@ export default {
             'Энэ нь production орчныг хуулбарладаг ч энгийн хэрэглэгчдэд зориулагдаагүй',
           ],
           a: 3,
-          why: 'Staging нь production-ыг аль болох ойрхон хуулбарласан ч general users-д зориулагдаагүй. (Quiz-ийн асуулт)',
+          why: 'Staging нь production-ыг аль болох ойрхон хуулбарласан ч general users-д зориулагдаагүй.',
         },
         {
           t: 'choice',
           q: 'Production орчин pre-production орчнуудаас юуг НЭМЖ харгалзан үздэг вэ?',
           options: ['Functional шаардлага', 'Алдаатай код', 'Эрхүүд (permissions)', 'Ачаалал (load)'],
           a: 3,
-          why: 'Production нь аппликейшны ачааллыг харгалзан үзэх ёстой — pre-production үздэггүй. (Quiz-ийн асуулт)',
+          why: 'Production нь аппликейшны ачааллыг харгалзан үзэх ёстой — pre-production үздэггүй.',
         },
         {
           t: 'choice',

@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import Md from './Md.jsx'
+import CodeSample from './CodeSample.jsx'
 import Diagram from './Diagram.jsx'
 import { DIAGRAM_MAP } from '../data/diagramMap.js'
 import { COURSE_BY_UNIT, mascotLine } from '../data/courses.js'
@@ -121,6 +122,8 @@ export default function LessonReader({ lesson, compact = false }) {
               <Md text={s.example} />
             </div>
           )}
+
+          {s.code && <CodeSample code={s.code} />}
 
           {s.note && (
             <div className="reader-note">

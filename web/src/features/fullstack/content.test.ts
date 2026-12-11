@@ -90,3 +90,61 @@ describe('fullstack extra exercises', () => {
     }
   });
 });
+
+/* ── Whole course: code tasks, runnable samples, predictions, no trivia ── */
+import { deepEqual } from './lib/sandbox.js';
+
+const allExercises = (PATH as any[]).flatMap(l => l.exercises.map((ex: Ex, i: number) => ({ lid: l.id, ex, id: `${l.id}#${i}:${ex.t}` })));
+
+function runJsFn(source: string, fn: string, args: unknown[]) {
+  const ctx: any = {};
+  vm.runInNewContext(`${source}\n;this.__f = ${fn}`, ctx);
+  return ctx.__f(...structuredClone(args));
+}
+
+function runPyFn(source: string, fn: string, cases: { args: unknown[] }[]) {
+  const script = `${source}\nimport json, sys\ncases = json.loads(sys.stdin.read())\nprint(json.dumps([${fn}(*c["args"]) for c in cases]))`;
+  const r = spawnSync(python!, ['-c', script], { input: JSON.stringify(cases), encoding: 'utf-8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+  if (r.status !== 0) throw new Error(r.stderr);
+  return JSON.parse(r.stdout) as unknown[];
+}
+
+describe('fullstack course quality', () => {
+  const codeTasks = allExercises.filter(e => e.ex.t === 'code');
+
+  it.each(codeTasks.filter(e => e.ex.lang !== 'python'))('$id JS solution passes its tests', ({ ex }) => {
+    for (const c of ex.cases) expect(deepEqual(runJsFn(ex.solution, ex.fn, c.args), c.expect), JSON.stringify(c.args)).toBe(true);
+  });
+
+  it.runIf(python).each(codeTasks.filter(e => e.ex.lang === 'python'))('$id Python solution passes its tests', ({ ex }) => {
+    const got = runPyFn(ex.solution, ex.fn, ex.cases);
+    ex.cases.forEach((c: Ex, i: number) => expect(deepEqual(got[i] ?? null, c.expect), `${JSON.stringify(c.args)} → ${JSON.stringify(got[i])}`).toBe(true));
+  });
+
+  it.each(allExercises.filter(e => e.ex.t === 'predict' && !e.ex.norun))('$id prediction matches the real output', ({ ex }) => {
+    const out = run(ex.code);
+    if (out === null) return;
+    expect(norm(out)).toBe(norm(ex.options ? ex.options[ex.a] : ex.accept[0]));
+  });
+
+  const samples = (PATH as any[]).flatMap(l => (l.teach?.sections ?? []).filter((s: Ex) => s.code && s.code.run !== false).map((s: Ex) => ({ id: `${l.id}: ${s.h}`, code: s.code })));
+  it.each(samples)('sample "$id" runs without errors', ({ code }) => {
+    if (code.lang === 'python') {
+      if (!python) return;
+      const r = spawnSync(python, ['-c', code.src], { encoding: 'utf-8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+      // a sample may demonstrate an exception on purpose (traceback reading)
+      if (r.status !== 0) expect(r.stderr).toMatch(/Error/);
+      else expect(r.stdout.length).toBeGreaterThan(0);
+    } else {
+      const lines: string[] = [];
+      vm.runInNewContext(code.src, { console: { log: (...a: unknown[]) => lines.push(a.join(' ')) } });
+      expect(lines.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('has no course-meta trivia (instructors, salaries, certificates, "in the video")', () => {
+    const banned = /IBM Bob|Kadesha|Rav Ahuja|Bureau of Labor|BLS|\$110,140|1,850,000|badge|видеонд дурд|видеон дахь|Quiz-ийн асуулт|Энэ курс хэдэн модул/i;
+    for (const { id, ex } of allExercises) expect(JSON.stringify(ex), id).not.toMatch(banned);
+    for (const l of PATH as any[]) expect(JSON.stringify(l.teach), l.id).not.toMatch(/IBM Bob|Kadesha|Rav Ahuja|Bureau of Labor|\$110,140|1,850,000|Skills Network/);
+  });
+});

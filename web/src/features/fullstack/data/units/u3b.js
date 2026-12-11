@@ -146,7 +146,7 @@ export default {
           q: 'Сүүлийн кодын өөрчлөлт аль хэдийн байгаа функционалд сөрөг нөлөө үзүүлээгүй эсэхийг ямар төрлийн тест хангадаг вэ?',
           options: ['Non-functional testing', 'Regression testing', 'Functional testing', 'Unit testing'],
           a: 1,
-          why: 'Regression testing нь сүүлийн өөрчлөлт хуучин функционалыг эвдээгүйг батална. (Модулийн quiz-ийн асуулт)',
+          why: 'Regression testing нь сүүлийн өөрчлөлт хуучин функционалыг эвдээгүйг батална.',
         },
         {
           t: 'choice',
@@ -158,7 +158,7 @@ export default {
             'Гүйцэтгэл, аюулгүй байдал зэрэг аппликейшны шинжийг тестэлдэг',
           ],
           a: 3,
-          why: 'Non-functional testing нь performance, security, scalability, availability зэрэг шинжийг шалгана. Бусад сонголтууд functional testing-ийн шинж. (Модулийн quiz-ийн асуулт)',
+          why: 'Non-functional testing нь performance, security, scalability, availability зэрэг шинжийг шалгана. Бусад сонголтууд functional testing-ийн шинж.',
         },
         {
           t: 'choice',
@@ -334,7 +334,7 @@ export default {
           q: 'Хөгжүүлэлтийн баг шинэ feature бичиж дуусаад тэр feature өгөгдлийн сангийн модуль болон гадаад төлбөрийн API-тай зөв харилцаж, өгөгдөл урсаж байгааг шалгаж байна. Ямар түвшний тест хийж байна вэ?',
           options: ['Integration testing', 'Acceptance testing', 'System testing', 'Unit testing'],
           a: 0,
-          why: 'Хоёр ба түүнээс дээш модуль хоорондын харилцааг шалгаж байгаа тул integration testing. (Модулийн quiz-ийн асуулт)',
+          why: 'Хоёр ба түүнээс дээш модуль хоорондын харилцааг шалгаж байгаа тул integration testing.',
         },
         {
           t: 'choice',

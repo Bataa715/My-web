@@ -1,0 +1,290 @@
+/* Code Lab, practice problems and the shared code editor */
+
+.ce {
+  display: flex;
+  border: 2px solid var(--line);
+  background: #0f172a;
+  max-height: 70vh;
+  overflow: hidden;
+}
+.ce-gutter {
+  flex: none;
+  padding: 12px 8px 12px 10px;
+  min-width: 38px;
+  text-align: right;
+  background: #0b1222;
+  color: #475569;
+  font: 13px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  user-select: none;
+  overflow: hidden;
+}
+.ce-text {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: #e2e8f0;
+  caret-color: #fbbf24;
+  font: 13px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre;
+  overflow: auto;
+  tab-size: 4;
+}
+.ce-text::selection {
+  background: rgba(96, 165, 250, 0.35);
+}
+
+.console-out .log-error {
+  color: #fca5a5;
+}
+.console-out .log-warn {
+  color: #fcd34d;
+}
+
+.lab-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.lab-langs .btn {
+  padding: 9px 12px;
+  font-size: 13px;
+}
+.lab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 14px 0 10px;
+}
+.lab-select {
+  flex: 1;
+  min-width: 180px;
+  padding: 10px;
+  border: 1px solid var(--line-soft);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+.lab-run {
+  min-width: 150px;
+}
+.lab-note {
+  margin-top: 10px;
+  font-size: 11.5px;
+}
+.lab-small {
+  font-size: 12px;
+  padding: 6px 10px;
+}
+.lab-stdin {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.lab-stdin textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  background: var(--surface);
+  color: var(--text);
+  font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace;
+  resize: vertical;
+}
+
+.lab-web {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 860px) {
+  .lab-web {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.lab-tabs {
+  display: flex;
+  border: 2px solid var(--line);
+  border-bottom: 0;
+}
+.lab-tabs button {
+  flex: 1;
+  padding: 7px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: var(--text-faint);
+  background: var(--surface);
+}
+.lab-tabs button.on {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+.lab-frame {
+  width: 100%;
+  height: 360px;
+  border: 2px solid var(--line);
+  background: #fff;
+}
+
+.lab-table-wrap {
+  margin-bottom: 14px;
+  overflow-x: auto;
+}
+.lab-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: var(--surface);
+}
+.lab-table th,
+.lab-table td {
+  border: 1px solid var(--line-soft);
+  padding: 6px 10px;
+  text-align: left;
+}
+.lab-table th {
+  background: var(--surface-3);
+  font-weight: 900;
+}
+
+/* Practice problems */
+.prob-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+}
+.prob-filters button {
+  padding: 6px 10px;
+  border: 1px solid var(--line-soft);
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-dim);
+}
+.prob-filters button.on {
+  border-color: var(--line);
+  background: var(--line);
+  color: var(--surface);
+}
+.prob-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.prob-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+  border: 1px solid var(--line-soft);
+  background: var(--surface);
+}
+.prob-item:hover {
+  border-color: var(--line);
+}
+.prob-item .t {
+  flex: 1;
+  min-width: 0;
+  font-weight: 900;
+}
+.prob-item .m {
+  font-size: 11.5px;
+  color: var(--text-faint);
+  font-weight: 700;
+}
+.diff {
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border: 1px solid currentColor;
+}
+.diff-1 {
+  color: var(--green);
+}
+.diff-2 {
+  color: var(--amber);
+}
+.diff-3 {
+  color: var(--red);
+}
+.prob-brief {
+  margin: 12px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line-soft);
+  background: var(--surface);
+  line-height: 1.65;
+}
+.prob-brief pre {
+  margin: 8px 0;
+  padding: 8px 10px;
+  background: var(--surface-3);
+  font-size: 12.5px;
+  white-space: pre-wrap;
+}
+.prob-langs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+/* six bottom tabs: keep labels readable on narrow phones */
+@media (max-width: 380px) {
+  .fs-root .nav-btn {
+    font-size: 9.5px;
+  }
+  .fs-root .nav-btn .ico {
+    font-size: 18px;
+  }
+}
+
+/* Markdown blocks and runnable lesson samples */
+.md-p {
+  display: block;
+  margin: 0 0 8px;
+}
+.md-p:last-child {
+  margin-bottom: 0;
+}
+.md-code {
+  margin: 8px 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  background: #0f172a;
+  color: #e2e8f0;
+  font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre;
+}
+.code-sample {
+  margin: 12px 0;
+  border: 2px solid var(--line);
+}
+.code-sample .md-code {
+  margin: 0;
+}
+.code-sample-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 4px 4px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}

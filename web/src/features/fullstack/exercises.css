@@ -289,3 +289,17 @@
     transition: none;
   }
 }
+
+/* Program output (console.log / print) under the editor */
+.console-out {
+  margin-top: 12px;
+  max-height: 220px;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: var(--radius, 2px);
+  background: #0f172a;
+  color: #e2e8f0;
+  font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

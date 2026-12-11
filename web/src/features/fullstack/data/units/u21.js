@@ -140,12 +140,6 @@ export default {
           a: 'WHATWG',
           why: 'W3C + WHATWG = HTML5.',
         },
-        {
-          t: 'tf',
-          q: 'Энэ курст «HTML» гэж хэлбэл ерөнхийдөө HTML5-ийг хэлж байна.',
-          a: true,
-          why: 'Хувилбарыг ялгах шаардлагагүй бол HTML нь HTML5-ийг илэрхийлнэ.',
-        },
       ],
     },
 
@@ -396,7 +390,7 @@ export default {
             'Хайлтын системд зориулсан meta tag (SEO)',
           ],
           a: [0, 1, 2, 3],
-          why: 'Дөрвүүлээ видеонд дурдагдсан шалтгаан.',
+          why: 'Дөрвүүлээ HTML-ийг вэб апп бүтээхэд тохиромжтой болгодог шалтгаан.',
         },
         {
           t: 'blank',
@@ -600,7 +594,7 @@ export default {
               ],
             },
             p: [
-              'Огнооны формат ч ялгаатай байж болно: `yyyy-mm-dd` эсвэл `mm/dd/yyyy`. Видеон дахь хүснэгтэд ' +
+              'Огнооны формат ч ялгаатай байж болно: `yyyy-mm-dd` эсвэл `mm/dd/yyyy`. Дэмжлэгийн хүснэгтэд ' +
                 'Edge, Chrome, Opera **ногоон**, Internet Explorer ба Safari **улаан** байсан.',
             ],
           },
@@ -614,16 +608,6 @@ export default {
             ],
             example:
               'var input = document.createElement("input");\ninput.setAttribute("type", "date");\nif (input.type !== "date") {\n  // дэмжихгүй → энгийн текст талбар болж харагдана\n}',
-          },
-          {
-            h: 'Мэргэжилтнүүдийн зөвлөгөө',
-            list: [
-              'Элементийг төвд байрлуулах нь шинэхэн хүнд хэцүү — **Flexbox** сур.',
-              'Кодоо **HTML/CSS validation** үйлчилгээгээр байнга шалгаж, хаалт, буруу property нэрийг ол.',
-              'CSS алдааг браузерын **developer tools**-оор ол.',
-              'Ашиглах технологиороо аль браузер дэмждэгийг **судалж**, дэмжихгүй браузерт **fallback** нэм — жишээ нь HTML5 video-гийн оронд **татаж авах холбоос**.',
-              'Cross-platform CSS-д **framework** хэрэглэ: **Bootstrap** (түгээмэл), **Foundation** (сурахад хэцүү), **Materialize** (Google), **UIkit**.',
-            ],
           },
         ],
         terms: [
@@ -893,12 +877,6 @@ export default {
           bank: ['SEO', 'DOM', 'API', 'XSLT'],
           a: 'SEO',
           why: 'Search Engine Optimization.',
-        },
-        {
-          t: 'tf',
-          q: 'Хамгийн өргөн HTML5 дэмжлэгийг Google Chrome өгдөг гэж видеонд дурдсан.',
-          a: true,
-          why: 'For the most comprehensive support of HTML5 features, consider using Google Chrome.',
         },
         {
           t: 'match',

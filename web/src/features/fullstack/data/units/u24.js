@@ -128,7 +128,7 @@ export default {
             'Текстийг paragraph-д appendChild хийх',
             'Paragraph-ыг body-д appendChild хийх',
           ],
-          why: 'Видеон дахь жишээний дараалал.',
+          why: 'Зөв дараалал.',
         },
         {
           t: 'choice',
@@ -762,7 +762,7 @@ export default {
         },
         {
           t: 'blank',
-          q: 'Курсийн зөвлөснөөр портфолиогоо ___ Pages дээр нийтэлж болно.',
+          q: 'Статик портфолио сайтыг үнэгүй ___ Pages дээр нийтэлж болно.',
           bank: ['GitHub', 'Google', 'Netflix', 'Trello'],
           a: 'GitHub',
           why: 'pages.github.com.',
@@ -845,7 +845,7 @@ export default {
         },
         {
           t: 'match',
-          q: 'Курсийн ойлголтуудыг холбо',
+          q: 'Ойлголтуудыг холбо',
           pairs: [
             ['Web workers', 'Ар талын боловсруулалт'],
             ['Tailwind', 'Utility-first framework'],
