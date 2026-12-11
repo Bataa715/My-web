@@ -1,6 +1,7 @@
 import vm from 'node:vm';
 import util from 'node:util';
 import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { describe, expect, it } from 'vitest';
 import { EXTRA_EXERCISES } from './data/extraExercises.js';
 import { PATH } from './data/curriculum.js';
@@ -97,7 +98,8 @@ import { deepEqual } from './lib/sandbox.js';
 const allExercises = (PATH as any[]).flatMap(l => l.exercises.map((ex: Ex, i: number) => ({ lid: l.id, ex, id: `${l.id}#${i}:${ex.t}` })));
 
 function runJsFn(source: string, fn: string, args: unknown[]) {
-  const ctx: any = {};
+  // the same globals a browser worker has
+  const ctx: any = { URL, URLSearchParams, TextEncoder, structuredClone, setTimeout, Promise };
   vm.runInNewContext(`${source}\n;this.__f = ${fn}`, ctx);
   return ctx.__f(...structuredClone(args));
 }
@@ -112,8 +114,8 @@ function runPyFn(source: string, fn: string, cases: { args: unknown[] }[]) {
 describe('fullstack course quality', () => {
   const codeTasks = allExercises.filter(e => e.ex.t === 'code');
 
-  it.each(codeTasks.filter(e => e.ex.lang !== 'python'))('$id JS solution passes its tests', ({ ex }) => {
-    for (const c of ex.cases) expect(deepEqual(runJsFn(ex.solution, ex.fn, c.args), c.expect), JSON.stringify(c.args)).toBe(true);
+  it.each(codeTasks.filter(e => e.ex.lang !== 'python'))('$id JS solution passes its tests', async ({ ex }) => {
+    for (const c of ex.cases) expect(deepEqual(await runJsFn(ex.solution, ex.fn, c.args), c.expect), JSON.stringify(c.args)).toBe(true);
   });
 
   it.runIf(python).each(codeTasks.filter(e => e.ex.lang === 'python'))('$id Python solution passes its tests', ({ ex }) => {
@@ -127,17 +129,26 @@ describe('fullstack course quality', () => {
     expect(norm(out)).toBe(norm(ex.options ? ex.options[ex.a] : ex.accept[0]));
   });
 
-  const samples = (PATH as any[]).flatMap(l => (l.teach?.sections ?? []).filter((s: Ex) => s.code && s.code.run !== false).map((s: Ex) => ({ id: `${l.id}: ${s.h}`, code: s.code })));
-  it.each(samples)('sample "$id" runs without errors', ({ code }) => {
+  const samples = (PATH as any[]).flatMap(l =>
+    (l.teach?.sections ?? []).filter((s: Ex) => s.code && s.code.run !== false && ['js', 'python'].includes(s.code.lang ?? 'js')).map((s: Ex) => ({ id: `${l.id}: ${s.h}`, code: s.code }))
+  );
+  it.each(samples)('sample "$id" runs without errors', async ({ code }) => {
     if (code.lang === 'python') {
       if (!python) return;
-      const r = spawnSync(python, ['-c', code.src], { encoding: 'utf-8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+      // samples may write files (with open): run them in a temp folder, never in the repo
+      const r = spawnSync(python, ['-c', code.src], { cwd: tmpdir(), encoding: 'utf-8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
       // a sample may demonstrate an exception on purpose (traceback reading)
       if (r.status !== 0) expect(r.stderr).toMatch(/Error/);
-      else expect(r.stdout.length).toBeGreaterThan(0);
+      else expect((r.stdout + r.stderr).length).toBeGreaterThan(0); // unittest reports on stderr
     } else {
+      // like the in-browser worker: top-level await allowed, timers available
       const lines: string[] = [];
-      vm.runInNewContext(code.src, { console: { log: (...a: unknown[]) => lines.push(a.join(' ')) } });
+      const log = (...a: unknown[]) => lines.push(a.map(x => String(x)).join(' '));
+      const ctx = { console: { log, error: log, warn: log }, setTimeout, Promise, structuredClone };
+      await vm.runInNewContext(`(async () => {
+${code.src}
+})()`, ctx);
+      await new Promise(r => setTimeout(r, 450));
       expect(lines.length).toBeGreaterThan(0);
     }
   });

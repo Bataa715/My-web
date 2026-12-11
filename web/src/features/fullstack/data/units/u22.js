@@ -1,14 +1,14 @@
-// Нэгж 22 — Загварын гудамж
-// Эх сурвалж: HTML CSS JavaScript / Module 2 (HTML5 Tags and Structural Elements,
-//   HTML5 Input Element, Insiders’ Viewpoints: Enhancing UX with HTML5, CSS: Styling HTML, CSS Frameworks)
+// Нэгж 22 — CSS: харагдах байдал ба layout
+
+const q = (text, options, a) => ({ q: text, options, a })
 
 export default {
   id: 'u22',
   town: 'Загварын гудамж',
-  title: 'HTML5 элементүүд ба CSS',
+  title: 'CSS — загвар ба layout',
   blurb:
-    'Хуудсаа семантик элементүүдээр зохион байгуулж, ухаалаг input талбар нэмээд, CSS-ээр гоёж, ' +
-    'Tailwind, Bootstrap зэрэг framework-ийн давуу, сул талыг ялгаж сурна.',
+    'Selector ба cascade, box model, Flexbox, Grid, responsive дизайн, өнгө ба хувьсагч. Бүх дасгал шууд браузерт ' +
+    'харагдаж, computed style-аар шалгагдана.',
   hue: 290,
   icon: '🎨',
   lessons: [
@@ -16,131 +16,143 @@ export default {
     {
       id: 'u22l1',
       kind: 'lesson',
-      icon: '🏗️',
-      title: 'HTML5 бүтцийн элементүүд',
-      subtitle: 'div, article, section, header, footer, aside, figure, nav',
+      icon: '🎯',
+      title: 'CSS-ийн үндэс',
+      subtitle: 'Дүрэм, холбох арга, selector, cascade, specificity',
       teach: {
-        lead:
-          'HTML5-ийн tag-ууд **ойлгомжтой нэртэй**: дуу оруулах **audio**, график зурах **canvas** гэх мэт. ' +
-          'Энэ хичээлээр хуудсыг **логик хэсгүүдэд** хуваах **бүтцийн (structural)** элементүүдийг үзнэ.',
+        lead: 'CSS (Cascading Style Sheets) нь **аль** элементийг (selector) **хэрхэн** харагдуулахыг (declaration) тодорхойлдог дүрмүүдийн цуглуулга.',
         sections: [
           {
-            h: 'Division-д суурилсан layout ба div',
-            p: [
-              '**Division-based layout**-д өөрөөр форматлах хэсэг бүрийг **тусдаа division**-д салгана: хуудасны ' +
-                'гарчиг, сонгох tab-тай banner, зургийн хэсэг, текст ба thumbnail зургийн блокууд гэх мэт.',
-              '`<div>` нь **HTML5-д шинээр нэмэгдээгүй** ч хуудас байрлуулахад сайн эхлэл. Дараа нь түүн дотор ' +
-                'HTML5-ийн бүтцийн элементүүдийг ашиглана.',
+            h: 'Дүрмийн бүтэц ба холбох арга',
+            code: {
+              lang: 'css',
+              run: false,
+              src: `/* selector { property: value; } */
+h1 {
+  color: #c41212;
+  font-size: 2rem;
+}`,
+            },
+            list: [
+              '**External** — `<link rel="stylesheet" href="style.css">` (head дотор). Бүх хуудас нэг файлыг дахин ашиглана, браузер кэшилнэ. **Үндсэн арга.**',
+              '**Internal** — `<style>…</style>` head дотор; нэг хуудсанд.',
+              '**Inline** — `<p style="color: red">`; давхар засварлахад хэцүү, зайлсхий.',
             ],
           },
           {
-            h: 'Семантик утга',
-            p: [
-              'Ихэнх HTML элемент **семантик утгатай** — агуулж буй өгөгдлийн **үүрэг эсвэл төрлийг** тайлбарладаг. ' +
-                'Жишээ нь `<p>` бол текст агуулсан догол мөр.',
-              'Харин `<div>` нь агуулгыг **логикоор бүлэглэхээс** өөр **семантик утгагүй**. Тиймээс ерөнхий `div` ' +
-                'эсвэл `span`-ий оронд **зориулалтын элементүүдийг** хэрэглэ.',
-            ],
-          },
-          {
-            h: 'Бүтцийн гол элементүүд',
+            h: 'Selector-ууд',
             table: {
-              head: ['Элемент', 'Зориулалт'],
+              head: ['Selector', 'Сонгох зүйл'],
               rows: [
-                ['`<article>`', 'Хуудасны бусад хэсгээс **ялгагдах бие даасан** блок — жишээ нь онлайн мэдээ.'],
-                ['`<section>`', 'Баримтын **логик хуваалт** — онлайн гарын авлагын дугаарлагдсан бүлгүүд гэх мэт.'],
-                ['`<header>`', 'Хуудас (эсвэл хэсгийн) **толгойнуудыг бүлэглэнэ**.'],
-                ['`<footer>`', 'Хуудасны **доод хэсэг**.'],
-                ['`<aside>`', 'Гол агуулгатай **холбоотой нэмэлт** мэдээлэл — гол яриаг тасалдуулахгүй.'],
-                ['`<figure>`', 'Гол агуулгаас иш татагддаг **бие даасан** хэсэг — график, зураг, кодын хэсэг.'],
-                ['`<figcaption>`', '`figure`-ийн агуулгын **тайлбар (caption)**.'],
-                ['`<nav>`', '**Навигацийн холбоосуудыг** бүлэглэх тохиромжтой tag.'],
+                ['`p`', 'Бүх `<p>`'],
+                ['`.card`', '`class="card"` бүхий элементүүд'],
+                ['`#logo`', '`id="logo"` элемент'],
+                ['`nav a`', '`nav` доторх (ямар ч гүнд) `a` — descendant'],
+                ['`ul > li`', '`ul`-ийн **шууд** хүүхэд `li` — child'],
+                ['`h1, h2`', 'Хоёулаа — бүлэг'],
+                ['`input[type="email"]`', 'Attribute-аар'],
+                ['`a:hover`, `li:first-child`, `input:focus`', 'Pseudo-class — төлөв, байрлал'],
+                ['`p::first-line`, `.btn::before`', 'Pseudo-element — элементийн хэсэг'],
               ],
             },
-            example:
-              '<article>\n  <header><h1>Шинэ мэдээ</h1></header>\n  <section>\n    <h2>Нэгдүгээр хэсэг</h2>\n    <p>...</p>\n  </section>\n  <aside>Холбоотой холбоосууд</aside>\n  <figure>\n    <img src="chart.png" alt="График">\n    <figcaption>Зураг 1. Борлуулалт</figcaption>\n  </figure>\n  <footer>© 2026</footer>\n</article>',
           },
           {
-            h: 'Comment',
+            h: 'Cascade ба specificity',
             p: [
-              'HTML-ийн **comment** нь кодыг юу хийдгийг тайлбарлахад тусалдаг. Хэрэглэгч эх кодыг үзэхгүй бол ' +
-                'браузер comment-ыг **харуулахгүй**.',
+              'Нэг элементэд хэд хэдэн дүрэм таарвал аль нь ялах вэ? **1) Specificity** (тодорхой байдал) өндөр нь, ' +
+                'тэнцүү бол **2) сүүлд бичигдсэн** нь ялна.',
+              'Specificity-г **(id, class, type)** гурвалаар тооцно: `#nav a` = (1,0,1), `.menu a:hover` = (0,2,1), `ul li a` = (0,0,3). ' +
+                'Inline style бүгдээс давна; `!important` бол бүх зүйлийг давдаг «яаралтай тоормос» — зайлсхий.',
             ],
-            example: '<!-- Энэ бол тайлбар -->',
+            code: {
+              lang: 'css',
+              run: false,
+              src: `p        { color: black; }   /* (0,0,1) */
+.intro   { color: blue; }    /* (0,1,0) — ялна */
+p.intro  { color: green; }   /* (0,1,1) — бүр ялна */`,
+            },
+          },
+          {
+            h: 'Удамшил (inheritance)',
+            p: [
+              'Текстийн шинж (`color`, `font-family`, `line-height`) хүүхэд элементэд **удамшдаг**: `body`-д фонт өгвөл бүх хуудсанд хүрнэ. ' +
+                'Харин `margin`, `border`, `width` зэрэг layout-ын шинж удамшдаггүй.',
+            ],
           },
         ],
         terms: [
-          ['Семантик элемент', 'Агуулгын үүрэг/төрлийг илэрхийлдэг элемент — article, nav гэх мэт.'],
-          ['div', 'Семантик утгагүй, зөвхөн бүлэглэх ерөнхий контейнер.'],
-          ['article', 'Бие даасан, ялгагдах агуулгын блок.'],
-          ['section', 'Баримтын логик хуваалт.'],
-          ['aside', 'Гол агуулгатай холбоотой нэмэлт мэдээлэл.'],
-          ['figure / figcaption', 'Бие даасан зураг/график ба түүний тайлбар.'],
-          ['nav', 'Навигацийн холбоосуудын бүлэг.'],
+          ['Selector', 'Дүрэм аль элементэд хамаарахыг заана.'],
+          ['Declaration', '`property: value;` хос.'],
+          ['Specificity', 'Selector-ийн жин (id, class, type); их нь ялна.'],
+          ['Cascade', 'Хэд хэдэн дүрэм таарахад ялагчийг тодорхойлох журам.'],
+          ['Pseudo-class', '`:hover`, `:focus`, `:first-child` гэх мэт төлөв/байрлалын selector.'],
         ],
         recap: [
-          '`div` — layout-ын эхлэл, гэхдээ **семантик утгагүй**.',
-          '**article** = бие даасан блок; **section** = логик хуваалт; **header/footer** = толгой/хөл.',
-          '**aside** = нэмэлт; **figure + figcaption** = зураг ба тайлбар; **nav** = навигаци.',
-          'Comment-ыг браузер харуулахгүй — зөвхөн эх кодонд харагдана.',
+          'External CSS — үндсэн арга; inline-аас зайлсхий.',
+          'Selector: type, .class, #id, descendant, `>`, attribute, :pseudo.',
+          'Ялагч: **specificity** → тэнцүү бол **сүүлийнх**.',
+          'Текстийн шинж удамшина, layout-ынх удамшихгүй.',
         ],
       },
       exercises: [
         {
-          t: 'match',
-          q: 'Элементийг зориулалттай нь холбо',
-          pairs: [
-            ['<article>', 'Бие даасан мэдээ, нийтлэл'],
-            ['<section>', 'Гарын авлагын бүлэг'],
-            ['<nav>', 'Навигацийн холбоосууд'],
-            ['<aside>', 'Холбоотой нэмэлт мэдээлэл'],
-            ['<figcaption>', 'Зургийн тайлбар'],
+          t: 'livehtml',
+          q: 'Анхны загвар',
+          brief: '`<style>` дотор: `h1`-ийн **өнгийг** `crimson`, `.note` класстай догол мөрийн **дэвсгэрийг** `lightyellow` болго.',
+          starter: '<style>\n  /* энд бич */\n</style>\n<h1>Гарчиг</h1>\n<p class="note">Санамж</p>',
+          checks: [
+            { label: '`h1` crimson өнгөтэй', style: { sel: 'h1', prop: 'color', value: 'crimson' } },
+            { label: '`.note` lightyellow дэвсгэртэй', style: { sel: '.note', prop: 'backgroundColor', value: 'lightyellow' } },
           ],
+          hint: '`h1 { color: crimson; }` ба `.note { background-color: lightyellow; }`',
+          solution: '<style>\n  h1 { color: crimson; }\n  .note { background-color: lightyellow; }\n</style>\n<h1>Гарчиг</h1>\n<p class="note">Санамж</p>',
+          why: 'Type selector (`h1`) бүх гарчигт, class selector (`.note`) тухайн класстай элементэд хамаарна.',
+        },
+        {
+          t: 'predict',
+          q: 'Догол мөр ямар өнгөтэй харагдах вэ?',
+          code: '<style>\n  #main p { color: red; }\n  .text  { color: blue; }\n  p      { color: green; }\n</style>\n<div id="main"><p class="text">Сайн уу</p></div>',
+          options: ['red', 'blue', 'green', 'black'],
+          a: 0,
+          norun: true,
+          why: '`#main p` = (1,0,1) нь `.text` = (0,1,0)-оос өндөр — id нь class-аас үргэлж давна.',
+        },
+        {
+          t: 'match',
+          q: 'Selector-ийг утгатай нь холбо',
+          pairs: [
+            ['ul > li', 'ul-ийн шууд хүүхэд li'],
+            ['nav a', 'nav доторх аль ч түвшний a'],
+            ['a:hover', 'Хулгана дээр нь байх үеийн a'],
+            ['input[type="email"]', 'Имэйл төрлийн input'],
+          ],
+        },
+        {
+          t: 'choice',
+          q: 'Хоёр дүрмийн specificity тэнцүү бол аль нь хэрэгжих вэ?',
+          options: ['Эхэнд бичигдсэн нь', 'Сүүлд бичигдсэн нь', 'Аль нь ч биш', 'Санамсаргүй'],
+          a: 1,
+          why: 'Cascade-ийн сүүлийн шат: эх сурвалжийн дараалал — сүүлийнх ялна.',
         },
         {
           t: 'tf',
-          q: '<div> tag нь HTML5-д шинээр нэмэгдсэн семантик элемент.',
-          a: false,
-          why: 'div нь HTML5-ээс өмнө байсан бөгөөд семантик утгагүй.',
+          q: '`body { font-family: sans-serif; }` гэвэл хуудасны бүх текстэд (тусгайлан өөрчлөөгүй бол) энэ фонт хэрэгжинэ.',
+          a: true,
+          why: '`font-family` удамшдаг шинж.',
         },
         {
-          t: 'choice',
-          q: 'Видео дээрх графикийг гол агуулгаас иш татах бие даасан хэсэг болгоход аль tag тохирох вэ?',
-          options: ['<span>', '<figure>', '<nav>', '<header>'],
-          a: 1,
-          why: 'figure нь зураг, график, кодын хэсгийг embed хийнэ.',
-        },
-        {
-          t: 'choice',
-          q: 'Яагаад div-ийн оронд article, section гэх мэт элемент хэрэглэх нь зүйтэй вэ?',
-          options: [
-            'Тэд илүү хурдан ачаалдаг',
-            'Тэд агуулгын үүрэг/төрлийг илэрхийлдэг семантик утгатай',
-            'Тэд CSS шаарддаггүй',
-            'div ажиллахаа больсон',
-          ],
-          a: 1,
-          why: 'Dedicated элементүүд нь div-ээс илүү тодорхой утга илэрхийлнэ.',
+          t: 'bughunt',
+          q: 'CSS-ийн алдааг ол',
+          lines: ['.card {', '  padding: 16px', '  border: 1px solid #ccc;', '}'],
+          bug: 1,
+          why: '`padding: 16px` төгсгөлд `;` дутуу — дараагийн мөртэй нийлж хоёулаа хүчингүй болно.',
         },
         {
           t: 'blank',
-          q: 'Хуудасны доод хэсгийг ___ элементээр тодорхойлно.',
-          bank: ['footer', 'header', 'aside', 'main'],
-          a: 'footer',
-          why: 'footer = хуудасны доод хэсэг.',
-        },
-        {
-          t: 'tf',
-          q: 'Хэрэглэгч эх кодыг үзэхгүй бол браузер HTML comment-ыг харуулдаггүй.',
-          a: true,
-          why: 'Comment нь зөвхөн хөгжүүлэгчид зориулагдсан.',
-        },
-        {
-          t: 'choice',
-          q: 'Онлайн гарын авлагын дугаарлагдсан бүлгүүдийг ялгахад аль элемент тохирох вэ?',
-          options: ['<section>', '<figure>', '<aside>', '<footer>'],
-          a: 0,
-          why: 'section нь logical separation — numbered chapters.',
+          q: '`.menu a:hover`-ийн specificity нь (0, ___, 1).',
+          bank: ['2', '1', '3', '0'],
+          a: '2',
+          why: '`.menu` (class) + `:hover` (pseudo-class нь class-тай ижил жинтэй) = 2; `a` = 1 type.',
         },
       ],
     },
@@ -149,125 +161,123 @@ export default {
     {
       id: 'u22l2',
       kind: 'lesson',
-      icon: '⌨️',
-      title: 'HTML5 input-ийн attribute-ууд',
-      subtitle: 'color, date, email, number, range, tel, url, datalist',
+      icon: '📦',
+      title: 'Box model',
+      subtitle: 'content, padding, border, margin, box-sizing, display',
       teach: {
-        lead:
-          'HTML5 нь form-д зориулсан **шинэ input төрлүүд** нэмсэн. Тэд **виртуал гарыг тохируулж**, ' +
-          '**validation-ийг суулгаж** өгдөг тул хэрэглэгчийн туршлагыг сайжруулна. Гэхдээ бүх браузер ' +
-          'бүгдийг нь дэмждэггүй тул **fallback** бэлдэх хэрэгтэй.',
+        lead: 'Браузерын нүдээр хуудсан дээрх элемент бүр бол **тэгш өнцөгт хайрцаг**. Layout-ын ихэнх «гэнэтийн» асуудал box model-ыг ойлгосноор шийдэгддэг.',
         sections: [
           {
-            h: 'Input төрлүүд',
+            h: 'Дөрвөн давхарга',
+            diagram: 'box-model',
+            list: [
+              '**content** — текст, зураг; `width`/`height`.',
+              '**padding** — агуулга ба хүрээний хоорондох **дотоод** зай (дэвсгэр өнгө энд хүрнэ).',
+              '**border** — хүрээ.',
+              '**margin** — бусад элементээс тусгаарлах **гадаад** зай (ил тод).',
+            ],
+          },
+          {
+            h: 'box-sizing',
+            code: {
+              lang: 'css',
+              run: false,
+              src: `.a { width: 200px; padding: 20px; border: 5px solid; }               /* content-box: бодит өргөн 250px */
+.b { width: 200px; padding: 20px; border: 5px solid; box-sizing: border-box; }  /* бодит өргөн 200px */
+
+/* Ихэнх төсөл эхэнд нь ингэж тохируулдаг */
+*, *::before, *::after { box-sizing: border-box; }`,
+            },
+            p: ['Анхдагч `content-box` үед `width` нь зөвхөн агуулгынх; padding ба border **нэмэгдэнэ**. `border-box` үед `width` бүгдийг агуулна — тооцоо хялбар.'],
+          },
+          {
+            h: 'display',
             table: {
-              head: ['Төрөл', 'Юу хийдэг вэ'],
+              head: ['Утга', 'Зан төлөв', 'Жишээ'],
               rows: [
-                ['`color`', 'Өнгө сонгох цонх. Дэмжихгүй браузерт **энгийн текст талбар** болно.'],
-                ['`date`', 'Он, сар, өдөр — **цагийн бүсгүй**. Харагдах байдал браузер бүрт өөр.'],
-                ['`datetime-local`', 'Огноо + цаг (AM/PM), **цагийн бүсгүй**; Chrome-д календарь + spinner.'],
-                ['`email`', 'Текст талбар мэт харагдах ч **имэйлийн формат** таарахгүй бол санал хүсэлт өгнө.'],
-                ['`number`', 'Тоон утга; `min`, `max`, `step` тохируулж болно.'],
-                ['`range`', '**Slider** — min, max хооронд. Утгыг харуулахад **нэмэлт JavaScript** хэрэгтэй.'],
-                ['`search`', '`text`-ээс голдуу **загвараар** ялгаатай; WebKit браузер саяхны хайлтын түүх харуулна; Safari-д булан нь бөөрөнхий.'],
-                ['`tel`', 'Утасны дугаар. **Зөвхөн тоо шаарддаггүй** (+, - тэмдэгт байдаг) — шалгахын тулд өөрөө `pattern` өг.'],
-                ['`url`', 'Зөв форматтай **вэб хаяг** эсэхийг шалгана.'],
+                ['`block`', 'Шинэ мөрөөс эхэлж, бүтэн өргөн эзэлнэ; width/height/margin бүгд ажиллана', 'div, p, h1, section'],
+                ['`inline`', 'Мөр дотор урсана; width/height **ажиллахгүй**, дээд/доод margin нөлөөлөхгүй', 'span, a, strong'],
+                ['`inline-block`', 'Мөр дотор боловч width/height ажиллана', 'товч, badge'],
+                ['`none`', 'Хуудаснаас бүрэн алга болно', 'нуугдмал цэс'],
               ],
             },
-            example:
-              '<input type="number" min="5" max="10">\n<input type="range" min="0" max="100">\n<input type="tel" pattern="[0-9]{8}">',
           },
           {
-            h: 'datalist, placeholder, required',
-            list: [
-              '`<input list="fruits">` + `<datalist id="fruits">` — **санал болгох** сонголтууд (**auto-complete**). `select`-ээс ялгаатай нь зөвхөн **санал**.',
-              '**placeholder** — талбарт формат ямар байхыг **цайвар текстээр** сануулна. Хэрэглэгч бичихгүй бол form placeholder-ыг **илгээхгүй**.',
-              '**required** — заавал ямар нэг текст бичих ёстой. Placeholder байсан ч энэ шаардлага хүчинтэй.',
-            ],
-            example:
-              '<input list="fruits" placeholder="Жимс сонго" required>\n<datalist id="fruits">\n  <option value="Алим">\n  <option value="Банана">\n</datalist>',
-          },
-          {
-            h: 'Браузер validation дэмжихгүй бол?',
-            numbered: [
-              '**JavaScript ба jQuery** library ашиглах.',
-              'Цаг хугацааны явцад дэмжлэг нэмэгдэнэ гэж үзээд **эцсийн шалгалтыг сервер талд** хийх.',
-              'Form-ийн **submit event handler**-т client талын validation хавсаргаж, илгээх үед **бүх талбарыг** шалгах.',
+            h: 'Товчилсон бичлэг ба margin нийлэлт',
+            p: [
+              '`margin: 10px 20px` — дээд/доод 10, зүүн/баруун 20. `margin: 1px 2px 3px 4px` — **цагийн зүүний дагуу**: дээд, баруун, доод, зүүн. `margin: 0 auto` — блокийг хэвтээгээр голлуулна (width-тэй үед).',
+              '**Margin collapse**: хоёр блокийн босоо margin нэмэгддэггүй — **их нь** үлдэнэ (20 ба 30 → 30).',
             ],
           },
         ],
         terms: [
-          ['datalist', 'Input-д санал болгох сонголтуудын жагсаалт (auto-complete).'],
-          ['placeholder', 'Талбарт цайвар өнгөөр харагдах жишээ текст.'],
-          ['required', 'Талбарыг заавал бөглөхийг шаардах attribute.'],
-          ['pattern', 'Утгыг шалгах regular expression загвар.'],
-          ['Fallback validation', 'Браузер дэмжихгүй үед JS эсвэл сервер талд шалгах.'],
+          ['padding', 'Агуулга ба хүрээний хоорондох дотоод зай.'],
+          ['margin', 'Элементийн гаднах зай.'],
+          ['border-box', 'width-д padding ба border орсон тооцоо.'],
+          ['Margin collapse', 'Хөрш блокийн босоо margin-ууд нийлж их нь үлдэх.'],
         ],
         recap: [
-          '`color, date, datetime-local, email, number, range, search, tel, url` — HTML5 input төрлүүд.',
-          '`tel` тоо шаарддаггүй — **pattern** өөрөө өг; `range`-ийн утгыг харуулахад JS хэрэгтэй.',
-          '**datalist** = санал; **placeholder** = сануулга (илгээгдэхгүй); **required** = заавал.',
-          'Дэмжлэггүй үед: **JS/jQuery**, **сервер тал**, эсвэл **submit handler**-т шалгах.',
+          'content → padding → border → margin.',
+          '`content-box`: бодит өргөн = width + padding×2 + border×2; `border-box`: = width.',
+          'block, inline (width ажиллахгүй), inline-block, none.',
+          'Товчлол цагийн зүүний дагуу; босоо margin нийлнэ.',
         ],
       },
       exercises: [
         {
+          t: 'predict',
+          q: 'Карт дэлгэц дээр хэдэн пиксел өргөн харагдах вэ?',
+          code: '.card {\n  width: 300px;\n  padding: 15px;\n  border: 5px solid;\n  box-sizing: content-box;\n}',
+          options: ['300px', '320px', '340px', '330px'],
+          a: 2,
+          norun: true,
+          why: '300 + 15·2 + 5·2 = **340px**. `border-box` байсан бол 300px.',
+        },
+        {
+          t: 'livehtml',
+          q: 'Картны зай',
+          brief: '`.card`-д **padding 20px**, **border 2px solid**, `box-sizing: border-box` ба **width 240px** өг.',
+          starter: '<style>\n  .card {\n    \n  }\n</style>\n<div class="card">Карт</div>',
+          checks: [
+            { label: 'padding 20px', style: { sel: '.card', prop: 'paddingTop', value: '20px' } },
+            { label: 'border 2px', style: { sel: '.card', prop: 'borderTopWidth', value: '2px' } },
+            { label: 'border-box', style: { sel: '.card', prop: 'boxSizing', value: 'border-box' } },
+            { label: 'width 240px', style: { sel: '.card', prop: 'width', value: '240px' } },
+          ],
+          hint: '`padding: 20px; border: 2px solid; box-sizing: border-box; width: 240px;`',
+          solution: '<style>\n  .card {\n    width: 240px;\n    padding: 20px;\n    border: 2px solid;\n    box-sizing: border-box;\n  }\n</style>\n<div class="card">Карт</div>',
+          why: '`border-box` үед бодит өргөн яг 240px хэвээр — padding ба border дотогшоо орно.',
+        },
+        {
           t: 'choice',
-          q: 'Утасны дугаар оруулах `type="tel"` талбар дангаараа юу хийдэг вэ?',
-          options: ['Зөвхөн тоо оруулахыг шаарддаг', 'Энгийн текст талбар өгдөг; шалгахын тулд pattern хэрэгтэй', 'Дугаар руу автоматаар залгадаг', 'Улсын кодыг нэмдэг'],
-          a: 1,
-          why: 'Утасны дугаарт +, - байж болох тул numeric-only шаарддаггүй.',
+          q: '`<span>`-д `width: 200px` өгсөн ч өөрчлөгдөхгүй байна. Яагаад?',
+          options: ['span нь inline тул width ажиллахгүй', 'px буруу нэгж', 'span-д CSS хэрэгжихгүй', 'height өгөөгүй'],
+          a: 0,
+          why: 'Inline элементийн хэмжээг агуулга тодорхойлдог. `display: inline-block` эсвэл `block` болго.',
         },
         {
           t: 'match',
-          q: 'Input төрлийг зориулалттай нь холбо',
+          q: 'Утгыг үр дүнтэй нь холбо',
           pairs: [
-            ['type="range"', 'Min-max хоорондын slider'],
-            ['type="email"', 'Имэйлийн формат шалгана'],
-            ['type="url"', 'Вэб хаягийн формат шалгана'],
-            ['type="color"', 'Өнгө сонгох цонх'],
+            ['margin: 0 auto', 'Блокийг хэвтээгээр голлуулах'],
+            ['display: none', 'Элементийг бүрэн нуух'],
+            ['padding', 'Дотоод зай'],
+            ['box-sizing: border-box', 'width-д padding ба border орно'],
           ],
         },
         {
-          t: 'tf',
-          q: 'Хэрэглэгч бичихгүй бол form placeholder текстийг утга болгон илгээдэг.',
-          a: false,
-          why: 'Placeholder текст submit хийгддэггүй.',
-        },
-        {
           t: 'choice',
-          q: 'datalist ба select-ийн гол ялгаа юу вэ?',
-          options: ['datalist-ийн сонголтууд зөвхөн санал', 'datalist зөвхөн тоо хүлээн авдаг', 'select нь auto-complete хийдэг', 'Ялгаагүй'],
-          a: 0,
-          why: 'Datalist options are only suggestions — auto-complete-д тохиромжтой.',
-        },
-        {
-          t: 'multi',
-          q: 'Браузер HTML5 validation-ийг дэмжихгүй үед хэрэглэж болох аргууд',
-          options: ['JavaScript ба jQuery library', 'Эцсийн шалгалтыг сервер талд хийх', 'Submit event handler-т client validation хийх', 'Form-ийг бүрмөсөн устгах'],
-          a: [0, 1, 2],
-          why: 'Видеонд гурван сонголт дурдсан.',
+          q: 'Дээрх блок `margin-bottom: 20px`, доорх блок `margin-top: 30px`. Хоорондын зай?',
+          options: ['50px', '30px', '20px', '10px'],
+          a: 1,
+          why: 'Босоо margin **нийлдэг** — их нь (30px) үлдэнэ.',
         },
         {
           t: 'blank',
-          q: 'Талбарыг заавал бөглүүлэхийн тулд ___ attribute нэмнэ.',
-          bank: ['required', 'placeholder', 'pattern', 'list'],
-          a: 'required',
-          why: 'required = some text must be typed.',
-        },
-        {
-          t: 'choice',
-          q: 'range slider-ийн одоогийн утгыг хуудсан дээр харуулахад юу хэрэгтэй вэ?',
-          options: ['Нэмэлт JavaScript', 'Зөвхөн CSS', 'datalist', 'Утга автоматаар харагдана'],
-          a: 0,
-          why: 'Range нь зөвхөн slider харуулна; утгыг харуулахад JS шаардлагатай.',
-        },
-        {
-          t: 'multi',
-          q: 'Мэргэжилтнүүдийн дурдсан HTML5-ийн UX давуу талууд',
-          options: ['Input төрөлд тохирсон виртуал гар', 'Native video дэмжлэг ба SEO-д эерэг', 'Geolocation дэмжлэг', 'Flash plug-in-ийн шаардлага'],
-          a: [0, 1, 2],
-          why: 'HTML5 нь plug-in-ээс хамаардаггүй.',
+          q: '`margin: 5px 10px 15px 20px` гэвэл **зүүн** талын margin ___ байна.',
+          bank: ['20px', '5px', '10px', '15px'],
+          a: '20px',
+          why: 'Дараалал: дээд → баруун → доод → зүүн (цагийн зүүний дагуу).',
         },
       ],
     },
@@ -276,132 +286,112 @@ export default {
     {
       id: 'u22l3',
       kind: 'lesson',
-      icon: '🖌️',
-      title: 'CSS — HTML-ийг загварчлах',
-      subtitle: 'Cascading, selector, base style, нэгж',
+      icon: '↔️',
+      title: 'Flexbox',
+      subtitle: 'Нэг тэнхлэгийн layout: justify-content, align-items, gap, flex',
       teach: {
-        lead:
-          '**CSS (Cascading Style Sheets)** бол HTML хуудасны **дээр давхарласан дизайн**. Энэ нь HTML элементүүд ' +
-          '**хэрхэн харагдахыг** тодорхойлдог style sheet хэл. HTML5, JavaScript, CSS-ийг хослуулснаар **plug-in ' +
-          '(Flash гэх мэт) шаардахгүй** баялаг интерактив хуудас desktop ба гар утсанд харуулж болно.',
+        lead: '**Flexbox** нь элементүүдийг **нэг тэнхлэгийн** дагуу (мөр эсвэл багана) байрлуулж, зайг хуваарилах, голлуулахыг хялбар болгодог. Цэс, товчны мөр, картын доод хэсэг — хамгийн их хэрэглэгддэг layout.',
         sections: [
           {
-            h: 'Яагаад «cascading» вэ?',
-            p: [
-              'Хөгжүүлэгч CSS-ээр сайтын **хуудас бүрийн элемент бүрт нэгэн жигд** харагдах байдал өгч чаддаг. ' +
-                '**Хүүхэд ба удамшсан элементүүд** эцэг элементэд тодорхойлсон загварыг ихэвчлэн **өвлөнө** (үл хамаарах тохиолдол байдаг).',
-            ],
-          },
-          {
-            h: 'Өгөгдөл ба дизайныг салгах',
-            list: [
-              '**Өгөгдлийг HTML**-ээр илгээж, **дизайныг CSS**-ээр түүн дээр хэрэглэнэ.',
-              'Онцгой **хүртээмжийн хэрэгцээтэй** хүн дизайнгүйгээр хуудсыг харах боломжтой (жишээ нь **speech synthesizer**).',
-              '**Хайлтын систем** дизайнд саадгүйгээр сайтыг индексжүүлнэ.',
-            ],
-            note:
-              'Хүртээмжийн шаардлагыг хангаж чаддаг нь HTML markup-ыг **browser plug-in**-ээс давуу болгодог.',
-          },
-          {
-            h: 'CSS-ээр юуг загварчлах вэ?',
-            p: ['**Фонт, текст, өнгө, дэвсгэр, хэмжээ, хүрээ, зай, байршил, визуал эффект, хүснэгт ба жагсаалт.**'],
-          },
-          {
-            h: 'CSS дүрмийн бүтэц ба selector',
-            example: 'html-tag-name {\n  property: value;\n}\n\np { color: #333333; }\n#header { font-size: 2em; }\n.note { background-color: #FFFFCC; }',
-            table: {
-              head: ['Selector', 'Бичлэг', 'Жишээ'],
-              rows: [
-                ['Tag', 'Tag-ийн нэр', '`a`, `div`, `li`, `label`'],
-                ['**id**', 'Өмнө нь **#**', '`#header`'],
-                ['**class**', 'Өмнө нь **. (цэг)**', '`.note`'],
-              ],
+            h: 'Container ба item',
+            diagram: 'flex-demo',
+            code: {
+              lang: 'css',
+              run: false,
+              src: `.toolbar {
+  display: flex;              /* хүүхдүүд нь flex item болно */
+  flex-direction: row;        /* row (анхдагч) | column */
+  justify-content: space-between; /* ГОЛ тэнхлэг: flex-start | center | flex-end | space-between | space-around */
+  align-items: center;        /* ХӨНДЛӨН тэнхлэг: stretch (анхдагч) | center | flex-start | flex-end */
+  gap: 12px;                  /* item хоорондын зай */
+  flex-wrap: wrap;            /* багтахгүй бол дараагийн мөрөнд */
+}`,
             },
+            note: '**Гол тэнхлэг** нь `flex-direction`-оос хамаарна: `row` үед хэвтээ, `column` үед босоо. `justify-content` үргэлж гол тэнхлэг дагуу, `align-items` хөндлөн дагуу.',
           },
           {
-            h: 'Base style-аас эхэл',
-            example:
-              'body {\n  background-color: #FFFFF0;  /* цагаавтар */\n  color: #000000;             /* хар фонт */\n  margin: 0;\n  padding: 0;                 /* ирмэг цонхны ирмэгтэй таарна */\n  text-align: left;\n  font-size: medium;          /* браузерын үндсэн хэмжээ */\n  font-family: sans-serif;\n}',
+            h: 'Item-ийн шинжүүд',
             list: [
-              '**Өнгө** — Red-Green-Blue (**RGB**) **hexadecimal** утга.',
-              '**Хэмжээ** — **px** (пиксел), **em** (фонтын хэмжээ × тоо), эсвэл **%**.',
-              'Текст: **left, right, center**; float: **left, right**; босоо: **top, middle, bottom**.',
-              'Фонт: тодорхой фонт, **serif / sans-serif / monospace**, эсвэл татаж авдаг фонт.',
+              '`flex: 1` — үлдсэн зайг тэнцүү хуваана (`flex-grow: 1; flex-shrink: 1; flex-basis: 0`).',
+              '`flex: 0 0 200px` — 200px-ээс хэзээ ч томрохгүй, жижгэрэхгүй.',
+              '`align-self` — зөвхөн тухайн item-ийн хөндлөн байрлал.',
+              '`order` — харагдах дараалал (HTML-ийн дарааллыг өөрчлөхгүй — хүртээмжид болгоомжтой).',
+              '`margin-left: auto` — item-ийг бусдаас нь баруун тийш түлхэнэ (цэсний «Нэвтрэх» товч).',
             ],
-            note: '**Sans-serif** гэдэг нь үсгийн ирмэгт жижиг «сүүл» байхгүй фонт.',
+          },
+          {
+            h: 'Төв рүү голлуулах — нэг мөр',
+            code: {
+              lang: 'css',
+              run: false,
+              src: `.center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}`,
+            },
           },
         ],
         terms: [
-          ['CSS', 'Cascading Style Sheets — HTML элементийн харагдах байдлыг тодорхойлох хэл.'],
-          ['Cascading', 'Загварыг сайтын бүх хуудас, элементэд нэгэн жигд хэрэглэх; хүүхэд элемент өвлөнө.'],
-          ['Selector', 'Загварыг аль элементэд хэрэглэхийг заах хэсэг: tag, #id, .class.'],
-          ['em', 'Фонтын хэмжээг тоогоор үржүүлсэн харьцангуй нэгж.'],
-          ['px', 'Пиксел — тогтмол нэгж.'],
-          ['Hex өнгө', 'RGB-г #RRGGBB хэлбэрээр бичих.'],
+          ['Flex container', '`display: flex` бүхий эцэг элемент.'],
+          ['Гол тэнхлэг', 'flex-direction-ий чиглэл; justify-content үүн дагуу.'],
+          ['Хөндлөн тэнхлэг', 'Гол тэнхлэгт перпендикуляр; align-items үүн дагуу.'],
+          ['flex: 1', 'Үлдсэн зайг тэнцүү хуваах товчлол.'],
         ],
         recap: [
-          'CSS = HTML-ийн **дээрх дизайн**; HTML5 + JS + CSS → **plug-in-гүй** баялаг апп.',
-          '**Өгөгдөл (HTML) ↔ дизайн (CSS)** салангид → хүртээмж, SEO.',
-          'Selector: **tag**, **#id**, **.class**.',
-          'Base style-ыг **body** дээр тогтоо; өнгө = **hex RGB**, хэмжээ = **px / em / %**.',
+          '`display: flex` → хүүхдүүд flex item.',
+          '`justify-content` — гол тэнхлэг, `align-items` — хөндлөн.',
+          '`gap` — зай, `flex-wrap` — шилжих, `flex: 1` — сунах.',
+          'Нэг тэнхлэг → Flexbox; хоёр тэнхлэг (мөр + багана) → Grid.',
         ],
       },
       exercises: [
         {
+          t: 'livehtml',
+          q: 'Навигацийн мөр',
+          brief: '`nav`-ийг **flex** болгож, item-уудыг **`space-between`**-ээр тарааж, хөндлөнгөөр **center** болго, `gap` 16px.',
+          starter: '<style>\n  nav {\n    \n  }\n</style>\n<nav>\n  <a href="#">Лого</a>\n  <a href="#">Цэс</a>\n  <a href="#">Нэвтрэх</a>\n</nav>',
+          checks: [
+            { label: 'display: flex', style: { sel: 'nav', prop: 'display', value: 'flex' } },
+            { label: 'justify-content: space-between', style: { sel: 'nav', prop: 'justifyContent', value: 'space-between' } },
+            { label: 'align-items: center', style: { sel: 'nav', prop: 'alignItems', value: 'center' } },
+            { label: 'gap: 16px', style: { sel: 'nav', prop: 'columnGap', value: '16px' } },
+          ],
+          hint: '`display: flex; justify-content: space-between; align-items: center; gap: 16px;`',
+          solution:
+            '<style>\n  nav {\n    display: flex;\n    justify-content: space-between;\n    align-items: center;\n    gap: 16px;\n  }\n</style>\n<nav>\n  <a href="#">Лого</a>\n  <a href="#">Цэс</a>\n  <a href="#">Нэвтрэх</a>\n</nav>',
+          why: 'Нэг мөрийн layout — Flexbox-ийн сонгодог хэрэглээ.',
+        },
+        {
+          t: 'choice',
+          q: '`flex-direction: column` үед элементүүдийг **хэвтээгээр** голлуулах шинж аль нь вэ?',
+          options: ['justify-content: center', 'align-items: center', 'text-align: center', 'flex-wrap: center'],
+          a: 1,
+          why: 'Column үед гол тэнхлэг босоо болно → хэвтээ нь **хөндлөн** тэнхлэг → `align-items`.',
+        },
+        {
           t: 'match',
-          q: 'CSS selector-ыг бичлэгтэй нь холбо',
+          q: 'Шинжийг үр дүнтэй нь холбо',
           pairs: [
-            ['id selector', '#header'],
-            ['class selector', '.note'],
-            ['tag selector', 'p'],
+            ['flex: 1', 'Үлдсэн зайг эзэлж сунах'],
+            ['flex-wrap: wrap', 'Багтахгүй бол шинэ мөрөнд'],
+            ['margin-left: auto', 'Item-ийг баруун тийш түлхэх'],
+            ['gap: 8px', 'Item хоорондын зай'],
           ],
         },
         {
-          t: 'choice',
-          q: 'CSS-ийг ихэвчлэн хаана бичихийг зөвлөдөг вэ?',
-          options: ['Tag бүрийн style attribute-д', 'Head хэсэгт', 'Гадаад style sheet файлд', 'JavaScript дотор'],
-          a: 2,
-          why: 'The preference is to code CSS in external documents.',
-        },
-        {
           t: 'tf',
-          q: 'Өгөгдөл ба дизайныг салгаснаар хайлтын систем сайтыг дизайнд саадгүй индексжүүлнэ.',
-          a: true,
-          why: 'Machines can index without the design interfering.',
+          q: '`order` шинжээр харагдах дарааллыг өөрчлөхөд дэлгэц уншигч ба Tab товчны дараалал мөн өөрчлөгддөг.',
+          a: false,
+          why: '`order` зөвхөн **харагдацыг** өөрчилнө; DOM/гарын дараалал хэвээр — тиймээс хүртээмжид төөрөгдөл үүсгэж болно.',
         },
         {
           t: 'choice',
-          q: '`em` нэгж юуг илэрхийлдэг вэ?',
-          options: ['Пикселийн тоо', 'Фонтын хэмжээг заасан тоогоор үржүүлсэн хэмжээ', 'Дэлгэцийн хувь', 'Миллиметр'],
-          a: 1,
-          why: 'em = the size of the font multiplied by the specified number.',
-        },
-        {
-          t: 'blank',
-          q: 'CSS-д class selector-ийн өмнө ___ тэмдэг тавина.',
-          bank: ['.', '#', '@', '$'],
-          a: '.',
-          why: 'Class = цэг, id = #.',
-        },
-        {
-          t: 'multi',
-          q: 'CSS-ээр загварчилж болох зүйлс',
-          options: ['Фонт ба текст', 'Өнгө ба дэвсгэр', 'Хүрээ, зай, байршил', 'Серверийн өгөгдлийн сан'],
-          a: [0, 1, 2],
-          why: 'CSS нь зөвхөн харагдах байдлыг хариуцна.',
-        },
-        {
-          t: 'tf',
-          q: 'Хүүхэд элементүүд эцэг элементэд тодорхойлсон загварыг ихэвчлэн өвлөдөг.',
-          a: true,
-          why: 'Гэхдээ үл хамаарах тохиолдол бий.',
-        },
-        {
-          t: 'choice',
-          q: 'CSS-д өнгийг ихэвчлэн ямар хэлбэрээр заахыг зөвлөсөн бэ?',
-          options: ['RGB hexadecimal утга', 'Зөвхөн англи нэр', 'CMYK хувь', 'Binary код'],
+          q: 'Гурван карт мөрөнд **тэнцүү** өргөнтэй, үлдсэн зайг бүрэн эзлэх ёстой. Карт бүрт?',
+          options: ['flex: 1', 'width: 33px', 'align-self: stretch', 'order: 1'],
           a: 0,
-          why: 'Red-Green-Blue (RGB) hexadecimal light values.',
+          why: '`flex: 1` бүх item-д үлдсэн зайг тэнцүү хуваана.',
         },
       ],
     },
@@ -410,111 +400,145 @@ export default {
     {
       id: 'u22l4',
       kind: 'lesson',
-      icon: '📐',
-      title: 'Layout ба CSS холбох арга',
-      subtitle: 'Fluid vs fixed, inline / internal / external',
+      icon: '🔳',
+      title: 'Grid ба responsive дизайн',
+      subtitle: 'grid-template-columns, fr, minmax, media query, mobile-first',
       teach: {
-        lead:
-          'Сайтын дизайныг тодорхойлоход хамгийн чухал шийдвэрийн нэг бол **fluid** эсвэл **fixed** layout сонгох. ' +
-          'Мөн CSS-ийг HTML-тэй **гурван аргаар** холбож болох бөгөөд тэдгээр нь **давуу эрэмбэтэй**.',
+        lead: '**CSS Grid** нь **хоёр тэнхлэгт** (мөр ба багана) layout-ыг шууд зурдаг. **Responsive** дизайн нь нэг хуудсыг утаснаас том дэлгэц хүртэл зөв харагдуулна.',
         sections: [
           {
-            h: 'Fluid ба fixed layout',
-            table: {
-              head: ['', 'Fluid', 'Fixed'],
-              rows: [
-                ['Өндөр, өргөн', '**Уян хатан** — браузерын цонх, OS, хэрэглэгчийн тохиргооноос хамаарч сунаж, агшина', '**Тогтмол** — ямар ч OS, браузерт ижил'],
-                ['Голдуу ямар нэгжээр', '**% ба em**', '**px**'],
-              ],
+            h: 'Grid-ийн үндэс',
+            code: {
+              lang: 'css',
+              run: false,
+              src: `.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);   /* 3 тэнцүү багана */
+  gap: 16px;
+}
+
+/* Дэлгэцийн өргөнөөс хамаарч баганын тоо автоматаар өөрчлөгдөнө */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+/* Хуудасны layout */
+.page {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  grid-template-areas: "side main";
+}`,
             },
-            note: 'Аль layout-ыг сонгох нь **агуулгын төрөл, хэмжээ ба зорилтот хэрэглэгчээс** хамаарна.',
-          },
-          {
-            h: 'CSS-ийг холбох 3 арга',
-            table: {
-              head: ['Арга', 'Хэрхэн', 'Давуу / сул тал'],
-              rows: [
-                ['**Inline**', 'Элемент дотор `style` attribute', 'Нэг элементэд; загвар олшрох тусам HTML **хурдан замбараагүй** болно'],
-                ['**Internal**', '`<head>` доторх `<style>` tag', 'Нэг хуудсанд; хуудсыг **non-HTML кодоор бохирдуулна**; хуудас бүрт хуулбал **ачаалал удаашрна**'],
-                ['**External**', '`<head>`-д `<link>` tag', '**Бүх сайтыг** загварчлана; **цэвэр HTML, жижиг хуудас**'],
-              ],
-            },
-            example:
-              '<!-- Inline -->\n<p style="color: red;">Улаан</p>\n\n<!-- Internal -->\n<style>\n  p { color: blue; }\n</style>\n\n<!-- External -->\n<link rel="stylesheet" href="styles.css">',
-          },
-          {
-            h: 'Давуу эрэмбэ (precedence)',
-            p: [
-              'Гурвыг хослуулахыг зөвлөдөггүй ч **боломжтой**. Нэг элементэд хэд хэдэн арга зааж байвал **хамгийн өндөр ' +
-                'эрэмбэтэй** нь бусдыг дарж хэрэглэгдэнэ:',
+            list: [
+              '`fr` — **үлдсэн зайны хувь** (1fr 2fr → ⅓ ба ⅔).',
+              '`minmax(220px, 1fr)` — багана 220px-ээс бага болохгүй, илүү зайг хуваана.',
+              '`grid-column: span 2` — item хоёр багана эзэлнэ.',
             ],
-            numbered: ['**Inline** (хамгийн өндөр)', '**Internal**', '**External** (хамгийн бага)'],
+          },
+          {
+            h: 'Нэгжүүд',
+            table: {
+              head: ['Нэгж', 'Юутай харьцангуй', 'Хэзээ'],
+              rows: [
+                ['`px`', 'Тогтмол', 'Хүрээ, жижиг зай'],
+                ['`rem`', 'Root (`html`)-ийн фонт (ихэвчлэн 16px)', 'Фонт, зай — хэрэглэгчийн фонтын тохиргоог хүндэтгэнэ'],
+                ['`em`', 'Эцгийн фонт', 'Компонент доторх харьцаа'],
+                ['`%`', 'Эцгийн хэмжээ', 'Өргөн'],
+                ['`vw` / `vh`', 'Дэлгэцийн өргөн/өндөр', 'Бүтэн дэлгэцийн хэсэг'],
+              ],
+            },
+          },
+          {
+            h: 'Media query ба mobile-first',
+            code: {
+              lang: 'css',
+              run: false,
+              src: `/* Mobile-first: үндсэн загвар нь утсанд */
+.grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+
+/* 768px-ээс өргөн дэлгэцэд 2 багана */
+@media (min-width: 768px) {
+  .grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* 1200px-ээс өргөнд 4 багана */
+@media (min-width: 1200px) {
+  .grid { grid-template-columns: repeat(4, 1fr); }
+}`,
+            },
+            p: [
+              '**Mobile-first** гэдэг нь эхлээд жижиг дэлгэцийн загвар бичээд, `min-width`-ээр том дэлгэцэд нэмж өргөтгөх. Утсанд илүүдэл CSS ачаалахгүй, загвар энгийн.',
+              'Head-д `<meta name="viewport" content="width=device-width, initial-scale=1">` байхгүй бол утас хуудсыг desktop шиг жижигрүүлж харуулна — media query ажиллахгүй мэт санагдана.',
+            ],
           },
         ],
         terms: [
-          ['Fluid layout', 'Хэмжээ нь цонхтой хамт өөрчлөгддөг layout (%, em).'],
-          ['Fixed layout', 'Хэмжээ нь тогтмол layout (px).'],
-          ['Inline CSS', 'Элементийн style attribute доторх загвар.'],
-          ['Internal CSS', '<head> доторх <style> tag-ийн загвар.'],
-          ['External CSS', '<link>-ээр холбосон тусдаа .css файл.'],
-          ['Precedence', 'Хэд хэдэн загвар зөрчилдөхөд аль нь хэрэглэгдэх эрэмбэ.'],
+          ['fr', 'Grid-ийн үлдсэн зайны нэгж.'],
+          ['minmax()', 'Хамгийн бага ба их хэмжээг зэрэг заах.'],
+          ['Media query', 'Дэлгэцийн нөхцөлөөс хамаарсан CSS.'],
+          ['Mobile-first', 'Жижиг дэлгэцээс эхэлж min-width-ээр өргөтгөх арга.'],
+          ['rem', 'Root фонтын хэмжээтэй харьцангуй нэгж.'],
         ],
         recap: [
-          '**Fluid** = %, em — уян; **Fixed** = px — тогтмол. Сонголт = агуулга + хэрэглэгч.',
-          '**Inline** (style attr) · **Internal** (<style>) · **External** (<link>).',
-          'Бүх сайтад **external** хамгийн цэвэр.',
-          'Эрэмбэ: **inline > internal > external**.',
+          'Grid = 2 тэнхлэг; `repeat(auto-fill, minmax(…, 1fr))` — автомат responsive.',
+          '`fr` — үлдсэн зайны хувь.',
+          'Фонт, зайд `rem`; mobile-first + `@media (min-width: …)`.',
+          'viewport meta-гүйгээр responsive ажиллахгүй.',
         ],
       },
       exercises: [
         {
-          t: 'order',
-          q: 'CSS-ийн давуу эрэмбийг өндрөөс нь бага руу эрэмбэл',
-          items: ['Inline CSS', 'Internal CSS', 'External CSS'],
-          why: 'Inline > internal > external.',
+          t: 'livehtml',
+          q: 'Гурван баганат галерей',
+          brief: '`.gallery`-г **grid** болгож **3 тэнцүү багана** (`repeat(3, 1fr)`), `gap` 10px өг.',
+          starter: '<style>\n  .gallery {\n    \n  }\n  .gallery div { background: #ddd; height: 60px; }\n</style>\n<div class="gallery">\n  <div></div><div></div><div></div><div></div><div></div><div></div>\n</div>',
+          checks: [
+            { label: 'display: grid', style: { sel: '.gallery', prop: 'display', value: 'grid' } },
+            { label: 'row-gap: 10px', style: { sel: '.gallery', prop: 'rowGap', value: '10px' } },
+          ],
+          hint: '`display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;`',
+          solution:
+            '<style>\n  .gallery {\n    display: grid;\n    grid-template-columns: repeat(3, 1fr);\n    gap: 10px;\n  }\n  .gallery div { background: #ddd; height: 60px; }\n</style>\n<div class="gallery">\n  <div></div><div></div><div></div><div></div><div></div><div></div>\n</div>',
+          why: '`repeat(3, 1fr)` нь зайг гурван тэнцүү хэсэгт хуваана; 6 item хоёр мөрөнд автоматаар байрлана.',
         },
         {
           t: 'choice',
-          q: 'Бүтэн вэбсайтыг нэгэн жигд загварчлахад аль арга хамгийн тохиромжтой вэ?',
-          options: ['Inline', 'Internal', 'External', 'Аль нь ч биш'],
-          a: 2,
-          why: 'External нь бүх сайтыг загварчилж, HTML-ийг цэвэр, жижиг байлгана.',
+          q: '`grid-template-columns: 1fr 3fr` бол эхний багана өргөний хэдэн хувь вэ?',
+          options: ['25%', '33%', '50%', '75%'],
+          a: 0,
+          why: '1 / (1 + 3) = ¼ = 25%.',
+        },
+        {
+          t: 'choice',
+          q: 'Mobile-first CSS-д том дэлгэцийн загварыг ямар media query-д бичих вэ?',
+          options: ['@media (min-width: 768px)', '@media (max-width: 768px)', '@media print', '@media (orientation: portrait)'],
+          a: 0,
+          why: 'Mobile-first: үндсэн нь жижиг; **min-width**-ээр том дэлгэцэд нэмнэ.',
+        },
+        {
+          t: 'tf',
+          q: 'Утсан дээр media query ажиллахгүй, хуудас жижигхэн харагдаж байвал viewport meta таг дутуу байж магадгүй.',
+          a: true,
+          why: 'Viewport meta-гүй үед утас ~980px өргөн гэж «худлаа» хэлээд хуудсыг жижигрүүлдэг.',
         },
         {
           t: 'match',
-          q: 'Аргыг tag-тай нь холбо',
+          q: 'Нэгжийг тодорхойлолттой нь холбо',
           pairs: [
-            ['Inline CSS', 'style attribute'],
-            ['Internal CSS', '<style> tag'],
-            ['External CSS', '<link> tag'],
+            ['rem', 'Root фонтын хэмжээтэй харьцангуй'],
+            ['vh', 'Дэлгэцийн өндрийн 1%'],
+            ['fr', 'Grid-ийн үлдсэн зайны хувь'],
+            ['%', 'Эцэг элементтэй харьцангуй'],
           ],
         },
         {
           t: 'choice',
-          q: 'Fluid layout-д хэмжээг голдуу ямар нэгжээр заадаг вэ?',
-          options: ['px', '% ба em', 'cm', 'pt'],
-          a: 1,
-          why: 'Fluid = percentages and ems; fixed = pixels.',
-        },
-        {
-          t: 'tf',
-          q: 'Fixed layout-ийн элементүүд браузерын цонхны хэмжээнээс хамааран сунаж, агшдаг.',
-          a: false,
-          why: 'Fixed-д хэмжээ тогтмол хэвээр.',
-        },
-        {
-          t: 'choice',
-          q: 'Internal CSS-ийг хуудас бүрт хуулбал юу болох вэ?',
-          options: ['Хуудас бүрийн ачаалах хугацаа нэмэгдэнэ', 'Сайт хурдасна', 'SEO сайжирна', 'Юу ч өөрчлөгдөхгүй'],
+          q: 'Картууд хамгийн багадаа 200px, дэлгэц томрох тусам багана автоматаар нэмэгдэх ёстой. Аль нь?',
+          options: ['repeat(auto-fill, minmax(200px, 1fr))', 'repeat(4, 200px)', '200px 200px auto', 'flex: 200px'],
           a: 0,
-          why: 'Хуулбарласан style нь хуудас бүрийн load time-ыг нэмж, хэрэглэгчийг удаан хүлээлгэнэ.',
-        },
-        {
-          t: 'blank',
-          q: 'External CSS-ийг холбох `<link>` tag нь HTML-ийн ___ хэсэгт байрлана.',
-          bank: ['head', 'body', 'footer', 'nav'],
-          a: 'head',
-          why: 'Link tag-ийг head хэсэгт нэмнэ.',
+          why: '`auto-fill` + `minmax` нь media query-гүйгээр responsive grid өгнө.',
         },
       ],
     },
@@ -523,120 +547,121 @@ export default {
     {
       id: 'u22l5',
       kind: 'lesson',
-      icon: '🧩',
-      title: 'CSS framework-ууд',
-      subtitle: 'Vanilla, Tailwind (utility), Bootstrap (component)',
+      icon: '🌈',
+      title: 'Өнгө, текст, хувьсагч, хөдөлгөөн',
+      subtitle: 'Өнгөний формат, фонт, custom properties, transition, framework',
       teach: {
-        lead:
-          '**Framework** нь кодоо бүтээх **суурь**. CSS framework-ууд нь navigation bar, form, grid зэрэг UI-г хурдан ' +
-          'бүтээж, **responsive** (ямар ч дэлгэцэнд тохирох) сайт хийхэд тусална. Framework-ийг **төслийн эхнээс** ' +
-          'сонгох ёстой тул төрлүүдийг нь мэдэх хэрэгтэй.',
+        lead: 'Сайн загвар = **тогтвортой** өнгө, уншигдахуйц текст, жижиг хөдөлгөөн. CSS хувьсагч (custom properties) нь өнгө, зайг нэг газраас удирдах боломж өгдөг — dark mode ч үүн дээр тулгуурладаг.',
         sections: [
           {
-            h: 'Гурван сонголт',
-            table: {
-              head: ['Сонголт', 'Юу өгдөг', 'Давуу тал', 'Сул тал'],
-              rows: [
-                ['**Vanilla CSS**', 'Юу ч үгүй — бүгдийг өөрөө бичнэ', 'Бүрэн **эрх чөлөө**', 'Маш их **цаг, хүч**'],
-                ['**Utility-first**', 'Нэг CSS property-д харгалзах **utility class**', 'Хурдан, **өнгө, зай, фонт нэгэн жигд**, загварлах эрх чөлөөтэй', 'HTML **урт, бөөгнөрсөн**; separation of concerns буурна; markup томорч **хуудас удаашрах** боломжтой'],
-                ['**Component**', 'Бэлэн загвартай **компонент ба template**', 'Маш **хурдан**, CSS бага мэдлэг шаардана, загвар **нэгэн жигд**', 'Зөвхөн байгаа компонентоор **хязгаарлагдана**; ашиглахгүй кодын **нэмэлт ачаалал**'],
-              ],
+            h: 'Өнгө ба текст',
+            list: [
+              'Өнгө: `#c41212`, `rgb(196 18 18)`, `rgb(0 0 0 / 50%)` (ил тод), `hsl(0 83% 42%)` — HSL нь гэрэлтүүлгийг өөрчлөхөд хялбар.',
+              'Фонт: `font-family: "Inter", system-ui, sans-serif;` — сүүлд нь **нөөц** фонт.',
+              '`line-height: 1.5` (нэгжгүй — фонттой харьцангуй), уншихад тохиромжтой мөрийн урт ~60–75 тэмдэгт (`max-width: 65ch`).',
+              'Текстийн контраст: энгийн текстэд дор хаяж **4.5:1** (WCAG).',
+            ],
+          },
+          {
+            h: 'CSS хувьсагч ба dark mode',
+            code: {
+              lang: 'css',
+              run: false,
+              src: `:root {
+  --brand: #c41212;
+  --bg: #ffffff;
+  --text: #111111;
+  --space: 1rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111111; --text: #eeeeee; }
+}
+body { background: var(--bg); color: var(--text); }
+.btn { background: var(--brand); padding: var(--space); }`,
             },
           },
           {
-            h: 'Tailwind CSS — utility-first',
-            p: [
-              '`text-align: center;` бичихийн оронд `class="text-center"` гэж бичнэ. Аюултай холбоосыг (доогуур зураастай, ' +
-                'улаан, hover үед бараан улаан) vanilla CSS-д **хоёр тусдаа** дүрмээр бичих бол Tailwind-д **class attribute** дотор шууд бичнэ.',
-            ],
-            example:
-              '<a class="underline text-red-600 hover:text-red-800" href="#">Устгах</a>\n\n<img class="w-16 md:w-32 lg:w-48" src="logo.png">',
-            list: [
-              '`hover:` бол **modifier** — хэрэглэгч хулганаа дээр нь аваачсан үед л хэрэглэгдэнэ.',
-              '`md:` — дэлгэцийн өргөн **768px**-ээс их үед л хэрэглэгдэнэ (Tailwind-ийн **medium**).',
-              'Дээрх зураг: үндсэндээ **w-16 (64px)**, medium дэлгэцэнд **w-32 (128px)**, large дэлгэцэнд **w-48 (192px)**.',
-            ],
+            h: 'Transition ба transform',
+            code: {
+              lang: 'css',
+              run: false,
+              src: `.btn {
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+.btn:hover { transform: translateY(-2px); background-color: #8f0d0d; }
+
+/* Хөдөлгөөнд мэдрэг хэрэглэгчдэд */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}`,
+            },
+            p: ['`transform` ба `opacity`-г хөдөлгөх нь хамгийн хурдан — браузер layout-ыг дахин тооцохгүй.'],
           },
           {
-            h: 'Bootstrap — component framework',
-            p: [
-              'Bootstrap нь **feature-packed front-end toolkit**-ээр хурдан, responsive сайт бүтээх боломж олгодог. ' +
-                'Аюултай холбоос нь бэлэн компонент тул зүгээр `link-danger` class нэмэхэд хангалттай.',
-              'Товч, холбоос зэрэг тусдаа компонентоос гадна **бүтэн вэбсайтаас эхлээд энгийн sign-in хуудас** хүртэл **template** өгдөг.',
-            ],
-            example: '<a class="link-danger" href="#">Устгах</a>',
+            h: 'Framework хэзээ хэрэгтэй вэ?',
+            table: {
+              head: ['', 'Цэвэр CSS', 'Tailwind (utility)', 'Bootstrap (component)'],
+              rows: [
+                ['Арга', 'Өөрийн класс, дүрэм', '`class="flex gap-4 p-2"` жижиг классууд', '`class="btn btn-primary"` бэлэн компонент'],
+                ['Давуу', 'Бүрэн хяналт, хамаарал байхгүй', 'Хурдан, тогтвортой зай/өнгө, жижиг үр дүн', 'Хурдан прототип'],
+                ['Сул', 'Том төсөлд зохион байгуулалт хэрэгтэй', 'HTML урт болно', 'Бүх сайт адилхан харагдах'],
+              ],
+            },
           },
         ],
         terms: [
-          ['Vanilla CSS', 'Framework-гүй, цэвэр CSS.'],
-          ['Utility class', 'Нэг CSS property-д харгалзах class — text-center гэх мэт.'],
-          ['Tailwind CSS', 'Utility-first CSS framework.'],
-          ['Modifier', 'Tailwind-д тодорхой нөхцөлд (hover, md:) л хэрэглэгдэх class-ийн угтвар.'],
-          ['Bootstrap', 'Бэлэн компонент, template бүхий component CSS framework.'],
-          ['Responsive', 'Ямар ч дэлгэцийн хэмжээнд тохирох.'],
+          ['Custom property', '`--нэр: утга` — CSS хувьсагч, `var(--нэр)`-ээр уншина.'],
+          ['transition', 'Шинжийн өөрчлөлтийг аажмаар болгох.'],
+          ['prefers-color-scheme', 'Хэрэглэгчийн цайвар/бараан горимын тохиргоо.'],
+          ['Контраст', 'Текст ба дэвсгэрийн гэрлийн ялгаа (WCAG: 4.5:1).'],
         ],
         recap: [
-          'Framework-ийг **эхнээс** сонго; **Vanilla** = эрх чөлөө, их хөдөлмөр.',
-          '**Utility-first (Tailwind)** = нэг property → нэг class; `hover:`, `md:` modifier.',
-          '**Component (Bootstrap)** = бэлэн компонент/template; хурдан, гэхдээ хязгаарлагдмал.',
-          'Tailwind `md:` = **768px**-ээс дээш.',
+          'Өнгө: hex, rgb, hsl; фонтод нөөц фонт.',
+          '`--хувьсагч` + `var()` → нэг газраас удирдлага, dark mode.',
+          'Transition-д transform/opacity; reduced-motion-ыг хүндэтгэ.',
+          'Framework — хэрэгцээгээр; суурийг нь мэдэх нь чухал.',
         ],
       },
       exercises: [
         {
-          t: 'match',
-          q: 'CSS сонголтыг тайлбартай нь холбо',
-          pairs: [
-            ['Vanilla CSS', 'Бүх загварыг өөрөө бичнэ'],
-            ['Tailwind CSS', 'Utility class-уудыг HTML-д нийлүүлнэ'],
-            ['Bootstrap', 'Бэлэн компонент ба template'],
-          ],
+          t: 'livehtml',
+          q: 'CSS хувьсагч',
+          brief: '`:root`-д `--brand: rebeccapurple` хувьсагч тодорхойлж, `.btn`-ийн **дэвсгэр** өнгийг `var(--brand)`-аар өг.',
+          starter: '<style>\n  :root {\n    \n  }\n  .btn {\n    color: white;\n  }\n</style>\n<button class="btn">Товч</button>',
+          checks: [{ label: '.btn rebeccapurple дэвсгэртэй', style: { sel: '.btn', prop: 'backgroundColor', value: 'rebeccapurple' } }],
+          hint: '`:root { --brand: rebeccapurple; }` ба `.btn { background-color: var(--brand); }`',
+          solution: '<style>\n  :root {\n    --brand: rebeccapurple;\n  }\n  .btn {\n    color: white;\n    background-color: var(--brand);\n  }\n</style>\n<button class="btn">Товч</button>',
+          why: 'Хувьсагчийг нэг газарт өөрчлөхөд түүнийг ашигласан бүх газар шинэчлэгдэнэ.',
         },
         {
           t: 'choice',
-          q: 'Tailwind-ийн `md:` modifier хэзээ хэрэглэгдэх вэ?',
-          options: ['Үргэлж', 'Дэлгэцийн өргөн 768px-ээс их үед', 'Хулганаа дээр нь аваачихад', 'Гар утсан дээр л'],
-          a: 1,
-          why: 'Tailwind medium = 768px-ээс өргөн.',
-        },
-        {
-          t: 'choice',
-          q: 'Utility-first framework-ийн сул тал аль нь вэ?',
-          options: [
-            'Загварлах эрх чөлөөгүй',
-            'HTML markup урт болж, хуудасны хэмжээ томрох боломжтой',
-            'Өнгө, зайг нэгэн жигд байлгахад хэцүү',
-            'Responsive дэмждэггүй',
-          ],
-          a: 1,
-          why: 'Олон class нэмэгдэж download size өсөж, хуудсыг удаашруулж болзошгүй.',
+          q: 'Хөдөлгөөнийг хамгийн «хөнгөн» (гацалтгүй) болгохын тулд аль шинжийг хөдөлгөх нь дээр вэ?',
+          options: ['transform ба opacity', 'width ба height', 'top ба left', 'margin'],
+          a: 0,
+          why: 'transform/opacity нь layout-ыг дахин тооцохгүй — GPU дээр хурдан.',
         },
         {
           t: 'tf',
-          q: 'CSS framework-ийг төслийн дунд хүссэн үедээ нэмэх нь хамгийн зөв арга.',
-          a: false,
-          why: 'Framework-ийг төслийн эхнээс ашиглах ёстой.',
+          q: '`line-height: 1.5` (нэгжгүй) нь элементийн фонтын хэмжээтэй харьцангуй тооцогдоно.',
+          a: true,
+          why: 'Нэгжгүй line-height нь хүүхэд элементийн фонтод ч зөв масштаблагдана.',
         },
         {
-          t: 'blank',
-          q: 'Bootstrap-д аюултай холбоосыг ___ class-аар хийнэ.',
-          bank: ['link-danger', 'text-red-600', 'hover:text-red', 'btn-ghost'],
-          a: 'link-danger',
-          why: 'Bootstrap-ийн бэлэн компонент.',
+          t: 'match',
+          q: 'Холбо',
+          pairs: [
+            ['var(--space)', 'CSS хувьсагч унших'],
+            ['prefers-color-scheme: dark', 'Бараан горимын тохиргоо'],
+            ['prefers-reduced-motion', 'Хөдөлгөөн багасгах тохиргоо'],
+            ['rgb(0 0 0 / 50%)', 'Хагас тунгалаг хар'],
+          ],
         },
         {
           t: 'choice',
-          q: '`class="w-16 md:w-32 lg:w-48"` бүхий зураг large дэлгэцэнд ямар өргөнтэй вэ?',
-          options: ['64px', '128px', '192px', '100%'],
-          a: 2,
-          why: 'lg:w-48 = 192px.',
-        },
-        {
-          t: 'multi',
-          q: 'Component framework-ийн давуу талууд',
-          options: ['Маш хурдан хөгжүүлэлт', 'CSS-ийн бага мэдлэг хангалттай', 'Загвар нэгэн жигд', 'Хязгааргүй өөрчлөх эрх чөлөө'],
-          a: [0, 1, 2],
-          why: 'Component framework нь хэрэглэгчийг өгсөн компонентоор хязгаарладаг.',
+          q: '`class="flex items-center gap-4 p-2"` бичлэг ямар хандлага вэ?',
+          options: ['Utility-first (Tailwind)', 'Component framework (Bootstrap)', 'Inline style', 'BEM'],
+          a: 0,
+          why: 'Жижиг, нэг зориулалттай классуудыг нийлүүлэх — utility-first.',
         },
       ],
     },
@@ -646,108 +671,87 @@ export default {
       id: 'u22l6',
       kind: 'code',
       icon: '⌨️',
-      title: 'Form ба CSS логик',
-      subtitle: 'Validation, selector, precedence, breakpoint',
+      title: 'CSS-ийн логик код',
+      subtitle: 'Specificity тооцоолуур, px → rem, breakpoint, контраст',
       teach: {
-        lead:
-          'Браузер validation-ийг дэмждэггүй үед **JavaScript**-ээр өөрөө шалгах хэрэг гардаг. Мөн CSS-ийн ' +
-          'дүрмийг (selector, precedence, breakpoint) кодоор илэрхийлж ойлголтоо бататгая.',
+        lead: 'Браузер CSS-ийг хэрхэн «бодож» байгааг код болгон бичих нь ойлголтоо бататгах хамгийн сайн арга.',
         sections: [
           {
-            h: 'Энгийн шалгалтууд',
-            example:
-              'const isNumberInRange = (n, min, max) => n >= min && n <= max;\nconst looksLikeUrl = (s) => s.startsWith("http://") || s.startsWith("https://");',
-          },
-          {
-            h: 'Selector-ийн эхний тэмдэгт',
-            p: ['`#` бол id, `.` бол class, бусад нь tag. Мөрийн эхний тэмдэгтийг `s[0]` эсвэл `s.charAt(0)`-оор авна.'],
-          },
-          {
-            h: 'Хамгийн их утгыг сонгох',
-            p: ['Давуу эрэмбэ эсвэл breakpoint-ийг тооцохдоо **жагсаалтаас хамгийн тохирохыг** сонгох логик хэрэглэнэ.'],
-            example: 'const RANK = { inline: 3, internal: 2, external: 1 };',
+            h: 'Specificity-г тоолох санаа',
+            code: {
+              lang: 'js',
+              src: "const sel = '#nav .menu a:hover'\nconst ids = (sel.match(/#[\\w-]+/g) || []).length\nconst classes = (sel.match(/\\.[\\w-]+|:(?!:)[\\w-]+|\\[[^\\]]+\\]/g) || []).length\nconsole.log({ ids, classes })   // { ids: 1, classes: 2 }",
+            },
           },
         ],
-        terms: [
-          ['includes()', 'Мөр эсвэл массивт утга байгаа эсэхийг шалгана.'],
-          ['startsWith()', 'Мөр тухайн угтвараар эхэлж байгаа эсэх.'],
-          ['Breakpoint', 'Layout өөрчлөгдөх дэлгэцийн өргөний хязгаар.'],
-        ],
-        recap: [
-          'Client validation = энгийн нөхцөл шалгах функцууд.',
-          'Selector-ийн төрлийг **эхний тэмдэгт** тодорхойлно.',
-          'Precedence/breakpoint = **эрэмбэ эсвэл хязгаарын** логик.',
-        ],
+        terms: [['Breakpoint', 'Layout өөрчлөгдөх дэлгэцийн өргөн.']],
+        recap: ['Specificity = (id, class/attribute/pseudo-class, type).', 'rem = px / root фонт.'],
       },
       exercises: [
         {
           t: 'code',
-          q: 'Selector-ийн төрөл',
-          brief: 'CSS selector авч `"id"`, `"class"`, эсвэл `"tag"` буцаах `selectorType` функц бич. `#`-ээр эхэлбэл id, `.`-аар эхэлбэл class, бусад нь tag.',
-          fn: 'selectorType',
-          starter: 'function selectorType(sel) {\n  \n}\n',
+          q: 'px → rem',
+          brief: '`toRem(px, base)` — пикселийг rem болго (`base` өгөөгүй бол 16). Үр дүнг 4 орон хүртэл тоймлоод **мөр** болгож `"rem"` залга. `toRem(24) → "1.5rem"`',
+          fn: 'toRem',
+          starter: 'function toRem(px, base = 16) {\n  \n}\n',
           cases: [
-            { args: ['#header'], expect: 'id' },
-            { args: ['.note'], expect: 'class' },
-            { args: ['div'], expect: 'tag' },
-            { args: ['li'], expect: 'tag' },
+            { args: [24], expect: '1.5rem' },
+            { args: [16], expect: '1rem' },
+            { args: [10, 20], expect: '0.5rem' },
+            { args: [13], expect: '0.8125rem' },
           ],
-          hint: 'if (sel[0] === "#") return "id"; if (sel[0] === ".") return "class"; return "tag";',
-          solution: 'function selectorType(sel) {\n  if (sel[0] === "#") return "id";\n  if (sel[0] === ".") return "class";\n  return "tag";\n}',
+          hint: '`Number((px / base).toFixed(4)) + "rem"` — Number нь илүүдэл тэгийг арилгана.',
+          solution: "function toRem(px, base = 16) {\n  return Number((px / base).toFixed(4)) + 'rem'\n}",
         },
         {
           t: 'code',
-          q: 'Аль загвар ялах вэ?',
+          q: 'Specificity тооцоолуур',
           brief:
-            'Нэг элементэд хэрэглэгдсэн CSS аргуудын массив авч (`"inline"`, `"internal"`, `"external"`) хамгийн өндөр эрэмбэтэйг буцаах `winningStyle` функц бич. Хоосон массив бол `"none"`.',
-          fn: 'winningStyle',
-          starter: 'function winningStyle(sources) {\n  \n}\n',
+            '`specificity(selector)` — `[a, b, c]` буцаа: a = `#id`-ийн тоо, b = `.class`, `[attr]`, `:pseudo-class`-ийн тоо, c = type selector ба `::pseudo-element`-ийн тоо. Зөвхөн хялбар selector (зай, `>` -ээр тусгаарласан) ирнэ.',
+          fn: 'specificity',
+          starter: 'function specificity(selector) {\n  \n}\n',
           cases: [
-            { args: [['external', 'inline']], expect: 'inline' },
-            { args: [['external', 'internal']], expect: 'internal' },
-            { args: [['external']], expect: 'external' },
-            { args: [[]], expect: 'none' },
+            { args: ['#nav .menu a:hover'], expect: [1, 2, 1] },
+            { args: ['ul li a'], expect: [0, 0, 3] },
+            { args: ['input[type="email"]'], expect: [0, 1, 1] },
+            { args: ['p::first-line'], expect: [0, 0, 2] },
+            { args: ['.a.b > .c'], expect: [0, 3, 0] },
           ],
-          hint: 'Эрэмбийг { inline: 3, internal: 2, external: 1 } гэж үзээд хамгийн ихийг ол.',
+          hint: 'Эхлээд `::pseudo-element`-ийг тоолоод устга, дараа нь `#id`, `.class`/`[attr]`/`:pseudo`-г тоолоод устга, үлдсэн үгс нь type.',
           solution:
-            'function winningStyle(sources) {\n  const RANK = { inline: 3, internal: 2, external: 1 };\n  let best = "none";\n  for (const s of sources) {\n    if (best === "none" || RANK[s] > RANK[best]) best = s;\n  }\n  return best;\n}',
+            "function specificity(selector) {\n  let s = selector\n  const take = (re) => { const m = s.match(re) || []; s = s.replace(re, ' '); return m.length }\n  const pe = take(/::[\\w-]+/g)\n  const a = take(/#[\\w-]+/g)\n  const b = take(/\\.[\\w-]+|\\[[^\\]]*\\]|:[\\w-]+/g)\n  const c = (s.match(/[a-zA-Z][\\w-]*/g) || []).length + pe\n  return [a, b, c]\n}",
         },
         {
           t: 'code',
-          q: 'Number input-ийн validation',
+          q: 'Breakpoint сонгох',
           brief:
-            '`<input type="number" min max>`-ийг дуурайх `validateNumber(value, min, max)` функц бич. `value` нь мөр. Тоо биш эсвэл хоосон бол `"Тоо оруулна уу"`, ' +
-            'min-ээс бага бол `"Хэт бага"`, max-аас их бол `"Хэт их"`, бусад үед `"OK"` буцаа.',
-          fn: 'validateNumber',
-          starter: 'function validateNumber(value, min, max) {\n  \n}\n',
+            'Дэлгэцийн өргөн (px) авч mobile-first breakpoint-ын нэрийг буцаах `breakpoint(width)` бич: < 640 → `"base"`, ≥ 640 → `"sm"`, ≥ 768 → `"md"`, ≥ 1024 → `"lg"`, ≥ 1280 → `"xl"`.',
+          fn: 'breakpoint',
+          starter: 'function breakpoint(width) {\n  \n}\n',
           cases: [
-            { args: ['7', 5, 10], expect: 'OK' },
-            { args: ['3', 5, 10], expect: 'Хэт бага' },
-            { args: ['12', 5, 10], expect: 'Хэт их' },
-            { args: ['abc', 5, 10], expect: 'Тоо оруулна уу' },
-            { args: ['', 5, 10], expect: 'Тоо оруулна уу' },
+            { args: [320], expect: 'base' },
+            { args: [640], expect: 'sm' },
+            { args: [1000], expect: 'md' },
+            { args: [1280], expect: 'xl' },
           ],
-          hint: 'const n = Number(value); if (value.trim() === "" || Number.isNaN(n)) return "Тоо оруулна уу"; ...',
-          solution:
-            'function validateNumber(value, min, max) {\n  const n = Number(value);\n  if (value.trim() === "" || Number.isNaN(n)) return "Тоо оруулна уу";\n  if (n < min) return "Хэт бага";\n  if (n > max) return "Хэт их";\n  return "OK";\n}',
+          hint: 'Их утгаас доош шалга: `if (width >= 1280) return "xl"` …',
+          solution: "function breakpoint(width) {\n  if (width >= 1280) return 'xl'\n  if (width >= 1024) return 'lg'\n  if (width >= 768) return 'md'\n  if (width >= 640) return 'sm'\n  return 'base'\n}",
         },
         {
           t: 'code',
-          q: 'Tailwind breakpoint',
-          brief:
-            'Дэлгэцийн өргөн (px) ба `{ base, md, lg }` class-ийн обьект авч тухайн өргөнд хэрэглэгдэх class-ийг буцаах `pickClass` функц бич. ' +
-            'Өргөн **1024**-өөс их буюу тэнцүү бол `lg`, **768**-аас их буюу тэнцүү бол `md`, бусад үед `base`.',
-          fn: 'pickClass',
-          starter: 'function pickClass(width, classes) {\n  \n}\n',
+          q: 'Hex → RGB',
+          brief: '`hexToRgb("#c41212")` → `[196, 18, 18]`. 3 оронтой товч хэлбэрийг (`"#fff"`) ч дэмж. Буруу бол `null`.',
+          fn: 'hexToRgb',
+          starter: 'function hexToRgb(hex) {\n  \n}\n',
           cases: [
-            { args: [500, { base: 'w-16', md: 'w-32', lg: 'w-48' }], expect: 'w-16' },
-            { args: [800, { base: 'w-16', md: 'w-32', lg: 'w-48' }], expect: 'w-32' },
-            { args: [1280, { base: 'w-16', md: 'w-32', lg: 'w-48' }], expect: 'w-48' },
-            { args: [768, { base: 'a', md: 'b', lg: 'c' }], expect: 'b' },
+            { args: ['#c41212'], expect: [196, 18, 18] },
+            { args: ['#fff'], expect: [255, 255, 255] },
+            { args: ['#00ff7f'], expect: [0, 255, 127] },
+            { args: ['red'], expect: null },
           ],
-          hint: 'if (width >= 1024) return classes.lg; if (width >= 768) return classes.md; return classes.base;',
+          hint: '`/^#([0-9a-f]{3}|[0-9a-f]{6})$/i` шалгаад, 3 оронтой бол тэмдэгт бүрийг давхарла; `parseInt(хоёр орон, 16)`.',
           solution:
-            'function pickClass(width, classes) {\n  if (width >= 1024) return classes.lg;\n  if (width >= 768) return classes.md;\n  return classes.base;\n}',
+            "function hexToRgb(hex) {\n  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex)\n  if (!m) return null\n  let h = m[1]\n  if (h.length === 3) h = [...h].map(c => c + c).join('')\n  return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16))\n}",
         },
       ],
     },
@@ -757,109 +761,51 @@ export default {
       id: 'u22b1',
       kind: 'boss',
       icon: '👑',
-      title: 'CSS · Модуль 2 — Шалгалт',
-      subtitle: 'CSS Overview & HTML5 Elements',
+      title: 'CSS — Шалгалт',
+      subtitle: 'Selector, box model, Flexbox, Grid, responsive',
       teach: {
-        lead: 'HTML/CSS/JS курсийн **Модуль 2**-ын эцсийн шалгалт.',
+        lead: 'CSS хэсгийн шалгалт. Дүгнэлтээ уншаад эхлээрэй.',
         sections: [
           {
-            h: 'Модулийн дүгнэлт',
+            h: 'Дүгнэлт',
             list: [
-              '`div` нь бүлэглэнэ, **семантик утгагүй**; **article, section, header, footer, aside, figure/figcaption, nav** нь утгатай.',
-              'HTML5 input: **color, date, datetime-local, email, number, range, search, tel, url**; **datalist, placeholder, required**.',
-              'Validation дэмжихгүй бол: **JS/jQuery**, **сервер тал**, **submit handler**.',
-              'CSS = дизайн; **өгөгдөл ба дизайн салангид**; selector: **tag, #id, .class**.',
-              '**Fluid** (%, em) vs **fixed** (px).',
-              'Холбох арга: **inline > internal > external** эрэмбэтэй; сайтад **external** цэвэр.',
-              'Framework: **Vanilla**, **utility-first (Tailwind)**, **component (Bootstrap)**.',
+              'Ялагч: specificity (id > class > type) → тэнцүү бол сүүлийнх; inline ба !important-аас зайлсхий.',
+              'Box: content → padding → border → margin; border-box; inline элементэд width ажиллахгүй.',
+              'Flexbox = нэг тэнхлэг (justify-content гол, align-items хөндлөн); Grid = хоёр тэнхлэг (fr, minmax, auto-fill).',
+              'Responsive: viewport meta, mobile-first min-width, rem.',
+              'Хувьсагч: --нэр / var(); transform/opacity хөдөлгөөн.',
             ],
           },
         ],
-        recap: ['Загварын гудамжийг давлаа — дараагийн зогсоол JavaScript!'],
+        terms: [],
+        recap: ['Layout = box model + Flexbox/Grid + responsive.'],
       },
       exercises: [
+        { t: 'choice', q: '`.btn.primary`-ийн specificity?', options: ['(0,2,0)', '(0,1,1)', '(1,0,0)', '(0,0,2)'], a: 0, why: 'Хоёр класс.' },
+        { t: 'choice', q: 'width 100px, padding 10px, border 1px, content-box → бодит өргөн?', options: ['122px', '100px', '111px', '120px'], a: 0, why: '100 + 20 + 2.' },
+        { t: 'choice', q: 'Хоёр тэнхлэгт (мөр + багана) layout-д?', options: ['Grid', 'Flexbox', 'float', 'table'], a: 0, why: 'Grid.' },
+        { t: 'tf', q: 'Mobile-first-д `max-width` media query ашигладаг.', a: false, why: '`min-width`-ээр өргөтгөнө.' },
+        { t: 'multi', q: 'Удамшдаг шинжүүд?', options: ['color', 'font-family', 'margin', 'border', 'line-height'], a: [0, 1, 4], why: 'Текстийн шинжүүд удамшина.' },
+        { t: 'match', q: 'Холбо', pairs: [['justify-content', 'Гол тэнхлэг'], ['align-items', 'Хөндлөн тэнхлэг'], ['1fr', 'Үлдсэн зайны хувь'], ['var()', 'Хувьсагч унших']] },
+        { t: 'blank', q: 'Элементийг хуудаснаас бүрэн алга болгох: `display: ___`', bank: ['none', 'hidden', 'block', 'inline'], a: 'none', why: '`visibility: hidden` зайгаа үлдээнэ, `display: none` үлдээхгүй.' },
         {
-          t: 'choice',
-          q: 'Навигацийн холбоосуудыг бүлэглэх HTML5 tag аль нь вэ?',
-          options: ['<nav>', '<aside>', '<section>', '<link>'],
-          a: 0,
-          why: 'nav = navigational links.',
-        },
-        {
-          t: 'choice',
-          q: 'Хэрэглэгч бичихээс өмнө талбарт форматын сануулга цайвар өнгөөр харуулах attribute аль нь вэ?',
-          options: ['required', 'placeholder', 'pattern', 'value'],
-          a: 1,
-          why: 'placeholder нь hint харуулна, илгээгдэхгүй.',
-        },
-        {
-          t: 'choice',
-          q: 'Нэг элементэд inline ба external CSS хоёулаа зөрчилдвөл аль нь хэрэглэгдэх вэ?',
-          options: ['External', 'Inline', 'Аль нь эхэлж ачаалсан', 'Хоёулаа хэрэглэгдэхгүй'],
-          a: 1,
-          why: 'Inline хамгийн өндөр эрэмбэтэй.',
-        },
-        {
-          t: 'tf',
-          q: '`type="tel"` нь зөвхөн тоон оролтыг албаддаг.',
-          a: false,
-          why: 'Тоо шаарддаггүй — pattern-аар өөрөө шалгана.',
-        },
-        {
-          t: 'multi',
-          q: 'Семантик утгатай HTML5 бүтцийн элементүүд',
-          options: ['<article>', '<section>', '<footer>', '<div>'],
-          a: [0, 1, 2],
-          why: 'div нь семантик утгагүй.',
-        },
-        {
-          t: 'blank',
-          q: 'CSS-ийн id selector-ийн өмнө ___ тэмдэг тавина.',
-          bank: ['#', '.', '*', '&'],
-          a: '#',
-          why: '#header гэх мэт.',
-        },
-        {
-          t: 'choice',
-          q: 'Fixed layout-ийн хэмжээг голдуу юугаар заадаг вэ?',
-          options: ['Пиксел', 'Хувь', 'em', 'vh'],
-          a: 0,
-          why: 'Fixed = pixels.',
-        },
-        {
-          t: 'choice',
-          q: 'Tailwind CSS ямар төрлийн framework вэ?',
-          options: ['Component', 'Utility-first', 'Back-end', 'Testing'],
-          a: 1,
-          why: 'Tailwind бол utility-first.',
-        },
-        {
-          t: 'tf',
-          q: 'Bootstrap нь бүтэн вэбсайтаас эхлээд sign-in хуудас хүртэлх template өгдөг.',
-          a: true,
-          why: 'Bootstrap нь компонентоос гадна template-тэй.',
-        },
-        {
-          t: 'match',
-          q: 'Ойлголтыг тайлбартай нь холбо',
-          pairs: [
-            ['datalist', 'Auto-complete санал'],
-            ['Cascading', 'Загварыг нэгэн жигд хэрэглэх, өвлөх'],
-            ['Modifier (hover:)', 'Нөхцөлт class'],
-            ['Fluid layout', 'Цонхтой хамт сунадаг'],
+          t: 'speed',
+          q: 'CSS спид',
+          seconds: 60,
+          target: 8,
+          questions: [
+            q('Класс selector?', ['.card', '#card', 'card', '*card'], 0),
+            q('Шууд хүүхэд?', ['ul > li', 'ul li', 'ul + li', 'ul ~ li'], 0),
+            q('Дотоод зай?', ['padding', 'margin', 'border', 'gap'], 0),
+            q('Flex-д item хоорондын зай?', ['gap', 'margin', 'space', 'padding'], 0),
+            q('3 тэнцүү багана?', ['repeat(3, 1fr)', '3fr', '33%', 'auto 3'], 0),
+            q('Root фонттой харьцангуй?', ['rem', 'em', 'px', 'vh'], 0),
+            q('Хулгана дээр?', [':hover', ':focus', ':active', '::before'], 0),
+            q('width-д padding орох?', ['border-box', 'content-box', 'padding-box', 'inline'], 0),
+            q('Блок голлуулах?', ['margin: 0 auto', 'align: center', 'float: center', 'center: true'], 0),
+            q('Бараан горим?', ['prefers-color-scheme', 'dark-mode', 'theme: dark', 'color: night'], 0),
           ],
-        },
-        {
-          t: 'choice',
-          q: 'HTML ба CSS-ийг салгах нь хүртээмжид хэрхэн тусалдаг вэ?',
-          options: [
-            'Хэрэглэгч дизайнгүйгээр, жишээ нь speech synthesizer-ээр хуудсыг ашиглаж чадна',
-            'Хуудас өнгөгүй болно',
-            'Сайт зөвхөн desktop дээр ажиллана',
-            'JavaScript шаардлагагүй болно',
-          ],
-          a: 0,
-          why: 'Design can be removed for special accessibility renders.',
+          why: 'CSS-ийн суурь.',
         },
       ],
     },

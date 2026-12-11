@@ -1,15 +1,14 @@
-// Нэгж 26 — Flask-ийн боомт
-// Эх сурвалж: Python Flask AI Application / Module 2 (Libraries and Frameworks, Introduction to Flask,
-//   Deploying Web Apps using Flask, Basic Applications and Routes, Request and Response Objects,
-//   Dynamic Routes, Error Handling)
+// Нэгж 26 — Flask: Python вэб апп ба API
+
+const q = (text, options, a) => ({ q: text, options, a })
 
 export default {
   id: 'u26',
   town: 'Flask-ийн боомт',
-  title: 'Flask-аар вэб апп бүтээх',
+  title: 'Flask — вэб апп ба REST API',
   blurb:
-    'Python-ы micro-framework Flask: route, JSON хариу, request ба response обьект, dynamic route, HTTP статус код ба алдаа боловсруулах. ' +
-    'Төгсгөлд нь курсийн эцсийн шалгалт.',
+    'HTTP-ийн үндэс, route, request ба response, Jinja template, REST API ба алдаа боловсруулалт, өгөгдлийн сан. ' +
+    'Төгсгөлд нь бүрэн CRUD API-ийн бүтцийг гаргана.',
   hue: 160,
   icon: '⚗️',
   lessons: [
@@ -17,169 +16,143 @@ export default {
     {
       id: 'u26l1',
       kind: 'lesson',
-      icon: '🧰',
-      title: 'Library vs framework, Flask-тай танилцах',
-      subtitle: 'Requests, SQLAlchemy, Flask vs Django',
+      icon: '🌍',
+      title: 'HTTP ба анхны Flask апп',
+      subtitle: 'Request/response, method, header, status, JSON; Flask суулгах',
       teach: {
         lead:
-          '**Python library** бол **хэрэгслийн хайрцаг** — тодорхой ажлыг хялбарчлах хэрэгслүүдтэй. **Framework** бол апп хөгжүүлэх **урьдчилан тодорхойлсон бүтэц** ба удирдамж. ' +
-          '**Flask** бол **micro-framework** — өөр том framework шиг **opinionated биш**, тодорхой хэрэгсэлд чамайг уядаггүй.',
+          'Вэб нь **HTTP** протокол дээр ажилладаг: клиент (браузер, апп) **хүсэлт** илгээж, сервер **хариу** буцаана. ' +
+          '**Flask** нь Python-ы жижиг (micro) framework — URL бүрт ямар функц ажиллахыг заахад л хангалттай.',
         sections: [
           {
-            h: 'Хэрэгтэй Python library-ууд',
+            h: 'HTTP хүсэлт ба хариу',
+            code: {
+              lang: 'text',
+              run: false,
+              src: `GET /api/books?author=Tolkien HTTP/1.1      ← method, зам, query
+Host: example.com
+Accept: application/json                   ← header-ууд
+
+HTTP/1.1 200 OK                             ← статус
+Content-Type: application/json
+
+[{"id": 1, "title": "The Hobbit"}]          ← бие (body)`,
+            },
             table: {
-              head: ['Library', 'Зориулалт'],
+              head: ['Method', 'Зорилго', 'Бие', 'Idempotent'],
               rows: [
-                ['**NumPy**', 'Математикийн нарийн тооцоо'],
-                ['**Pandas**', 'Өгөгдөл боловсруулах, шинжлэх'],
-                ['**Matplotlib**', 'Өгөгдлийг дүрслэх'],
-                ['**Requests**', '**HTTP хүсэлт** илгээхийг хялбарчилна'],
-                ['**BeautifulSoup**', 'Вэб хуудаснаас мэдээлэл **scrape** хийх'],
-                ['**SQLAlchemy**', 'SQL toolkit ба **ORM**'],
-                ['**PyTest**', 'Жижиг тестээс нарийн функционал тест хүртэл'],
+                ['GET', 'Унших', 'Үгүй', 'Тийм'],
+                ['POST', 'Шинээр үүсгэх', 'Тийм', 'Үгүй'],
+                ['PUT', 'Бүхэлд нь солих', 'Тийм', 'Тийм'],
+                ['PATCH', 'Хэсэгчлэн шинэчлэх', 'Тийм', 'Ихэвчлэн үгүй'],
+                ['DELETE', 'Устгах', 'Үгүй', 'Тийм'],
               ],
             },
+            note: '**Idempotent** — хэд дахин илгээсэн ч үр дүн нэг удаагийнхтай ижил. GET-ээр хэзээ ч өгөгдөл өөрчлөхгүй (браузер, кэш GET-ийг давтаж дуудаж болно).',
           },
           {
-            h: 'Framework-ийн давуу тал',
+            h: 'Анхны апп',
+            diagram: 'flask-flow',
+            code: {
+              lang: 'python',
+              run: false,
+              src: `# app.py
+from flask import Flask, jsonify
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "Сайн уу, Flask!"            # str → text/html, 200
+
+@app.get("/api/health")
+def health():
+    return jsonify(status="ok")          # JSON хариу
+
+if __name__ == "__main__":
+    app.run(debug=True)                  # http://127.0.0.1:5000`,
+            },
             list: [
-              'Бэлэн library, module, удирдамжаар **хөгжүүлэлтийг хялбарчилна**.',
-              'Бэлэн **debugging** хэрэгслүүд.',
-              '**Бага кодоор илүү** функционал.',
-              'Суулгагдсан **өгөгдлийн сангийн интеграц**.',
-              'Суулгагдсан **аюулгүй байдлын** боломжууд.',
+              '`@app.route("/")` — **decorator**: энэ URL ирэхэд доорх функцийг дууд.',
+              'Функцийн буцаасан утга = хариу: `str` → HTML, `dict`/`jsonify` → JSON, `(body, 201)` → статустай.',
+              '`debug=True` — код өөрчлөгдөхөд автоматаар дахин ачаална; **production-д хэзээ ч асаахгүй** (алдааны хуудсаар код гүйцэтгэх боломж нээгдэнэ).',
+              'Ажиллуулах: `flask --app app run --debug` эсвэл `python app.py`.',
             ],
-            note: '**Framework** = аппын үндсэн **урсгал ба архитектур** → бүтэн апп. **Library** = зөвхөн **тодорхой функционал**. Жишээ framework: **Django, Flask, Web2Py**.',
           },
           {
-            h: 'Flask-ийн түүх ба онцлог',
+            h: 'Library ба framework',
             p: [
-              '**Armin Ronacher** 2004 онд **1-р сарын 4-ний биш, 4-р сарын 1-ний хошигнол (April Fool’s joke)** болгож бүтээсэн ч хэрэглэхэд хялбар, өргөтгөх боломжтой тул хурдан түгсэн. ' +
-                'Курст **Flask 2.2.2** ашиглах бөгөөд **Python 3.7**-оос дээш шаардлагатай.',
+              '**Library** (requests, pandas) — **чи** түүнийг дуудна. **Framework** (Flask, Django) — **тэр** чиний кодыг дуудна (inversion of control): чи зөвхөн route функцээ бичээд, хүсэлт хүлээн авах, чиглүүлэх ажлыг framework хийнэ.',
+              'Flask — жижиг, уян хатан, хэрэгтэйгээ өргөтгөлөөр нэмнэ. Django — «батарей орсон»: ORM, admin, auth бэлэн. FastAPI — async, төрлөөр автомат баримтжуулалт.',
             ],
-            list: [
-              'Development горимын **web server** ба **debugger** (браузерт interactive traceback).',
-              'Стандарт Python **logging**.',
-              '**Testing** — PyTest, coverage-тэй test-driven хөгжүүлэлт.',
-              '**Request ба response** обьектод хандах.',
-              '**Static asset** (CSS, JS, зураг), **Jinja** template-ээр динамик хуудас.',
-              '**Routing**, dynamic URL (RESTful-д), redirect, **глобал error handler**, **session** удирдлага.',
-            ],
-          },
-          {
-            h: 'Community extension ба dependency',
-            table: {
-              head: ['Extension', 'Юу нэмэх'],
-              rows: [
-                ['Flask-SQLAlchemy', 'ORM дэмжлэг'],
-                ['Flask-Mail', 'SMTP мэйл сервер'],
-                ['Flask-Admin', 'Админ интерфэйс'],
-                ['Flask-Uploads', 'Файл байршуулалт'],
-                ['Flask-CORS', 'Cross-Origin Resource Sharing'],
-                ['Flask-Migrate', 'DB migration'],
-                ['Flask-User', 'Authentication, authorization'],
-                ['Marshmallow', 'Serialization / deserialization'],
-                ['Celery', 'Background task queue'],
-              ],
-            },
-            p: [
-              'Суулгагдсан dependency: **Werkzeug** (WSGI — Python апп ба серверийн стандарт интерфэйс), **Jinja** (template), **MarkupSafe** (injection-аас хамгаалж escape хийнэ), ' +
-                '**ItsDangerous** (өгөгдлийг найдвартай гарын үсэглэж, session cookie хамгаална), **Click** (command-line, `flask` команд). Харах: `pip freeze`.',
-            ],
-            example: 'python3 -m venv venv\nsource venv/bin/activate\npip install Flask==2.2.2   # хувилбарыг pin хий',
-            note: 'Хувилбарыг **pin** хийснээр апп dev, staging, production-д **адилхан** сэргэж, автомат шинэчлэлтээс шинэ алдаа орохгүй.',
-          },
-          {
-            h: 'Flask vs Django',
-            table: {
-              head: ['', 'Flask', 'Django'],
-              rows: [
-                ['Хэмжээ', '**Хөнгөн, micro**', '**Full-stack**'],
-                ['Юу өгөх', 'Зөвхөн **үндсэн** dependency; extension-оор нэм', 'Full-stack аппад хэрэгтэй **бүгдийг**'],
-                ['Хандлага', '**Уян хатан**, plug-and-play', '**Opinionated** — ихэнх шийдвэрийг гаргаж өгнө'],
-              ],
-            },
           },
         ],
         terms: [
-          ['Library', 'Тодорхой функционалын хэрэгслийн хайрцаг.'],
-          ['Framework', 'Аппын урсгал, архитектурыг өгдөг урьдчилсан бүтэц.'],
-          ['Micro-framework', 'Хамгийн бага dependency-тэй, өргөтгөх боломжтой framework.'],
-          ['WSGI', 'Web Server Gateway Interface — Python апп ба серверийн стандарт интерфэйс (Werkzeug).'],
-          ['Jinja', 'Flask-ийн template хэл.'],
-          ['venv', 'Python-ы virtual environment үүсгэх module.'],
+          ['HTTP', 'Клиент ба серверийн хүсэлт-хариуны протокол.'],
+          ['Route', 'URL зам ба түүнийг боловсруулах функцийн холбоо.'],
+          ['Decorator', '`@...` — функцийг өөр функцээр «боож» өргөтгөх.'],
+          ['jsonify', 'Python объектыг JSON хариу болгох.'],
+          ['Idempotent', 'Давтан илгээхэд үр дүн өөрчлөгдөхгүй.'],
         ],
         recap: [
-          '**Library** = тодорхой функц; **framework** = бүтэн аппын бүтэц.',
-          'Requests (HTTP), BeautifulSoup (scrape), SQLAlchemy (ORM), PyTest (тест).',
-          'Flask = **micro**, opinionated биш; **Werkzeug, Jinja, MarkupSafe, ItsDangerous, Click**.',
-          '**venv** + хувилбар **pin**; Flask (уян) vs Django (full-stack, opinionated).',
+          'Хүсэлт: method + зам + header + (бие); хариу: статус + header + бие.',
+          'GET унших, POST үүсгэх, PUT/PATCH шинэчлэх, DELETE устгах.',
+          '`@app.route` / `@app.get`; dict/jsonify → JSON.',
+          'debug=True зөвхөн хөгжүүлэлтэд.',
         ],
       },
       exercises: [
         {
           t: 'match',
-          q: 'Library-г зориулалттай нь холбо',
+          q: 'Үйлдлийг HTTP method-той холбо',
           pairs: [
-            ['Requests', 'HTTP хүсэлт илгээх'],
-            ['BeautifulSoup', 'Вэб хуудаснаас мэдээлэл scrape хийх'],
-            ['SQLAlchemy', 'SQL toolkit ба ORM'],
-            ['PyTest', 'Тест бичих framework'],
+            ['Номын жагсаалт авах', 'GET'],
+            ['Шинэ ном нэмэх', 'POST'],
+            ['Номын үнийг л өөрчлөх', 'PATCH'],
+            ['Ном устгах', 'DELETE'],
           ],
         },
         {
           t: 'choice',
-          q: 'Flask-ийн аль dependency нь WSGI-г хэрэгжүүлдэг вэ?',
-          options: ['Jinja', 'Werkzeug', 'Click', 'MarkupSafe'],
-          a: 1,
-          why: 'Werkzeug implements WSGI.',
+          q: 'Flask route функц `{"id": 3}` буцаавал хариу ямар байх вэ?',
+          options: ['JSON, статус 200', 'HTML текст', 'Алдаа — заавал jsonify', 'Хоосон 204'],
+          a: 0,
+          why: 'Flask dict-ийг автоматаар JSON болгодог (jsonify-тай ижил).',
         },
         {
           t: 'tf',
-          q: 'Django бол Flask-аас илүү opinionated, full-stack framework.',
-          a: true,
-          why: 'Django ихэнх шийдвэрийг хөгжүүлэгчийн оронд гаргадаг.',
+          q: 'Production серверт `app.run(debug=True)` ашиглах нь алдааг хурдан олоход тул зөв.',
+          a: false,
+          why: 'Debug горимын интерактив консол нь гадны хүнд сервер дээр код ажиллуулах боломж өгнө.',
+        },
+        {
+          t: 'codeorder',
+          q: 'Анхны Flask апп-ыг эрэмбэл',
+          lines: ['from flask import Flask', 'app = Flask(__name__)', '@app.route("/")', 'def home():', '    return "Сайн уу"'],
+          why: 'Import → app үүсгэх → decorator → функц → хариу.',
         },
         {
           t: 'choice',
-          q: 'Dependency-ийн хувилбарыг pin хийх гол шалтгаан юу вэ?',
-          options: [
-            'Апп хурдан ажиллана',
-            'Апп өөр орчинд адилхан сэргэж, автомат шинэчлэлтээс шинэ алдаа орохгүй',
-            'Python шаардлагагүй болно',
-            'Аюулгүй байдал унтарна',
-          ],
-          a: 1,
-          why: 'Reproducible орчин.',
-        },
-        {
-          t: 'match',
-          q: 'Flask-ийн extension-ыг үүрэгтэй нь холбо',
-          pairs: [
-            ['Flask-CORS', 'Cross-origin хүсэлт'],
-            ['Flask-Mail', 'SMTP мэйл'],
-            ['Flask-Migrate', 'DB migration'],
-            ['Celery', 'Background task queue'],
-          ],
-        },
-        {
-          t: 'blank',
-          q: 'Untrusted оролтыг escape хийж injection-аас хамгаалдаг Flask dependency бол ___.',
-          bank: ['MarkupSafe', 'Click', 'Werkzeug', 'Celery'],
-          a: 'MarkupSafe',
-          why: 'MarkupSafe нь Jinja-тай хамт ирдэг.',
-        },
-        {
-          t: 'choice',
-          q: 'Framework ба library-ийн гол ялгаа аль нь вэ?',
-          options: [
-            'Framework бүтэн аппын урсгал, архитектурыг өгнө; library зөвхөн тодорхой функц',
-            'Library том, framework жижиг',
-            'Ялгаагүй',
-            'Framework зөвхөн тестэд',
-          ],
+          q: 'Framework ба library-ийн гол ялгаа?',
+          options: ['Framework чиний кодыг дууддаг (inversion of control)', 'Library үргэлж том', 'Framework зөвхөн frontend-д', 'Ялгаа байхгүй'],
           a: 0,
-          why: 'Framework enables you to build the complete application.',
+          why: 'Library-г чи дуудна; framework-д чи «залгах» код бичнэ.',
+        },
+        {
+          t: 'terminal',
+          q: 'Flask ажиллуулах',
+          brief: 'Виртуал орчин идэвхтэй. Flask суулгаад `app.py`-ийг debug горимд ажиллуул.',
+          shell: 'bash',
+          steps: [
+            { task: 'Flask суулга.', accept: ['pip install flask', 'pip3 install flask', 'python -m pip install flask'], output: 'Successfully installed flask', hint: '`pip install flask`' },
+            {
+              task: 'app.py-ийг debug горимд ажиллуул.',
+              accept: ['flask --app app run --debug', 'flask run --debug', 'python app.py', 'python3 app.py'],
+              output: ' * Running on http://127.0.0.1:5000\n * Debugger is active!',
+              hint: '`flask --app app run --debug`',
+            },
+          ],
+          why: '`flask --app <файл> run --debug` — хөгжүүлэлтийн сервер.',
         },
       ],
     },
@@ -188,156 +161,125 @@ export default {
     {
       id: 'u26l2',
       kind: 'lesson',
-      icon: '🚀',
-      title: 'Анхны Flask апп ба route',
-      subtitle: 'CRUD, @app.route, JSON, config',
+      icon: '🛤️',
+      title: 'Route ба dynamic URL',
+      subtitle: 'Converter, methods, url_for, blueprint',
       teach: {
-        lead: 'Flask нь **CRUD**-ийг HTTP хүсэлтээр дэмждэг. Анхны аппаа бүтээж, route нэмж, **JSON** буцааж, тохиргоогоо хийе.',
+        lead: 'Апп-ын URL бүтэц бол түүний **интерфейс**. Сайн route нь уншигдахуйц, тогтвортой, нөөцийг (resource) нэр үгээр илэрхийлдэг: `/books/42`, `/users/7/orders`.',
         sections: [
           {
-            h: 'CRUD ба HTTP method',
-            table: {
-              head: ['Үйлдэл', 'Method'],
-              rows: [
-                ['**Create**', '**POST** — жишээ нь хэрэглэгч үүсгэх'],
-                ['**Read**', '**GET**'],
-                ['**Update**', '**PUT, PATCH**'],
-                ['**Delete**', '**DELETE**'],
-              ],
+            h: 'Dynamic хэсэг ба converter',
+            code: {
+              lang: 'python',
+              run: false,
+              src: `@app.get("/books/<int:book_id>")          # /books/42 → book_id = 42 (int)
+def get_book(book_id):
+    ...
+
+@app.get("/users/<username>")              # string (анхдагч, / ороогүй)
+def profile(username): ...
+
+@app.get("/files/<path:filepath>")         # / орсон зам
+def file(filepath): ...
+
+@app.get("/orders/<uuid:order_id>")        # UUID
+def order(order_id): ...`,
             },
-            note: 'Бодит практикт олон вэб апп **үүсгэх, шинэчлэх, устгахад POST**, **уншихад GET** хэрэглэдэг.',
+            p: ['Converter таарахгүй бол (`/books/abc` → `int`) Flask автоматаар **404** өгнө — функц чинь буруу төрөлтэй утга хэзээ ч авахгүй.'],
           },
           {
-            h: 'Hello world апп',
-            example:
-              '# app.py\nfrom flask import Flask\n\napp = Flask(__name__)\n\n\n@app.route("/")\ndef hello():\n    return "<b>My first Flask application in action!</b>"\n\n\nif __name__ == "__main__":\n    app.run(debug=True)',
-            numbered: [
-              '`pip install flask`',
-              '`from flask import Flask` — Flask **класс**ыг flask **module**-аас импортлох.',
-              '`app = Flask(__name__)` — апп обьект; `app` бол зүгээр **нэр**.',
-              '`@app.route("/")` — **decorator**-оор route тодорхойлох. Method заагаагүй бол **GET**.',
-              'Функц мөр (эсвэл HTML) **буцаана**.',
-              '`__name__ == "__main__"` үед `app.run(debug=True)`.',
-            ],
-          },
-          {
-            h: 'Ажиллуулах',
-            example: 'export FLASK_APP=app.py\nexport FLASK_ENV=development   # Flask 2.3-д deprecated\nflask run\n\n# эсвэл\nflask --app app --debug run',
-            list: [
-              'Анхдагч порт **5000** → `http://localhost:5000` (127.0.0.1:5000).',
-              'Developer tools: method **GET**, статус **200**, content type **text/html**, сервер **Werkzeug**.',
-              '`--debug` нь development горим + файл өөрчлөгдөхөд **автомат restart**.',
-            ],
-          },
-          {
-            h: 'JSON буцаах 2 арга',
-            example:
-              'from flask import jsonify\n\n@app.route("/")\ndef index():\n    return {"message": "Hello"}          # dict → JSON\n\n@app.route("/v2")\ndef index2():\n    return jsonify(message="Hello")       # jsonify',
-            p: ['Хоёулаа статус **200**, content type **application/json** буцаана. Класс гэх мэт нарийн обьект буцаавал **serialize** хийгдэх боломжтой эсэхийг шалга.'],
-          },
-          {
-            h: 'Тохиргоо (config)',
-            table: {
-              head: ['Түлхүүр', 'Утга'],
-              rows: [
-                ['ENV', 'production эсвэл development'],
-                ['DEBUG', 'Debug горим'],
-                ['TESTING', 'Тестийн горим'],
-                ['**SECRET_KEY**', 'Session cookie-д **гарын үсэг** зурна'],
-                ['SESSION_COOKIE_NAME', 'Session cookie-ийн нэр'],
-                ['SERVER_NAME', 'Host ба port'],
-                ['JSONIFY', 'Анхдагч нь application/json'],
-              ],
+            h: 'Нэг route — олон method',
+            code: {
+              lang: 'python',
+              run: false,
+              src: `from flask import request
+
+@app.route("/books", methods=["GET", "POST"])
+def books():
+    if request.method == "POST":
+        return create_book(), 201
+    return list_books()
+
+# Эсвэл тусдаа, илүү цэвэр:
+@app.get("/books")
+def list_books(): ...
+
+@app.post("/books")
+def create_book(): ...`,
             },
-            p: ['Тохиргоог `app.config` обьектод шууд, **environment variable**-аас, эсвэл тусдаа JSON файлаас `from_file`-аар ачаална.'],
+            p: ['Зөвшөөрөөгүй method-оор (`DELETE /books`) хандвал Flask **405 Method Not Allowed** буцаана.'],
           },
           {
-            h: 'Template ба static',
-            list: [
-              'Flask **templates/** хавтсаас HTML template хайна; `render_template("sample.html")`.',
-              'Зураг, CSS, JS — **static/** хавтсанд (өөр нэр өгвөл тодорхой заана).',
-              '**Dynamic** хуудас URL эсвэл request параметрээс утга авч бөглөгдөнө.',
-              'Том аппад: module хавтас, config файл, static, templates, **tests** хавтас, virtual env.',
-            ],
+            h: 'url_for ба blueprint',
+            code: {
+              lang: 'python',
+              run: false,
+              src: `from flask import url_for, redirect, Blueprint
+
+url_for("get_book", book_id=42)      # "/books/42" — URL-ийг гараар бичихгүй
+return redirect(url_for("list_books"))
+
+# Том апп-ыг хэсэгчлэх
+api = Blueprint("api", __name__, url_prefix="/api")
+
+@api.get("/health")
+def health():
+    return {"ok": True}
+
+app.register_blueprint(api)          # → /api/health`,
+            },
+            note: '`url_for` нь функцийн **нэрээр** URL үүсгэдэг тул замыг өөрчилсөн ч бүх холбоос автоматаар зөв хэвээр.',
           },
         ],
         terms: [
-          ['@app.route', 'URL-ийг функцтэй холбох decorator.'],
-          ['Decorator', '@ тэмдэгтэй, функцийн зан төлөвийг өргөтгөх Python бичлэг.'],
-          ['jsonify', 'Түлхүүр-утгаас JSON хариу үүсгэх Flask функц.'],
-          ['FLASK_APP', 'Гол серверийн файлыг заах environment variable.'],
-          ['SECRET_KEY', 'Session cookie-д гарын үсэг зурах түлхүүр.'],
-          ['render_template', 'templates/ хавтсаас HTML render хийх.'],
+          ['Converter', '`<int:id>`, `<path:p>`, `<uuid:u>` — URL хэсгийн төрөл.'],
+          ['url_for', 'Функцийн нэрээр URL үүсгэх.'],
+          ['Blueprint', 'Route-уудыг бүлэглэж, prefix-тэй бүртгэх.'],
+          ['405', 'Тухайн route энэ method-ыг зөвшөөрөхгүй.'],
         ],
         recap: [
-          'CRUD: **POST** (create), **GET** (read), **PUT/PATCH** (update), **DELETE**.',
-          '`app = Flask(__name__)` → `@app.route("/")` → буцаах; анхдагч method **GET**.',
-          '`flask run` → **localhost:5000**; `--debug` = auto-restart.',
-          'JSON: **dict** эсвэл **jsonify** → application/json; config: app.config, env, from_file.',
+          '`<int:id>` зэрэг converter; таарахгүй бол 404.',
+          '`@app.get`/`@app.post` эсвэл `methods=[...]`; буруу method → 405.',
+          'URL-ийг `url_for`-оор; том апп-д blueprint.',
         ],
       },
       exercises: [
         {
+          t: 'choice',
+          q: '`@app.get("/books/<int:book_id>")` route-д `/books/abc` хүсэлт ирвэл?',
+          options: ['404 — converter таарахгүй', 'book_id = "abc"', '500 алдаа', 'book_id = 0'],
+          a: 0,
+          why: 'int converter тоо биш хэсгийг хүлээж авахгүй.',
+        },
+        {
+          t: 'choice',
+          q: 'Зөвхөн GET зөвшөөрсөн route-д POST илгээвэл статус?',
+          options: ['405', '404', '400', '403'],
+          a: 0,
+          why: 'Method Not Allowed.',
+        },
+        {
           t: 'match',
-          q: 'CRUD үйлдлийг HTTP method-той нь холбо',
+          q: 'URL-ийг converter-тэй холбо',
           pairs: [
-            ['Create', 'POST'],
-            ['Read', 'GET'],
-            ['Update', 'PUT / PATCH'],
-            ['Delete', 'DELETE'],
+            ['/users/42', '<int:user_id>'],
+            ['/docs/guide/intro.md', '<path:page>'],
+            ['/u/sarah', '<username>'],
+            ['/orders/9b1d…-…', '<uuid:order_id>'],
           ],
         },
         {
-          t: 'choice',
-          q: '`@app.route("/")`-д method заагаагүй бол аль method-д хариулах вэ?',
-          options: ['POST', 'GET', 'PUT', 'Бүгд'],
-          a: 1,
-          why: 'Анхдагч нь GET.',
-        },
-        {
-          t: 'order',
-          q: 'Анхны Flask апп бүтээх алхмуудыг эрэмбэл',
-          items: [
-            'pip install flask',
-            'from flask import Flask',
-            'app = Flask(__name__)',
-            '@app.route("/") decorator-тай функц бичих',
-            'app.run(debug=True)',
-          ],
-          why: 'Зөв дараалал.',
-        },
-        {
-          t: 'blank',
-          q: 'Flask апп анхдагчаар ___ порт дээр ажиллана.',
-          bank: ['5000', '8080', '3000', '80'],
-          a: '5000',
-          why: 'http://localhost:5000.',
-        },
-        {
-          t: 'choice',
-          q: 'Python dict буцаахад Flask ямар content type-тай хариу өгөх вэ?',
-          options: ['text/html', 'application/json', 'text/plain', 'image/png'],
-          a: 1,
-          why: 'Flask dict-ийг JSON болгоно.',
-        },
-        {
           t: 'tf',
-          q: '`--debug` горим файл өөрчлөгдөхөд серверийг автоматаар дахин эхлүүлдэг.',
+          q: '`url_for("profile", username="bat")` нь route-ийн замыг өөрчилсөн ч зөв URL үүсгэнэ.',
           a: true,
-          why: 'Automatic restarts when source files are changed.',
+          why: 'Функцийн нэрээр хайдаг.',
         },
         {
-          t: 'choice',
-          q: 'Session cookie-д гарын үсэг зурахад аль тохиргоог ашиглах вэ?',
-          options: ['DEBUG', 'SECRET_KEY', 'SERVER_NAME', 'TESTING'],
-          a: 1,
-          why: 'SECRET_KEY.',
-        },
-        {
-          t: 'tf',
-          q: 'Flask HTML template-ийг анхдагчаар templates/ хавтсаас хайдаг.',
-          a: true,
-          why: 'Templates directory under the root.',
+          t: 'bughunt',
+          q: 'Алдаатай мөрийг ол',
+          lines: ['@app.get("/books/<int:book_id>")', 'def get_book(id):', '    return BOOKS[id]'],
+          bug: 1,
+          why: 'URL хувьсагчийн нэр (`book_id`) функцийн параметрийн нэртэй таарах ёстой.',
         },
       ],
     },
@@ -347,131 +289,127 @@ export default {
       id: 'u26l3',
       kind: 'lesson',
       icon: '📨',
-      title: 'Request ба response обьект',
-      subtitle: 'methods, args, get(), make_response, redirect, abort',
+      title: 'Request ба response',
+      subtitle: 'request.args/form/json, headers, make_response, redirect, abort',
       teach: {
-        lead: 'Flask руу ирэх **HTTP дуудлага бүр** `Flask.Request` классаас үүссэн **request обьект**-той, мөн буцах хариу нь **response обьект**.',
+        lead: '`request` объект нь ирсэн хүсэлтийн бүх мэдээллийг, response нь буцах хариуг тодорхойлно. **Ирсэн өгөгдөлд хэзээ ч итгэхгүй** — шалгаж байж ашиглана.',
         sections: [
           {
-            h: 'Route-ийн method тохируулах',
-            example:
-              '@app.route("/health", methods=["GET", "POST"])\ndef health():\n    if request.method == "GET":\n        return {"status": "OK", "method": "GET"}\n    return {"status": "OK", "method": "POST"}',
-          },
-          {
-            h: 'Request обьектын мэдээлэл',
+            h: 'Хүсэлтээс өгөгдөл авах',
+            code: {
+              lang: 'python',
+              run: false,
+              src: `from flask import request
+
+@app.get("/search")
+def search():
+    q = request.args.get("q", "").strip()           # ?q=...  (байхгүй бол "")
+    page = request.args.get("page", 1, type=int)    # төрөл хөрвүүлнэ, буруу бол 1
+    return {"q": q, "page": page}
+
+@app.post("/login")
+def login():
+    email = request.form.get("email")               # HTML маягт
+    ...
+
+@app.post("/api/books")
+def create():
+    data = request.get_json(silent=True) or {}      # JSON бие
+    token = request.headers.get("Authorization")
+    ...`,
+            },
             table: {
-              head: ['Attribute', 'Утга'],
+              head: ['Эх сурвалж', 'Хандах', 'Хэзээ'],
               rows: [
-                ['server', 'Серверийн (host, port) tuple'],
-                ['headers / url', 'Header-ууд ба хүссэн нөөц'],
-                ['access_route', 'Олон дамжсан хүсэлтийн IP-ууд'],
-                ['full_path', 'Query string-тэй бүтэн зам'],
-                ['is_secure', '**HTTPS/WSS** бол true'],
-                ['is_json', 'JSON өгөгдөлтэй бол true'],
-                ['cookies', 'Cookie-уудын dictionary'],
+                ['Query string', '`request.args`', 'GET шүүлт, хайлт, хуудаслалт'],
+                ['Маягт', '`request.form`', 'HTML form POST'],
+                ['JSON бие', '`request.get_json()`', 'API (fetch, mobile)'],
+                ['Header', '`request.headers`', 'Токен, хэл, content-type'],
+                ['Файл', '`request.files`', 'Файл байршуулах'],
               ],
             },
-            p: ['Header-ээс: **Cache-Control, Accept, Accept-Encoding, User-Agent, Accept-Language, Host**.'],
+            note: '`request.args["q"]` (дөрвөлжин хаалт) — байхгүй бол **400 Bad Request**. `.get()` — `None` эсвэл анхны утга.',
           },
           {
-            h: 'Өгөгдөл авах',
-            table: {
-              head: ['Метод', 'Юу өгөх'],
-              rows: [
-                ['`get_data()`', 'POST-ийн өгөгдлийг **bytes** (өөрөө parse)'],
-                ['`get_json()`', 'POST-ийг **JSON** болгож'],
-                ['`args`', '**Query параметр** dictionary'],
-                ['`json`', 'Өгөгдлийг dictionary болгоно'],
-                ['`files`', 'Байршуулсан **файлууд**'],
-                ['`form`', '**Form**-оор илгээсэн утгууд'],
-                ['`values`', '**args + form** нийлүүлсэн'],
-              ],
+            h: 'Хариу бүтээх',
+            code: {
+              lang: 'python',
+              run: false,
+              src: `from flask import make_response, redirect, abort, url_for
+
+@app.post("/api/books")
+def create_book():
+    data = request.get_json(silent=True) or {}
+    if not data.get("title"):
+        abort(400, description="title шаардлагатай")    # тэр дор нь зогсоож алдаа буцаана
+    book = save(data)
+    return book, 201, {"Location": url_for("get_book", book_id=book["id"])}
+
+@app.get("/old-page")
+def old():
+    return redirect(url_for("home"), code=301)        # байнгын шилжилт
+
+@app.get("/csv")
+def csv():
+    resp = make_response("a,b\\n1,2\\n")
+    resp.headers["Content-Type"] = "text/csv"
+    return resp`,
             },
-          },
-          {
-            h: 'Утга задлах: index vs get()',
-            example:
-              '# /?course=Capstone&rating=10\ncourse = request.args["course"]       # байхгүй бол 400 Bad Request\nrating = request.args.get("rating")   # байхгүй бол None',
-            note: 'Буцах төрөл нь **MultiDict, ImmutableMultiDict, CombinedMultiDict** — dictionary шиг ажиллана. **Index** нь түлхүүр байхгүй үед **400**-аар зогсоно; **get()** нь **None** буцаана.',
-          },
-          {
-            h: 'Response обьект',
-            list: [
-              'Attribute: **status_code, headers, content_type, content_length, content_encoding, mimetype, expires**.',
-              'Метод: **set_cookie**, **delete_cookie**.',
-              'Route-оос өгөгдөл буцаахад **200** статустай **HTML** response автоматаар үүснэ; **jsonify** ч мөн.',
-              '`make_response()` — **custom** хариу.',
-              '`redirect()` — **302** статустай өөр URL руу шилжүүлнэ.',
-              '`abort()` — **алдааны** нөхцөлтэй хариу.',
-            ],
           },
         ],
         terms: [
-          ['request', 'Ирсэн HTTP хүсэлтийн обьект.'],
-          ['request.args', 'Query параметрүүд.'],
-          ['request.form', 'Form-оор илгээсэн утгууд.'],
-          ['make_response', 'Custom response үүсгэх.'],
-          ['redirect', '302 статустайгаар өөр URL руу шилжүүлэх.'],
-          ['abort', 'Алдааны статустай хариу буцаах.'],
+          ['request.args', 'URL query параметрүүд.'],
+          ['request.get_json', 'JSON биеийг Python объект болгох.'],
+          ['abort', 'Хүсэлтийг тэр дор нь алдааны статустай зогсоох.'],
+          ['redirect', 'Өөр URL руу шилжүүлэх (301/302).'],
+          ['make_response', 'Header тохируулах боломжтой хариу объект.'],
         ],
         recap: [
-          '`methods=["GET", "POST"]`; `request.method`-оор ялга.',
-          'Өгөгдөл: **args** (query), **form**, **json**, **files**, **values**.',
-          '`args["x"]` → байхгүй бол **400**; `args.get("x")` → **None**.',
-          'Response: **make_response**, **redirect (302)**, **abort**; set/delete_cookie.',
+          'args (query), form, get_json(), headers, files.',
+          '`.get()` аюулгүй; `[...]` байхгүй бол 400.',
+          'Буцаах: body, статус, header; abort; redirect.',
+          'Ирсэн өгөгдлийг үргэлж шалга.',
         ],
       },
       exercises: [
         {
-          t: 'choice',
-          q: 'Query параметр байхгүй үед `request.args.get("rating")` юу буцаах вэ?',
-          options: ['400 алдаа', 'None', '0', 'Хоосон мөр'],
-          a: 1,
-          why: 'get() нь None буцаана; index бол 400.',
-        },
-        {
-          t: 'choice',
-          q: 'Query параметр байхгүй үед `request.args["course"]` юу болох вэ?',
-          options: ['None буцаана', '400 Bad Request', '200 OK', '302 redirect'],
-          a: 1,
-          why: 'Index нь алдаа өгч 400 буцаана.',
-        },
-        {
           t: 'match',
-          q: 'Request-ийн хэсгийг агуулгатай нь холбо',
+          q: 'Өгөгдлийг хаанаас авахыг холбо',
           pairs: [
-            ['args', 'Query параметрүүд'],
-            ['form', 'Form-ын утгууд'],
-            ['files', 'Байршуулсан файлууд'],
-            ['values', 'args + form'],
+            ['/search?q=python', 'request.args'],
+            ['HTML маягтын POST', 'request.form'],
+            ['fetch(..., { body: JSON.stringify(x) })', 'request.get_json()'],
+            ['Authorization: Bearer …', 'request.headers'],
           ],
         },
         {
-          t: 'blank',
-          q: '`redirect()` нь ___ статус кодтой хариу буцаана.',
-          bank: ['302', '200', '404', '500'],
-          a: '302',
-          why: 'Redirect = 302.',
-        },
-        {
-          t: 'tf',
-          q: 'HTTPS-ээр ирсэн хүсэлтэд request.is_secure нь true байна.',
-          a: true,
-          why: 'HTTPS эсвэл WSS бол true.',
+          t: 'choice',
+          q: '`request.args.get("page", 1, type=int)` — `?page=abc` үед утга нь?',
+          options: ['1', '"abc"', 'None', 'ValueError'],
+          a: 0,
+          why: 'Хөрвүүлэлт амжилтгүй бол анхны утга (1).',
         },
         {
           t: 'choice',
-          q: 'Route-ийг GET ба POST хоёуланд хариулдаг болгохын тулд юу бичих вэ?',
-          options: ['@app.route("/health", methods=["GET", "POST"])', '@app.get_post("/health")', '@app.route("/health", type="both")', 'Тийм боломжгүй'],
+          q: 'Шинэ нөөц амжилттай үүссэний дараа буцаах статус?',
+          options: ['201 Created', '200 OK', '204 No Content', '302 Found'],
           a: 0,
-          why: 'methods аргумент.',
+          why: '201 + Location header нь шинэ нөөцийн хаягийг заана.',
         },
         {
-          t: 'multi',
-          q: 'Response обьектын методууд',
-          options: ['set_cookie', 'delete_cookie', 'get_json', 'args'],
-          a: [0, 1],
-          why: 'get_json, args нь request-ийнх.',
+          t: 'predict',
+          q: 'Энэ route `/greet` (q-гүй) хүсэлтэд юу буцаах вэ?',
+          code: '@app.get("/greet")\ndef greet():\n    name = request.args.get("name", "Зочин")\n    return f"Сайн уу, {name}!"',
+          options: ['Сайн уу, Зочин!', 'Сайн уу, None!', '400 Bad Request', 'Сайн уу, !'],
+          a: 0,
+          norun: true,
+          why: '`.get` анхны утгыг өгнө.',
+        },
+        {
+          t: 'tf',
+          q: 'Клиентээс ирсэн JSON-д `price: -100` байсан ч сервер шууд хадгалж болно, учир нь frontend шалгасан.',
+          a: false,
+          why: 'Хэн ч frontend-ийг алгасаж API руу шууд хүсэлт илгээж чадна.',
         },
       ],
     },
@@ -480,88 +418,113 @@ export default {
     {
       id: 'u26l4',
       kind: 'lesson',
-      icon: '🛣️',
-      title: 'Dynamic route ба гадаад API',
-      subtitle: '<isbn>, <int:id>, <uuid:id>, requests',
+      icon: '🧾',
+      title: 'Jinja template',
+      subtitle: 'render_template, {{ }}, {% for %}, удамшил, автомат escape',
       teach: {
-        lead: 'RESTful API-д **resource-id**-г URL-ийн хэсэг болгон илгээдэг. Flask нь үүнд **dynamic routing**-ийг санал болгоно. Мөн **requests** library-аар гадаад API дуудаж болно.',
+        lead: 'Серверээс HTML хуудас буцаахдаа өгөгдлийг **template**-д оруулна. Flask нь **Jinja2** ашигладаг: HTML дотор `{{ хувьсагч }}` ба `{% логик %}`.',
         sections: [
           {
-            h: 'Гадаад API дуудах',
-            example:
-              'import requests\n\n@app.route("/author")\ndef author():\n    res = requests.get("https://openlibrary.org/search/authors.json?q=Michael Crichton")\n    if res.status_code == 200:\n        return res.json()\n    elif res.status_code == 404:\n        return {"message": "Something went wrong"}, 404\n    return {"message": "Server error"}, 500',
-            p: ['Үр дүнг шууд буцааж эсвэл **боловсруулж** болно.'],
-          },
-          {
-            h: 'Dynamic route',
-            example:
-              '@app.route("/book/<isbn>")\ndef book(isbn):\n    res = requests.get(f"https://openlibrary.org/isbn/{isbn}.json")\n    return res.json()\n\n@app.route("/terminals/<string:airport>")\ndef terminals(airport): ...\n\n@app.route("/network/<uuid:uuid>")\ndef network(uuid): ...',
-            p: ['ISBN-ийг кодонд **hard-code** хийхийн оронд client **URL-ийн хэсэг** болгон илгээнэ.'],
-          },
-          {
-            h: 'Параметрийн төрлүүд',
-            table: {
-              head: ['Төрөл', 'Тайлбар'],
-              rows: [
-                ['`string`', 'Мөр (анхдагч)'],
-                ['`int`', 'Бүхэл тоо'],
-                ['`float`', 'Бутархай тоо'],
-                ['`path`', 'Вэб зам эсвэл хавтасны зам (/ агуулж болно)'],
-                ['`uuid`', 'Давтагдашгүй ID (GUID)'],
-              ],
+            h: 'render_template',
+            code: {
+              lang: 'python',
+              run: false,
+              src: `# app.py
+from flask import render_template
+
+@app.get("/books")
+def books_page():
+    books = [{"title": "Хүний ёс", "year": 1937}, {"title": "Dune", "year": 1965}]
+    return render_template("books.html", books=books, user="Бат")`,
             },
-            note: 'Flask төрлийг ашиглан ирж буй хүсэлтийг **шалгадаг** — `<int:id>`-д үсэг ирвэл route таарахгүй.',
+          },
+          {
+            h: 'Template бичлэг',
+            code: {
+              lang: 'html',
+              run: false,
+              src: `{# templates/books.html #}
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Сайн уу, {{ user }}</h1>
+  {% if books %}
+    <ul>
+      {% for b in books %}
+        <li class="{{ loop.cycle('odd', 'even') }}">{{ b.title }} ({{ b.year }})</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>Ном алга.</p>
+  {% endif %}
+  <a href="{{ url_for('home') }}">Нүүр</a>
+{% endblock %}`,
+            },
+            list: [
+              '`{{ … }}` — утга хэвлэх; `{% … %}` — if, for, block; `{# … #}` — тайлбар.',
+              '`{{ name | upper }}`, `{{ price | round(2) }}`, `{{ text | truncate(50) }}` — **filter**.',
+              '`{% extends "base.html" %}` + `{% block %}` — нэг layout-ыг бүх хуудас өвлөнө (header, footer нэг газарт).',
+              'Статик файл: `{{ url_for("static", filename="style.css") }}`.',
+            ],
+          },
+          {
+            h: 'Автомат escape — XSS хамгаалалт',
+            p: [
+              'Jinja нь `{{ }}` доторх утгыг **автоматаар escape** хийдэг: хэрэглэгч `<script>` бичсэн ч текст болж харагдана. ' +
+                '`{{ html | safe }}` гэвэл энэ хамгаалалтыг **унтраана** — зөвхөн өөрөө бүрэн хянадаг HTML-д.',
+            ],
           },
         ],
         terms: [
-          ['Dynamic route', 'URL-ийн хувьсах хэсэг — <isbn>.'],
-          ['Converter', 'Параметрийн төрөл: string, int, float, path, uuid.'],
-          ['UUID', 'Universally Unique Identifier — давтагдашгүй ID.'],
-          ['requests', 'Python-ы HTTP хүсэлтийн library.'],
+          ['Template', 'Өгөгдөл оруулах «нүх»-тэй HTML.'],
+          ['Jinja2', 'Flask-ийн template хөдөлгүүр.'],
+          ['Filter', '`| upper` гэх мэт утгыг хувиргагч.'],
+          ['Template inheritance', 'extends + block — нийтлэг layout.'],
+          ['Autoescape', 'Утгыг HTML-д аюулгүй болгох автомат хувиргалт.'],
         ],
         recap: [
-          '`requests.get(...)` → статусыг шалгаад JSON эсвэл алдаа буцаа.',
-          'Dynamic route: `/book/<isbn>` — утга функцэд **аргумент** болж ирнэ.',
-          'Төрөл: **string, int, float, path, uuid** — Flask шалгана.',
+          '`render_template("file.html", **өгөгдөл)` — templates/ хавтсаас.',
+          '`{{ }}` утга, `{% %}` логик, filter-ууд.',
+          'extends/block — нэг layout.',
+          'Autoescape асаалттай; `| safe` болгоомжтой.',
         ],
       },
       exercises: [
         {
-          t: 'choice',
-          q: '`@app.route("/book/<isbn>")`-д `/book/12345` хүсэлт ирэхэд `isbn` юу байх вэ?',
-          options: ['"12345"', '"book"', 'None', '"/book/12345"'],
-          a: 0,
-          why: 'Хувьсах хэсэг функцэд аргумент болно.',
-        },
-        {
           t: 'match',
-          q: 'Converter-ийг утгатай нь холбо',
+          q: 'Jinja бичлэгийг утгатай нь холбо',
           pairs: [
-            ['int', 'Бүхэл тоо'],
-            ['float', 'Бутархай тоо'],
-            ['path', 'Хавтас/вэб зам'],
-            ['uuid', 'Давтагдашгүй ID'],
+            ['{{ user }}', 'Утга хэвлэх'],
+            ['{% for b in books %}', 'Давталт'],
+            ['{% extends "base.html" %}', 'Layout өвлөх'],
+            ['{{ name | upper }}', 'Filter'],
           ],
         },
         {
+          t: 'choice',
+          q: 'Хэрэглэгчийн сэтгэгдлийг template-д харуулахад аль нь аюулгүй?',
+          options: ['{{ comment }}', '{{ comment | safe }}', '{% raw comment %}', 'Markup(comment)'],
+          a: 0,
+          why: 'Autoescape нь `<script>`-ийг текст болгоно; `safe` хамгаалалтыг унтраана.',
+        },
+        {
+          t: 'codeorder',
+          q: 'Template-ийн жагсаалтыг эрэмбэл',
+          lines: ['<ul>', '{% for item in items %}', '  <li>{{ item }}</li>', '{% endfor %}', '</ul>'],
+          why: 'for нь endfor-оор хаагдана, li давталт дотор.',
+        },
+        {
           t: 'tf',
-          q: '`<int:id>` route-д `/item/abc` хүсэлт ирвэл тэр route таарахгүй.',
+          q: '`render_template("index.html")` нь анхдагчаар `templates/` хавтсаас файлыг хайна.',
           a: true,
-          why: 'Flask төрлөөр шалгадаг тул abc нь int биш — route таарахгүй.',
+          why: 'Тиймээс template-ууд `templates/`, CSS/JS `static/` хавтаст.',
         },
         {
           t: 'blank',
-          q: 'Python-оос гадаад API руу HTTP хүсэлт илгээхэд ___ library ашиглана.',
-          bank: ['requests', 'jinja', 'click', 'pandas'],
-          a: 'requests',
-          why: 'requests library.',
-        },
-        {
-          t: 'choice',
-          q: 'ISBN-ийг кодонд hard-code хийхийн оронд юу хэрэглэх вэ?',
-          options: ['Dynamic route', 'Static файл', 'Global хувьсагч', 'Cookie'],
-          a: 0,
-          why: 'Client ISBN-ийг URL-д илгээнэ.',
+          q: 'Бүх хуудсанд нийтлэг header/footer-ийг нэг удаа бичихийн тулд `{% ___ "base.html" %}`.',
+          bank: ['extends', 'include', 'import', 'block'],
+          a: 'extends',
+          why: 'extends + block — template inheritance.',
         },
       ],
     },
@@ -570,120 +533,252 @@ export default {
     {
       id: 'u26l5',
       kind: 'lesson',
-      icon: '🚦',
-      title: 'HTTP статус ба алдаа боловсруулах',
-      subtitle: '1xx–5xx, 200/201/204/400/401/403/404/405/500, errorhandler',
+      icon: '🔌',
+      title: 'REST API ба алдаа боловсруулах',
+      subtitle: 'CRUD endpoint, статус код, errorhandler, validation',
       teach: {
-        lead: 'HTTP хариу бүр **гурван оронтой статус код**-той; client түүнийг уншиж хариу үйлдэл хийнэ. Хүчинтэй код **100–599**, **100-аар** ангилагдана.',
+        lead: '**REST** API нь нөөцүүдийг (books, users) URL-ээр, үйлдлийг HTTP method-оор илэрхийлдэг. Сайн API **тогтвортой** формат, **зөв статус код**, **ойлгомжтой алдаа** буцаана.',
         sections: [
           {
-            h: 'Ангиллууд',
+            h: 'CRUD — номын API',
+            diagram: 'rest-crud',
+            code: {
+              lang: 'python',
+              run: false,
+              src: `BOOKS = {}
+next_id = 1
+
+@app.get("/api/books")
+def list_books():
+    return list(BOOKS.values())
+
+@app.get("/api/books/<int:book_id>")
+def get_book(book_id):
+    book = BOOKS.get(book_id)
+    if book is None:
+        abort(404, description="Ном олдсонгүй")
+    return book
+
+@app.post("/api/books")
+def create_book():
+    global next_id
+    data = request.get_json(silent=True) or {}
+    errors = validate_book(data)
+    if errors:
+        return {"errors": errors}, 422
+    book = {"id": next_id, "title": data["title"].strip(), "year": int(data["year"])}
+    BOOKS[next_id] = book
+    next_id += 1
+    return book, 201
+
+@app.delete("/api/books/<int:book_id>")
+def delete_book(book_id):
+    if BOOKS.pop(book_id, None) is None:
+        abort(404)
+    return "", 204`,
+            },
+          },
+          {
+            h: 'Статус кодууд',
+            diagram: 'http-status',
             table: {
-              head: ['Муж', 'Утга'],
+              head: ['Код', 'Утга', 'Хэзээ'],
               rows: [
-                ['**1xx**', 'Хүлээн авсан — **мэдээллийн**'],
-                ['**2xx**', 'Хүлээн авч **амжилттай** гүйцэтгэсэн'],
-                ['**3xx**', '**Redirect**'],
-                ['**4xx**', '**Хүсэлтийн** (client) алдаа'],
-                ['**5xx**', '**Серверийн** алдаа'],
+                ['200 OK', 'Амжилттай', 'GET, PUT/PATCH'],
+                ['201 Created', 'Үүссэн', 'POST'],
+                ['204 No Content', 'Бие алга', 'DELETE'],
+                ['400 Bad Request', 'Буруу хүсэлт (JSON эвдэрхий)', ''],
+                ['401 Unauthorized', 'Нэвтрээгүй', 'Токен алга/буруу'],
+                ['403 Forbidden', 'Эрхгүй', 'Нэвтэрсэн ч зөвшөөрөлгүй'],
+                ['404 Not Found', 'Нөөц алга', ''],
+                ['409 Conflict', 'Зөрчил', 'Имэйл давхардсан'],
+                ['422 Unprocessable', 'Validation алдаа', 'Талбар буруу'],
+                ['500 Internal Error', 'Серверийн алдаа', 'Bug — клиентийн буруу биш'],
               ],
             },
           },
           {
-            h: 'Түгээмэл кодууд',
-            table: {
-              head: ['Код', 'Утга'],
-              rows: [
-                ['**200**', 'Амжилттай (анхдагч)'],
-                ['**201**', 'Нөөц **үүсгэгдсэн**'],
-                ['**202**', 'Хүлээн авсан, **боловсруулж** байна (batch)'],
-                ['**204**', 'Амжилттай, **агуулгагүй** — хэрэглэгч хуудсандаа үлдэнэ'],
-                ['**400**', '**Буруу хүсэлт** — параметр дутуу/буруу'],
-                ['**401**', 'Credential **дутуу эсвэл буруу**'],
-                ['**403**', 'Credential **хангалтгүй**'],
-                ['**404**', 'Нөөц **олдсонгүй**'],
-                ['**405**', 'Үйлдэл **дэмжигдэхгүй**'],
-                ['**500**', '**Серверийн** алдаа'],
-              ],
+            h: 'Алдааг нэг хэлбэрээр',
+            code: {
+              lang: 'python',
+              run: false,
+              src: `from werkzeug.exceptions import HTTPException
+
+@app.errorhandler(HTTPException)
+def http_error(e):
+    return {"error": e.name, "message": e.description}, e.code
+
+@app.errorhandler(Exception)
+def unexpected(e):
+    app.logger.exception(e)                     # дэлгэрэнгүйг лог-д
+    return {"error": "Internal Server Error"}, 500   # клиентэд stack trace БИШ`,
             },
+            note: 'Клиентэд stack trace, SQL алдаа зэрэг дотоод мэдээлэл буцаавал халдагчид систем чинь ил гарна. Дэлгэрэнгүйг **лог**-д, хэрэглэгчид ерөнхий мессеж.',
           },
           {
-            h: 'Статус буцаах',
-            example:
-              '@app.route("/")\ndef index():\n    return "<b>My first application in action</b>", 200   # tuple\n\n@app.route("/v2")\ndef index2():\n    return make_response("<b>...</b>", 200)\n\n@app.route("/search")\ndef search():\n    q = request.args.get("q")\n    if not q:\n        return {"message": "input parameter missing"}, 422\n    resource = fetch_from_database(q)\n    if resource:\n        return resource                      # 200\n    return {"message": "resource not found"}, 404',
-          },
-          {
-            h: 'Апп түвшний error handler',
-            example:
-              '@app.errorhandler(404)\ndef not_found(e):\n    return {"message": "API not found"}, 404\n\n@app.errorhandler(500)\ndef server_error(e):\n    return {"message": "Something went wrong on the server"}, 500',
+            h: 'Validation',
+            code: {
+              lang: 'python',
+              src: 'def validate_book(data):\n    errors = {}\n    title = str(data.get("title", "")).strip()\n    if not title:\n        errors["title"] = "Заавал бөглөнө"\n    elif len(title) > 200:\n        errors["title"] = "200 тэмдэгтээс урт"\n    year = data.get("year")\n    if not isinstance(year, int) or not 0 < year <= 2026:\n        errors["year"] = "1–2026 хоорондох бүхэл тоо"\n    return errors\n\nprint(validate_book({"title": "Dune", "year": 1965}))\nprint(validate_book({"title": " ", "year": "1965"}))',
+            },
           },
         ],
         terms: [
-          ['Status code', 'HTTP хариуны 3 оронтой үр дүнгийн код.'],
-          ['201 Created', 'Нөөц амжилттай үүссэн.'],
-          ['204 No Content', 'Амжилттай, агуулгагүй.'],
-          ['401 vs 403', 'Credential байхгүй/буруу vs хангалтгүй.'],
-          ['@app.errorhandler', 'Апп түвшний алдаа боловсруулагч.'],
+          ['REST', 'Нөөцийг URL-ээр, үйлдлийг method-оор илэрхийлэх API хэв маяг.'],
+          ['CRUD', 'Create, Read, Update, Delete.'],
+          ['errorhandler', 'Алдааг нэг хэлбэрийн хариу болгох функц.'],
+          ['Validation', 'Ирсэн өгөгдлийн зөв эсэхийг шалгах.'],
         ],
         recap: [
-          '1xx мэдээлэл · **2xx амжилт** · 3xx redirect · **4xx client** · **5xx server**.',
-          '200, **201** (created), 202, **204** (no content), **400, 401, 403, 404**, 405, **500**.',
-          'Статусыг **tuple** эсвэл **make_response**-оор; анхдагч **200**.',
-          '`@app.errorhandler(404)` — апп түвшинд.',
+          'GET /books, GET /books/1, POST /books (201), PUT/PATCH, DELETE (204).',
+          '4xx — клиентийн алдаа, 5xx — серверийн.',
+          'errorhandler — JSON алдаа; stack trace клиентэд биш.',
+          'Validation → 422 + талбар бүрийн мессеж.',
         ],
       },
       exercises: [
         {
           t: 'match',
-          q: 'Статус кодыг утгатай нь холбо',
+          q: 'Нөхцөлийг статустай холбо',
           pairs: [
-            ['201', 'Нөөц үүсгэгдсэн'],
-            ['204', 'Амжилттай, агуулгагүй'],
-            ['401', 'Credential дутуу/буруу'],
-            ['404', 'Нөөц олдсонгүй'],
-            ['500', 'Серверийн алдаа'],
+            ['Ном амжилттай үүслээ', '201'],
+            ['Устгасан, бие алга', '204'],
+            ['Ийм id-тай ном алга', '404'],
+            ['Нэвтрээгүй хэрэглэгч', '401'],
           ],
         },
         {
           t: 'choice',
-          q: '4xx ангиллын кодууд юуг илэрхийлдэг вэ?',
-          options: ['Амжилт', 'Redirect', 'Хүсэлтийн (client) алдаа', 'Серверийн алдаа'],
-          a: 2,
-          why: '400–499 = request error.',
+          q: 'Нэвтэрсэн хэрэглэгч бусдын захиалгыг устгах гэж оролдлоо. Статус?',
+          options: ['403 Forbidden', '401 Unauthorized', '404 Not Found', '400 Bad Request'],
+          a: 0,
+          why: '401 — хэн болохыг мэдэхгүй; 403 — мэдэж байгаа ч эрхгүй.',
         },
         {
           t: 'choice',
-          q: 'Credential байгаа ч хүсэлтийг гүйцэтгэхэд хангалтгүй бол ямар код буцаах вэ?',
-          options: ['401', '403', '404', '405'],
-          a: 1,
-          why: '403 Forbidden.',
+          q: 'Бүртгэлд аль хэдийн байгаа имэйлээр дахин бүртгүүлэх гэвэл?',
+          options: ['409 Conflict', '500', '200', '404'],
+          a: 0,
+          why: 'Нөөцийн одоогийн төлөвтэй зөрчилдөж байна.',
         },
         {
           t: 'tf',
-          q: 'Flask route-оос зүгээр утга буцаахад анхдагчаар 200 статус илгээгдэнэ.',
-          a: true,
-          why: 'Flask implicitly returns 200.',
+          q: 'Серверийн алдааг (500) клиентэд stack trace-тэй нь буцаах нь debug хийхэд тул зөв дадал.',
+          a: false,
+          why: 'Дотоод мэдээлэл задарна — лог-д хадгал.',
         },
         {
-          t: 'blank',
-          q: 'Апп түвшинд 404 алдааг боловсруулахын тулд `@app.___(404)` decorator ашиглана.',
-          bank: ['errorhandler', 'route', 'abort', 'redirect'],
-          a: 'errorhandler',
-          why: '@app.errorhandler(404).',
+          t: 'order',
+          q: 'POST /api/books хүсэлтийн боловсруулалтыг эрэмбэл',
+          items: ['JSON биеийг унших', 'Validation — алдаа бол 422', 'Хадгалах', '201 + шинэ ном буцаах'],
+          why: 'Шалгалгүйгээр хэзээ ч хадгалахгүй.',
+        },
+      ],
+    },
+
+    /* ------------------------------------------------------------------ */
+    {
+      id: 'u26l7',
+      kind: 'lesson',
+      icon: '🗄️',
+      title: 'Өгөгдлийн сан',
+      subtitle: 'SQL, SQLite, параметртэй асуулга, SQL injection, SQLAlchemy',
+      teach: {
+        lead: 'Санах ойн dict нь сервер унтрахад алга болно. Жинхэнэ апп өгөгдлөө **өгөгдлийн санд** хадгалдаг. Python-д SQLite стандарт санд бий — суулгах шаардлагагүй.',
+        sections: [
+          {
+            h: 'SQL-ийн үндэс',
+            code: {
+              lang: 'python',
+              src: 'import sqlite3\n\ndb = sqlite3.connect(":memory:")          # файлд: sqlite3.connect("app.db")\ndb.row_factory = sqlite3.Row\ndb.execute("CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT NOT NULL, year INTEGER)")\ndb.executemany("INSERT INTO books (title, year) VALUES (?, ?)",\n               [("Dune", 1965), ("The Hobbit", 1937), ("Neuromancer", 1984)])\ndb.commit()\n\nfor row in db.execute("SELECT title, year FROM books WHERE year > ? ORDER BY year", (1950,)):\n    print(row["title"], row["year"])\n\nprint(db.execute("SELECT COUNT(*) FROM books").fetchone()[0])',
+            },
+            p: ['Лаб-ын **SQL** хэсэгт SELECT, JOIN, GROUP BY-ийг шууд дадлагажуулж болно.'],
+          },
+          {
+            h: 'SQL injection — хамгийн аюултай алдаа',
+            code: {
+              lang: 'python',
+              src: 'import sqlite3\ndb = sqlite3.connect(":memory:")\ndb.execute("CREATE TABLE users (name TEXT, is_admin INTEGER)")\ndb.execute("INSERT INTO users VALUES (\'bat\', 0), (\'admin\', 1)")\n\nevil = "x\' OR \'1\'=\'1"\n\n# ❌ Мөр залгах — хэрэглэгчийн текст SQL код болж ажиллана\nbad = db.execute(f"SELECT name FROM users WHERE name = \'{evil}\'").fetchall()\nprint("залгасан:", bad)       # бүх хэрэглэгч!\n\n# ✅ Параметр (?) — утга хэзээ ч код болохгүй\ngood = db.execute("SELECT name FROM users WHERE name = ?", (evil,)).fetchall()\nprint("параметр:", good)       # []',
+            },
+            note: 'Хэрэглэгчийн өгөгдлийг SQL-д **хэзээ ч** f-string, `+`-ээр бүү залга. Үргэлж параметр (`?`, `:name`) эсвэл ORM.',
+          },
+          {
+            h: 'ORM — SQLAlchemy',
+            code: {
+              lang: 'python',
+              run: false,
+              src: `from flask_sqlalchemy import SQLAlchemy
+
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///app.db"
+db = SQLAlchemy(app)
+
+class Book(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(200), nullable=False)
+    year = db.Column(db.Integer)
+
+with app.app_context():
+    db.create_all()
+    db.session.add(Book(title="Dune", year=1965))
+    db.session.commit()
+    recent = Book.query.filter(Book.year > 1950).order_by(Book.year).all()`,
+            },
+            p: [
+              '**ORM** (Object-Relational Mapper) нь хүснэгтийг Python классаар, мөрийг объектоор илэрхийлж, SQL-ийг автоматаар (параметртэй) үүсгэнэ. Схемийн өөрчлөлтийг **migration** (Flask-Migrate/Alembic)-аар удирдана.',
+            ],
+          },
+        ],
+        terms: [
+          ['PRIMARY KEY', 'Мөр бүрийг давтагдашгүй таних багана.'],
+          ['Параметртэй асуулга', 'Утгыг `?`-ээр тусад нь дамжуулж SQL кодоос салгах.'],
+          ['SQL injection', 'Хэрэглэгчийн текстээр SQL код ажиллуулах халдлага.'],
+          ['ORM', 'Хүснэгт ↔ класс зураглагч (SQLAlchemy).'],
+          ['Migration', 'Өгөгдлийн сангийн схемийн өөрчлөлтийг хувилбарлах.'],
+        ],
+        recap: [
+          'CREATE TABLE, INSERT, SELECT … WHERE … ORDER BY; commit.',
+          'Хэрэглэгчийн утга → **зөвхөн параметр**.',
+          'ORM: Model класс, session.add/commit, query.',
+        ],
+      },
+      exercises: [
+        {
+          t: 'bughunt',
+          q: 'SQL injection-д өртөмтгий мөрийг ол',
+          lines: ['def find_user(db, email):', '    sql = f"SELECT * FROM users WHERE email = \'{email}\'"', '    return db.execute(sql).fetchone()'],
+          bug: 1,
+          why: 'f-string залгалт. `db.execute("… WHERE email = ?", (email,))`.',
         },
         {
-          t: 'choice',
-          q: 'Batch боловсруулалтад хүсэлтийг хүлээн авч, явагдаж байгааг илэрхийлэх код аль нь вэ?',
-          options: ['200', '201', '202', '204'],
-          a: 2,
-          why: '202 Accepted.',
-        },
-        {
-          t: 'choice',
-          q: 'Статус кодыг хариутай хамт буцаах нэг арга аль нь вэ?',
-          options: ['return "body", 404', 'return 404("body")', 'status = 404 гэж глобал хувьсагч', 'print(404)'],
+          t: 'predict',
+          q: 'Юу хэвлэх вэ?',
+          code: 'import sqlite3\ndb = sqlite3.connect(":memory:")\ndb.execute("CREATE TABLE t (n INTEGER)")\ndb.executemany("INSERT INTO t VALUES (?)", [(5,), (10,), (20,)])\nprint(db.execute("SELECT SUM(n) FROM t WHERE n >= ?", (10,)).fetchone()[0])',
+          options: ['30', '35', '20', '10'],
           a: 0,
-          why: 'Tuple хэлбэрээр.',
+          why: '10 + 20 = 30.',
+        },
+        {
+          t: 'choice',
+          q: 'ORM-ийн гол давуу тал?',
+          options: ['Хүснэгтийг класс, мөрийг объект болгож, SQL-ийг аюулгүй үүсгэнэ', 'Өгөгдлийн санг хэрэггүй болгоно', 'Үргэлж гараар бичсэн SQL-ээс хурдан', 'Зөвхөн SQLite-д ажиллана'],
+          a: 0,
+          why: 'Гэхдээ үүсгэж буй SQL-ээ мэдэж байх нь гүйцэтгэлд чухал.',
+        },
+        {
+          t: 'match',
+          q: 'Холбо',
+          pairs: [
+            ['PRIMARY KEY', 'Мөрийн давтагдашгүй таних тэмдэг'],
+            ['commit()', 'Өөрчлөлтийг баталгаажуулах'],
+            ['?', 'Параметрийн орлуулга'],
+            ['migration', 'Схемийн өөрчлөлтийн хувилбар'],
+          ],
+        },
+        {
+          t: 'tf',
+          q: 'Утгыг `str.replace("\'", "")`-аар цэвэрлээд f-string-ээр SQL-д оруулах нь параметр ашигласантай адил аюулгүй.',
+          a: false,
+          why: 'Гараар цэвэрлэх нь заавал ямар нэг тохиолдлыг алддаг. Параметр — цорын ганц найдвартай арга.',
         },
       ],
     },
@@ -806,116 +901,52 @@ export default {
     {
       id: 'u26b1',
       kind: 'boss',
-      icon: '🎓',
+      icon: '👑',
       title: 'Python & Flask — Эцсийн шалгалт',
-      subtitle: 'Курсийн бүх модуль',
+      subtitle: 'HTTP, route, request/response, template, REST, өгөгдлийн сан',
       teach: {
-        lead: 'Python Flask курсийн **эцсийн шалгалт**. Модуль 3 (Watson AI-тай апп) нь практик төсөл тул энд Модуль 1, 2-ийг хамарна.',
+        lead: 'Flask хэсгийн бүх ойлголтыг шалгана.',
         sections: [
           {
-            h: 'Курсийн дүгнэлт',
-            table: {
-              head: ['Сэдэв', 'Санаж авах'],
-              rows: [
-                ['Мөчлөг', 'requirement → analysis → design → code & test → user & system test → production → maintenance'],
-                ['Вэб апп / API', 'Бүх вэб апп API, бүх API вэб апп биш; REST, SOAP'],
-                ['PEP 8', '4 space; snake_case функц, CamelCase класс, UPPER constant; PyLint'],
-                ['Тест / package', 'unittest.TestCase, test_, assertEqual; __init__.py'],
-                ['Flask', 'Micro; Werkzeug, Jinja; @app.route (анхдагч GET); jsonify; port 5000'],
-                ['Request / response', 'args, form, json; get() → None; redirect 302; make_response; abort'],
-                ['Route / алдаа', '<int:id>, <uuid:id>; 2xx/4xx/5xx; @app.errorhandler'],
-              ],
-            },
+            h: 'Дүгнэлт',
+            list: [
+              'GET унших (idempotent), POST үүсгэх (201), DELETE (204); 401 vs 403; 404, 405, 409, 422, 500.',
+              'Route converter (<int:id>), url_for, blueprint.',
+              'request.args/form/get_json/headers; `.get()` аюулгүй; ирсэн өгөгдлийг шалга.',
+              'Jinja: {{ }}, {% %}, extends/block, autoescape (safe болгоомжтой).',
+              'errorhandler — JSON алдаа, stack trace лог-д.',
+              'SQL: зөвхөн параметр; ORM; debug=True production-д биш.',
+            ],
           },
         ],
-        recap: ['Flask-ийн боомтыг давлаа — одоо AI апп бүтээхэд бэлэн!'],
+        terms: [],
+        recap: ['Аюулгүй, тогтвортой, ойлгомжтой API.'],
       },
       exercises: [
+        { t: 'choice', q: 'Validation алдаатай POST-д тохирох статус?', options: ['422', '200', '201', '500'], a: 0, why: 'Unprocessable.' },
+        { t: 'choice', q: 'URL-ийг кодонд гараар бичихгүйн тулд?', options: ['url_for', 'redirect', 'abort', 'jsonify'], a: 0, why: 'url_for.' },
+        { t: 'tf', q: 'Jinja `{{ comment }}` автоматаар escape хийдэг.', a: true, why: 'Autoescape.' },
+        { t: 'choice', q: 'SQL injection-ээс хамгаалах?', options: ['Параметртэй асуулга', 'f-string', 'str.replace', 'Урт хязгаар'], a: 0, why: 'Параметр.' },
+        { t: 'match', q: 'Холбо', pairs: [['request.args', 'Query string'], ['abort(404)', 'Нөөц олдсонгүй'], ['@app.errorhandler', 'Алдааг нэг хэлбэрээр'], ['Blueprint', 'Route бүлэглэх']] },
+        { t: 'choice', q: '`/search` endpoint-д шаардлагатай q параметр дутуу ирлээ. Хамгийн тохирох нь?', options: ['400 эсвэл 422 + тайлбар', '200 хоосон', '404', '500'], a: 0, why: 'Клиентийн алдаа — ойлгомжтой мессежтэй 4xx.' },
         {
-          t: 'choice',
-          q: 'Flask-ийг ямар төрлийн framework гэж ангилдаг вэ?',
-          options: ['Full-stack', 'Micro-framework', 'Front-end', 'Testing'],
-          a: 1,
-          why: 'Flask = micro-framework.',
-        },
-        {
-          t: 'choice',
-          q: 'Шинэ хэрэглэгч үүсгэх API-д ямар HTTP method ба амжилтын код тохирох вэ?',
-          options: ['GET, 200', 'POST, 201', 'DELETE, 204', 'PUT, 404'],
-          a: 1,
-          why: 'Create = POST, created = 201.',
-        },
-        {
-          t: 'choice',
-          q: 'JSON хариу буцаах Flask функц аль нь вэ?',
-          options: ['render_template', 'jsonify', 'redirect', 'abort'],
-          a: 1,
-          why: 'jsonify.',
-        },
-        {
-          t: 'tf',
-          q: 'Unit test классын test-ээр эхлээгүй методууд автоматаар ажилладаггүй.',
-          a: true,
-          why: 'Only functions that start with test are run.',
-        },
-        {
-          t: 'match',
-          q: 'Ойлголтуудыг холбо',
-          pairs: [
-            ['Werkzeug', 'WSGI'],
-            ['Jinja', 'Template хэл'],
-            ['PyLint', 'PEP 8 шалгагч'],
-            ['__init__.py', 'Package'],
-            ['@app.errorhandler', 'Апп түвшний алдаа'],
+          t: 'speed',
+          q: 'Flask спид',
+          seconds: 60,
+          target: 8,
+          questions: [
+            q('Шинэ нөөц үүссэн?', ['201', '200', '204', '302'], 0),
+            q('Нэвтрээгүй?', ['401', '403', '404', '500'], 0),
+            q('Query параметр?', ['request.args', 'request.form', 'request.json', 'request.path'], 0),
+            q('HTML хуудас буцаах?', ['render_template', 'jsonify', 'redirect', 'abort'], 0),
+            q('Тоон URL хэсэг?', ['<int:id>', '<num:id>', '<id:int>', '{id}'], 0),
+            q('Template утга?', ['{{ x }}', '{% x %}', '${x}', '<%= x %>'], 0),
+            q('Буруу method?', ['405', '404', '400', '409'], 0),
+            q('Устгасан, бие алга?', ['204', '200', '201', '410'], 0),
+            q('Python ORM?', ['SQLAlchemy', 'Jinja', 'Werkzeug', 'pytest'], 0),
+            q('Хөгжүүлэлтийн горим?', ['--debug', '--prod', '--fast', '--live'], 0),
           ],
-        },
-        {
-          t: 'choice',
-          q: '`/search` endpoint-д шаардлагатай q параметр дутуу ирлээ. Аль статус кодыг буцаах нь зөв бэ?',
-          options: ['200', '404', '422', '500'],
-          a: 2,
-          why: '422 Unprocessable Entity — хүсэлт ирсэн ч шаардлагатай параметр дутуу/буруу. (Flask-д 400 Bad Request ч түгээмэл.)',
-        },
-        {
-          t: 'blank',
-          q: 'Хувилбарын зөрчлөөс сэргийлж Flask-ийг суулгахаас өмнө ___ үүсгэхийг зөвлөдөг.',
-          bank: ['virtual environment', 'database', 'template', 'cookie'],
-          a: 'virtual environment',
-          why: 'venv.',
-        },
-        {
-          t: 'choice',
-          q: 'Олон функционалтай аппыг зохион байгуулах шилдэг туршлага аль нь вэ?',
-          options: ['Нэг файл', 'Тусдаа файлууд + төв програм', 'Код хуулбарлах', 'Global хувьсагч'],
-          a: 1,
-          why: 'Central program.',
-        },
-        {
-          t: 'choice',
-          q: 'Нөөц олдохгүй үед API ямар код буцаах ёстой вэ?',
-          options: ['200', '302', '404', '500'],
-          a: 2,
-          why: '404 Not Found.',
-        },
-        {
-          t: 'multi',
-          q: 'Flask-ийн суулгагдсан dependency-ууд',
-          options: ['Werkzeug', 'Jinja', 'ItsDangerous', 'Click', 'Django'],
-          a: [0, 1, 2, 3],
-          why: 'Django бол тусдаа framework.',
-        },
-        {
-          t: 'tf',
-          q: 'Static code analysis кодыг ажиллуулахгүйгээр алдаа олдог.',
-          a: true,
-          why: 'Without executing the code.',
-        },
-        {
-          t: 'choice',
-          q: '`@app.route("/item/<int:id>")` нь `/item/42`-д ямар төрлийн `id` дамжуулах вэ?',
-          options: ['Мөр "42"', 'Бүхэл тоо 42', 'Бутархай 42.0', 'None'],
-          a: 1,
-          why: 'int converter.',
+          why: 'Flask-ийн суурь.',
         },
       ],
     },

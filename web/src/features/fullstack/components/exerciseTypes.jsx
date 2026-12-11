@@ -4,7 +4,7 @@ import Md from './Md.jsx'
 import { sfx } from '../lib/sound.js'
 import { useHint, BrokeNote } from './useHint.jsx'
 import { shuffled } from '../lib/shuffle.js'
-import { matchCommand, runLiveChecks, shuffleLines, isLineOrderCorrect, isPredictCorrect } from '../lib/exercises.js'
+import { matchCommand, runLiveChecks, scriptCheckDoc, shuffleLines, isLineOrderCorrect, isPredictCorrect } from '../lib/exercises.js'
 
 /**
  * Шинэ дасгалын төрлүүд. Төрөл бүр Exercises.jsx-ийн хэв маягийг дагана:
@@ -131,7 +131,32 @@ function LiveHtml({ ex, value, onChange, locked }) {
   const showHint = hint.isOpen('hint')
   const showSolution = hint.isOpen('solution')
 
+  const [checkDoc, setCheckDoc] = useState(null)
+  const runId = useRef(0)
+
+  // Script exercises: the page runs in a sandbox that cannot reach this site; it reports back by message
+  useEffect(() => {
+    if (!ex.script) return
+    const onMsg = (e) => {
+      if (e.data?.__lhcheck !== runId.current || e.source !== frame.current?.contentWindow) return
+      const res = e.data.results
+      const ok = res.every((r) => r.pass)
+      setResults(e.data.errors?.length ? [...res, { label: `JS алдаа: ${e.data.errors[0]}`, pass: false }] : res)
+      setCheckDoc(null)
+      if (ok && !e.data.errors?.length) sfx.complete()
+      else sfx.wrong()
+      onChange({ ...v, passed: ok && !e.data.errors?.length, ran: true })
+    }
+    window.addEventListener('message', onMsg)
+    return () => window.removeEventListener('message', onMsg)
+  })
+
   const run = () => {
+    if (ex.script) {
+      runId.current += 1
+      setCheckDoc(scriptCheckDoc(v.source, { id: runId.current, checks: ex.checks, actions: ex.actions, settle: ex.settle }))
+      return
+    }
     // srcDoc шинэчлэгдэх завсарлага өгч байж DOM-оор шалгана
     setTimeout(() => {
       const win = frame.current?.contentWindow
@@ -174,8 +199,13 @@ function LiveHtml({ ex, value, onChange, locked }) {
           <div className="editor-head" style={{ color: 'var(--text-dim)' }}>
             👁 Шууд харагдац
           </div>
-          {/* scripts-гүй, зөвхөн same-origin: эцэг нь DOM-ыг шалгаж чадна, доторх код ажиллахгүй */}
-          <iframe ref={frame} title="Шууд харагдац" sandbox="allow-same-origin" srcDoc={v.source} />
+          {ex.script ? (
+            // JS runs, but in an opaque origin: no access to this site's storage, cookies or session
+            <iframe ref={frame} title="Шууд харагдац" sandbox="allow-scripts allow-modals allow-forms" srcDoc={checkDoc ?? v.source} />
+          ) : (
+            // scripts-гүй, зөвхөн same-origin: эцэг нь DOM-ыг шалгаж чадна, доторх код ажиллахгүй
+            <iframe ref={frame} title="Шууд харагдац" sandbox="allow-same-origin" srcDoc={v.source} />
+          )}
         </div>
       </div>
 
@@ -505,7 +535,7 @@ export const NEW_TYPES = {
     text: () => null,
   },
   livehtml: {
-    label: 'HTML/CSS бич — шууд харагдана',
+    label: 'Код бич — шууд харагдана',
     C: LiveHtml,
     self: true,
     empty: (ex) => ({ source: ex.starter, passed: false, ran: false }),
