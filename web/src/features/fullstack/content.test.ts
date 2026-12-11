@@ -144,7 +144,7 @@ describe('fullstack course quality', () => {
       // like the in-browser worker: top-level await allowed, timers available
       const lines: string[] = [];
       const log = (...a: unknown[]) => lines.push(a.map(x => String(x)).join(' '));
-      const ctx = { console: { log, error: log, warn: log }, setTimeout, Promise, structuredClone };
+      const ctx = { console: { log, error: log, warn: log }, setTimeout, Promise, structuredClone, URL, URLSearchParams, TextEncoder };
       await vm.runInNewContext(`(async () => {
 ${code.src}
 })()`, ctx);

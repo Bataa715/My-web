@@ -1,13 +1,12 @@
-// Нэгж 9 — Хэрэгслийн зах
-// Эх сурвалж: Module 2 / Lesson 8 (Introducing Application Development Tools),
-//              Lesson 9 (More Application Development Tools), Lab 1 (IDE)
+// Нэгж 9 — Хөгжүүлэлтийн хэрэгслүүд
+// diagramMap: u9l1 → git-flow, u9l2 → pipeline. extraExercises: u9l1 (git), u9l2 (npm).
 
 export default {
   id: 'u9',
   town: 'Хэрэгслийн зах',
-  title: 'Хөгжүүлэлтийн хэрэгслүүд',
-  blurb: 'Сайн зэвсэггүй бол хол явахгүй. Version control, library, framework, CI/CD, package.',
-  hue: 170,
+  title: 'Git, багц менежер, build ба debugging',
+  blurb: 'Git-ийн дотоод загвар, branch ба merge/rebase, зөрчил шийдэх; npm/pip, scripts, build pipeline; IDE, терминал ба debugging.',
+  hue: 160,
   icon: '🧰',
   lessons: [
     /* ------------------------------------------------------------------ */
@@ -15,222 +14,119 @@ export default {
       id: 'u9l1',
       kind: 'lesson',
       icon: '🌿',
-      title: 'Version control, library, framework',
-      subtitle: 'Git, GitHub, inversion of control',
+      title: 'Git',
+      subtitle: 'Working tree → staging → commit, branch, merge, rebase, зөрчил, remote',
       teach: {
-        lead:
-          'Cloud аппыг санааны шатнаас бүрэн бичигдэж байршуулах хүртэл авчрах нь **урт үйл явц**. Гэхдээ ' +
-          'замд туслах олон хэрэгсэл бий. Cloud аппликейшн хөгжүүлэгчийн **ажлын ширээнд (workbench)** ' +
-          '**version control, library, framework** гурав багтана.',
+        lead: '**Git** нь кодын түүхийг **snapshot** (commit)-уудын гинжээр хадгалдаг. Гурван бүс, branch гэж юу болох, merge хэрхэн ажилладгийг ойлговол Git-ийн 90%-ийг мэднэ.',
         sections: [
           {
-            h: 'Version control — хувилбарын хяналт',
-            p: [
-              'Олон хөгжүүлэгч нэг төсөл дээр ажиллаж байхад **өөрчлөлтүүд ямар дарааллаар хийгдсэнийг** ' +
-                'мэдэх нь туйлын чухал болдог — учир нь өөрчлөлт бүр эх кодын шинэ хувилбарыг үүсгэдэг.',
-              '**Version control system** нь **ямар өөрчлөлт, хэзээ, хэн хийсэн** гэдгийг хөтөлж, ' +
-                'өөрчлөлтүүдийн хоорондын **зөрчлийг шийддэг**.',
-              'Version control нь чи төсөл дээр **ганцаараа ажиллаж байсан ч** хэрэгтэй. Зөв ашиглавал ямар ' +
-                'нэг зүйл буруудсан үед **хуучин хувилбар руугаа буцах** боломж өгч, кодын хөгжлийн ' +
-                'түүхийг харуулна.',
-            ],
-            note:
-              'Version control нь ихэвчлэн ашиглаж буй **хадгалалтын системтэй** холбоотой байдаг — ' +
-              'тиймээс шинэ эхлэгчид ч гэсэн **code repository** ашиглахыг зөвлөдөг.',
-          },
-          {
-            h: 'Git ба GitHub',
-            p: [
-              '**Git** болон **GitHub** нь эх код хадгалах, удирдахад маш түгээмэл. Git нь файлуудыг ' +
-                '**repository**-д хадгалдаг. Тэнд чи:',
-            ],
-            list: [
-              '**Өөрчлөлтийг хөтлөх (track changes)**',
-              'Илүү төвлөрсөн хөгжүүлэлт хийхээр кодыг **салаа (branch)** болгон хуваах',
-              'Дараа нь тэдгээрийг үндсэн код руу **буцааж нийлүүлэх (merge)**',
-            ],
-          },
-          {
-            h: 'Library — сан',
-            p: [
-              '**Library** гэдэг нь өөрийн кодынхоо дотор ашиглаж болох **стандарт программ, дэд ' +
-                'программуудын цуглуулга**.',
-              'Жишээ нь **carousel** гэх мэт навигацийн боломж нэмэхийг хүсэж байна гэж бодъё. Кодын сан ' +
-                'чамд түүний кодыг өгснөөр **тэглэж эхнээс нь бүтээх цаг, эрч хүчийг хэмнэнэ**. Ингэж код ' +
-                'дахин ашиглах нь аппаа хөгжүүлэхийг **хамаагүй хурдан, хялбар** болгодог.',
-              'Олон library-г одоо байгаа төсөлд **нэгтгэж** болно. Тодорхой функц, боломж хэрэгтэй болохоор ' +
-                'тохирох library-г судалж олно.',
-            ],
-            note:
-              '**Library ашиглахад ЧИ хянадаг.** Хэрэгтэй метод хэзээ дуудахыг чи тодорхойлно; дэд программ ' +
-              'дуусмагц удирдлага программын урсгал руу буцна. jQuery шиг library чамд юуны түрүүнд ' +
-              '**хөгжүүлэлтийн цаг хэмнэх** боломж олгодог.',
-            example:
-              '**jQuery** — DOM удирдлагыг хялбарчилдаг JavaScript library. ' +
-              '**EmailValidator** — имэйл хаяг зөв бүтэцтэй, хүчинтэй эсэхийг шалгадаг жижиг library. ' +
-              '**Apache Commons Proper** — дахин ашиглах боломжтой Java компонентуудын repository.',
-          },
-          {
-            h: 'Framework — тогтолцоо',
-            p: [
-              '**Framework** нь аппликейшн барих, байршуулах **стандарт аргыг** олгодог. Framework-ийг ' +
-                'өөрийн кодоор өргөтгөж болох **араг яс (skeleton)** гэж төсөөлж болно — апп барих ' +
-                '**тулгуур (scaffold)**.',
-              'Ашиглах framework-ээ **хөгжүүлэлтийн төлөвлөлтийн эхэнд** шийдэж, **эхнээс нь** ашиглах ' +
-                'ёстой. **Шинэ framework-ийг одоо байгаа төсөлд дараа нь оруулж болохгүй.**',
-              'Сонгосон framework нь программын **архитектурыг тодорхойлж**, программын урсгалыг ' +
-                '**хянадаг**. Ямар дэд программ, метод хэзээ дуудагдахыг framework шийднэ.',
-            ],
-            example:
-              '**Мужааны зүйрлэл:** байшин барьж байгаа бол framework бол чиний нэмж угсардаг **хүрээ (frame)** ' +
-              '— гаднаас нь тоосго, дотор нь хана. Хүрээ нь байшин хэрхэн баригдахыг **чиглүүлдэг**.',
-          },
-          {
-            h: 'Inversion of control',
-            p: [
-              'Framework-тэй ажиллахад дагах ёстой **тодорхой бүтэц** байдаг. **Framework чиний кодыг ' +
-                'дууддаг**, чи framework-ийг дууддаггүй.',
-              'Framework-ууд library-аас **бага уян хатан**, чамд бага хяналт өгдөг ч **сайн ' +
-                'стандартчилал** өгч, үр ашигтай код бичихэд тусалдаг.',
-              'Framework болон түүний урьдчилан тодорхойлсон ажлын урсгал хөгжүүлэлтийн үйл явцыг хянаж ' +
-                'байгаа мэт мэдрэмжийг **inversion of control** гэж нэрлэдэг.',
-            ],
-            note:
-              '**Inversion of control** нь **стандартчилагдсан апп үүсгэх** боломж олгож, уйтгартай ' +
-              'тохиргооны ажлын ихэнхийг арилгадаг тул чи аппынхаа код дээр төвлөрч чадна.',
-          },
-          {
-            h: 'Opinionated framework',
-            p: [
-              'Их хяналттай framework-уудыг **opinionated** гэж нэрлэдэг. Тэд ажлын урсгалаа хэрхэн ' +
-                'ашиглах талаар **өөрийн бодолтой** байдаг бөгөөс код хэрхэн бичигдэх, файл хаана байрлах, ' +
-                'бүр **файлын нэр** хүртэлх шийдвэрүүдийг чамаас авч хаядаг.',
-              'Framework-ууд ихэвчлэн **өөрсдийн library-г агуулж** байдаг бөгөөс шаардлагатай үед ' +
-                'дуудна.',
-            ],
-          },
-          {
-            h: 'Library vs Framework — гол ялгаа',
+            h: 'Гурван бүс',
             table: {
-              head: ['', 'Library', 'Framework'],
+              head: ['Бүс', 'Юу', 'Командаар'],
               rows: [
-                ['Хэн хэнийг дууддаг', '**Чи library-г дууддаг**', '**Framework чиний кодыг дууддаг**'],
-                ['Хяналт', 'Чи хянана', 'Framework хянана (**inversion of control**)'],
-                ['Уян хатан байдал', '**Илүү уян хатан**', 'Бага уян хатан, гэхдээ **сайн стандартчилал**'],
-                ['Хэзээ сонгох', 'Хэрэгцээ гарахад **дараа нь** нэмж болно', '**Эхэнд** шийдэх ёстой; дараа нь оруулж болохгүй'],
-                ['Зорилго', 'Тодорхой асуудал шийдэх, тодорхой feature нэмэх', 'Апп барих, байршуулах **стандарт арга**'],
+                ['**Working tree**', 'Таны засаж буй файлууд', '`git status`, `git diff`'],
+                ['**Staging (index)**', 'Дараагийн commit-д орох өөрчлөлт', '`git add file`, `git diff --staged`'],
+                ['**Repository**', 'Commit-уудын түүх', '`git commit -m "…"`, `git log --oneline`'],
               ],
             },
-            example:
-              '**Framework-ийн жишээ:** **Angular** — динамик вэб аппликейшнд зориулсан JavaScript ' +
-              'framework. **Vue.js** — хэрэглэгчийн интерфэйст төвлөрсөн JavaScript framework. ' +
-              '**Django** — вэб хөгжүүлэлтэд Python ашигладаг framework.',
+            p: ['Commit бүр **хэш** (`3f2a1c9`), зохиогч, мессеж, **эцэг commit**-ийн заалттай. **Branch** бол зүгээр л нэг commit руу заасан **хөдөлгөөнт нэр**; `HEAD` — одоо байгаа branch.'],
+          },
+          {
+            h: 'Өдөр тутмын урсгал',
+            code: {
+              lang: 'bash',
+              run: false,
+              src: `git switch main && git pull           # шинэ код авах
+git switch -c feat/search             # шинэ branch
+# ... засна ...
+git add src/search.js
+git commit -m "Add search by title"
+git push -u origin feat/search        # remote руу → Pull request нээх`,
+            },
+          },
+          {
+            h: 'Merge, rebase, зөрчил',
+            list: [
+              '**Merge** — хоёр түүхийг нэгтгэж **merge commit** үүсгэнэ. Түүх үнэн зөв, гэхдээ салаалсан.',
+              '**Rebase** — таны commit-уудыг шинэ суурин дээр **дахин бичнэ** — шулуун түүх. ⚠️ Бусадтай хуваалцсан branch-ийг rebase хийж force push бүү хий.',
+              '**Зөрчил (conflict)** — хоёр branch нэг мөрийг өөр өөрөөр өөрчилсөн. Git `<<<<<<<`, `=======`, `>>>>>>>` тэмдэг тавина → гараар зөв хувилбарыг үлдээж → `git add` → `git commit` (эсвэл `git rebase --continue`).',
+            ],
+            code: {
+              lang: 'text',
+              run: false,
+              src: `<<<<<<< HEAD
+const limit = 20
+=======
+const limit = 50
+>>>>>>> feat/pagination`,
+            },
+          },
+          {
+            h: 'Буцаах',
+            table: {
+              head: ['Хэрэгцээ', 'Команд'],
+              rows: [
+                ['Файлын засаагүй өөрчлөлтийг хаях', '`git restore file`'],
+                ['Stage-ээс гаргах', '`git restore --staged file`'],
+                ['Push хийсэн commit-ийг аюулгүй буцаах', '`git revert <hash>` (шинэ эсрэг commit)'],
+                ['Түр хадгалах', '`git stash` / `git stash pop`'],
+                ['Сүүлийн commit-ийн мессеж засах (push-оос өмнө)', '`git commit --amend`'],
+              ],
+            },
+            note: '`.gitignore` — `node_modules/`, `.env`, build гаралтыг репод оруулахгүй.',
           },
         ],
         terms: [
-          ['Version control system', 'Ямар өөрчлөлт, хэзээ, хэн хийсэнийг хөтөлж, зөрчлийг шийддэг систем.'],
-          ['Repository', 'Кодыг хадгалдаг сан; Git файлуудыг энд хадгална.'],
-          ['Branch', 'Илүү төвлөрсөн хөгжүүлэлт хийхээр кодыг салаалуулах.'],
-          ['Merge', 'Салаа кодыг үндсэн код руу буцааж нийлүүлэх.'],
-          ['Library', 'Кодынхоо дотор ашиглаж болох стандарт программ, дэд программуудын цуглуулга. Чи хянана.'],
-          ['Framework', 'Апп барих, байршуулах стандарт арга өгдөг араг яс. Framework хянана.'],
-          ['Inversion of control', 'Framework болон түүний урсгал хөгжүүлэлтийг хянаж байгаа байдал; стандартчилагдсан апп үүсгэхэд тусална.'],
-          ['Opinionated framework', 'Их хяналттай, код хэрхэн бичигдэх, файл хаана байрлахыг өөрөө шийддэг framework.'],
+          ['Commit', 'Төслийн snapshot + мессеж + эцгийн заалт.'],
+          ['Staging area', 'Дараагийн commit-д орох өөрчлөлтүүд.'],
+          ['Branch', 'Commit руу заасан хөдөлгөөнт нэр.'],
+          ['Merge conflict', 'Нэг мөрийг хоёр талд өөр өөрөөр өөрчилснөөс үүсэх зөрчил.'],
+          ['Rebase', 'Commit-уудыг шинэ суурин дээр дахин бичих.'],
+          ['Revert', 'Commit-ийн эсрэг шинэ commit үүсгэж буцаах.'],
         ],
-        recap: [
-          'Version control = **ямар өөрчлөлт, хэзээ, хэн** + **зөрчил шийдэх**; ганцаараа ажиллаж байсан ч хэрэгтэй.',
-          '**Git/GitHub** — repository, **branch**, **merge**.',
-          '**Library** = дахин ашиглах кодын цуглуулга, **цаг хэмнэнэ**; **чи хянана**.',
-          '**Framework** = стандарт арга, араг яс; **эхнээс нь** сонгох ёстой; **framework чиний кодыг дууддаг**.',
-          '**Inversion of control** → **стандартчилагдсан апп**, бага тохиргооны ажил.',
-          'Жишээ: library — jQuery, EmailValidator, Apache Commons Proper. Framework — Angular, Vue.js, Django.',
-        ],
+        recap: ['Working tree → add → staging → commit.', 'Branch = заагч; merge vs rebase.', 'Хуваалцсан түүхийг revert-ээр буцаа.'],
       },
       exercises: [
         {
-          t: 'choice',
-          q: 'jQuery шиг JavaScript library чамд юу хийж өгөх вэ?',
-          options: [
-            'HTML алдааг debug хийх',
-            'Хөгжүүлэлтийн цаг хэмнэх',
-            'Version control-д туслах',
-            'Өгөгдлийн санд өгөгдөл хадгалах',
-          ],
-          a: 1,
-          why: 'Library нь бэлэн код өгснөөр эхнээс нь бичих цаг, эрч хүчийг хэмнэдэг. (Quiz 2-ийн асуулт)',
-        },
-        {
-          t: 'tf',
-          q: 'Inversion of control нь стандартчилагдсан апп үүсгэхэд тусалдаг.',
-          a: true,
-          why: 'Тийм — inversion of control нь стандартчилагдсан апп үүсгэж, уйтгартай тохиргооны ажлыг арилгадаг. (Quiz 2-ийн асуулт)',
-        },
-        {
-          t: 'choice',
-          q: 'Рикки cloud апп хөгжүүлэхдээ carousel боломжийг эхнээс нь бүтээхийг хүсэхгүй байна. Тэр юу ашиглах вэ?',
-          options: ['Library', 'Repository', 'Version control system', 'Framework'],
-          a: 0,
-          why: 'Library нь carousel гэх мэт бэлэн кодыг өгснөөр эхнээс нь бүтээх шаардлагагүй болгодог. (Эцсийн шалгалтын асуулт)',
-        },
-        {
-          t: 'choice',
-          q: 'Library ба framework-ийн гол ялгаа юу вэ?',
-          options: [
-            'Ялгаа байхгүй',
-            'Library-г чи дууддаг; framework чиний кодыг дууддаг',
-            'Library нь зөвхөн Python-д зориулагдсан',
-            'Framework нь үргэлж үнэгүй',
-          ],
-          a: 1,
-          why: 'Library ашиглахад чи хянана; framework ашиглахад framework хянана — энэ нь inversion of control.',
-        },
-        {
-          t: 'multi',
-          q: 'Version control system юу хийдэг вэ?',
-          options: [
-            'Ямар өөрчлөлт хэзээ, хэн хийсэнийг хөтөлдөг',
-            'Өөрчлөлтүүдийн хоорондын зөрчлийг шийддэг',
-            'Хуучин хувилбар руугаа буцах боломж өгдөг',
-            'Кодыг автоматаар бичдэг',
-          ],
-          a: [0, 1, 2],
-          why: 'Version control код бичдэггүй — өөрчлөлтийг хөтөлж, зөрчлийг шийддэг.',
-        },
-        {
-          t: 'tf',
-          q: 'Шинэ framework-ийг одоо байгаа төсөлд дараа нь нэмж оруулж болно.',
-          a: false,
-          why: 'Үгүй — framework-ээ төлөвлөлтийн эхэнд шийдэж, эхнээс нь ашиглах ёстой.',
+          t: 'order',
+          q: 'Шинэ боломж нэмэх Git урсгалыг эрэмбэл',
+          items: ['git switch -c feat/x', 'Код засах', 'git add .', 'git commit -m "…"', 'git push -u origin feat/x', 'Pull request нээх'],
+          why: 'Branch → засах → stage → commit → push → PR.',
         },
         {
           t: 'match',
-          q: 'Хэрэгслийг ангилалтай нь холбо',
+          q: 'Хэрэгцээг командтай нь холбо',
           pairs: [
-            ['jQuery', 'Library — DOM удирдлагыг хялбарчилна'],
-            ['Angular', 'Framework — динамик вэб аппликейшн'],
-            ['Django', 'Framework — Python вэб хөгжүүлэлт'],
-            ['Git', 'Version control — өөрчлөлт хөтлөх'],
+            ['Push хийсэн commit-ийг буцаах', 'git revert'],
+            ['Хагас хийсэн ажлыг түр нуух', 'git stash'],
+            ['Stage-ээс гаргах', 'git restore --staged'],
+            ['Commit-ийн түүх харах', 'git log --oneline'],
           ],
         },
         {
-          t: 'blank',
-          q: 'Их хяналттай, файлын нэр хүртэл шийддэг framework-ийг ___ гэж нэрлэдэг.',
-          bank: ['opinionated', 'static', 'dynamic', 'legacy'],
-          a: 'opinionated',
-          why: 'Opinionated framework нь ажлын урсгалын талаар өөрийн бодолтой байдаг.',
-        },
-        {
-          t: 'multi',
-          q: 'Git repository дотор чи юу хийж чадах вэ?',
-          options: ['Өөрчлөлтийг хөтлөх', 'Кодыг branch болгон салаалуулах', 'Branch-ийг үндсэн код руу merge хийх', 'Аппаа автоматаар зарах'],
-          a: [0, 1, 2],
-          why: 'Git нь track, branch, merge хийдэг — борлуулалттай хамаагүй.',
-        },
-        {
           t: 'tf',
-          q: 'Version control нь зөвхөн олон хүн ажиллаж байгаа төсөлд хэрэгтэй.',
+          q: 'Багийнхантай хуваалцсан `main` branch-ийг rebase хийгээд `--force` push хийх нь хэвийн практик.',
           a: false,
-          why: 'Үгүй — ганцаараа ажиллаж байсан ч буцах боломж, түүхийн мэдээлэл өгдөг тул хэрэгтэй.',
+          why: 'Бусдын түүх эвдэрнэ.',
+        },
+        {
+          t: 'choice',
+          q: 'Conflict-ийг файлд гараар засаж дууссаны дараа?',
+          options: ['`git add` хийж, merge-ээ commit-оор дуусгах', '`git reset --hard`', 'Файлыг устгах', '`git push --force`'],
+          a: 0,
+          why: 'Шийдсэн файлыг stage хийгээд үргэлжлүүлнэ.',
+        },
+        {
+          t: 'terminal',
+          q: 'Алдаатай commit-ийг аюулгүй буцаах',
+          brief: 'Production-д алдаа гаргасан commit-ийг олж, түүхийг дахин бичихгүйгээр буцаа.',
+          shell: 'bash',
+          steps: [
+            { task: 'Сүүлийн commit-уудыг товч харуул.', accept: ['git log --oneline', { re: '^git log --oneline( -n ?\\d+| -\\d+)?$' }], output: 'a91c3e2 (HEAD -> main) Add CSV export\n7d02b11 Change price rounding\n3f2a1c9 Fix login', hint: '`git log --oneline`' },
+            { task: '«Change price rounding» commit-ийг revert хий.', accept: ['git revert 7d02b11', 'git revert --no-edit 7d02b11'], output: '[main c45d9f0] Revert "Change price rounding"\n 1 file changed, 1 insertion(+), 1 deletion(-)', hint: '`git revert 7d02b11`' },
+            { task: 'Remote руу илгээ.', accept: ['git push', 'git push origin main'], output: 'To github.com:team/shop.git\n   a91c3e2..c45d9f0  main -> main', hint: '`git push`' },
+          ],
+          why: 'Revert шинэ commit нэмдэг тул бусдын түүх эвдрэхгүй.',
         },
       ],
     },
@@ -239,220 +135,110 @@ export default {
     {
       id: 'u9l2',
       kind: 'lesson',
-      icon: '🚚',
-      title: 'CI/CD, build, package',
-      subtitle: 'Автоматжуулалт ба түгээлт',
+      icon: '📦',
+      title: 'Багц менежер ба build',
+      subtitle: 'npm/pip, package.json, scripts, dev vs prod хамаарал, build pipeline',
       teach: {
-        lead:
-          'Аппаа барьж байршуулахад туслах дөрвөн зүйл: **CI/CD, build tool, package, package manager**.',
+        lead: 'Орчин үеийн төсөл олон зуун **хамаарал**тай. **Багц менежер** тэдгээрийг суулгаж, хувилбарыг удирдана; **build** нь эх кодыг ажиллуулах/байршуулах хэлбэрт оруулна.',
         sections: [
           {
-            h: 'CI/CD',
-            p: [
-              '**CI/CD** гэдэг нь **continuous integration** болон **continuous delivery** эсвэл ' +
-                '**continuous deployment** практикуудыг хэлнэ. Энэ бол DevOps багуудын **шилдэг дадал** ' +
-                'бөгөөс хөгжүүлэгчид **байнгын өөрчлөлтийг найдвартай** хүргэх боломж олгодог.',
-            ],
+            h: 'package.json',
+            code: {
+              lang: 'text',
+              run: false,
+              src: `{
+  "name": "shop",
+  "scripts": {
+    "dev":   "vite",
+    "build": "vite build",
+    "test":  "vitest run",
+    "lint":  "eslint ."
+  },
+  "dependencies":    { "react": "^18.3.1" },        // production-д хэрэгтэй
+  "devDependencies": { "vite": "^5.4.0", "vitest": "^2.1.0" }  // зөвхөн хөгжүүлэлтэд
+}`,
+            },
             table: {
-              head: ['', 'Юу хийдэг вэ'],
+              head: ['Үйлдэл', 'npm', 'pip'],
               rows: [
-                [
-                  '**CI** — Continuous Integration',
-                  '**Build-автоматжуулалтын сервер**-ээр хэрэгждэг. Бүх кодын бүрэлдэхүүн хэсэг **хамтдаа ' +
-                    'жигд ажиллаж байгааг** баталгаажуулна. CI build орчин нь шинээр бичсэн кодыг ' +
-                    '**байнга** — төсөл хэр хурдан өөрчлөгдөхөөс хамаарч **өдөр бүр, эсвэл цаг тутам** — ' +
-                    'нэгтгэх боломж олгоно.',
-                ],
-                [
-                  '**CD** — Continuous Delivery',
-                  'CI дуусах цэгээс эхэлнэ. CI үйл явц кодыг **автоматаар build хийж тестэлнэ**, дараа нь CD ' +
-                    'нь build доторх **бүх кодын өөрчлөлтийг тест эсвэл staging орчинд байршуулна**.',
-                ],
+                ['Бүгдийг суулгах', '`npm install` (CI-д `npm ci`)', '`pip install -r requirements.txt`'],
+                ['Нэмэх', '`npm install zod`', '`pip install requests`'],
+                ['Dev хамаарал', '`npm install -D vitest`', '`requirements-dev.txt`'],
+                ['Script ажиллуулах', '`npm run build`', '`python -m pytest`'],
+                ['Тусгаарлалт', 'Төсөл бүрийн `node_modules`', '`python -m venv .venv`'],
               ],
             },
           },
           {
-            h: 'Build tool',
-            p: [
-              '**Build tool** нь эх кодыг суулгахад шаардлагатай **binary** болгон хувиргадаг. Build tool-ууд ' +
-                'эх кодыг зохион байгуулж, **compile flag** тохируулж, **хамаарлыг (dependencies)** ' +
-                'удирддаг.',
-              'Тэд ялангуяа **олон харилцан холбоотой төсөл** байгаа, төсөл бүрд **олон хөгжүүлэгч** хувь ' +
-                'нэмэр оруулдаг орчинд хамгийн чухал. Ийм орчинд ямар өөрчлөлт ямар дарааллаар хийгдсэн, ' +
-                'ямар хамаарал байгаа, дараагийн build-д юуг оруулах шаардлагатайг хөтлөх нь маш хэцүү тул ' +
-                '**автоматжуулалт бол түлхүүр**.',
-            ],
-            list: [
-              '**Хамаарлыг татаж авах (downloading dependencies)**',
-              '**Эх кодыг binary код болгон compile хийх**',
-              '**Тэр binary кодыг багцлах (packaging)**',
-              '**Тест ажиллуулах**',
-              '**Production систем рүү байршуулах**',
-            ],
-            note:
-              'Build-ийг **командын мөрөөс** эсвэл **IDE-ээс** эхлүүлж болно. Хоёр ангилал өргөн ' +
-              'хэрэглэгддэг: **build-automation utilities** (эх кодыг compile, link хийж executable гэх мэт ' +
-              'build artifact үүсгэнэ) ба **build-automation servers** (build-автоматжуулалтын ' +
-              'хэрэгслүүдийг **хуваарийн дагуу эсвэл дохиогоор** ажиллуулна).',
-            example:
-              'Build tool-ийн жишээ: **Webpack** — JavaScript-ийн module bundler. **Babel** — JavaScript ' +
-              'compiler. **Web Assembly** — браузерт ажилладаг binary заавраас бүрдсэн формат.',
-          },
-          {
-            h: 'Package — багц',
-            p: [
-              'Апп бэлэн болж тестлэгдсэн бол байршуулахад бэлэн. Гэхдээ хэрэглэгчид суулгахад **энгийн, ' +
-                'асуудалгүй** байх ёстой. Тиймээс түгээмэл техник бол шаардлагатай бүх файлыг цуглуулж ' +
-                '**нэг багц (package)** болгон боох явдал.',
-              '**Package** гэдэг нь **аппын файлууд, суулгах заавар** болон сонгосон **metadata**-г агуулсан ' +
-                'архив файл юм.',
-              'Package-ууд өөрсдийн гэсэн metadata-тай ч байдаг: **багцын тайлбар, багцын хувилбар**, болон ' +
-                '**хамаарлууд** — жишээ нь урьдчилан суулгасан байх шаардлагатай бусад багцууд.',
-            ],
-          },
-          {
-            h: 'Package manager',
-            p: [
-              'Аппаа багц болгосны дараа **package manager** ашиглан түгээж болно. Package manager нь ' +
-                'хэрэглэгчийн хүсэлтээр программ хангамжийн багцыг **олох, суулгах, арчлах эсвэл ' +
-                'устгах** ажлыг гүйцэтгэдэг.',
-            ],
+            h: 'Build pipeline',
             numbered: [
-              'Багцын архивыг задлахын тулд **file archiver-тэй зохицон ажиллана**',
-              'Багцын **бүрэн бүтэн байдал, жинхэнэ эсэхийг** хангахын тулд **checksum ба дижитал ' +
-                'гэрчилгээг шалгана**',
-              'Программ хангамжийн **repository-оос** одоо байгаа программыг **олох, татах, суулгах, ' +
-                'шинэчлэх**',
-              'Багц шаардлагатай бүх багцын хамт суулгагдахыг хангахын тулд **хамаарлыг удирдана**',
+              '**Install** — lock файлаар яг ижил хамаарал (`npm ci`).',
+              '**Lint / typecheck** — хэв маяг, төрлийн алдаа.',
+              '**Test** — unit, integration.',
+              '**Build** — TypeScript → JS, bundle, minify, зургийг шахах.',
+              '**Artifact** — `dist/` эсвэл Docker image → **deploy**.',
             ],
-            table: {
-              head: ['Платформ / хэл', 'Package manager'],
-              rows: [
-                ['**Linux**', '**Debian Package Management System (DPKG)**, **Red Hat Package Manager (RPM)**'],
-                ['**Windows**', '**Chocolatey**'],
-                ['**Android**', '**Package Manager**'],
-                ['**macOS**', '**Homebrew**, **MacPorts**'],
-                ['**Node.js / JavaScript**', '**npm**'],
-                ['**Java**', '**Gradle**, **Maven**'],
-                ['**Ruby**', '**RubyGems**'],
-                ['**Python**', '**Pip**, **Conda**'],
-              ],
-            },
-            note:
-              'Аппликейшны нэг хэсэг болгон хөгжүүлсэн аливаа library эсвэл туслах кодыг мөн cloud ' +
-              'аппликейшны package manager-аар удирддаг.',
+            note: 'Алхам бүр **унавал pipeline зогсоно** — эвдэрхий код production-д хүрэхгүй.',
+          },
+          {
+            h: 'Хамаарлын эрүүл ахуй',
+            list: [
+              'Хамаарал бүр = **эрсдэл** (аюулгүй байдал, хэмжээ, арчилгаа). 5 мөр кодны төлөө багц нэмэхгүй.',
+              '`npm audit`, Dependabot/Renovate-аар шинэчлэлийг автоматжуул.',
+              'Багцын **нэрийг** сайн шалга — typosquatting (`reqeusts`) хортой багцууд бий.',
+            ],
           },
         ],
         terms: [
-          ['CI', 'Continuous Integration — бүх кодын хэсэг хамтдаа жигд ажиллаж байгааг байнга шалгах.'],
-          ['CD', 'Continuous Delivery — кодын өөрчлөлтийг тест эсвэл staging орчинд автоматаар байршуулах.'],
-          ['Build tool', 'Эх кодыг суулгахад шаардлагатай binary болгон хувиргадаг хэрэгсэл.'],
-          ['Dependency', 'Хамаарал — программ ажиллахад шаардлагатай өөр багц эсвэл сан.'],
-          ['Package', 'Аппын файлууд, суулгах заавар, metadata агуулсан архив файл.'],
-          ['Package manager', 'Багцыг олох, суулгах, арчлах, устгах ажлыг гүйцэтгэдэг хэрэгсэл.'],
-          ['Checksum', 'Файл гэмтээгүй эсэхийг шалгах хяналтын нийлбэр.'],
-          ['Build artifact', 'Build-ийн үр дүнд гарсан файл — жишээ нь executable.'],
+          ['Dependency', 'Таны төсөл ашигладаг гадны багц.'],
+          ['devDependency', 'Зөвхөн хөгжүүлэлт/build-д хэрэгтэй багц.'],
+          ['npm ci', 'Lock файлаас яг таг суулгах (CI-д).'],
+          ['Bundle', 'Олон модулийг цөөн файлд нэгтгэх.'],
+          ['Build artifact', 'Build-ийн гаралт — байршуулах зүйл.'],
         ],
-        recap: [
-          '**CI** = кодыг байнга нэгтгэж жигд ажиллахыг батална; **CD** = тест/staging орчинд байршуулна.',
-          '**Build tool** = эх кодыг **binary болгон хувиргана**; хамаарал удирдаж, compile flag тохируулна.',
-          'Build автоматжуулалт: хамаарал татах, compile, package, тест, байршуулах.',
-          '**Package** = аппын файл + суулгах заавар + metadata (тайлбар, хувилбар, хамаарал).',
-          '**Package manager** = **repository-оос багц татаж суулгана**, хамаарлыг удирдана.',
-          'npm (Node), Pip/Conda (Python), Gradle/Maven (Java), RubyGems (Ruby), Homebrew (macOS), Chocolatey (Windows).',
-        ],
+        recap: ['dependencies vs devDependencies.', 'install → lint → test → build → artifact.', 'Хамаарал бүр эрсдэл.'],
       },
       exercises: [
         {
-          t: 'choice',
-          q: 'Build tool юу хийдэг вэ?',
-          options: [
-            'Эх кодыг binary болгон хувиргах',
-            'Багц суулгах',
-            'Код хадгалах',
-            'Дахин ашиглах код өгөх',
-          ],
-          a: 0,
-          why: 'Build tool нь эх кодыг суулгахад шаардлагатай binary болгон хувиргадаг. (Quiz 2-ийн асуулт)',
-        },
-        {
-          t: 'choice',
-          q: 'Package manager хэрэглэгчийн амьдралыг юугаар хөнгөвчилдөг вэ?',
-          options: [
-            'Repository-оос багцыг татаж суулгаж өгснөөрөө',
-            'Өгөгдлийг нөөцлөснөөрөө',
-            'Кодын алдааг автоматаар зассанаараа',
-            'Аппликейшныг хамгаалснаараа',
-          ],
-          a: 0,
-          why: 'Package manager нь software repository-оос багцыг олох, татах, суулгах, шинэчлэх ажлыг хийдэг. (Quiz 2-ийн асуулт)',
-        },
-        {
-          t: 'choice',
-          q: 'Сээни гуравдагч талын library-г удирдаж, аппликейшн зөв хувилбарын хамаарлыг ашиглаж байгааг хангаж байна. Тэр ямар хэрэгсэл ашиглах вэ?',
-          options: ['Package manager', 'Continuous integration хэрэгсэл', 'Build tool', 'Debugger'],
-          a: 0,
-          why: 'Package manager нь хамаарлыг удирдаж, зөв хувилбарыг суулгахыг хангадаг. (Эцсийн шалгалтын асуулт)',
+          t: 'order',
+          q: 'Build pipeline-ийг эрэмбэл',
+          items: ['npm ci', 'npm run lint', 'npm test', 'npm run build', 'Deploy'],
+          why: 'Хурдан, хямд шалгалт эхэнд.',
         },
         {
           t: 'match',
-          q: 'Package manager-ыг платформ/хэлтэй нь холбо',
+          q: 'Багцыг ангилалд нь холбо',
           pairs: [
-            ['npm', 'Node.js / JavaScript'],
-            ['Pip ба Conda', 'Python'],
-            ['Gradle ба Maven', 'Java'],
-            ['Homebrew ба MacPorts', 'macOS'],
-            ['Chocolatey', 'Windows'],
+            ['react', 'dependencies'],
+            ['vitest', 'devDependencies'],
+            ['eslint', 'devDependencies'],
+            ['express', 'dependencies'],
           ],
-        },
-        {
-          t: 'multi',
-          q: 'Build автоматжуулалт ямар ажлуудыг гүйцэтгэж чадах вэ?',
-          options: [
-            'Хамаарлыг татаж авах',
-            'Эх кодыг binary болгон compile хийх',
-            'Тест ажиллуулах ба production руу байршуулах',
-            'Хэрэглэгчийн дизайныг зурах',
-          ],
-          a: [0, 1, 2],
-          why: 'Дизайн зурах бол build tool-ийн ажил биш.',
         },
         {
           t: 'choice',
-          q: 'CI (Continuous Integration) юуг баталгаажуулдаг вэ?',
-          options: [
-            'Кодыг хэн бичсэнийг',
-            'Бүх кодын бүрэлдэхүүн хэсэг хамтдаа жигд ажиллаж байгааг',
-            'Хэрэглэгчийн тоог',
-            'Дизайны чанарыг',
+          q: 'CI дээр `npm install`-ийн оронд `npm ci` хэрэглэх шалтгаан?',
+          options: ['Lock файлаас яг таг, цэвэрээр суулгаж, зөрүүтэй бол унадаг', 'Илүү шинэ хувилбар суулгадаг', 'Интернэтгүй ажилладаг', 'devDependencies-ийг алгасдаг'],
+          a: 0,
+          why: 'Давтагдах (reproducible) build.',
+        },
+        {
+          t: 'tf',
+          q: '`node_modules/` хавтсыг Git-д commit хийх нь зөв.',
+          a: false,
+          why: 'package.json + lock файлаас дахин суулгана; `.gitignore`-д.',
+        },
+        {
+          t: 'terminal',
+          q: 'Төсөл эхлүүлэх',
+          brief: 'Клон хийсэн Node төслийг ажиллуул.',
+          shell: 'bash',
+          steps: [
+            { task: 'Хамаарлыг lock файлын дагуу суулга.', accept: ['npm ci', 'npm install', 'npm i'], output: 'added 214 packages in 6s', hint: '`npm ci`' },
+            { task: 'Тестүүдийг ажиллуул.', accept: ['npm test', 'npm run test', 'npm t'], output: ' ✓ src/cart.test.js (4 tests)\n Tests  4 passed', hint: '`npm test`' },
+            { task: 'Production build хий.', accept: ['npm run build'], output: 'dist/index.html  0.4 kB\ndist/assets/index.js  142 kB\n✓ built in 1.9s', hint: '`npm run build`' },
           ],
-          a: 1,
-          why: 'CI нь бүх кодын хэсэг хамтдаа жигд ажиллаж байгааг баталгаажуулна.',
-        },
-        {
-          t: 'multi',
-          q: 'Package дотор юу байдаг вэ?',
-          options: ['Аппын файлууд', 'Суулгах заавар', 'Metadata — тайлбар, хувилбар, хамаарал', 'Хэрэглэгчийн нууц үг'],
-          a: [0, 1, 2],
-          why: 'Package нь app files, installation instructions, metadata агуулна.',
-        },
-        {
-          t: 'blank',
-          q: 'CI дуусах цэгээс ___ эхэлж, кодын өөрчлөлтийг тест эсвэл staging орчинд байршуулна.',
-          bank: ['CD', 'ORM', 'IDE', 'SQL'],
-          a: 'CD',
-          why: 'Continuous delivery (CD) begins where CI ends.',
-        },
-        {
-          t: 'order',
-          q: 'Кодоос хэрэглэгч хүртэлх замыг эрэмбэл',
-          items: [
-            'CI нь шинэ кодыг байнга нэгтгэнэ',
-            'Build tool эх кодыг binary болгон хувиргана',
-            'Файлуудыг package болгон боно',
-            'Package manager багцыг татаж суулгана',
-          ],
-          why: 'Нэгтгэх → build → багцлах → түгээх.',
+          why: 'README-д ихэвчлэн эдгээр 3 алхам байдаг.',
         },
       ],
     },
@@ -620,97 +406,63 @@ export default {
       kind: 'code',
       icon: '⌨️',
       title: 'Хэрэгслийн код',
-      subtitle: 'Хамаарал ба build',
+      subtitle: 'Build дараалал (topological sort), .gitignore тааруулах, diff тоолох',
       teach: {
-        lead: 'Package-ийн хамаарал шалгах, build алхмуудыг загварчлах кодыг бичье.',
+        lead: 'npm workspace, Make, Turborepo зэрэг нь багцуудыг **хамаарлын дарааллаар** build хийдэг — энэ бол граф дээрх **topological sort**.',
         sections: [
           {
-            h: 'Object.keys ба Object.entries',
-            p: [
-              '`Object.keys(obj)` нь түлхүүрүүдийг, `Object.entries(obj)` нь `[түлхүүр, утга]` хосуудыг ' +
-                'массив болгож өгнө. Хамаарлын жагсаалт дээр ажиллахад тохиромжтой.',
-            ],
-            example:
-              'const deps = { react: "18.3.1", vite: "5.4.11" };\n' +
-              'Object.keys(deps)      // → ["react", "vite"]\n' +
-              'Object.entries(deps)   // → [["react","18.3.1"], ["vite","5.4.11"]]',
-          },
-          {
-            h: 'some — ядаж нэг нь',
-            p: ['`some` нь **ядаж нэг** элемент нөхцөлийг хангавал `true` буцаана. `every`-гийн эсрэг тал.'],
-            example: 'installed.some(p => p.name === "react")   // react суусан уу?',
-          },
-          {
-            h: 'Массив нэгтгэх ба давхардлыг арилгах',
-            p: [
-              '`concat` эсвэл spread-ээр массивуудыг нийлүүлж, `new Set(...)`-ээр давхардлыг арилгана.',
-            ],
-            example:
-              'const all = [...a, ...b];\n' +
-              'const unique = [...new Set(all)];   // давхардал арилна',
+            h: 'Хамаарлын граф',
+            code: { lang: 'js', src: "const deps = { app: ['ui', 'api'], ui: ['utils'], api: ['utils'], utils: [] }\n// utils эхэлж, дараа нь ui ба api, хамгийн сүүлд app\nconsole.log(Object.keys(deps))" },
           },
         ],
-        terms: [
-          ['Object.keys', 'Обьектийн түлхүүрүүдийг массив болгоно.'],
-          ['some', 'Ядаж нэг элемент нөхцөлийг хангавал true.'],
-          ['Set', 'Давхардалгүй утгуудын цуглуулга; массив болгон буцаахад spread ашиглана.'],
-        ],
-        recap: [
-          '`Object.keys` / `Object.entries` — обьект дээр давтахад.',
-          '`some` = ядаж нэг; `every` = бүгд.',
-          '`[...new Set(arr)]` — давхардал арилгана.',
-        ],
+        terms: [['Topological sort', 'Хамаарал бүрийг өөрөөсөө өмнө байрлуулсан дараалал.'], ['Cycle', 'A → B → A — эрэмбэлэх боломжгүй.']],
+        recap: ['DFS: хамаарлуудаа эхэлж зочилоод дараа нь өөрийгөө нэм.'],
       },
       exercises: [
         {
           t: 'code',
-          q: 'Дутуу хамаарал',
-          brief:
-            'Шаардлагатай хамаарлын обьект `{ нэр: хувилбар }` ба суусан багцын нэрсийн массив авч, ' +
-            '**суугаагүй** хамаарлын нэрсийг буцаах `missingDeps` функц бич.',
-          fn: 'missingDeps',
-          starter: 'function missingDeps(required, installed) {\n  \n}\n',
-          cases: [
-            { args: [{ react: '18.3.1', vite: '5.4.11' }, ['react']], expect: ['vite'] },
-            { args: [{ react: '18.3.1' }, ['react', 'vite']], expect: [] },
-            { args: [{ a: '1', b: '2', c: '3' }, []], expect: ['a', 'b', 'c'] },
-          ],
-          hint: 'Object.keys(required).filter(name => !installed.includes(name))',
-          solution: 'function missingDeps(required, installed) {\n  return Object.keys(required).filter(name => !installed.includes(name));\n}',
-        },
-        {
-          t: 'code',
           q: 'Build дараалал',
-          brief:
-            'Тохиргооны обьект `{ test, deploy }` авч build-ийн алхмуудын массив буцаах `buildSteps` функц бич. Үргэлж `"dependencies"` ба `"compile"` эхэлнэ, дараа нь `test` үнэн бол `"test"`, `deploy` үнэн бол `"deploy"` нэмнэ.',
-          fn: 'buildSteps',
-          starter: 'function buildSteps(config) {\n  \n}\n',
+          brief: '`buildOrder(deps)` — `{ pkg: [хамаарлууд] }`. Хамаарал бүр өөрийг нь ашигладаг багцаас **өмнө** орсон дарааллыг буцаа. Түлхүүрүүдийг өгөгдсөн дарааллаар нь, хамаарлуудыг жагсаалтын дарааллаар нь DFS-ээр зочил. Цикл байвал `null`.',
+          fn: 'buildOrder',
+          starter: 'function buildOrder(deps) {\n  \n}\n',
           cases: [
-            { args: [{ test: true, deploy: true }], expect: ['dependencies', 'compile', 'test', 'deploy'] },
-            { args: [{ test: true, deploy: false }], expect: ['dependencies', 'compile', 'test'] },
-            { args: [{ test: false, deploy: false }], expect: ['dependencies', 'compile'] },
+            { args: [{ app: ['ui', 'api'], ui: ['utils'], api: ['utils'], utils: [] }], expect: ['utils', 'ui', 'api', 'app'] },
+            { args: [{ a: ['b'], b: ['a'] }], expect: null },
+            { args: [{ x: [], y: [] }], expect: ['x', 'y'] },
           ],
-          hint: 'const steps = ["dependencies", "compile"]; if (config.test) steps.push("test"); ...',
+          hint: '`state`: 0 зочлоогүй, 1 явж байгаа (цикл илрүүлэх), 2 дууссан. Хамаарлуудыг эхэлж зочилоод дараа нь `order.push(pkg)`.',
           solution:
-            'function buildSteps(config) {\n  const steps = ["dependencies", "compile"];\n  if (config.test) steps.push("test");\n  if (config.deploy) steps.push("deploy");\n  return steps;\n}',
+            'function buildOrder(deps) {\n  const state = {}\n  const order = []\n  const visit = (p) => {\n    if (state[p] === 2) return true\n    if (state[p] === 1) return false\n    state[p] = 1\n    for (const d of deps[p] || []) if (!visit(d)) return false\n    state[p] = 2\n    order.push(p)\n    return true\n  }\n  for (const p of Object.keys(deps)) if (!visit(p)) return null\n  return order\n}',
         },
         {
           t: 'code',
-          q: 'Package manager сонгогч',
-          brief:
-            'Хэлний нэр авч тохирох package manager-ийн нэрсийн массив буцаах `managerFor` функц бич. javascript → ["npm"], python → ["Pip", "Conda"], java → ["Gradle", "Maven"], ruby → ["RubyGems"]. Бусад бол хоосон массив. Том/жижиг үсэг ялгахгүй.',
-          fn: 'managerFor',
-          starter:
-            'const MANAGERS = {\n  javascript: ["npm"],\n  python: ["Pip", "Conda"],\n  java: ["Gradle", "Maven"],\n  ruby: ["RubyGems"],\n};\n\nfunction managerFor(lang) {\n  \n}\n',
+          q: '.gitignore тааруулах',
+          brief: '`isIgnored(path, patterns)` — энгийн дүрэм: `"node_modules/"` (`/`-ээр төгссөн) бол тэр нэртэй хавтас замын аль нэг хэсэг бол; `"*.log"` бол файлын нэр тэр өргөтгөлөөр төгссөн бол; бусад нь замын аль нэг хэсэг яг тэнцүү бол `true`.',
+          fn: 'isIgnored',
+          starter: 'function isIgnored(path, patterns) {\n  \n}\n',
           cases: [
-            { args: ['Python'], expect: ['Pip', 'Conda'] },
-            { args: ['javascript'], expect: ['npm'] },
-            { args: ['JAVA'], expect: ['Gradle', 'Maven'] },
-            { args: ['cobol'], expect: [] },
+            { args: ['node_modules/react/index.js', ['node_modules/', '*.log']], expect: true },
+            { args: ['logs/app.log', ['*.log']], expect: true },
+            { args: ['src/.env', ['.env']], expect: true },
+            { args: ['src/app.js', ['node_modules/', '*.log', '.env']], expect: false },
           ],
-          hint: 'return MANAGERS[lang.toLowerCase()] || [];',
+          hint: '`const parts = path.split("/")`; `parts.at(-1)` — файлын нэр.',
           solution:
-            'const MANAGERS = {\n  javascript: ["npm"],\n  python: ["Pip", "Conda"],\n  java: ["Gradle", "Maven"],\n  ruby: ["RubyGems"],\n};\n\nfunction managerFor(lang) {\n  return MANAGERS[lang.toLowerCase()] || [];\n}',
+            "function isIgnored(path, patterns) {\n  const parts = path.split('/')\n  const file = parts[parts.length - 1]\n  return patterns.some(p => {\n    if (p.endsWith('/')) return parts.slice(0, -1).includes(p.slice(0, -1))\n    if (p.startsWith('*.')) return file.endsWith(p.slice(1))\n    return parts.includes(p)\n  })\n}",
+        },
+        {
+          t: 'code',
+          q: 'Diff тоолох',
+          brief: '`diffStat(diff)` — unified diff текстээс `+`-ээр эхэлсэн (гэхдээ `+++` биш) мөрийг нэмэгдсэн, `-`-ээр эхэлсэн (`---` биш) мөрийг хасагдсан гэж тоолж `{ added, removed }` буцаа.',
+          fn: 'diffStat',
+          starter: 'function diffStat(diff) {\n  \n}\n',
+          cases: [
+            { args: ['--- a/x.js\n+++ b/x.js\n@@ -1,2 +1,2 @@\n-const a = 1\n+const a = 2\n+const b = 3\n console.log(a)'], expect: { added: 2, removed: 1 } },
+            { args: [''], expect: { added: 0, removed: 0 } },
+          ],
+          hint: 'Мөр бүрийг `startsWith`-ээр шалга.',
+          solution:
+            "function diffStat(diff) {\n  let added = 0, removed = 0\n  for (const l of diff.split('\\n')) {\n    if (l.startsWith('+++') || l.startsWith('---')) continue\n    if (l.startsWith('+')) added++\n    else if (l.startsWith('-')) removed++\n  }\n  return { added, removed }\n}",
         },
       ],
     },
