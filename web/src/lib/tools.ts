@@ -1,6 +1,8 @@
 import {
   BookOpenText,
   Camera,
+  Mic,
+  TreePine,
   Heart,
   CalendarCheck,
   Code2,
@@ -62,6 +64,8 @@ export const TOOLS: ToolEntry[] = [
   { id: 'subscriptions', icon: CreditCard, title: 'Subscription', description: 'Сарын төлбөр · Сунгалт', href: '/tools/subscriptions', tag: 'MONEY' },
   { id: 'devtools', icon: SquareTerminal, title: 'Developer Toolkit', description: 'JSON · Regex · JWT · Hash', href: '/tools/devtools', tag: 'DEV' },
   { id: 'snippets', icon: Braces, title: 'Snippet', description: 'SQL · Python · JS · CSS', href: '/tools/snippets', tag: 'DEV' },
+  { id: 'newyear', icon: TreePine, title: 'Шинэ жилийн гацуур', description: 'Усалж амьд байлга · Хүсэл · Салют', href: '/tools/newyear', tag: '2027' },
+  { id: 'voice', icon: Mic, title: 'Дуулдаг синт', description: 'Үг бич · Шинэ жилийн дуу · WAV', href: '/tools/voice', tag: 'MUSIC' },
   { id: 'vision', icon: Heart, title: 'Vision Board 2026', description: 'Хосоороо · 6 алхам · Wallpaper', href: '/tools/vision', tag: 'US' },
   { id: 'photobooth', icon: Camera, title: 'Photobooth', description: 'Хоёулаа · Камер · Тууз', href: '/tools/photobooth', tag: 'US' },
   { id: 'decide', icon: Dices, title: 'Шийдвэр гаргагч', description: 'Жинтэй сонголтын хүрд', href: '/tools/decide', tag: 'FUN' },

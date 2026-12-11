@@ -43,7 +43,10 @@ export default function MainLayout({
     pathname.startsWith('/portfolio') ||
     // the two-person tools: the partner joins through a shared link, no account
     pathname === '/tools/photobooth' ||
-    pathname === '/tools/vision';
+    pathname === '/tools/vision' ||
+    // festive toys anyone can open (nothing is written to the server without a login)
+    pathname === '/tools/newyear' ||
+    pathname === '/tools/voice';
   const isPublicPath = isAuthPage || isVisitorPage;
 
   // Hard-cap auth wait at 2.5s. If Supabase hasn't responded by then,

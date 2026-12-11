@@ -1819,3 +1819,51 @@ html[data-edit-mode='true'] body::after {
     stroke-dashoffset: 0;
   }
 }
+
+/* ==========================================================================
+   New Year season (html.season-newyear) — see features/newyear/SeasonalLayer
+   ========================================================================== */
+.ny-garland { color: var(--ink); }
+.ny-bulb {
+  position: relative;
+  display: block;
+  width: 7px;
+  height: 11px;
+  border-radius: 50% 50% 45% 45%;
+  background: var(--bulb);
+  box-shadow: 0 0 6px 1px var(--bulb), 0 0 14px 2px color-mix(in srgb, var(--bulb) 45%, transparent);
+  animation: ny-twinkle 2.2s ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+.ny-bulb::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 1.5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+@keyframes ny-twinkle {
+  0%, 100% { opacity: 1; filter: brightness(1.15); }
+  50% { opacity: 0.45; filter: brightness(0.8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ny-bulb { animation: none; }
+}
+@media (max-width: 640px) {
+  .ny-bulb:nth-child(even) { visibility: hidden; }
+}
+.season-newyear .brand-mark::after {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-left: 0.2em;
+  vertical-align: super;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c41212' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.5 9l2.5 3-2.5 3M20.5 9 18 12l2.5 3'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.season-newyear ::selection {
+  background: color-mix(in srgb, #e6b54a 45%, transparent);
+}

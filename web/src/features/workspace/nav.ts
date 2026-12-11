@@ -58,7 +58,7 @@ export const WORKSPACE_NAV: NavGroup[] = [
   {
     id: 'dev',
     title: 'Хэрэгсэл',
-    items: [tool('devtools', 'json base64 regex jwt hash uuid timestamp'), tool('snippets', 'snippet code sql python'), tool('typing', 'typing'), tool('photobooth', 'photo booth camera зураг хос'), tool('decide', 'random wheel'), tool('clock', 'timezone world clock')],
+    items: [tool('devtools', 'json base64 regex jwt hash uuid timestamp'), tool('snippets', 'snippet code sql python'), tool('typing', 'typing'), tool('photobooth', 'photo booth camera зураг хос'), tool('voice', 'sing synth дуу хоолой vocal'), tool('newyear', 'new year tree шинэ жил гацуур 2027'), tool('decide', 'random wheel'), tool('clock', 'timezone world clock')],
   },
 ];
 

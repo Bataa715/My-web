@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appearanceVars, prePaintScript, resolveDark, sanitizeAppearance } from './appearance';
+import { appearanceVars, isFestive, prePaintScript, resolveDark, sanitizeAppearance } from './appearance';
 import { validateBackup } from '@/features/settings/backup';
 
 describe('appearance', () => {
@@ -9,6 +9,7 @@ describe('appearance', () => {
       accent: 'crimson',
       density: 'comfortable',
       landing: '/',
+      season: 'auto',
     });
     expect(sanitizeAppearance(null).mode).toBe('light');
   });
@@ -26,6 +27,15 @@ describe('appearance', () => {
     expect(vars['--accent-hsl']).toMatch(/^\d+ \d+% \d+%$/);
     // the inline script must be valid JavaScript
     expect(() => new Function(prePaintScript())).not.toThrow();
+  });
+  it('shows the New Year look in season, or when forced', () => {
+    expect(isFestive('auto', new Date(2026, 11, 1))).toBe(true);
+    expect(isFestive('auto', new Date(2027, 0, 15))).toBe(true);
+    expect(isFestive('auto', new Date(2027, 0, 16))).toBe(false);
+    expect(isFestive('auto', new Date(2026, 10, 30))).toBe(false);
+    expect(isFestive('on', new Date(2026, 6, 1))).toBe(true);
+    expect(isFestive('off', new Date(2026, 11, 31))).toBe(false);
+    expect(sanitizeAppearance({ season: 'xmas' }).season).toBe('auto');
   });
 });
 
