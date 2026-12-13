@@ -48,7 +48,7 @@ export const WORKSPACE_NAV: NavGroup[] = [
   {
     id: 'plan',
     title: 'Төлөвлөх',
-    items: [tool('goals', 'goal milestone'), tool('vision', 'vision board couple хос 2026'), tool('calendar', 'calendar event хуваарь'), tool('todo', 'task ажил')],
+    items: [tool('goals', 'goal milestone'), tool('office', 'ai agent company компани агент оффис'), tool('vision', 'vision board couple хос 2026'), tool('calendar', 'calendar event хуваарь'), tool('todo', 'task ажил')],
   },
   {
     id: 'life',
