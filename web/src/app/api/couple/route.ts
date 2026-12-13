@@ -11,7 +11,7 @@ export async function GET() {
 }
 
 /**
- * POST { kind: 'board' | 'booth', meta } → { id }
+ * POST { kind: 'booth', meta } → { id }
  * Only a signed-in user creates rooms; the partner joins through the link.
  */
 export async function POST(req: Request) {

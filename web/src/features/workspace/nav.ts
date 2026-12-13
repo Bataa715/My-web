@@ -41,24 +41,14 @@ export const WORKSPACE_NAV: NavGroup[] = [
     items: [tool('english', 'english'), tool('japanese', 'japanese nihongo'), tool('fullstack', 'coding код'), tool('cyber', 'security')],
   },
   {
-    id: 'brain',
-    title: 'Second Brain',
-    items: [tool('notes', 'note markdown knowledge'), tool('journal', 'journal mood сэтгэл'), tool('ideas', 'idea inbox'), tool('bookmarks', 'link url'), tool('poems', 'poem шүлэг')],
-  },
-  {
-    id: 'plan',
-    title: 'Төлөвлөх',
-    items: [tool('goals', 'goal milestone'), tool('office', 'ai agent company компани агент оффис'), tool('vision', 'vision board couple хос 2026'), tool('calendar', 'calendar event хуваарь'), tool('todo', 'task ажил')],
+    id: 'make',
+    title: 'Бүтээх',
+    items: [tool('office', 'ai agent company компани агент оффис'), tool('poems', 'poem шүлэг'), tool('voice', 'sing synth дуу хоолой vocal'), tool('photobooth', 'photo booth camera зураг хос')],
   },
   {
     id: 'life',
     title: 'Амьдрал',
-    items: [tool('habits', 'habit'), tool('pomodoro', 'focus timer'), tool('finance', 'money мөнгө'), tool('fitness', 'workout'), tool('reading', 'book ном'), tool('subscriptions', 'subscription төлбөр')],
-  },
-  {
-    id: 'dev',
-    title: 'Хэрэгсэл',
-    items: [tool('devtools', 'json base64 regex jwt hash uuid timestamp'), tool('snippets', 'snippet code sql python'), tool('typing', 'typing'), tool('photobooth', 'photo booth camera зураг хос'), tool('voice', 'sing synth дуу хоолой vocal'), tool('newyear', 'new year tree шинэ жил гацуур 2027'), tool('decide', 'random wheel'), tool('clock', 'timezone world clock')],
+    items: [tool('pomodoro', 'focus timer'), tool('fitness', 'workout'), tool('clock', 'timezone world clock')],
   },
 ];
 

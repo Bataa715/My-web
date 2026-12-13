@@ -9,11 +9,7 @@ import { num, str, useCollection, type Stored } from '@/hooks/use-collection';
 import { useSyncedState } from '@/hooks/use-synced-state';
 import { useActivity } from '@/features/progress/ActivityProvider';
 import { useStudy, streak, todayLog } from '@/features/study/useStudy';
-import { HABITS_KEY, INITIAL_HABITS, type HabitState } from '@/features/habits/model';
-import { useUserCollection } from '@/features/dashboard/data';
-import { goalProgress, toGoal } from '@/features/planning/goals-model';
-import { toNote } from '@/features/brain/notes-model';
-import { habitConsistency, periodRange, summarize } from '@/features/analytics/analytics';
+import { periodRange, summarize } from '@/features/analytics/analytics';
 import { dayKey } from '@/features/study/dates';
 import { ConfirmDelete, iconButton } from '@/components/common/workspace-ui';
 import { cn } from '@/lib/utils';
@@ -71,12 +67,8 @@ export default function AssistantApp() {
   const endRef = useRef<HTMLDivElement>(null);
 
   // Data the user may choose to share (loaded locally; nothing is sent unless ticked).
-  const todos = useUserCollection('todos');
-  const goals = useUserCollection('goals');
-  const notes = useUserCollection('notes');
   const english = useStudy('english');
   const japanese = useStudy('japanese');
-  const [habits] = useSyncedState<HabitState>(HABITS_KEY, INITIAL_HABITS);
   const [fullstack] = useSyncedState<{ v: { xp?: number; completed?: Record<string, unknown> } | null; at: number }>('fullstack-progress', { v: null, at: 0 });
   const { events } = useActivity();
 
@@ -109,22 +101,13 @@ export default function AssistantApp() {
       const t = todayLog(s.data);
       return { label, line: `өнөөдөр ${Math.round(t.ms / 60_000)}/${s.data.goalMinutes} мин, цуваа ${streak(s.data)} өдөр, давтах үг ${Object.values(s.data.cards).filter(c => c.due <= Date.now()).length}` };
     };
-    const doneToday = habits.done[today] ?? [];
     return {
-      tasks: todos.docs.filter(d => !d.data.completed).map(d => ({ task: String(d.data.task ?? ''), due: String(d.data.dueDate ?? ''), priority: String(d.data.priority ?? '') })),
-      goals: goals.docs.map(d => toGoal(d.id, d.data)).filter(g => g.status === 'active').map(g => ({ title: g.title, progress: goalProgress(g), deadline: g.deadline, area: g.area })),
       learning: [
         learnLine('Англи хэл', english),
         learnLine('Япон хэл', japanese),
         ...(fullstack.v ? [{ label: 'Full Stack', line: `${fullstack.v.xp ?? 0} XP, ${Object.keys(fullstack.v.completed ?? {}).length} зогсоол дууссан` }] : []),
       ],
-      habits: {
-        today: habits.habits.filter(h => doneToday.includes(h.id)).map(h => h.name),
-        missing: habits.habits.filter(h => !doneToday.includes(h.id)).map(h => h.name),
-        consistency: habitConsistency(habits.done, habits.habits.map(h => h.id), week, today),
-      },
       activity: summarize(events, week).byArea.map(a => ({ area: a.label, count: a.count })),
-      notes: notes.docs.map(d => toNote(d.id, d.data)).filter(n => !n.archived).map(n => ({ title: n.title, tags: n.tags })),
     };
   };
   const contextText = () => (sources.length ? buildContext(sources, contextData()) : '');

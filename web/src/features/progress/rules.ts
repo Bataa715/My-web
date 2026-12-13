@@ -36,7 +36,11 @@ export const AREA_LABEL: Record<Area, string> = {
   missions: 'Даалгаврын шагнал',
 };
 
-/** Every kind of verified activity and what it is worth. */
+/**
+ * Every kind of verified activity and what it is worth. Types from tools that
+ * were removed (tasks, habits, notes, finance, typing, goals, books) stay so past
+ * activity still shows with the right label.
+ */
 export const RULES = {
   'task.done': { xp: 10, area: 'tasks', label: 'Даалгавар дуусгасан' },
   'habit.done': { xp: 5, area: 'habits', label: 'Зуршил биелүүлсэн' },
@@ -161,13 +165,11 @@ export interface Mission {
 }
 
 export const MISSION_POOL: Mission[] = [
-  { id: 'tasks3', title: '3 даалгавар дуусгах', types: ['task.done'], goal: 3, xp: 30 },
-  { id: 'habits3', title: '3 зуршил биелүүлэх', types: ['habit.done'], goal: 3, xp: 25 },
   { id: 'focus2', title: '2 Pomodoro дуусгах', types: ['focus.session'], goal: 2, xp: 30 },
   { id: 'study30', title: 'Хэл 30 минут сурах', types: ['study.minutes'], goal: 2, xp: 30 },
   { id: 'code1', title: 'Full Stack 1 хичээл', types: ['fullstack.lesson'], goal: 1, xp: 25 },
   { id: 'cyber1', title: 'Кибер 1 тест өгөх', types: ['cyber.quiz'], goal: 1, xp: 25 },
-  { id: 'write1', title: 'Шүлэг эсвэл өдрийн тэмдэглэл бичих', types: ['poem.write', 'journal.entry'], goal: 1, xp: 20 },
+  { id: 'write1', title: 'Шүлэг бичих', types: ['poem.write'], goal: 1, xp: 20 },
   { id: 'move1', title: '1 дасгал хийх', types: ['workout.log'], goal: 1, xp: 25 },
 ];
 
@@ -201,14 +203,11 @@ const ALL_REAL_TYPES = (Object.keys(RULES) as ActivityType[]).filter(t => t !== 
 
 export const WEEKLY_POOL: Mission[] = [
   { id: 'w-active5', title: '7 хоногт 5 өдөр идэвхтэй байх', types: ALL_REAL_TYPES, goal: 5, xp: 120, distinctDays: true },
-  { id: 'w-tasks15', title: '15 даалгавар дуусгах', types: ['task.done'], goal: 15, xp: 100 },
-  { id: 'w-habits15', title: '15 удаа зуршил биелүүлэх', types: ['habit.done'], goal: 15, xp: 90 },
   { id: 'w-focus8', title: '8 Pomodoro дуусгах', types: ['focus.session'], goal: 8, xp: 110 },
   { id: 'w-study5', title: '5 өдөр хэл сурах', types: ['study.minutes'], goal: 5, xp: 120, distinctDays: true },
   { id: 'w-code3', title: 'Full Stack 3 хичээл', types: ['fullstack.lesson'], goal: 3, xp: 100 },
   { id: 'w-move3', title: '3 удаа дасгал хийх', types: ['workout.log'], goal: 3, xp: 100 },
-  { id: 'w-write3', title: '3 өдөр бичих (шүлэг, өдрийн тэмдэглэл)', types: ['poem.write', 'journal.entry'], goal: 3, xp: 80, distinctDays: true },
-  { id: 'w-know5', title: '5 тэмдэглэл үүсгэх', types: ['note.create'], goal: 5, xp: 60 },
+  { id: 'w-write3', title: '3 өдөр шүлэг бичих', types: ['poem.write'], goal: 3, xp: 80, distinctDays: true },
 ];
 
 /** Monday (YYYY-MM-DD) of the week containing `day`. */

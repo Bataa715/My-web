@@ -6,12 +6,8 @@
 export type ContextSource = 'tasks' | 'goals' | 'learning' | 'habits' | 'activity' | 'notes';
 
 export const CONTEXT_SOURCES: { id: ContextSource; label: string; hint: string }[] = [
-  { id: 'tasks', label: 'Даалгаврууд', hint: 'нээлттэй даалгавар, хугацаа' },
-  { id: 'goals', label: 'Зорилгууд', hint: 'идэвхтэй зорилго, явц' },
   { id: 'learning', label: 'Суралцалт', hint: 'хэл, Full Stack, кибер явц' },
-  { id: 'habits', label: 'Зуршил', hint: 'өнөөдөр ба 7 хоног' },
   { id: 'activity', label: '7 хоногийн үйл ажиллагаа', hint: 'чиглэлээр тоо' },
-  { id: 'notes', label: 'Тэмдэглэлийн гарчиг', hint: 'зөвхөн гарчиг, шошго' },
 ];
 
 export interface ContextData {

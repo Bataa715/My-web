@@ -7,122 +7,11 @@ import { useSupabase } from '@/supabase';
 import { doc, updateDoc } from '@/supabase/db';
 import { useSyncedState } from '@/hooks/use-synced-state';
 import { dayKey } from '@/features/study/dates';
-import { HABITS_KEY, INITIAL_HABITS, toggleHabit, type HabitState } from '@/features/habits/model';
 import { cn } from '@/lib/utils';
 import { recordActivity } from '@/features/progress/recorder';
 
 import { Meter, Stat, WidgetCard, WidgetEmpty, WidgetSkeleton } from '../WidgetCard';
 import { formatMnt, monthKey, toMillis, useUserCollection } from '../data';
-
-const PRIORITY_RANK: Record<string, number> = { high: 0, medium: 1, low: 2 };
-
-/* ── Tasks ───────────────────────────────────────────── */
-
-export function TasksWidget() {
-  const { firestore, user } = useSupabase();
-  const { docs, loading } = useUserCollection('todos', true);
-  const today = dayKey();
-
-  const { open, doneCount, overdue } = useMemo(() => {
-    const all = docs.map(d => ({ id: d.id, task: String(d.data.task ?? ''), completed: Boolean(d.data.completed), priority: String(d.data.priority ?? 'medium'), due: d.data.dueDate ? String(d.data.dueDate) : '' }));
-    const open = all
-      .filter(t => !t.completed)
-      .sort((a, b) => (a.due || '9999') .localeCompare(b.due || '9999') || (PRIORITY_RANK[a.priority] ?? 1) - (PRIORITY_RANK[b.priority] ?? 1));
-    return { open, doneCount: all.length - open.length, overdue: open.filter(t => t.due && t.due < today).length };
-  }, [docs, today]);
-
-  const complete = (id: string) => {
-    if (!firestore || !user) return;
-    void updateDoc(doc(firestore, `users/${user.uid}/todos`, id), { completed: true });
-    recordActivity('task.done', id, { label: open.find(t => t.id === id)?.task });
-  };
-
-  return (
-    <WidgetCard title="Даалгаврууд" icon={ListChecks} href="/tools/todo">
-      {loading ? (
-        <WidgetSkeleton />
-      ) : open.length === 0 ? (
-        <WidgetEmpty text={doneCount ? 'Бүх даалгавар дууссан. 🎉' : 'Одоогоор даалгавар алга.'} href="/tools/todo" cta="Даалгавар нэмэх" />
-      ) : (
-        <>
-          <p className="mb-2 text-xs text-ink/55">
-            {open.length} нээлттэй · {doneCount} дууссан{overdue > 0 && <span className="text-brand"> · {overdue} хоцорсон</span>}
-          </p>
-          <ul className="space-y-1">
-            {open.slice(0, 5).map(t => (
-              <li key={t.id} className="flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => complete(t.id)}
-                  className="flex h-5 w-5 shrink-0 items-center justify-center border border-ink/40 hover:border-brand hover:text-brand"
-                  aria-label={`Дуусгах: ${t.task}`}
-                >
-                  <Check className="h-3 w-3 opacity-0 hover:opacity-100" />
-                </button>
-                <span className="min-w-0 flex-1 truncate text-sm">{t.task}</span>
-                {t.due && <span className={cn('shrink-0 text-[11px] tabular-nums', t.due < today ? 'text-brand' : 'text-ink/45')}>{t.due.slice(5)}</span>}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </WidgetCard>
-  );
-}
-
-/* ── Habits ──────────────────────────────────────────── */
-
-export function HabitsWidget() {
-  const [state, setState, loaded] = useSyncedState<HabitState>(HABITS_KEY, INITIAL_HABITS);
-  const today = dayKey();
-  const done = state.done[today] ?? [];
-  const count = state.habits.filter(h => done.includes(h.id)).length;
-
-  return (
-    <WidgetCard title="Өнөөдрийн зуршил" icon={CalendarCheck} href="/tools/habits">
-      {state.habits.length === 0 ? (
-        <WidgetEmpty text="Зуршил нэмээгүй байна." href="/tools/habits" cta="Зуршил нэмэх" />
-      ) : (
-        <>
-          <div className="mb-3 flex items-center gap-3">
-            <span className="text-sm tabular-nums">
-              {count}/{state.habits.length}
-            </span>
-            <div className="flex-1">
-              <Meter value={count / state.habits.length} label="Өнөөдрийн зуршил" />
-            </div>
-          </div>
-          <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-            {state.habits.map(h => {
-              const on = done.includes(h.id);
-              return (
-                <li key={h.id}>
-                  <button
-                    type="button"
-                    disabled={!loaded}
-                    onClick={() => {
-                      if (!on) recordActivity('habit.done', `${h.id}:${today}`, { label: h.name });
-                      setState(prev => toggleHabit(prev, h.id, today));
-                    }}
-                    aria-pressed={on}
-                    className={cn(
-                      'flex w-full items-center gap-2 border px-2.5 py-2 text-left text-sm transition-colors disabled:opacity-50',
-                      on ? 'border-brand bg-brand text-white' : 'border-ink/20 hover:border-ink/50'
-                    )}
-                  >
-                    <span aria-hidden>{h.emoji}</span>
-                    <span className="min-w-0 flex-1 truncate">{h.name}</span>
-                    {on && <Check className="h-3.5 w-3.5" aria-hidden />}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </>
-      )}
-    </WidgetCard>
-  );
-}
 
 /* ── Focus (Pomodoro) ────────────────────────────────── */
 
@@ -145,43 +34,6 @@ export function FocusWidget() {
           <Link href="/tools/pomodoro" className="self-start bg-brand px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-white hover:bg-brand-strong">
             Төвлөрөл эхлэх
           </Link>
-        </div>
-      )}
-    </WidgetCard>
-  );
-}
-
-/* ── Finance ─────────────────────────────────────────── */
-
-export function FinanceWidget() {
-  const { docs, loading } = useUserCollection('finances');
-  const month = monthKey();
-  const { income, expense, count } = useMemo(() => {
-    let income = 0;
-    let expense = 0;
-    let count = 0;
-    for (const { data } of docs) {
-      if (!String(data.date ?? '').startsWith(month)) continue;
-      count++;
-      const amount = Number(data.amount) || 0;
-      if (data.type === 'income') income += amount;
-      else expense += amount;
-    }
-    return { income, expense, count };
-  }, [docs, month]);
-
-  return (
-    <WidgetCard title="Энэ сарын санхүү" icon={Wallet} href="/tools/finance">
-      {loading ? (
-        <WidgetSkeleton />
-      ) : count === 0 ? (
-        <WidgetEmpty text="Энэ сард гүйлгээ бүртгээгүй байна." href="/tools/finance" cta="Гүйлгээ нэмэх" />
-      ) : (
-        <div className="grid grid-cols-2 gap-4">
-          <Stat label="Орлого" value={formatMnt(income)} />
-          <Stat label="Зарлага" value={formatMnt(expense)} />
-          <Stat label="Үлдэгдэл" value={formatMnt(income - expense)} accent={income - expense < 0} />
-          <Stat label="Гүйлгээ" value={count} />
         </div>
       )}
     </WidgetCard>

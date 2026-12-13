@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { toggleHabit, INITIAL_HABITS } from '@/features/habits/model';
 import { isActive, isWorkspacePath } from '@/features/workspace/nav';
 import { monthKey, toMillis } from './data';
 import { resolveLayout } from './layout';
@@ -14,17 +13,6 @@ describe('dashboard layout', () => {
 
   it('falls back to the default order when nothing is saved', () => {
     expect(resolveLayout(null, ['a', 'b'])).toEqual({ order: ['a', 'b'], hidden: [] });
-  });
-});
-
-describe('habits', () => {
-  it('ticks and unticks a habit for a day without touching other days', () => {
-    const day = '2026-11-27';
-    const on = toggleHabit({ ...INITIAL_HABITS, done: { '2026-11-26': ['en'] } }, 'code', day);
-    expect(on.done[day]).toEqual(['code']);
-    expect(on.done['2026-11-26']).toEqual(['en']);
-    const off = toggleHabit(on, 'code', day);
-    expect(off.done[day]).toBeUndefined();
   });
 });
 

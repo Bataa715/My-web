@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { Bell, BellOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useReminders } from './reminders';
-import { ALERTS, SUBJECTS, type AlertKind, type ReminderSubject } from '@/lib/reminders';
+import { SUBJECTS, type ReminderSubject } from '@/lib/reminders';
 
-/** Push reminder switch with times, subjects and agenda alerts. */
+/** Push reminder switch with times and subjects. */
 export default function ReminderToggle() {
   const { state, enable, disable, prefs, setPrefs, sendTest } = useReminders();
   const [open, setOpen] = useState(false);
@@ -54,14 +54,6 @@ export default function ReminderToggle() {
             {(Object.keys(SUBJECTS) as ReminderSubject[]).map(k => (
               <button key={k} type="button" className={chip(prefs.subjects.includes(k))} onClick={() => setPrefs({ ...prefs, subjects: toggleIn(prefs.subjects, k) })}>
                 {SUBJECTS[k].emoji} {SUBJECTS[k].label}
-              </button>
-            ))}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="w-16 text-ink/60">Мөн</span>
-            {(Object.keys(ALERTS) as AlertKind[]).map(k => (
-              <button key={k} type="button" className={chip(prefs.alerts.includes(k))} onClick={() => setPrefs({ ...prefs, alerts: toggleIn(prefs.alerts, k) })}>
-                {ALERTS[k].emoji} {ALERTS[k].label}
               </button>
             ))}
           </div>

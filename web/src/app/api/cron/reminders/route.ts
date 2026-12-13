@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import * as webpush from 'web-push';
 import { redis } from '@/lib/redis';
 import { buildMessage, sanitizePrefs, slotForUtcHour, type ReminderSlot } from '@/lib/reminders';
-import { buildAgendaMessage, sanitizeAgenda } from '@/lib/agenda';
 
 /**
  * Reminder job (Vercel Cron, see vercel.json), run twice a day:
@@ -38,14 +37,12 @@ export async function GET(req: Request) {
 
   for (let i = 0; i < flat.length; i += 2) {
     const uid = flat[i];
-    const rec = JSON.parse(flat[i + 1]) as { subscription: webpush.PushSubscription; lastDay?: string; prefs?: unknown; agenda?: unknown };
+    const rec = JSON.parse(flat[i + 1]) as { subscription: webpush.PushSubscription; lastDay?: string; prefs?: unknown };
     const prefs = sanitizePrefs(rec.prefs);
     if (!prefs.slots.includes(slot)) continue;
     const messages = [];
     // Study nudge: in the evening only when the user has not studied today
     if (!(slot === 'evening' && rec.lastDay === day)) messages.push(buildMessage(slot, prefs, dayIndex));
-    const agendaMsg = buildAgendaMessage(slot, sanitizeAgenda(rec.agenda), day, prefs.alerts);
-    if (agendaMsg) messages.push(agendaMsg);
     try {
       for (const m of messages) {
         await webpush.sendNotification(rec.subscription, JSON.stringify(m), { TTL: 6 * 3600 });

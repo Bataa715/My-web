@@ -1,74 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  emptyPerson,
-  isVague,
-  normalizePerson,
-  normalizeShared,
-  overlap,
-  pruneChecks,
-  stepsDone,
-  toggleLimited,
-  weekDates,
-  weekScore,
-} from './vision-model';
 import { applyFilter, coverCrop, halves, normalizeBoothMeta, normalizePart, shotSize, stripDate, stripLayout } from './booth-model';
 import { checkFieldWrite, cleanImage, isImageId, isRoomId, newId, parseHash } from '@/lib/couple-store';
-
-describe('vision board model', () => {
-  it('flags vague statements and accepts concrete ones', () => {
-    expect(isVague('Амжилт')).toBe(true);
-    expect(isVague('Илүү сайн болох')).toBe(true);
-    expect(isVague('аз жаргалтай')).toBe(true);
-    expect(isVague('Тайван!')).toBe(true);
-    expect(isVague('Дуртай ажлаасаа тогтмол орлоготой')).toBe(false);
-    expect(isVague('Сард 2 ном унших')).toBe(false);
-    expect(isVague('7 цаг унтах')).toBe(false);
-    expect(isVague('')).toBe(false);
-  });
-
-  it('keeps at most N choices, dropping the oldest', () => {
-    expect(toggleLimited(['a', 'b', 'c'], 'd', 3)).toEqual(['b', 'c', 'd']);
-    expect(toggleLimited(['a', 'b'], 'a', 3)).toEqual(['b']);
-    expect(overlap(['health', 'work', 'love'], ['love', 'travel', 'health'])).toEqual(['health', 'love']);
-  });
-
-  it('normalizes partial or broken documents', () => {
-    const p = normalizePerson({ feel: ['Тайван', 1, 'Итгэлтэй', 'Зоригтой', 'Бүтээлч'], areas: ['health', 'nope'], images: [{ id: 'x', area: 'health' }, null] });
-    expect(p.feel).toEqual(['Тайван', 'Итгэлтэй', 'Зоригтой']);
-    expect(p.areas).toEqual(['health']);
-    expect(p.images).toHaveLength(1);
-    expect(normalizePerson(null)).toEqual(emptyPerson());
-    expect(normalizeShared({ areas: ['love', 'work', 'money', 'peace'] }).areas).toEqual(['love', 'work', 'money']);
-  });
-
-  it('tracks progress through the steps', () => {
-    const p = normalizePerson({
-      feel: ['Тайван'],
-      day: 'Өглөө гүйнэ',
-      areas: ['health', 'work', 'love'],
-      words: { health: '7 хоногт 3 удаа дасгал', work: 'Амжилт', love: 'Утасгүй болзоо' },
-      actions: { health: { daily: 'Алхах', weekly: '', monthly: '' } },
-    });
-    expect(stepsDone(p)).toEqual([true, true, false, false, false, false]);
-  });
-
-  it('builds a Monday-first week and scores daily check-ins', () => {
-    const w = weekDates(new Date(2026, 11, 11)); // Friday
-    expect(w[0]).toBe('2026-12-07');
-    expect(w[6]).toBe('2026-12-13');
-    const p = normalizePerson({
-      areas: ['health', 'work'],
-      actions: { health: { daily: 'Алхах' }, work: { daily: 'Гүнзгий ажил' } },
-      checks: { '2026-12-07': ['health', 'work'], '2026-12-08': ['health'] },
-    });
-    expect(weekScore(p, w)).toBeCloseTo(3 / 14);
-  });
-
-  it('prunes old check-ins', () => {
-    const out = pruneChecks({ '2026-01-01': ['a'], '2026-12-10': ['a'], '2026-12-11': [] }, new Date(2026, 11, 11));
-    expect(Object.keys(out)).toEqual(['2026-12-10']);
-  });
-});
 
 describe('photobooth model', () => {
   it('lays out a strip of 4:3 cells with a footer', () => {
@@ -128,11 +60,11 @@ describe('couple store validation', () => {
   });
 
   it('only allows known fields with bounded object values', () => {
-    expect(checkFieldWrite('board', 'shared', { us: 'x' })).toBeNull();
+    expect(checkFieldWrite('booth', 'a', { shots: [] })).toBeNull();
     expect(checkFieldWrite('booth', 'shared', {})).toBe('unknown_field');
-    expect(checkFieldWrite('board', 'kind', {})).toBe('unknown_field');
-    expect(checkFieldWrite('board', 'a', [1])).toBe('bad_value');
-    expect(checkFieldWrite('board', 'a', { big: 'x'.repeat(130_000) })).toBe('too_large');
+    expect(checkFieldWrite('booth', 'kind', {})).toBe('unknown_field');
+    expect(checkFieldWrite('booth', 'a', [1])).toBe('bad_value');
+    expect(checkFieldWrite('booth', 'a', { big: 'x'.repeat(130_000) })).toBe('too_large');
   });
 
   it('accepts only real image data', () => {

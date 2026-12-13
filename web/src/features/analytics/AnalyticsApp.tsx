@@ -6,13 +6,12 @@ import { ChevronLeft, ChevronRight, Info, Loader2, TrendingDown, TrendingUp } fr
 import { useActivity } from '@/features/progress/ActivityProvider';
 import { useStudy } from '@/features/study/useStudy';
 import { useSyncedState } from '@/hooks/use-synced-state';
-import { HABITS_KEY, INITIAL_HABITS, type HabitState } from '@/features/habits/model';
 import { useUserCollection, formatMnt } from '@/features/dashboard/data';
 import { dayKey } from '@/features/study/dates';
 import { AREA_LABEL } from '@/features/progress/rules';
 import { Chip, ghostButton } from '@/components/common/workspace-ui';
 import { cn } from '@/lib/utils';
-import { areaShifts, change, habitConsistency, inRange, periodRange, previousAnchor, summarize, type Period } from './analytics';
+import { areaShifts, change, inRange, periodRange, previousAnchor, summarize, type Period } from './analytics';
 
 const AXIS = { fontSize: 11, fill: '#6b6b6b' };
 const TIP = { contentStyle: { borderRadius: 0, border: '1px solid #111', fontSize: 12 } };
@@ -48,7 +47,6 @@ export default function AnalyticsApp() {
   const { events, loading, preferences } = useActivity();
   const english = useStudy('english');
   const japanese = useStudy('japanese');
-  const [habits] = useSyncedState<HabitState>(HABITS_KEY, INITIAL_HABITS);
   const finances = useUserCollection('finances');
   const today = dayKey();
   const [period, setPeriod] = useState<Period>('week');
@@ -87,7 +85,6 @@ export default function AnalyticsApp() {
   );
   const money = moneySeries.reduce((s, b) => ({ income: s.income + b.income, expense: s.expense + b.expense }), { income: 0, expense: 0 });
 
-  const consistency = habitConsistency(habits.done, habits.habits.map(h => h.id), range, today);
   const dayEvents = events.filter(e => e.day === anchor && e.type !== 'mission.claim');
 
   const move = (dir: 1 | -1) => {
@@ -122,14 +119,11 @@ export default function AnalyticsApp() {
         <div className="flex justify-center py-24"><Loader2 className="h-6 w-6 animate-spin text-brand" aria-label="Ачаалж байна" /></div>
       ) : (
         <>
-          <div className="mt-5 grid grid-cols-2 border-l border-t border-ink/20 bg-surface/70 md:grid-cols-4">
+          <div className="mt-5 grid grid-cols-2 border-l border-t border-ink/20 bg-surface/70 md:grid-cols-5">
             <Tile label="Үйл ажиллагаа" value={now.actions} delta={change(now.actions, before.actions)} sub={`${now.activeDays} идэвхтэй өдөр`} />
             <Tile label="Хэл сурсан" value={`${studyTotal} мин`} />
             <Tile label="Төвлөрөл" value={`${now.focusMinutes} мин`} delta={change(now.focusMinutes, before.focusMinutes)} sub={`${now.focusSessions} pomodoro`} />
-            <Tile label="Даалгавар" value={now.tasksDone} delta={change(now.tasksDone, before.tasksDone)} />
-            <Tile label="Зуршлын тогтвортой байдал" value={consistency === null ? '—' : `${Math.round(consistency * 100)}%`} />
             <Tile label="Дасгал" value={now.workouts} delta={change(now.workouts, before.workouts)} />
-            <Tile label="Зорилго / алхам" value={`${now.goalsDone} / ${now.milestones}`} />
             {preferences.gamification ? <Tile label="XP" value={now.xp} delta={change(now.xp, before.xp)} /> : <Tile label="Бичсэн" value={now.writing} />}
           </div>
 

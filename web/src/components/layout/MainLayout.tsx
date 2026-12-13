@@ -13,7 +13,6 @@ import CommandPalette from '@/features/workspace/CommandPalette';
 import { isWorkspacePath } from '@/features/workspace/nav';
 import { ActivityProvider } from '@/features/progress/ActivityProvider';
 import AppearanceSync from '@/features/settings/AppearanceSync';
-import AgendaSync from '@/features/pwa/AgendaSync';
 import SyncIndicator from '@/features/pwa/SyncIndicator';
 import { APPEARANCE_KEY, sanitizeAppearance } from '@/lib/appearance';
 
@@ -41,11 +40,9 @@ export default function MainLayout({
   const isVisitorPage =
     pathname === '/' ||
     pathname.startsWith('/portfolio') ||
-    // the two-person tools: the partner joins through a shared link, no account
+    // the photobooth partner joins through a shared link, no account
     pathname === '/tools/photobooth' ||
-    pathname === '/tools/vision' ||
-    // festive toys anyone can open (nothing is written to the server without a login)
-    pathname === '/tools/newyear' ||
+    // a festive toy anyone can open (nothing is written to the server without a login)
     pathname === '/tools/voice';
   const isPublicPath = isAuthPage || isVisitorPage;
 
@@ -140,7 +137,6 @@ export default function MainLayout({
       </div>
       {user && <CommandPalette />}
       {user && <AppearanceSync />}
-      {user && <AgendaSync />}
       {user && <SyncIndicator />}
     </Wrap>
   );

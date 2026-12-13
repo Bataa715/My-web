@@ -9,7 +9,7 @@ import { isFestive } from '@/lib/appearance';
 import { newYearInfo } from './countdown';
 
 /** Pages with their own full-screen design (or a camera) stay undecorated. */
-const QUIET = ['/tools/fullstack', '/tools/photobooth', '/tools/newyear', '/tools/voice', '/login', '/signup'];
+const QUIET = ['/tools/fullstack', '/tools/photobooth', '/tools/office', '/tools/voice', '/login', '/signup'];
 
 /**
  * Site-wide New Year decorations: falling snow, a string of lights along the
@@ -191,7 +191,7 @@ function CountdownPill() {
 
   return (
     <div className="fixed bottom-4 right-4 z-40 flex items-center gap-1 rounded-full border border-ink/15 bg-paper/90 py-1 pl-3 pr-1 text-xs shadow-lg backdrop-blur print:hidden">
-      <Link href="/tools/newyear" className="flex items-center gap-2 py-1 font-semibold hover:text-brand">
+      <Link href="/tools/voice" title="Шинэ жилийн дуу сонсох" className="flex items-center gap-2 py-1 font-semibold hover:text-brand">
         <span aria-hidden>🎄</span>
         {info.celebrating ? (
           <span>Шинэ оны мэнд, {info.year}!</span>

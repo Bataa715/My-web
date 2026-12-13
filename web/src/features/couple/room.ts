@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getSessionToken } from '@/supabase/client';
 
-export type RoomKind = 'board' | 'booth';
+export type RoomKind = 'booth';
 export type Fields = Record<string, unknown>;
 
 export interface RoomRef {

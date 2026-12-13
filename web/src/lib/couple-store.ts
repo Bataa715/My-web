@@ -1,5 +1,5 @@
 /**
- * Shared "rooms" for the two-person tools (couple vision board, photobooth).
+ * Shared "rooms" for the two-person photobooth.
  *
  * A room is a Redis hash `cp:<id>`; the random id in the link is the only key,
  * so anyone holding the link can view and edit (that is the point: the partner
@@ -10,16 +10,14 @@
 import { randomBytes } from 'node:crypto';
 import { redis, redisConfigured } from './redis';
 
-export type RoomKind = 'board' | 'booth';
+export type RoomKind = 'booth';
 
 export const ROOM_TTL: Record<RoomKind, number> = {
-  board: 400 * 86_400, // a year-long board
   booth: 90 * 86_400,
 };
 
 /** Fields each kind may store (each is one JSON document, written independently). */
 export const ROOM_FIELDS: Record<RoomKind, readonly string[]> = {
-  board: ['meta', 'a', 'b', 'shared'],
   booth: ['meta', 'a', 'b'],
 };
 
@@ -38,7 +36,7 @@ export function newId(len = 10): string {
 
 export const isRoomId = (s: unknown): s is string => typeof s === 'string' && /^[A-Za-z0-9]{10}$/.test(s);
 export const isImageId = (s: unknown): s is string => typeof s === 'string' && /^[A-Za-z0-9]{8}$/.test(s);
-export const isRoomKind = (s: unknown): s is RoomKind => s === 'board' || s === 'booth';
+export const isRoomKind = (s: unknown): s is RoomKind => s === 'booth';
 
 export const storeAvailable = redisConfigured;
 
