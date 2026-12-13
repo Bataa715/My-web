@@ -147,6 +147,13 @@ function Planet({
   const router = useRouter();
   const mesh = useRef<THREE.Mesh>(null);
   const Icon = tool.icon;
+  // mount the icon overlay one tick later: drei <Html> created during the very
+  // first canvas render can come up empty
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), 0);
+    return () => clearTimeout(t);
+  }, []);
 
   useFrame((_, dt) => {
     const m = mesh.current;
@@ -181,11 +188,13 @@ function Planet({
         <meshStandardMaterial color={tool.color} emissive={tool.color} emissiveIntensity={hovered ? 0.75 : 0.3} roughness={0.3} metalness={0.15} />
       </mesh>
       {/* the icon follows the planet; the name shows on hover */}
-      <Html center distanceFactor={10} zIndexRange={[20, 10]} style={{ pointerEvents: 'none' }}>
-        <div className="flex select-none flex-col items-center gap-1.5">
-          <Icon className="h-[18px] w-[18px] text-white drop-shadow" aria-hidden />
-        </div>
-      </Html>
+      {ready && (
+        <Html center distanceFactor={10} zIndexRange={[20, 10]} style={{ pointerEvents: 'none' }}>
+          <div className="flex select-none flex-col items-center gap-1.5">
+            <Icon className="h-[18px] w-[18px] text-white drop-shadow" aria-hidden />
+          </div>
+        </Html>
+      )}
       {hovered && (
         <Html position={[0, -0.8, 0]} center distanceFactor={9} zIndexRange={[30, 20]} style={{ pointerEvents: 'none' }}>
           <div className="whitespace-nowrap bg-ink px-3 py-1.5 text-center text-paper shadow-lg">

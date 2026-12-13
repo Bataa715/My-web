@@ -219,7 +219,7 @@ export default function AssistantApp() {
                 <p className="mt-3 text-sm text-ink/60">Ойлголт тайлбарлах, дасгал гаргах, код шалгах, өдрөө төлөвлөх — монголоор.</p>
                 {aiReady === false && (
                   <p className="mx-auto mt-3 max-w-xl border border-ink/15 bg-surface px-3 py-2 text-xs text-ink/65">
-                    AI тохируулагдаагүй тул <b>төхөөрөмж дээрх туслах</b> хариулна: өдрийн төлөвлөгөө, 7 хоногийн тойм, хичээлээс дасгал, хичээл ба тэмдэглэлээс тайлбар. Таны өгөгдөл энэ browser-оос гарахгүй.
+                    AI тохируулагдаагүй тул <b>төхөөрөмж дээрх туслах</b> хариулна: өдрийн төлөвлөгөө, 7 хоногийн тойм, хичээлээс дасгал ба тайлбар. Таны өгөгдөл энэ browser-оос гарахгүй.
                   </p>
                 )}
                 <div className="mx-auto mt-5 grid max-w-xl gap-2 sm:grid-cols-2">
@@ -293,7 +293,7 @@ export default function AssistantApp() {
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-[11px] text-ink/45">Тэмдэглэл, өдрийн тэмдэглэлийн агуулга, санхүү хэзээ ч автоматаар илгээгдэхгүй.</p>
+          <p className="mt-4 text-[11px] text-ink/45">Зөвхөн чагталсан зүйл л илгээгдэнэ — шүлэг, зураг зэрэг бусад агуулга хэзээ ч автоматаар илгээгдэхгүй.</p>
           {aiReady === false && (
             <p className="mt-3 border-t border-ink/10 pt-3 text-[11px] text-ink/55">AI тохируулагдаагүй: төхөөрөмж дээрх туслах таны бүх өгөгдлийг зөвхөн энэ browser дотор ашиглана — гадагш юу ч илгээгдэхгүй.</p>
           )}

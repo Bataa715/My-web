@@ -1,29 +1,11 @@
 'use client';
 
-import React, {
-  createContext,
-  useContext,
-  useState,
-  ReactNode,
-  useEffect,
-} from 'react';
+import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { Education } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { useSupabase } from '@/supabase';
 import { usePublicPortfolio } from '@/features/portfolio/public';
-import {
-  collection,
-  onSnapshot,
-  doc,
-  query,
-  orderBy,
-  Timestamp,
-  serverTimestamp,
-  writeBatch,
-  addDoc,
-  deleteDoc,
-  updateDoc,
-} from '@/supabase/db';
+import { collection, onSnapshot, doc, query, orderBy, Timestamp, serverTimestamp, addDoc, deleteDoc, updateDoc } from '@/supabase/db';
 import { readCache, writeCache } from '@/lib/local-cache';
 
 // Helper function to convert Timestamp or Date to Date
@@ -53,8 +35,6 @@ interface EducationContextType {
 const EducationContext = createContext<EducationContextType | undefined>(
   undefined
 );
-
-const initialEducation: Omit<Education, 'id' | 'createdAt'>[] = [];
 
 export function EducationProvider({ children }: { children: ReactNode }) {
   const { firestore, user } = useSupabase();

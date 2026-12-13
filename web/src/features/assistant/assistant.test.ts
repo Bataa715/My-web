@@ -25,22 +25,19 @@ describe('MyWord AI prompt', () => {
 
 describe('context sharing', () => {
   const data = {
-    tasks: [{ task: 'Тайлан бичих', due: '2026-11-30', priority: 'high' }],
-    goals: [{ title: 'JLPT N5', progress: 0.4, deadline: '2027-07-01', area: 'Суралцах' }],
-    notes: [{ title: 'React', tags: ['web'] }],
+    learning: [{ label: 'Англи хэл', line: 'өнөөдөр 10/20 мин' }],
+    activity: [{ area: 'Хэл', count: 4 }],
   };
 
   it('includes only the sources the user ticked', () => {
-    const text = buildContext(['tasks'], data);
-    expect(text).toContain('Тайлан бичих (хугацаа 2026-11-30) [чухал]');
-    expect(text).not.toContain('JLPT');
-    expect(text).not.toContain('React');
+    const text = buildContext(['learning'], data);
+    expect(text).toContain('- Англи хэл: өнөөдөр 10/20 мин');
+    expect(text).not.toContain('Хэл 4');
     expect(buildContext([], data)).toBe('');
   });
 
-  it('summarises goals and note titles without note bodies', () => {
-    const text = buildContext(['goals', 'notes'], data);
-    expect(text).toContain('JLPT N5 — 40%');
-    expect(text).toContain('- React #web');
+  it('summarises the week of activity', () => {
+    expect(buildContext(['activity'], data)).toContain('Сүүлийн 7 хоногт: Хэл 4');
+    expect(buildContext(['activity'], { activity: [] })).toContain('алга');
   });
 });

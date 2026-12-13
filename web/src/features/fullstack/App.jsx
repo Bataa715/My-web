@@ -7,7 +7,6 @@ import LessonSession from './components/LessonSession.jsx'
 import Practice from './components/Practice.jsx'
 import Library from './components/Library.jsx'
 import Profile from './components/Profile.jsx'
-import { HeartsStat } from './components/Hearts.jsx'
 import { useStore } from './state/store.jsx'
 import { levelFor, ACHIEVEMENTS, PATH, UNITS } from './data/curriculum.js'
 import { setSoundEnabled, sfx } from './lib/sound.js'
@@ -20,38 +19,6 @@ const TABS = [
   { id: 'library', label: 'Дэвтэр', icon: '📓' },
   { id: 'profile', label: 'Профайл', icon: '🧑‍🚀' },
 ]
-
-function TopBar() {
-  const { state, dispatch } = useStore()
-  const lvl = levelFor(state.xp)
-
-  return (
-    <header className="topbar">
-      <div className="topbar-inner">
-        <a className="icon-btn" href="/#tools" title="Хэрэгслүүд рүү буцах" aria-label="Хэрэгслүүд рүү буцах">
-          ←
-        </a>
-        <span className="stat streak" title="Өдрийн цуваа">
-          <span className="ico">🔥</span>
-          {state.streak}
-        </span>
-        <HeartsStat />
-        <span className="stat gems" title="Очир эрдэнэ">
-          <span className="ico">💎</span>
-          {state.gems}
-        </span>
-        <span className="stat xp" title="Нийт XP">
-          <span className="ico">{lvl.badge}</span>
-          {state.xp}
-        </span>
-        <div className="spacer" />
-        <button className="icon-btn" onClick={() => dispatch({ type: 'toggleSound' })} title="Дуу чимээ">
-          {state.soundOn ? '🔊' : '🔇'}
-        </button>
-      </div>
-    </header>
-  )
-}
 
 function Toasts({ items }) {
   return (
@@ -145,7 +112,6 @@ export default function App() {
 
   return (
     <div className="app">
-      <TopBar />
       <Toasts items={toasts} />
 
       <AnimatePresence mode="wait">

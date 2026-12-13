@@ -1,4 +1,4 @@
-import { BarChart3, Bot, Home, LayoutDashboard, Newspaper, Settings, UserRound, type LucideIcon } from 'lucide-react';
+import { Bot, Home, LayoutDashboard, Newspaper, Settings, UserRound, type LucideIcon } from 'lucide-react';
 import { TOOLS, type ToolEntry } from '@/lib/tools';
 
 export interface NavItem {
@@ -27,9 +27,8 @@ export const WORKSPACE_NAV: NavGroup[] = [
     id: 'main',
     title: 'Ерөнхий',
     items: [
-      { id: 'dashboard', title: 'Хянах самбар', href: '/dashboard', icon: LayoutDashboard, keywords: 'dashboard home өнөөдөр' },
+      { id: 'dashboard', title: 'Хянах самбар', href: '/dashboard', icon: LayoutDashboard, keywords: 'dashboard өнөөдөр analytics тайлан статистик report' },
       { id: 'assistant', title: 'MyWord AI', href: '/assistant', icon: Bot, keywords: 'ai assistant chat туслах асуух' },
-      { id: 'analytics', title: 'Analytics', href: '/analytics', icon: BarChart3, keywords: 'analytics тайлан статистик report' },
       { id: 'home', title: 'Нүүр', href: '/', icon: Home, keywords: 'home нүүр хэрэгслүүд 3d' },
       { id: 'about', title: 'Миний тухай', href: '/about', icon: UserRound, keywords: 'about me профайл боловсрол education hobby' },
       { id: 'blog', title: 'Блог', href: '/blog', icon: Newspaper, keywords: 'blog post нийтлэл бичих' },
@@ -44,7 +43,7 @@ export const WORKSPACE_NAV: NavGroup[] = [
   {
     id: 'make',
     title: 'Бүтээх',
-    items: [tool('office', 'ai agent company компани агент оффис'), tool('poems', 'poem шүлэг'), tool('voice', 'sing synth дуу хоолой vocal'), tool('photobooth', 'photo booth camera зураг хос')],
+    items: [tool('office', 'ai agent company компани агент оффис'), tool('voice', 'sing synth дуу хоолой vocal'), tool('photobooth', 'photo booth camera зураг хос')],
   },
   {
     id: 'life',
@@ -56,22 +55,10 @@ export const WORKSPACE_NAV: NavGroup[] = [
 /** Everything, for the command palette (Ctrl+K). */
 export const ALL_NAV_ITEMS: NavItem[] = WORKSPACE_NAV.flatMap(g => g.items);
 
-/**
- * The sidebar only switches between the overview pages. Tools open as their
- * own full-screen pages (from the home page's tools section or Ctrl+K), and
- * AI / Settings live in the header menu.
- */
-export const SIDEBAR_NAV: NavItem[] = ALL_NAV_ITEMS.filter(i => i.id === 'dashboard' || i.id === 'analytics');
-
-/** Routes that render inside the sidebar shell for signed-in users. */
-export function isWorkspacePath(pathname: string) {
-  return SIDEBAR_NAV.some(i => pathname === i.href);
-}
-
 export function isActive(pathname: string, href: string) {
   if (href === '/') return pathname === '/';
   return pathname === href || pathname.startsWith(href + '/');
 }
 
 /** Pages reached from the header menu (desktop dropdown and phone menu). */
-export const ACCOUNT_LINKS: NavItem[] = ALL_NAV_ITEMS.filter(i => i.id === 'analytics' || i.id === 'assistant' || i.id === 'settings');
+export const ACCOUNT_LINKS: NavItem[] = ALL_NAV_ITEMS.filter(i => i.id === 'assistant' || i.id === 'settings');

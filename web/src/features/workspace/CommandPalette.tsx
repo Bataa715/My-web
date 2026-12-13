@@ -2,11 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CornerDownLeft, Feather, Loader2, Search, Timer } from 'lucide-react';
+import { CornerDownLeft, Search, Timer } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { useSupabase } from '@/supabase';
-import { addDoc, collection, getDocs, serverTimestamp } from '@/supabase/db';
-import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { ALL_NAV_ITEMS } from './nav';
 
@@ -26,24 +23,14 @@ interface Entry {
   run: () => void | Promise<void>;
 }
 
-interface Found {
-  poems: { id: string; title: string; body: string }[];
-}
-
 const norm = (s: string) => s.toLowerCase().trim();
 
-/**
- * Ctrl/⌘ + K: jump to any page, search your poems, or save a poem straight
- * from the box.
- */
+/** Ctrl/⌘ + K: jump to any page or tool. */
 export default function CommandPalette() {
-  const { firestore, user } = useSupabase();
   const router = useRouter();
-  const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
-  const [found, setFound] = useState<Found | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
@@ -62,32 +49,11 @@ export default function CommandPalette() {
     };
   }, []);
 
-  // Load searchable data once per opening.
   useEffect(() => {
-    if (!open) {
-      setQuery('');
-      setActive(0);
-      setFound(null);
-      return;
-    }
-    if (!firestore || !user) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const poems = await getDocs(collection(firestore, `users/${user.uid}/poems`));
-        if (cancelled) return;
-        setFound({
-          poems: poems.docs.map(d => ({ id: d.id, title: String(d.data().title ?? ''), body: String(d.data().body ?? '') })),
-        });
-      } catch (e) {
-        console.error('Command palette search failed:', e);
-        if (!cancelled) setFound({ poems: [] });
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [open, firestore, user]);
+    if (open) return;
+    setQuery('');
+    setActive(0);
+  }, [open]);
 
   const go = useCallback(
     (href: string) => {
@@ -97,35 +63,12 @@ export default function CommandPalette() {
     [router]
   );
 
-  const addPoem = useCallback(
-    async (text: string) => {
-      if (!firestore || !user) return;
-      const now = Date.now();
-      try {
-        await addDoc(collection(firestore, `users/${user.uid}/poems`), { title: '', body: text, favorite: false, createdAt: now, updatedAt: now });
-        toast({ title: 'Шүлгийн дэвтэрт хадгаллаа' });
-        setOpen(false);
-      } catch {
-        toast({ title: 'Хадгалж чадсангүй', variant: 'destructive' });
-      }
-    },
-    [firestore, user, toast]
-  );
-
   const entries = useMemo<Entry[]>(() => {
     const q = norm(query);
     const out: Entry[] = [];
 
-    if (q && user) {
-      const text = query.trim();
-      out.push(
-        { id: 'add-poem', group: 'Хурдан нэмэх', title: `Шүлгийн дэвтэрт хадгалах: “${text}”`, icon: Feather, run: () => addPoem(text) }
-      );
-    }
-
     const actions: Entry[] = [
       { id: 'act-pomodoro', group: 'Үйлдэл', title: 'Pomodoro эхлүүлэх', icon: Timer, run: () => go('/tools/pomodoro') },
-      { id: 'act-poem', group: 'Үйлдэл', title: 'Шинэ шүлэг бичих', icon: Feather, run: () => go('/tools/poems') },
     ];
     out.push(...actions.filter(a => !q || norm(a.title).includes(q)));
 
@@ -139,22 +82,8 @@ export default function CommandPalette() {
       }))
     );
 
-    if (q && found) {
-      out.push(
-        ...found.poems
-          .filter(p => norm(`${p.title} ${p.body}`).includes(q))
-          .slice(0, 6)
-          .map(p => ({
-            id: `poem-${p.id}`,
-            group: 'Шүлгүүд',
-            title: p.title.trim() || p.body.split('\n').find(l => l.trim()) || 'Гарчиггүй',
-            icon: Feather,
-            run: () => go('/tools/poems'),
-          }))
-      );
-    }
     return out;
-  }, [query, found, user, go, addPoem]);
+  }, [query, go]);
 
   useEffect(() => setActive(0), [query]);
   useEffect(() => {
@@ -180,7 +109,7 @@ export default function CommandPalette() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="top-[12vh] w-[calc(100%-2rem)] max-w-xl translate-y-0 gap-0 overflow-hidden p-0 [&>button]:hidden">
         <DialogTitle className="sr-only">Командын самбар</DialogTitle>
-        <DialogDescription className="sr-only">Хуудас хайх, даалгавар болон шүлэг хайх, хурдан нэмэх.</DialogDescription>
+        <DialogDescription className="sr-only">Хуудас болон хэрэгсэл хайх.</DialogDescription>
         <div className="flex items-center gap-2 border-b border-ink/15 px-4">
           <Search className="h-4 w-4 shrink-0 text-ink/40" aria-hidden />
           <input
@@ -188,7 +117,7 @@ export default function CommandPalette() {
             value={query}
             onChange={e => setQuery(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Хуудас, даалгавар, шүлэг хайх эсвэл шинээр бичих…"
+            placeholder="Хуудас, хэрэгсэл хайх…"
             aria-label="Хайх"
             role="combobox"
             aria-expanded
@@ -196,7 +125,6 @@ export default function CommandPalette() {
             aria-activedescendant={entries[active] ? `cmd-${entries[active].id}` : undefined}
             className="h-12 w-full bg-transparent text-sm outline-none"
           />
-          {query && user && !found && <Loader2 className="h-4 w-4 animate-spin text-ink/40" aria-label="Хайж байна" />}
         </div>
 
         <ul id="command-list" ref={listRef} role="listbox" className="max-h-[55vh] overflow-y-auto py-2">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isActive, isWorkspacePath } from '@/features/workspace/nav';
+import { ACCOUNT_LINKS, isActive } from '@/features/workspace/nav';
 import { monthKey, toMillis } from './data';
 import { resolveLayout } from './layout';
 
@@ -17,14 +17,8 @@ describe('dashboard layout', () => {
 });
 
 describe('workspace nav', () => {
-  it('shows the sidebar on the dashboard and tool pages only', () => {
-    expect(isWorkspacePath('/dashboard')).toBe(true);
-    expect(isWorkspacePath('/analytics')).toBe(true);
-    // tools are full-screen pages without the sidebar
-    expect(isWorkspacePath('/tools/poems')).toBe(false);
-    expect(isWorkspacePath('/settings')).toBe(false);
-    expect(isWorkspacePath('/')).toBe(false);
-    expect(isWorkspacePath('/portfolio/projects/1')).toBe(false);
+  it('keeps only AI and settings in the header menu (analytics is on the dashboard)', () => {
+    expect(ACCOUNT_LINKS.map(l => l.href)).toEqual(['/assistant', '/settings']);
   });
 
   it('marks parent links active on sub pages', () => {

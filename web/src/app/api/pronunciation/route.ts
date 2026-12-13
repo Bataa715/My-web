@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { checkLimits, LIMIT_MESSAGE } from '@/lib/rate-limit';
+import { verifyUser } from '@/lib/verify-user';
 
 /**
  * Pronunciation assessment via Azure AI Speech (REST, short audio).
@@ -39,25 +40,6 @@ export interface PronunciationResult {
 
 function fail(status: number, error: string, message: string) {
   return NextResponse.json({ error, message }, { status });
-}
-
-async function verifyUser(token: string | null): Promise<string | null> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!token || !url || !key) return null;
-  try {
-    const res = await fetch(`${url}/rest/v1/rpc/app_me`, {
-      method: 'POST',
-      headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'x-session-token': token },
-      body: '{}',
-      cache: 'no-store',
-    });
-    if (!res.ok) return null;
-    const user = (await res.json()) as { id?: string } | null;
-    return user?.id ?? null;
-  } catch {
-    return null;
-  }
 }
 
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v) : 0);

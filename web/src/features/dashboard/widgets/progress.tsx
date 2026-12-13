@@ -20,7 +20,7 @@ export function LevelWidget() {
   const todayXp = today.reduce((s, e) => s + e.xp, 0);
 
   return (
-    <WidgetCard title="Түвшин ба XP" icon={Trophy} href="/analytics">
+    <WidgetCard title="Түвшин ба XP" icon={Trophy} href="/dashboard#report">
       {loading ? (
         <WidgetSkeleton />
       ) : (
@@ -113,7 +113,7 @@ export function ActivityFeedWidget() {
       {loading ? (
         <WidgetSkeleton />
       ) : recent.length === 0 ? (
-        <p className="text-sm text-ink/55">Даалгавар дуусгах, зуршил тэмдэглэх, хичээл үзэх бүрт энд бүртгэгдэнэ.</p>
+        <p className="text-sm text-ink/55">Хичээл үзэх, дасгал хийх, шүлэг бичих, pomodoro дуусгах бүрт энд бүртгэгдэнэ.</p>
       ) : (
         <ul className="space-y-2">
           {recent.map(e => (

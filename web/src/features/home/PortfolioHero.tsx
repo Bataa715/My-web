@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 import TiltCard from '@/components/motion/TiltCard';
-import { ArrowDown, ArrowRight, FileText, Github, Instagram, Facebook, Mail, PencilLine } from 'lucide-react';
+import { ArrowDown, FileText, Github, Instagram, Facebook, Mail, PencilLine } from 'lucide-react';
 import { useSupabase } from '@/supabase';
 import { doc, getDoc, updateDoc } from '@/supabase/db';
 import { useEditMode } from '@/providers/EditModeContext';
@@ -85,7 +85,7 @@ export default function PortfolioHero() {
   const role = profile.role || 'Хөгжүүлэгч · Суралцагч';
   const bio =
     profile.bio ||
-    'Программчлал, англи, япон хэлийг өдөр бүр сурч, өөрт хэрэгтэй хэрэгслүүдээ өөрөө бүтээдэг. Энд миний төслүүд, ур чадвар болон өдөр тутам ашигладаг хэрэгслүүд байна.';
+    'Программчлал, англи, япон хэлийг өдөр бүр сурч, өөрт хэрэгтэй хэрэгслүүдээ өөрөө бүтээдэг. Энд миний тухай, боловсрол болон өдөр тутам ашигладаг хэрэгслүүд байна.';
   const initials =
     name
       .split(/\s+/)
@@ -179,19 +179,6 @@ export default function PortfolioHero() {
           </motion.p>
 
           <motion.div {...fade(0.4)} className="mt-9 flex flex-wrap items-center gap-3">
-            <a
-              href="/#tools"
-              className="group inline-flex items-center gap-2 bg-brand px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-brand-strong"
-            >
-              Хэрэгслүүд
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
-            </a>
-            <a
-              href="#education"
-              className="inline-flex items-center gap-2 border border-ink px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors hover:bg-ink hover:text-paper"
-            >
-              Боловсрол
-            </a>
             {profile.cvUrl && (
               <a
                 href={profile.cvUrl}

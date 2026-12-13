@@ -1,9 +1,8 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, CheckCircle2, Repeat } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { EnglishWord, JapaneseWord } from '@/lib/types';

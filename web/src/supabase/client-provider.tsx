@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { SupabaseProvider } from './provider';
 import { getSupabaseClient } from './client';
 import WriteErrorNotifier from './write-error-notifier';

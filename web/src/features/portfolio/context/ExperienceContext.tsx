@@ -1,12 +1,6 @@
 'use client';
 
-import React, {
-  createContext,
-  useContext,
-  useState,
-  ReactNode,
-  useEffect,
-} from 'react';
+import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { Experience } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { useSupabase } from '@/supabase';

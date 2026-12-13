@@ -1,9 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ArrowLeft, Download, Keyboard, Loader2, Music2, Pause, Play, Sparkles, Wand2 } from 'lucide-react';
+import { Download, Keyboard, Loader2, Music2, Pause, Play, Sparkles, Wand2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { LiveVoice, padFormants, perform, PRESETS, renderOffline, type Performance, type PerformOptions, type SungNote } from './engine';
 import { VOWELS, textToSyllables } from './phonetics';
@@ -168,19 +167,14 @@ export default function VoiceApp() {
   // ------------------------------------------------------------ render
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(1200px_600px_at_50%_-10%,#22305e_0%,#0b1020_55%,#070a14_100%)] text-[#eef1ff]">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-8">
-        <Link href="/#tools" className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-white/60 hover:text-white">
-          <ArrowLeft className="h-4 w-4" /> Хэрэгслүүд
-        </Link>
-        <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#f5c451]/80">formant · web audio</span>
-      </header>
+    <div className="relative min-h-screen text-ink">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(900px_420px_at_70%_0%,color-mix(in_srgb,var(--brand)_12%,transparent),transparent_70%)]" />
 
-      <main className="mx-auto max-w-6xl px-4 pb-24 sm:px-8">
+      <main className="mx-auto max-w-6xl px-4 pb-24 pt-8 sm:px-8">
         <div className="mb-8">
-          <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#f5c451]">шинэ жилийн дуучин</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-brand">шинэ жилийн дуучин</p>
           <h1 className="mt-2 font-[family-name:var(--font-display)] text-[clamp(2.6rem,7vw,4.6rem)] font-semibold italic leading-[0.95]">Дуулдаг синтезатор</h1>
-          <p className="mt-3 max-w-xl text-sm text-white/60">
+          <p className="mt-3 max-w-xl text-sm text-ink/60">
             Үг бичээд, эсвэл дуу сонгоод «Дуулуулах». Хоолойг дууны хөвч ба амны хөндийн резонансаар загварчилж бүтээнэ (формант синтез). Бүтэн дуу, найрал хоолой, хөгжимтэй; WAV болгон татаж болно.
           </p>
         </div>
@@ -192,17 +186,17 @@ export default function VoiceApp() {
             {piece && (
               <Karaoke parsed={piece.parsed} lines={piece.lines} current={current} title={piece.song.title} subtitle={piece.song.subtitle} />
             )}
-            <div className="mt-4 h-1 overflow-hidden rounded-full bg-white/10">
-              <div className="h-full rounded-full bg-[#f5c451] transition-[width] duration-200" style={{ width: `${progress * 100}%` }} />
+            <div className="mt-4 h-1 overflow-hidden rounded-full bg-ink/10">
+              <div className="h-full rounded-full bg-brand transition-[width] duration-200" style={{ width: `${progress * 100}%` }} />
             </div>
             {piece && piece.parsed.errors.length > 0 && (
-              <p className="mt-3 text-sm text-[#ff8a8a]">{piece.parsed.errors[0]}</p>
+              <p className="mt-3 text-sm text-brand">{piece.parsed.errors[0]}</p>
             )}
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <button
                 onClick={() => void play()}
                 disabled={!piece || piece.parsed.errors.length > 0 || tab === 'play'}
-                className="inline-flex h-14 min-w-44 items-center justify-center gap-2 rounded-full bg-[#f5c451] px-7 text-sm font-black uppercase tracking-[0.12em] text-[#0b1020] shadow-[0_10px_40px_-10px_#f5c451] transition hover:brightness-110 disabled:opacity-40"
+                className="inline-flex h-14 min-w-44 items-center justify-center gap-2 rounded-full bg-brand px-7 text-sm font-black uppercase tracking-[0.12em] text-white shadow-[0_10px_40px_-10px_var(--brand)] transition hover:brightness-110 disabled:opacity-40"
               >
                 {playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
                 {playing ? 'Зогсоох' : 'Дуулуулах'}
@@ -210,7 +204,7 @@ export default function VoiceApp() {
               <button
                 onClick={() => void download()}
                 disabled={!piece || rendering || piece.parsed.errors.length > 0 || tab === 'play'}
-                className="inline-flex h-11 items-center gap-2 rounded-full border border-white/20 px-5 text-xs font-bold uppercase tracking-[0.12em] text-white/80 transition hover:border-white/60 disabled:opacity-40"
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-ink/20 px-5 text-xs font-bold uppercase tracking-[0.12em] text-ink/80 transition hover:border-ink/60 disabled:opacity-40"
               >
                 {rendering ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
                 WAV татах
@@ -220,7 +214,7 @@ export default function VoiceApp() {
 
           {/* ---------------- controls */}
           <section>
-            <div className="mb-5 flex gap-1.5 rounded-full bg-white/5 p-1">
+            <div className="mb-5 flex gap-1.5 rounded-full bg-ink/5 p-1">
               {(
                 [
                   ['songs', Music2, 'Дуунууд'],
@@ -234,7 +228,7 @@ export default function VoiceApp() {
                     stop();
                     setTab(id);
                   }}
-                  className={cn('flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-xs font-bold transition', tab === id ? 'bg-white text-[#0b1020]' : 'text-white/70 hover:text-white')}
+                  className={cn('flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-xs font-bold transition', tab === id ? 'bg-ink text-paper shadow-sm' : 'text-ink/70 hover:text-ink')}
                 >
                   <Icon className="h-3.5 w-3.5" /> {label}
                 </button>
@@ -249,19 +243,19 @@ export default function VoiceApp() {
                     onClick={() => setSongId(s.id)}
                     className={cn(
                       'rounded-2xl border p-4 text-left transition',
-                      songId === s.id ? 'border-[#f5c451] bg-[#f5c451]/10' : 'border-white/10 bg-white/[0.03] hover:border-white/30'
+                      songId === s.id ? 'border-brand bg-brand/10' : 'border-ink/10 bg-ink/[0.03] hover:border-ink/30'
                     )}
                   >
                     <span className="flex items-center gap-2 text-sm font-extrabold">
-                      <span className={cn('rounded px-1.5 py-0.5 text-[9px] font-black tracking-wider', s.lang === 'mn' ? 'bg-[#e63946] text-white' : 'bg-[#4cc9f0] text-[#0b1020]')}>{s.lang === 'mn' ? 'МН' : 'EN'}</span> {s.title}
+                      <span className={cn('rounded px-1.5 py-0.5 text-[9px] font-black tracking-wider', s.lang === 'mn' ? 'bg-[#e63946] text-white' : 'bg-[#0369a1] text-white')}>{s.lang === 'mn' ? 'МН' : 'EN'}</span> {s.title}
                     </span>
-                    <span className="mt-1 block text-[11px] text-white/50">{s.subtitle}</span>
+                    <span className="mt-1 block text-[11px] text-ink/50">{s.subtitle}</span>
                   </button>
                 ))}
                 {SONG_BY_ID.get(songId)?.lyrics.includes('{name}') && (
                   <label className="sm:col-span-2">
-                    <span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">Хэний төрсөн өдөр? (2 үе, жишээ «Бо-лд»)</span>
-                    <input value={name} maxLength={24} onChange={e => setName(e.target.value)} className="w-full rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-sm outline-none focus:border-[#f5c451]" />
+                    <span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.2em] text-ink/50">Хэний төрсөн өдөр? (2 үе, жишээ «Бо-лд»)</span>
+                    <input value={name} maxLength={24} onChange={e => setName(e.target.value)} className="w-full rounded-xl border border-ink/15 bg-ink/5 px-3.5 py-2.5 text-sm outline-none focus:border-brand" />
                   </label>
                 )}
               </div>
@@ -270,24 +264,24 @@ export default function VoiceApp() {
             {tab === 'mine' && (
               <div className="space-y-4">
                 <label className="block">
-                  <span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">Үг — мөр бүр нэг хэллэг</span>
+                  <span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.2em] text-ink/50">Үг — мөр бүр нэг хэллэг</span>
                   <textarea
                     value={own}
                     maxLength={600}
                     onChange={e => setOwn(e.target.value)}
-                    className="min-h-40 w-full rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-sm leading-relaxed outline-none focus:border-[#f5c451]"
+                    className="min-h-40 w-full rounded-2xl border border-ink/15 bg-ink/5 px-4 py-3 text-sm leading-relaxed outline-none focus:border-brand"
                   />
                 </label>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">Аялгуу</span>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-ink/50">Аялгуу</span>
                   {MOODS.map(m => (
                     <Chip key={m.id} on={mood === m.id} onClick={() => setMood(m.id)}>
                       {m.label}
                     </Chip>
                   ))}
                 </div>
-                <p className="text-xs text-white/50">
-                  <Sparkles className="mr-1 inline h-3.5 w-3.5 text-[#f5c451]" />
+                <p className="text-xs text-ink/50">
+                  <Sparkles className="mr-1 inline h-3.5 w-3.5 text-brand" />
                   Үгийг тань үеээр хувааж, аялгуу зохиож, аккорд тавина. Ижил үг үргэлж ижил аялгуутай. Монгол, англи хоёулаа болно.
                   {piece && ` · ${piece.parsed.notes.filter(n => n.midi !== null).length} нот`}
                 </p>
@@ -296,9 +290,9 @@ export default function VoiceApp() {
 
             {tab === 'play' && <PlayPanel ensureCtx={ensureCtx} analyser={analyserRef} presetId={presetId} />}
 
-            <div className="mt-8 space-y-5 rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+            <div className="mt-8 space-y-5 rounded-3xl border border-ink/10 bg-ink/[0.03] p-5">
               <div>
-                <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">Хоолой</p>
+                <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-ink/50">Хоолой</p>
                 <div className="flex flex-wrap gap-2">
                   {PRESETS.map(p => (
                     <Chip key={p.id} on={presetId === p.id} onClick={() => setPresetId(p.id)}>
@@ -345,7 +339,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
     <button
       onClick={onClick}
       aria-pressed={on}
-      className={cn('rounded-full border px-3.5 py-1.5 text-xs font-bold transition', on ? 'border-[#f5c451] bg-[#f5c451] text-[#0b1020]' : 'border-white/15 text-white/75 hover:border-white/40')}
+      className={cn('rounded-full border px-3.5 py-1.5 text-xs font-bold transition', on ? 'border-brand bg-brand text-white' : 'border-ink/15 text-ink/75 hover:border-ink/40')}
     >
       {children}
     </button>
@@ -355,10 +349,10 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 function Slider({ label, value, min, max, step, show, onChange }: { label: string; value: number; min: number; max: number; step: number; show: string; onChange: (v: number) => void }) {
   return (
     <label className="block">
-      <span className="mb-1 flex justify-between text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">
-        {label} <span className="tabular-nums text-white/80">{show}</span>
+      <span className="mb-1 flex justify-between text-[10px] font-bold uppercase tracking-[0.2em] text-ink/50">
+        {label} <span className="tabular-nums text-ink/80">{show}</span>
       </span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.target.value))} className="w-full accent-[#f5c451]" />
+      <input type="range" min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.target.value))} className="w-full accent-[var(--brand)]" />
     </label>
   );
 }
@@ -381,6 +375,7 @@ function Stage({ analyser, current, playing, preset }: { analyser: React.RefObje
         const data = new Uint8Array(an.frequencyBinCount);
         an.getByteFrequencyData(data);
         ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = getComputedStyle(c).getPropertyValue('--brand').trim() || '#c41212';
         const bars = 64;
         const bw = w / bars;
         for (let i = 0; i < bars; i++) {
@@ -388,12 +383,10 @@ function Stage({ analyser, current, playing, preset }: { analyser: React.RefObje
           const bin = Math.floor(Math.pow(i / bars, 1.8) * data.length * 0.28) + 1;
           const v = data[bin] / 255;
           const bh = v * h * 0.9;
-          const g = ctx.createLinearGradient(0, h, 0, h - bh);
-          g.addColorStop(0, 'rgba(245,196,81,0.05)');
-          g.addColorStop(1, 'rgba(245,196,81,0.55)');
-          ctx.fillStyle = g;
+          ctx.globalAlpha = 0.08 + v * 0.4;
           ctx.fillRect(i * bw + 2, h - bh, bw - 4, bh);
         }
+        ctx.globalAlpha = 1;
       }
       raf = requestAnimationFrame(draw);
     };
@@ -409,10 +402,10 @@ function Stage({ analyser, current, playing, preset }: { analyser: React.RefObje
   const robot = preset === 'robot';
 
   return (
-    <div className="relative overflow-hidden rounded-[32px] border border-white/10 bg-[#0d1430]/80 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.8)]">
+    <div className="relative overflow-hidden rounded-[32px] border border-ink/10 bg-surface bg-[radial-gradient(circle_at_50%_0%,color-mix(in_srgb,var(--brand)_10%,transparent),transparent_65%)] shadow-[0_40px_80px_-50px_rgba(0,0,0,0.35)]">
       <canvas ref={canvas} aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 w-full" />
       <div className="relative flex aspect-[16/10] items-center justify-center">
-        <svg viewBox="0 0 240 200" className="h-[78%] drop-shadow-[0_20px_40px_rgba(0,0,0,0.5)]" aria-hidden>
+        <svg viewBox="0 0 240 200" className="h-[78%] drop-shadow-[0_18px_30px_rgba(0,0,0,0.22)]" aria-hidden>
           {/* hat */}
           <path d="M70 70 Q120 -6 176 54 L180 78 Q120 62 66 82 Z" fill="#d7263d" />
           <circle cx="182" cy="52" r="11" fill="#fff" />
@@ -445,7 +438,7 @@ function Stage({ analyser, current, playing, preset }: { analyser: React.RefObje
           {mouthH > 18 && <ellipse cx="120" cy={152 + mouthH / 4} rx={mouthW / 4} ry={mouthH / 6} fill="#ff6f86" style={{ transition: 'all 90ms ease' }} />}
         </svg>
         {current && (
-          <span key={current.t0} className="pointer-events-none absolute right-[14%] top-[18%] animate-[floatNote_1.2s_ease-out_forwards] text-3xl text-[#f5c451]">
+          <span key={current.t0} className="pointer-events-none absolute right-[14%] top-[18%] animate-[floatNote_1.2s_ease-out_forwards] text-3xl text-brand">
             ♪
           </span>
         )}
@@ -474,16 +467,16 @@ function Karaoke({ parsed, lines, current, title, subtitle }: { parsed: ReturnTy
   const shown = ranges.slice(lineIdx, lineIdx + 2);
 
   return (
-    <div className="mt-5 min-h-28 rounded-3xl border border-white/10 bg-white/[0.03] px-5 py-4">
-      <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/40">
-        {title} {subtitle && <span className="normal-case tracking-normal text-white/30">· {subtitle}</span>}
+    <div className="mt-5 min-h-28 rounded-3xl border border-ink/10 bg-ink/[0.03] px-5 py-4">
+      <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-ink/40">
+        {title} {subtitle && <span className="normal-case tracking-normal text-ink/30">· {subtitle}</span>}
       </p>
       {shown.map(([a, b], k) => (
         <p key={a} className={cn('mt-2 text-lg font-bold leading-snug transition-opacity', k === 0 ? 'opacity-100' : 'opacity-35')}>
           {parsed.syllables.slice(a, b).map((s, i) => {
             const idx = a + i;
             return (
-              <span key={idx} className={cn('transition-colors', idx < at ? 'text-[#f5c451]' : idx === at ? 'text-white drop-shadow-[0_0_12px_#f5c451]' : 'text-white/60')}>
+              <span key={idx} className={cn('transition-colors', idx < at ? 'text-brand' : idx === at ? 'text-ink drop-shadow-[0_0_10px_var(--brand)]' : 'text-ink/60')}>
                 {s}
                 {i < b - a - 1 && parsed.wordEnds[idx] !== false ? ' ' : ''}
               </span>
@@ -572,7 +565,7 @@ function PlayPanel({ ensureCtx, analyser, presetId }: { ensureCtx: () => Promise
         <div
           onPointerDown={movePad}
           onPointerMove={movePad}
-          className="relative aspect-square touch-none select-none rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_30%_20%,#2b3c7a,#121a3a)]"
+          className="relative aspect-square touch-none select-none rounded-3xl border border-ink/10 bg-surface bg-[radial-gradient(circle_at_30%_20%,color-mix(in_srgb,var(--brand)_16%,transparent),transparent_70%)]"
           aria-label="Эгшгийн самбар"
         >
           {(
@@ -583,15 +576,15 @@ function PlayPanel({ ensureCtx, analyser, presetId }: { ensureCtx: () => Promise
               ['о', 'right-3 bottom-2'],
             ] as const
           ).map(([l, pos]) => (
-            <span key={l} className={cn('absolute text-2xl font-black text-white/30', pos)}>
+            <span key={l} className={cn('absolute text-2xl font-black text-ink/30', pos)}>
               {l}
             </span>
           ))}
-          <span className="absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#f5c451] shadow-[0_0_24px_#f5c451]" style={{ left: `${pad.x * 100}%`, top: `${pad.y * 100}%` }} />
+          <span className="absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand shadow-[0_0_24px_var(--brand)]" style={{ left: `${pad.x * 100}%`, top: `${pad.y * 100}%` }} />
         </div>
         <div className="flex w-24 flex-col gap-2">
           {(['t', 'k', 's', 'sh', 'p', 'ch'] as const).map(c => (
-            <button key={c} onPointerDown={async () => (await getVoice()).say(c)} className="flex-1 rounded-xl border border-white/15 text-sm font-black uppercase text-white/80 active:bg-white/10">
+            <button key={c} onPointerDown={async () => (await getVoice()).say(c)} className="flex-1 rounded-xl border border-ink/15 text-sm font-black uppercase text-ink/80 active:bg-ink/10">
               {c}
             </button>
           ))}
@@ -607,7 +600,7 @@ function PlayPanel({ ensureCtx, analyser, presetId }: { ensureCtx: () => Promise
               onPointerDown={() => void on(m)}
               onPointerUp={() => off(m)}
               onPointerLeave={() => down.includes(m) && off(m)}
-              className={cn('absolute bottom-0 top-0 rounded-b-lg border border-black/30', down.includes(m) ? 'bg-[#f5c451]' : 'bg-white')}
+              className={cn('absolute bottom-0 top-0 rounded-b-lg border border-ink/20', down.includes(m) ? 'bg-brand' : 'bg-surface')}
               style={{ left: `${(i / white.length) * 100}%`, width: `${100 / white.length}%` }}
               aria-label={`нот ${m}`}
             />
@@ -621,14 +614,14 @@ function PlayPanel({ ensureCtx, analyser, presetId }: { ensureCtx: () => Promise
               onPointerDown={() => void on(m)}
               onPointerUp={() => off(m)}
               onPointerLeave={() => down.includes(m) && off(m)}
-              className={cn('absolute top-0 z-10 h-[60%] rounded-b-md', down.includes(m) ? 'bg-[#f5c451]' : 'bg-[#141a2e]')}
+              className={cn('absolute top-0 z-10 h-[60%] rounded-b-md', down.includes(m) ? 'bg-brand' : 'bg-ink')}
               style={{ left: `${((after + 1) / white.length) * 100 - 100 / white.length / 3}%`, width: `${(100 / white.length) * 0.66}%` }}
               aria-label={`нот ${m}`}
             />
           );
         })}
       </div>
-      <p className="text-xs text-white/50">
+      <p className="text-xs text-ink/50">
         Гар: <kbd>A W S E D F T G Y H U J K</kbd> — нот, <kbd>Z</kbd>/<kbd>X</kbd> — октав ({octave >= 0 ? `+${octave}` : octave}). Самбар дээр чирж эгшгийг (и, у, а, о) өөрчил; баруун талын товч — гийгүүлэгч.
       </p>
     </div>

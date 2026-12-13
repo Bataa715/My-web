@@ -3,7 +3,7 @@ import VoiceApp from '@/features/voice/VoiceApp';
 
 export default function Page() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#0b1020]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-paper" />}>
       <VoiceApp />
     </Suspense>
   );

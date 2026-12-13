@@ -74,13 +74,6 @@ export interface Language {
   createdAt?: Date | Timestamp;
 }
 
-export interface Chapter {
-  id?: string;
-  title: string;
-  order: number;
-  createdAt?: Date | Timestamp;
-}
-
 export type Education = {
   id?: string;
   degree: string;
@@ -109,33 +102,6 @@ export type Hobby = {
   image: string;
   imageHint: string;
   emoji?: string;
-  createdAt?: Date | Timestamp;
-};
-
-export type Project = {
-  id?: string;
-  name: string;
-  description: string;
-  technologies: string[];
-  link?: string;
-  live?: string;
-  category: string;
-  image?: string;
-  /** Case study (shown on /portfolio/projects/<id>) */
-  role?: string;
-  problem?: string;
-  solution?: string;
-  result?: string;
-  /** Extra screenshots (URLs or data URLs) */
-  gallery?: string[];
-  createdAt?: Date | Timestamp;
-};
-
-export type Skill = {
-  id: string;
-  name: string;
-  icon: string; // Icon name as string
-  items: string[];
   createdAt?: Date | Timestamp;
 };
 
@@ -199,13 +165,6 @@ export type Note = {
   updatedAt?: Date | Timestamp;
 };
 
-export type Todo = {
-  id?: string;
-  task: string;
-  completed: boolean;
-  createdAt?: Date | Timestamp;
-};
-
 export type Exercise = {
   id?: string;
   name: string;
@@ -231,49 +190,3 @@ export type BodyStats = {
   date: Date | Timestamp;
   notes?: string;
 };
-
-export interface GeneratedMCQ {
-  question: string;
-  options: string[];
-  correctAnswer: string;
-  explanation: string;
-}
-
-export interface GeneratedWritingTask {
-  instruction: string;
-  exampleAnswer: string;
-}
-
-export interface GeneratedExercises {
-  multipleChoiceQuestions: GeneratedMCQ[];
-  writingTasks: GeneratedWritingTask[];
-}
-
-export interface GeneratedWord {
-  word: string;
-  translation: string;
-  definition?: string;
-}
-
-export type AIAction = 'translate' | 'correct' | null;
-
-export interface AIResponse {
-  correction?: string;
-  explanation?: string;
-  translation?: string;
-}
-
-export interface ProgrammingConcept {
-  id?: string;
-  title: string;
-  emoji: string;
-  explanation: string;
-  createdAt?: Date | Timestamp;
-}
-
-export interface CheatSheetItem {
-  id?: string;
-  title: string;
-  snippet: string;
-  createdAt?: Date | Timestamp;
-}

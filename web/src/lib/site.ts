@@ -19,7 +19,6 @@ export const PUBLIC_ROUTES = [
   '/about',
   '/blog',
   '/tools/fullstack',
-  '/tools/poems',
   '/tools/english',
   '/tools/english/grammar',
   '/tools/english/vocabulary',

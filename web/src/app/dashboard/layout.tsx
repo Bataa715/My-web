@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Хянах самбар',
-  description: 'Өнөөдрийн даалгавар, зуршил, суралцалт, санхүү, фитнесс — нэг дор.',
+  description: 'Өнөөдрийн суралцалт, явц, фитнесс — нэг дор.',
   robots: { index: false },
 };
 

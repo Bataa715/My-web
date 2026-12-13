@@ -60,8 +60,6 @@ export function useLocalJson<T>(key: string): { value: T | null; ready: boolean 
   return state;
 }
 
-export const formatMnt = (n: number) => `${Math.round(n).toLocaleString('mn-MN')}₮`;
-
 export function monthKey(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }

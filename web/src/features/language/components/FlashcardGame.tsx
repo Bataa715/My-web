@@ -1,19 +1,10 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  X,
-  Check,
-  Repeat,
-  ArrowLeft,
-  Lightbulb,
-  CheckCircle2,
-  ArrowRight,
-  Volume2,
-} from 'lucide-react';
+import { X, Check, Repeat, ArrowLeft, CheckCircle2, Volume2 } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import type { EnglishWord, JapaneseWord } from '@/lib/types';

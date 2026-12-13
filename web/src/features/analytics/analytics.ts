@@ -92,7 +92,7 @@ export function summarize(events: ActivityEvent[], r: Range): Summary {
     goalsDone: count('goal.done'),
     milestones: count('goal.milestone'),
     workouts: count('workout.log'),
-    writing: count('poem.write') + count('journal.entry') + count('note.create'),
+    writing: count('poem.write') + count('journal.entry') + count('note.create'), // past entries only
     byArea: [...areas.entries()].map(([area, v]) => ({ area, label: AREA_LABEL[area], ...v })).sort((a, b) => b.count - a.count),
     series: r.buckets.map(b => {
       const evs = inside.filter(e => inRange(e.day, b));

@@ -1,28 +1,11 @@
 'use client';
 
-import React, {
-  createContext,
-  useContext,
-  useState,
-  ReactNode,
-  useEffect,
-} from 'react';
+import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { Hobby } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { useSupabase } from '@/supabase';
 import { usePublicPortfolio } from '@/features/portfolio/public';
-import {
-  collection,
-  onSnapshot,
-  doc,
-  query,
-  Timestamp,
-  serverTimestamp,
-  writeBatch,
-  addDoc,
-  deleteDoc,
-  updateDoc,
-} from '@/supabase/db';
+import { collection, onSnapshot, doc, Timestamp, serverTimestamp, addDoc, deleteDoc, updateDoc } from '@/supabase/db';
 import { readCache, writeCache } from '@/lib/local-cache';
 
 const toDateSafe = (value: any): Date => {
@@ -48,8 +31,6 @@ interface HobbyContextType {
 }
 
 const HobbyContext = createContext<HobbyContextType | undefined>(undefined);
-
-const initialHobbies: Omit<Hobby, 'id' | 'createdAt'>[] = [];
 
 export function HobbyProvider({ children }: { children: ReactNode }) {
   const { firestore, user } = useSupabase();

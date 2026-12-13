@@ -1,9 +1,8 @@
 import type { ComponentType } from 'react';
 import { resolveLayout, type DashboardLayout } from '../layout';
-import { TodayWidget } from './today';
 import { ActivityFeedWidget, LevelWidget, MissionsWidget } from './progress';
 import { CyberWidget, EnglishWidget, FullStackWidget, JapaneseWidget } from './learning';
-import { FitnessWidget, FocusWidget, PoemsWidget } from './life';
+import { FitnessWidget, FocusWidget } from './life';
 
 export type { DashboardLayout };
 
@@ -16,7 +15,6 @@ export interface WidgetDef {
 }
 
 export const WIDGETS: WidgetDef[] = [
-  { id: 'today', title: 'Өнөөдөр', span: 3, Component: TodayWidget },
   { id: 'level', title: 'Түвшин ба XP', span: 1, Component: LevelWidget },
   { id: 'missions', title: 'Өдрийн даалгавар', span: 2, Component: MissionsWidget },
   { id: 'focus', title: 'Төвлөрөл', span: 1, Component: FocusWidget },
@@ -25,7 +23,6 @@ export const WIDGETS: WidgetDef[] = [
   { id: 'fullstack', title: 'Full Stack', span: 1, Component: FullStackWidget },
   { id: 'cyber', title: 'Кибер аюулгүй байдал', span: 1, Component: CyberWidget },
   { id: 'fitness', title: 'Фитнесс', span: 1, Component: FitnessWidget },
-  { id: 'poems', title: 'Шүлгийн дэвтэр', span: 1, Component: PoemsWidget },
   { id: 'activity', title: 'Сүүлийн үйл ажиллагаа', span: 2, Component: ActivityFeedWidget },
 ];
 

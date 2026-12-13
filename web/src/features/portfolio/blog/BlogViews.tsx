@@ -92,8 +92,7 @@ export function BlogIndex() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-8">
-      <Link href="/#blog" className="inline-flex items-center gap-1 text-xs text-ink/60 hover:text-brand"><ArrowLeft className="h-3.5 w-3.5" /> Нүүр</Link>
-      <div className="mt-4 flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-end gap-3">
         <h1 className="portal-title flex-1 text-left">Blog</h1>
         {!readOnly && (
           <button type="button" onClick={create} className={primaryButton}><Plus className="h-4 w-4" /> Шинэ нийтлэл</button>

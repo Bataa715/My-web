@@ -4,17 +4,15 @@ import { useMemo } from 'react';
 import { ListChecks, Target } from 'lucide-react';
 import { useSyncedState } from '@/hooks/use-synced-state';
 import { useActivity } from '@/features/progress/ActivityProvider';
-import { useUserCollection } from '@/features/dashboard/data';
 import { dayKey, lastDays } from '@/features/study/dates';
 import { fieldClass } from '@/components/common/workspace-ui';
 import { cn } from '@/lib/utils';
 
 const WEEKDAY = ['Ня', 'Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя'];
 
-/** Daily focus goal, the task being worked on, and the last 7 days of sessions. */
+/** Daily focus goal, what is being worked on (free text), and the last 7 days of sessions. */
 export default function FocusPanel({ task, onTask }: { task: string; onTask: (t: string) => void }) {
   const { events } = useActivity();
-  const todos = useUserCollection('todos', true);
   const [goal, setGoal] = useSyncedState<number>('focus-goal', 4);
   const today = dayKey();
 
@@ -27,17 +25,13 @@ export default function FocusPanel({ task, onTask }: { task: string; onTask: (t:
   }, [events]);
   const todayCount = week.find(w => w.day === today)?.count ?? 0;
   const max = Math.max(goal, ...week.map(w => w.count), 1);
-  const open = todos.docs.filter(d => !d.data.completed).map(d => String(d.data.task ?? '')).filter(Boolean);
 
   return (
     <section className="mt-8 grid gap-4 sm:grid-cols-2">
       <div className="border border-ink/20 bg-surface/70 p-4">
         <p className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/55"><ListChecks className="h-3.5 w-3.5" /> Одоо юун дээр ажиллаж байна</p>
-        <select value={task} onChange={e => onTask(e.target.value)} className={fieldClass} aria-label="Холбох даалгавар">
-          <option value="">— Даалгавар сонгоогүй —</option>
-          {open.map(t => <option key={t} value={t}>{t}</option>)}
-        </select>
-        <p className="mt-2 text-xs text-ink/50">Дуусгасан pomodoro бүр энэ даалгавартай хамт бүртгэгдэнэ.</p>
+        <input value={task} onChange={e => onTask(e.target.value.slice(0, 80))} placeholder="жишээ: Япон хэл N5 — 3-р хичээл" className={fieldClass} aria-label="Одоо юун дээр ажиллаж байна" />
+        <p className="mt-2 text-xs text-ink/50">Дуусгасан pomodoro бүр энэ нэртэйгээр бүртгэгдэнэ.</p>
       </div>
 
       <div className="border border-ink/20 bg-surface/70 p-4">

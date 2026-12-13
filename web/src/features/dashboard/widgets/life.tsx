@@ -2,16 +2,12 @@
 
 import { useMemo } from 'react';
 import Link from 'next/link';
-import { CalendarCheck, Check, Dumbbell, Feather, ListChecks, Timer, Wallet } from 'lucide-react';
-import { useSupabase } from '@/supabase';
-import { doc, updateDoc } from '@/supabase/db';
+import { Dumbbell, Timer } from 'lucide-react';
 import { useSyncedState } from '@/hooks/use-synced-state';
 import { dayKey } from '@/features/study/dates';
-import { cn } from '@/lib/utils';
-import { recordActivity } from '@/features/progress/recorder';
 
-import { Meter, Stat, WidgetCard, WidgetEmpty, WidgetSkeleton } from '../WidgetCard';
-import { formatMnt, monthKey, toMillis, useUserCollection } from '../data';
+import { Stat, WidgetCard, WidgetEmpty, WidgetSkeleton } from '../WidgetCard';
+import { toMillis, useUserCollection } from '../data';
 
 /* ── Focus (Pomodoro) ────────────────────────────────── */
 
@@ -74,46 +70,6 @@ export function FitnessWidget() {
           />
           <Stat label="7 хоногт" value={`${workouts} дасгал`} sub={minutes ? `${minutes} минут` : undefined} />
         </div>
-      )}
-    </WidgetCard>
-  );
-}
-
-/* ── Poems ───────────────────────────────────────────── */
-
-export function PoemsWidget() {
-  const { docs, loading } = useUserCollection('poems');
-  const recent = useMemo(
-    () =>
-      [...docs]
-        .filter(d => String(d.data.title ?? '').trim() || String(d.data.body ?? '').trim())
-        .sort((a, b) => toMillis(b.data.updatedAt) - toMillis(a.data.updatedAt))
-        .slice(0, 3),
-    [docs]
-  );
-
-  return (
-    <WidgetCard title="Шүлгийн дэвтэр" icon={Feather} href="/tools/poems">
-      {loading ? (
-        <WidgetSkeleton />
-      ) : recent.length === 0 ? (
-        <WidgetEmpty text="Анхны шүлгээ бичээрэй." href="/tools/poems" cta="Бичих" />
-      ) : (
-        <ul className="space-y-3">
-          {recent.map(p => {
-            const body = String(p.data.body ?? '');
-            return (
-              <li key={p.id}>
-                <Link href="/tools/poems" className="block hover:text-brand">
-                  <p className="truncate text-base" style={{ fontFamily: 'var(--font-display), ui-serif, Georgia, serif' }}>
-                    {String(p.data.title ?? '').trim() || 'Гарчиггүй'}
-                  </p>
-                  <p className="truncate text-xs text-ink/50">{body.split('\n').find(l => l.trim()) ?? ''}</p>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
       )}
     </WidgetCard>
   );

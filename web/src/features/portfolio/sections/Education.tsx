@@ -48,7 +48,7 @@ export default function Education() {
   const loading = eduLoading || expLoading;
 
   return (
-    <section id="education" className="bg-paper py-16 text-ink sm:py-20">
+    <section id="education" className="py-16 text-ink sm:py-20">
       <div className="mx-auto max-w-5xl px-4 sm:px-8">
         <h2 className="portal-title">Education</h2>
 

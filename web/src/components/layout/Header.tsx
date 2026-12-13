@@ -20,7 +20,6 @@ import {
   Check,
   Home,
   Globe,
-  ArrowLeft,
   LayoutDashboard,
   Search,
   UserRound,
@@ -28,7 +27,7 @@ import {
 import { openCommandPalette } from '@/features/workspace/CommandPalette';
 import { ACCOUNT_LINKS, isActive } from '@/features/workspace/nav';
 import { useEditMode } from '@/providers/EditModeContext';
-import { useState, useEffect, useRef, useCallback, type MouseEvent } from 'react';
+import { useState, useEffect, type MouseEvent } from 'react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { usePathname, useRouter } from 'next/navigation';
@@ -46,48 +45,16 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useLanguage } from '@/providers/I18nContext';
 import { useTranslation } from 'react-i18next';
-import InstallAppMenuItem from '@/features/pwa/InstallAppMenuItem';
 
 const Header = () => {
   const { isEditMode, setIsEditMode, toggleEditMode } = useEditMode();
   const [isOpen, setIsOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
   const [hash, setHash] = useState('');
   const { toast } = useToast();
   const pathname = usePathname();
   const router = useRouter();
   const { t } = useTranslation();
   const { language, setLanguage, languages } = useLanguage();
-  // --- Back button -------------------------------------------------------
-  // Counts in-app navigations so we can use real history when it exists and
-  // fall back to the parent route when the page was opened directly.
-  const navCountRef = useRef(0);
-  const lastPathRef = useRef(pathname);
-  useEffect(() => {
-    if (lastPathRef.current !== pathname) {
-      navCountRef.current += 1;
-      lastPathRef.current = pathname;
-    }
-  }, [pathname]);
-
-  const parentPath = (() => {
-    const parts = pathname.split('/').filter(Boolean);
-    return parts.length <= 1 ? '/' : '/' + parts.slice(0, -1).join('/');
-  })();
-  const showBack = pathname !== '/';
-
-  const handleBack = useCallback(() => {
-    if (navCountRef.current > 0) router.back();
-    else router.push(parentPath);
-  }, [router, parentPath]);
-
-  useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
   useEffect(() => {
     const syncHash = () => setHash(window.location.hash);
     syncHash();
@@ -150,27 +117,9 @@ const Header = () => {
     <header className="sticky top-0 left-0 w-full z-50 pt-[env(safe-area-inset-top,0px)]">
       <div className="relative">
         <div
-          className={cn(
-            'grid grid-cols-[1fr_auto_1fr] items-center px-4 md:px-8 h-16 md:h-20 border-b transition-colors duration-300',
-            isScrolled
-              ? 'bg-paper/95 border-ink/15'
-              : 'bg-transparent border-transparent'
-          )}
+          className="grid h-16 grid-cols-[1fr_auto_1fr] items-center border-b border-ink/10 bg-paper/90 px-4 backdrop-blur-md md:h-20 md:px-8"
         >
           <div className="flex justify-self-start items-center gap-1 sm:gap-2">
-            {showBack && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={handleBack}
-                onMouseEnter={() => router.prefetch(parentPath)}
-                aria-label={t('common.back', { defaultValue: 'Буцах' })}
-                title={t('common.back', { defaultValue: 'Буцах' })}
-                className="group shrink-0 rounded-xl animate-in fade-in slide-in-from-left-2 duration-300"
-              >
-                <ArrowLeft className="h-5 w-5 transition-transform duration-200 group-hover:-translate-x-0.5" />
-              </Button>
-            )}
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="md:hidden">
@@ -332,7 +281,6 @@ const Header = () => {
                     ))}
                   </DropdownMenuSubContent>
                 </DropdownMenuSub>
-                <InstallAppMenuItem />
                 {user && !isUserLoading && (
                   <DropdownMenuSub>
                     <DropdownMenuSubTrigger>

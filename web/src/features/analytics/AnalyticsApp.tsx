@@ -5,8 +5,6 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import { ChevronLeft, ChevronRight, Info, Loader2, TrendingDown, TrendingUp } from 'lucide-react';
 import { useActivity } from '@/features/progress/ActivityProvider';
 import { useStudy } from '@/features/study/useStudy';
-import { useSyncedState } from '@/hooks/use-synced-state';
-import { useUserCollection, formatMnt } from '@/features/dashboard/data';
 import { dayKey } from '@/features/study/dates';
 import { AREA_LABEL } from '@/features/progress/rules';
 import { Chip, ghostButton } from '@/components/common/workspace-ui';
@@ -42,12 +40,11 @@ function Panel({ title, children, className }: { title: string; children: React.
   );
 }
 
-/** Daily, weekly, monthly and yearly reports built only from recorded activity. */
+/** Daily, weekly, monthly and yearly reports built only from recorded activity (a section of the dashboard). */
 export default function AnalyticsApp() {
   const { events, loading, preferences } = useActivity();
   const english = useStudy('english');
   const japanese = useStudy('japanese');
-  const finances = useUserCollection('finances');
   const today = dayKey();
   const [period, setPeriod] = useState<Period>('week');
   const [anchor, setAnchor] = useState(today);
@@ -69,22 +66,6 @@ export default function AnalyticsApp() {
   );
   const studyTotal = studySeries.reduce((s, b) => s + b.english + b.japanese, 0);
 
-  const moneySeries = useMemo(
-    () =>
-      range.buckets.map(b => {
-        let income = 0;
-        let expense = 0;
-        for (const { data } of finances.docs) {
-          if (!inRange(String(data.date ?? ''), b)) continue;
-          if (data.type === 'income') income += Number(data.amount) || 0;
-          else expense += Number(data.amount) || 0;
-        }
-        return { label: b.label, income, expense };
-      }),
-    [range, finances.docs]
-  );
-  const money = moneySeries.reduce((s, b) => ({ income: s.income + b.income, expense: s.expense + b.expense }), { income: 0, expense: 0 });
-
   const dayEvents = events.filter(e => e.day === anchor && e.type !== 'mission.claim');
 
   const move = (dir: 1 | -1) => {
@@ -100,9 +81,10 @@ export default function AnalyticsApp() {
   const worst = [...shifts].reverse().find(s => s.delta < 0);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 sm:px-8">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-brand">Workspace</p>
-      <h1 className="mt-1 text-3xl sm:text-4xl" style={{ fontFamily: 'var(--font-display), ui-serif, Georgia, serif' }}>Analytics</h1>
+    <section id="report" aria-labelledby="report-h" className="mt-14 scroll-mt-24">
+      <h2 id="report-h" className="border-b border-ink/15 pb-3 text-2xl sm:text-3xl" style={{ fontFamily: 'var(--font-display), ui-serif, Georgia, serif' }}>
+        Тайлан
+      </h2>
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
         {(['day', 'week', 'month', 'year'] as const).map(p => (
@@ -127,9 +109,9 @@ export default function AnalyticsApp() {
             {preferences.gamification ? <Tile label="XP" value={now.xp} delta={change(now.xp, before.xp)} /> : <Tile label="Бичсэн" value={now.writing} />}
           </div>
 
-          {now.actions === 0 && studyTotal === 0 && money.income + money.expense === 0 ? (
+          {now.actions === 0 && studyTotal === 0 ? (
             <p className="mt-6 border border-dashed border-ink/30 p-10 text-center text-sm text-ink/55">
-              Энэ хугацаанд бүртгэгдсэн үйл ажиллагаа алга. Даалгавар дуусгах, хичээл үзэх, дасгал хийх бүрт энд тооцогдоно.
+              Энэ хугацаанд бүртгэгдсэн үйл ажиллагаа алга. Хичээл үзэх, дасгал хийх, pomodoro дуусгах бүрт энд тооцогдоно.
             </p>
           ) : period === 'day' ? (
             <Panel title="Өдрийн үйл ажиллагаа" className="mt-5">
@@ -175,7 +157,7 @@ export default function AnalyticsApp() {
                 </ResponsiveContainer>
               </Panel>
 
-              <Panel title="Чиглэлээр">
+              <Panel title="Чиглэлээр" className="lg:col-span-2">
                 {now.byArea.length === 0 ? (
                   <p className="text-sm text-ink/55">Өгөгдөл алга.</p>
                 ) : (
@@ -196,24 +178,6 @@ export default function AnalyticsApp() {
                   </div>
                 )}
               </Panel>
-
-              <Panel title={`Санхүү · орлого ${formatMnt(money.income)} · зарлага ${formatMnt(money.expense)}`}>
-                {money.income + money.expense === 0 ? (
-                  <p className="text-sm text-ink/55">Энэ хугацаанд гүйлгээ бүртгээгүй.</p>
-                ) : (
-                  <ResponsiveContainer width="100%" height={220}>
-                    <BarChart data={moneySeries} margin={{ top: 4, right: 4, left: 8, bottom: 0 }}>
-                      <CartesianGrid vertical={false} stroke="#e5e5e5" />
-                      <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval="preserveStartEnd" />
-                      <YAxis tick={AXIS} tickLine={false} axisLine={false} tickFormatter={v => `${Math.round(v / 1000)}k`} />
-                      <Tooltip {...TIP} formatter={v => formatMnt(Number(v))} />
-                      <Legend wrapperStyle={{ fontSize: 11 }} />
-                      <Bar dataKey="income" name="Орлого" fill="#15803d" isAnimationActive={false} />
-                      <Bar dataKey="expense" name="Зарлага" fill="var(--brand)" isAnimationActive={false} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                )}
-              </Panel>
             </div>
           )}
 
@@ -223,6 +187,6 @@ export default function AnalyticsApp() {
           </p>
         </>
       )}
-    </div>
+    </section>
   );
 }

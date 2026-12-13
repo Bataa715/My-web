@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, use } from 'react';
+import { useEffect, useState, use } from 'react';
 import { doc, getDoc } from '@/supabase/db';
 import { useSupabase } from '@/supabase';
 import type { GrammarRule } from '@/lib/types';

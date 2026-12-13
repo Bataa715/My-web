@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { AOT_IMAGES } from '@/lib/aot-images';
 import { SITE_NAME } from '@/lib/brand';
 
 interface AuthShellProps {
@@ -23,11 +22,6 @@ export default function AuthShell({
 }: AuthShellProps) {
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-paper text-ink">
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-cover bg-center opacity-50"
-        style={{ backgroundImage: `url(${AOT_IMAGES.portal})` }}
-      />
 
       <div className="relative flex min-h-screen items-center justify-center p-4 sm:p-6">
         <div className="w-full max-w-md">

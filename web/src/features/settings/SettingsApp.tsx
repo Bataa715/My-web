@@ -9,7 +9,7 @@ import { useTheme } from '@/providers/ThemeProvider';
 import { useLanguage } from '@/providers/I18nContext';
 import { useActivity } from '@/features/progress/ActivityProvider';
 import { useToast } from '@/hooks/use-toast';
-import { ACCENTS, type ThemeMode } from '@/lib/appearance';
+import { ACCENTS, BACKDROPS, type ThemeMode } from '@/lib/appearance';
 import { ConfirmDelete, ghostButton, primaryButton } from '@/components/common/workspace-ui';
 import { cn } from '@/lib/utils';
 import ReminderToggle from '@/features/pwa/ReminderToggle';
@@ -127,6 +127,37 @@ export default function SettingsApp() {
           ]}
         />
         <div>
+          <p className="mb-2 text-xs text-ink/60">Арын өнгө</p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Арын өнгө">
+            {BACKDROPS.map(b => {
+              const on = appearance.backdrop === b.id;
+              return (
+                <button
+                  key={b.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => setAppearance({ ...appearance, backdrop: b.id })}
+                  className={cn('border p-1.5 text-left text-xs transition', on ? 'border-ink' : 'border-ink/20 hover:border-ink/50')}
+                >
+                  <span className="flex h-12 overflow-hidden" aria-hidden>
+                    <span className="flex flex-1 items-end p-1.5" style={{ background: b.light.paper }}>
+                      <span className="h-4 w-full shadow-sm" style={{ background: b.light.surface }} />
+                    </span>
+                    <span className="flex flex-1 items-end p-1.5" style={{ background: b.dark.paper }}>
+                      <span className="h-4 w-full" style={{ background: b.dark.surface }} />
+                    </span>
+                  </span>
+                  <span className="mt-1.5 flex items-center justify-between px-0.5">
+                    {b.label}
+                    {on && <Check className="h-3.5 w-3.5" aria-hidden />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div>
           <p className="mb-2 text-xs text-ink/60">Онцлох өнгө</p>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Онцлох өнгө">
             {ACCENTS.map(a => (
@@ -159,7 +190,7 @@ export default function SettingsApp() {
             onChange={season => setAppearance({ ...appearance, season })}
             options={[{ v: 'auto', label: 'Автомат' }, { v: 'on', label: 'Асаах' }, { v: 'off', label: 'Унтраах' }]}
           />
-          <p className="mt-1.5 text-xs text-ink/55">Цас, гэрлэн чимэглэл, шинэ он хүртэлх тоолуур. «Автомат» — 12-р сарын 1-ээс 1-р сарын 15 хүртэл.</p>
+          <p className="mt-1.5 text-xs text-ink/55">Цас, гэрлэн чимэглэл. «Автомат» — 12-р сарын 1-ээс 1-р сарын 15 хүртэл.</p>
         </div>
       </Section>
 
@@ -196,7 +227,7 @@ export default function SettingsApp() {
         />
       </Section>
 
-      <Section title="Сануулга" description="Хичээл, хугацаа дөхсөн даалгавар, subscription төлбөр, хийгээгүй зуршлын мэдэгдэл (өглөө 09:00, орой 20:00).">
+      <Section title="Сануулга" description="Англи, япон хэл, Full Stack, кибер хичээлээ давтахыг сануулах мэдэгдэл (өглөө 09:00, орой 20:00).">
         <ReminderToggle />
       </Section>
 

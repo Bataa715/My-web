@@ -403,17 +403,17 @@
   :root,
   :root[data-theme='aot'] {
     /* Official portal: cracked paper, ink black, blood red */
-    --background: 40 14% 95%;
+    --background: var(--bg-hsl-l, 220 18% 97%);
     --foreground: 0 0% 8%;
-    --card: 40 20% 99%;
+    --card: var(--card-hsl-l, 0 0% 100%);
     --card-foreground: 0 0% 8%;
-    --popover: 40 20% 99%;
+    --popover: var(--card-hsl-l, 0 0% 100%);
     --popover-foreground: 0 0% 8%;
     --primary: var(--accent-hsl, 0 78% 42%);
     --primary-foreground: 0 0% 100%;
-    --secondary: 40 10% 90%;
+    --secondary: 220 10% 92%;
     --secondary-foreground: 0 0% 10%;
-    --muted: 40 10% 90%;
+    --muted: 220 10% 92%;
     --muted-foreground: 0 0% 38%;
     --accent: var(--accent-hsl, 0 78% 42%);
     --accent-foreground: 0 0% 100%;
@@ -435,26 +435,29 @@
   /* ── Theme tokens: ink (text), paper (page), surface (cards), brand (accent) ── */
   :root {
     --ink: #111111;
-    --paper: #f3f1ee;
-    --surface: #ffffff;
+    --paper: var(--paper-l, #f6f7f9);
+    --surface: var(--surface-l, #ffffff);
     --brand: var(--accent-l, #c41212);
     --brand-strong: var(--accent-ls, #a50f0f);
+    /* alias for self-contained tools that redefine --surface (Full Stack) */
+    --site-surface: var(--surface);
     color-scheme: light;
   }
   :root.dark {
     --ink: #e8e6e1;
-    --paper: #111214;
-    --surface: #1a1b1f;
+    --paper: var(--paper-d, #111214);
+    --surface: var(--surface-d, #1a1b1f);
     --brand: var(--accent-d, #ef4444);
     --brand-strong: var(--accent-ds, #dc2626);
+    --site-surface: var(--surface);
     color-scheme: dark;
 
     /* shadcn/ui tokens (dialogs, menus, inputs) */
-    --background: 228 7% 7%;
+    --background: var(--bg-hsl-d, 228 7% 7%);
     --foreground: 40 9% 90%;
-    --card: 230 8% 11%;
+    --card: var(--card-hsl-d, 230 8% 11%);
     --card-foreground: 40 9% 90%;
-    --popover: 230 8% 11%;
+    --popover: var(--card-hsl-d, 230 8% 11%);
     --popover-foreground: 40 9% 90%;
     --primary-foreground: 0 0% 100%;
     --secondary: 230 6% 16%;
@@ -1556,17 +1559,6 @@ html[data-edit-mode='true'] body::after {
   pointer-events: none;
   overflow: hidden;
   background: var(--paper);
-}
-.dark .aot-bg__photo {
-  opacity: 0.05;
-  filter: invert(1);
-}
-.aot-bg__photo {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center;
-  opacity: 0.35;
 }
 
 /* Official portal section title — thin serif, line through the word */

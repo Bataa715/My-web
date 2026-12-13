@@ -182,7 +182,7 @@ export default function About() {
     <section
       id="about"
       data-section="about"
-      className="relative scroll-mt-24 overflow-hidden bg-paper py-16 text-ink sm:py-24"
+      className="relative scroll-mt-24 overflow-hidden py-16 text-ink sm:py-24"
     >
       {/* faint guides and a large outlined glyph, as in the hero */}
       <div aria-hidden className="pointer-events-none absolute inset-y-0 left-[4%] w-px bg-black/[0.07]" />

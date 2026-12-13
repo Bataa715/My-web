@@ -2,11 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Flame, Star, Zap, Lock, CheckCircle2, XCircle,
-  RotateCcw, BookOpen, Loader2, ChevronLeft, Trophy, ChevronRight, Lightbulb,
-  Send, ArrowLeftRight, Volume2, Shuffle, Repeat,
-} from 'lucide-react';
+import { Flame, Star, Zap, Lock, CheckCircle2, XCircle, RotateCcw, BookOpen, Loader2, ChevronLeft, ChevronRight, Send, ArrowLeftRight, Volume2, Shuffle, Repeat } from 'lucide-react';
 import { speak } from '@/features/study/speech';
 import { markStudiedToday } from '@/features/pwa/reminders';
 import { useSyncedState } from '@/hooks/use-synced-state';

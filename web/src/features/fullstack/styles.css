@@ -1845,18 +1845,18 @@ textarea.code {
    stay (correct / wrong / reward) but are darkened for the light ground.
    ========================================================================== */
 .fs-root {
-  --bg: #f3f1ee;
-  --bg-grad-1: #f3f1ee;
-  --bg-grad-2: #ece8e1;
-  --surface: #ffffff;
-  --surface-2: #f8f6f2;
-  --surface-3: #ece8e1;
-  --line: #111111;
-  --line-soft: #cfc9bd;
+  --bg: var(--paper);
+  --bg-grad-1: var(--paper);
+  --bg-grad-2: var(--paper);
+  --surface: var(--site-surface);
+  --surface-2: color-mix(in srgb, var(--ink) 3%, var(--site-surface));
+  --surface-3: color-mix(in srgb, var(--ink) 8%, var(--paper));
+  --line: var(--ink);
+  --line-soft: color-mix(in srgb, var(--ink) 18%, var(--paper));
 
-  --text: #111111;
-  --text-dim: #55524c;
-  --text-faint: #8a867d;
+  --text: var(--ink);
+  --text-dim: color-mix(in srgb, var(--ink) 66%, var(--paper));
+  --text-faint: color-mix(in srgb, var(--ink) 46%, var(--paper));
 
   --green: #15803d;
   --green-dark: #0f5c2b;
@@ -1866,14 +1866,15 @@ textarea.code {
   --amber: #b45309;
   --amber-dark: #8a3f06;
   /* "blue" = the interactive/selection accent → site crimson */
-  --blue: #c41212;
-  --blue-dark: #8f0d0d;
-  --purple: #3b3a36;
-  --purple-dark: #1f1e1c;
+  --blue: var(--brand);
+  --blue-dark: var(--brand-strong);
+  --purple: color-mix(in srgb, var(--ink) 78%, var(--paper));
+  --purple-dark: var(--ink);
 
   --radius: 2px;
   --radius-lg: 2px;
-  color-scheme: light;
+  --top-h: 0px;
+  color-scheme: inherit;
   font-weight: 600;
 
   /* type — thin serif display for titles, like the portal headings */
@@ -1889,59 +1890,59 @@ textarea.code {
   /* chrome */
   .app {
     background:
-      radial-gradient(ellipse at 20% 0%, #fff 0%, transparent 42%),
-      #f3f1ee;
+      radial-gradient(ellipse at 20% 0%, color-mix(in srgb, var(--brand) 5%, transparent) 0%, transparent 45%),
+      var(--paper);
   }
   .topbar {
-    background: rgba(243, 241, 238, 0.94);
-    border-bottom: 1px solid #111;
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    border-bottom: 1px solid var(--ink);
   }
   .nav {
-    background: rgba(243, 241, 238, 0.96);
-    border-top: 1px solid #111;
+    background: color-mix(in srgb, var(--paper) 96%, transparent);
+    border-top: 1px solid var(--ink);
     backdrop-filter: none;
   }
   .nav-btn.on {
-    color: #c41212;
+    color: var(--brand);
   }
   .stat.streak {
     color: #c2410c;
   }
   .lesson-shell {
-    background: #f3f1ee;
+    background: var(--paper);
   }
   .modal-back,
   .peek-back {
-    background: rgba(17, 17, 17, 0.55);
+    background: color-mix(in srgb, var(--ink) 55%, transparent);
     backdrop-filter: none;
   }
   .toast {
-    background: #fff;
-    color: #111;
-    border: 1px solid #111;
-    box-shadow: 4px 4px 0 #c41212;
+    background: var(--site-surface);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--brand);
   }
 
   /* buttons: crimson primary, ink secondary, flat offset shadow */
   .btn {
-    --bd: #bdb7aa;
-    border: 1px solid #111;
+    --bd: color-mix(in srgb, var(--ink) 35%, var(--paper));
+    border: 1px solid var(--ink);
     border-radius: 0;
-    color: #111;
+    color: var(--ink);
   }
   .btn-green {
-    --b: #c41212;
-    --bd: #7f0b0b;
+    --b: var(--brand);
+    --bd: var(--brand-strong);
     color: #fff;
-    border-color: #7f0b0b;
+    border-color: var(--brand-strong);
   }
   .btn-blue {
-    --b: #111;
+    --b: var(--ink);
     --bd: #000;
-    color: #fff;
+    color: var(--paper);
   }
   .btn-red {
-    --b: #fff;
+    --b: var(--site-surface);
     --bd: #7f1313;
     color: #b91c1c;
     border-color: #b91c1c;
@@ -1953,9 +1954,9 @@ textarea.code {
   }
   .btn-ghost,
   .icon-btn {
-    border-color: #111;
+    border-color: var(--ink);
     border-radius: 0;
-    background: #fff;
+    background: var(--site-surface);
   }
 
   /* cards & surfaces */
@@ -1963,44 +1964,44 @@ textarea.code {
     --text: #fff;
     --text-dim: rgba(255, 255, 255, 0.72);
     color: #fff;
-    background: #111;
-    border: 1px solid #111;
-    border-bottom: 3px solid #c41212;
+    background: #15161a;
+    border: 1px solid var(--ink);
+    border-bottom: 3px solid var(--brand);
     border-radius: 0;
   }
   .unit-header::after {
     display: none;
   }
   .stop-node {
-    box-shadow: 0 6px 0 #b8b2a5, inset 0 0 0 3px var(--line-soft);
+    box-shadow: 0 6px 0 color-mix(in srgb, var(--ink) 35%, var(--paper)), inset 0 0 0 3px var(--line-soft);
   }
   .stop-node:active:not(.locked) {
-    box-shadow: 0 1px 0 #b8b2a5, inset 0 0 0 3px var(--line-soft);
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 35%, var(--paper)), inset 0 0 0 3px var(--line-soft);
   }
   .stop-node.current {
-    background: linear-gradient(160deg, #c41212, #8f0d0d);
+    background: linear-gradient(160deg, var(--brand), var(--brand-strong));
     box-shadow: 0 6px 0 #5e0808, inset 0 0 0 3px rgba(255, 255, 255, 0.4);
   }
   .stop-ring {
-    border-color: #c41212;
+    border-color: var(--brand);
   }
   .rider {
-    filter: drop-shadow(0 6px 8px rgba(17, 17, 17, 0.35));
+    filter: drop-shadow(0 6px 8px color-mix(in srgb, var(--ink) 35%, transparent));
   }
   .rider-glow {
-    background: radial-gradient(circle, rgba(196, 18, 18, 0.2), transparent 65%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--brand) 20%, transparent), transparent 65%);
   }
   .bar-fill {
-    background: linear-gradient(90deg, #c41212, #e5483a);
+    background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--brand) 70%, #ffffff));
   }
   .bar-fill.amber {
     background: linear-gradient(90deg, #b45309, #e0a24a);
   }
   .bar-fill.blue {
-    background: linear-gradient(90deg, #111, #55524c);
+    background: linear-gradient(90deg, var(--ink), color-mix(in srgb, var(--ink) 66%, var(--paper)));
   }
   .week-bar {
-    background: linear-gradient(180deg, #c41212, #8f0d0d);
+    background: linear-gradient(180deg, var(--brand), var(--brand-strong));
   }
   .combo-chip {
     box-shadow: 0 3px 0 #8a3f06;
@@ -2009,7 +2010,7 @@ textarea.code {
   /* exercise states */
   .opt.sel,
   .match-item.sel {
-    background: rgba(196, 18, 18, 0.07);
+    background: color-mix(in srgb, var(--brand) 7%, transparent);
   }
   .opt.sel .opt-check,
   .order-item.placed .order-num,
@@ -2032,14 +2033,14 @@ textarea.code {
     border-color: rgba(185, 28, 28, 0.45);
   }
   .feedback.ok {
-    background: #e4f2e7;
+    background: color-mix(in srgb, #15803d 14%, var(--site-surface));
     border-color: #15803d;
-    color: #111;
+    color: var(--ink);
   }
   .feedback.no {
-    background: #f8e1de;
+    background: color-mix(in srgb, #b91c1c 12%, var(--site-surface));
     border-color: #b91c1c;
-    color: #111;
+    color: var(--ink);
   }
   .feedback.ok .fb-title {
     color: #0f5c2b;
@@ -2048,10 +2049,10 @@ textarea.code {
     color: #8a1111;
   }
   .fb-icon {
-    background: rgba(17, 17, 17, 0.08);
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
   }
   .fb-why {
-    color: #33312d;
+    color: color-mix(in srgb, var(--ink) 80%, var(--paper));
   }
   .err-box {
     background: rgba(185, 28, 28, 0.07);
@@ -2072,13 +2073,13 @@ textarea.code {
     border-radius: 0;
   }
   .code-brief {
-    background: rgba(196, 18, 18, 0.05);
-    border: 1px solid rgba(196, 18, 18, 0.3);
+    background: color-mix(in srgb, var(--brand) 5%, transparent);
+    border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent);
   }
   .code-brief code,
   .intro-points code,
   .reader-example code {
-    background: rgba(17, 17, 17, 0.07);
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
     color: #8a3f06;
   }
 
@@ -2087,25 +2088,25 @@ textarea.code {
   .reader-p,
   .reader-ol li,
   .reader-table td {
-    color: #2b2a27;
+    color: var(--ink);
   }
   .intro-points b,
   .reader-h,
   .reader-lead b,
   .reader-table td:first-child,
   .term-name {
-    color: #111;
+    color: var(--ink);
   }
   .reader-lead {
-    color: #1d1c1a;
-    background: rgba(196, 18, 18, 0.05);
-    border: 1px solid rgba(17, 17, 17, 0.15);
-    border-left: 4px solid #c41212;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--brand) 5%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+    border-left: 4px solid var(--brand);
   }
   .reader-example {
-    color: #2b2a27;
-    background: #fff;
-    border: 1px solid #111;
+    color: var(--ink);
+    background: var(--site-surface);
+    border: 1px solid var(--ink);
   }
   .reader-note {
     color: #5b3b06;
@@ -2113,17 +2114,17 @@ textarea.code {
     border: 1px solid rgba(180, 83, 9, 0.3);
   }
   .recap {
-    background: #fff;
-    border: 1px solid #111;
+    background: var(--site-surface);
+    border: 1px solid var(--ink);
   }
   .recap-title {
     color: #15803d;
   }
   .recap li {
-    color: #1f3a24;
+    color: var(--ink);
   }
   .search:focus {
-    border-color: #c41212;
+    border-color: var(--brand);
   }
 }
 
@@ -2163,7 +2164,7 @@ textarea.code {
     bottom: 150px;
     z-index: 75;
     padding: 6px 14px;
-    background: #111;
+    background: #15161a;
     color: #fff;
     font-weight: 900;
     font-size: 15px;
@@ -2175,7 +2176,7 @@ textarea.code {
     width: max-content;
     max-width: 100%;
     padding: 10px 16px;
-    background: #111;
+    background: #15161a;
     color: #fff;
     border-bottom: 3px solid var(--blue);
     font-size: 15px;

@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useSupabase } from '@/supabase';
-import { doc, getDoc, updateDoc, type DocumentData } from '@/supabase/db';
+import { type DocumentData } from '@/supabase/db';
 import { useCollection, num, str, strList, type Stored } from '@/hooks/use-collection';
 import { usePublicPortfolio, type PublicCollection } from './public';
 

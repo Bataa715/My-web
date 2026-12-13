@@ -29,8 +29,6 @@ import type {
   UserProfile,
   OrbitInfo,
   Education,
-  Project,
-  Skill,
   Hobby,
 } from '@/lib/types';
 import {
@@ -365,48 +363,6 @@ export default function SignupPage() {
         },
       ];
 
-      // Default Projects (2 samples)
-      const defaultProjects: Omit<Project, 'id'>[] = [
-        {
-          name: 'Жишээ төсөл 1',
-          description:
-            'Энд таны хийсэн төслийн тайлбарыг оруулна. Юу хийсэн, ямар технологи ашигласан гэх мэт.',
-          technologies: ['React', 'TypeScript', 'Tailwind'],
-          link: 'https://github.com/yourusername/project',
-          live: 'https://your-project.vercel.app',
-          category: 'Веб',
-          image:
-            'https://i.pinimg.com/1200x/70/4b/79/704b799a7822e81adb26e81bf64e50c7.jpg',
-          createdAt: serverTimestamp() as any,
-        },
-        {
-          name: 'Жишээ төсөл 2',
-          description:
-            'Өөр нэг төслийн тайлбар. Та энд өөрийн бодит төслүүдийг нэмж болно.',
-          technologies: ['Next.js', 'Firebase'],
-          category: 'Апп',
-          image:
-            'https://i.pinimg.com/1200x/70/4b/79/704b799a7822e81adb26e81bf64e50c7.jpg',
-          createdAt: serverTimestamp() as any,
-        },
-      ];
-
-      // Default Skills (2 samples)
-      const defaultSkills: Omit<Skill, 'id'>[] = [
-        {
-          name: 'Frontend хөгжүүлэлт',
-          icon: 'Code',
-          items: ['React', 'TypeScript', 'Tailwind CSS', 'Next.js'],
-          createdAt: serverTimestamp() as any,
-        },
-        {
-          name: 'Backend хөгжүүлэлт',
-          icon: 'Server',
-          items: ['Node.js', 'Firebase', 'PostgreSQL'],
-          createdAt: serverTimestamp() as any,
-        },
-      ];
-
       // Default Hobbies (2 samples)
       const defaultHobbies: Omit<Hobby, 'id'>[] = [
         {
@@ -435,19 +391,6 @@ export default function SignupPage() {
         // Add default education
         for (const edu of defaultEducation) {
           await addDoc(collection(firestore, `users/${userId}/education`), edu);
-        }
-
-        // Add default projects
-        for (const project of defaultProjects) {
-          await addDoc(
-            collection(firestore, `users/${userId}/projects`),
-            project
-          );
-        }
-
-        // Add default skills
-        for (const skill of defaultSkills) {
-          await addDoc(collection(firestore, `users/${userId}/skills`), skill);
         }
 
         // Add default hobbies

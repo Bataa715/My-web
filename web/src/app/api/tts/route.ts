@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { checkLimits, LIMIT_MESSAGE } from '@/lib/rate-limit';
+import { verifyUser } from '@/lib/verify-user';
 
 /**
  * Natural-sounding speech (Azure neural text-to-speech) for listening
@@ -24,24 +25,6 @@ function configured() {
 
 const xml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
-
-async function verifyUser(token: string | null): Promise<string | null> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!token || !url || !key) return null;
-  try {
-    const res = await fetch(`${url}/rest/v1/rpc/app_me`, {
-      method: 'POST',
-      headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'x-session-token': token },
-      body: '{}',
-      cache: 'no-store',
-    });
-    const user = res.ok ? ((await res.json()) as { id?: string } | null) : null;
-    return user?.id ?? null;
-  } catch {
-    return null;
-  }
-}
 
 export async function GET() {
   return NextResponse.json({ configured: configured() });

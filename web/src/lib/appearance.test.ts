@@ -7,6 +7,7 @@ describe('appearance', () => {
     expect(sanitizeAppearance({ mode: 'neon', accent: 'pink', density: 'x', landing: '/evil' })).toEqual({
       mode: 'light',
       accent: 'crimson',
+      backdrop: 'snow',
       density: 'comfortable',
       landing: '/',
       season: 'auto',
@@ -25,6 +26,10 @@ describe('appearance', () => {
     const vars = appearanceVars(sanitizeAppearance({ accent: 'blue' }));
     expect(vars['--accent-l']).toBe('#1d4ed8');
     expect(vars['--accent-hsl']).toMatch(/^\d+ \d+% \d+%$/);
+    const mint = appearanceVars(sanitizeAppearance({ backdrop: 'mint' }));
+    expect(mint['--paper-l']).toBe('#eef6f1');
+    expect(mint['--bg-hsl-l']).toMatch(/^\d+ \d+% \d+%$/);
+    expect(sanitizeAppearance({ backdrop: 'neon' }).backdrop).toBe('snow');
     // the inline script must be valid JavaScript
     expect(() => new Function(prePaintScript())).not.toThrow();
   });

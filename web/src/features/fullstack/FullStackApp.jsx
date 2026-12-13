@@ -8,11 +8,11 @@ import './lab.css'
 import App from './App.jsx'
 import { StoreProvider } from './state/store.jsx'
 
-// Full-screen overlay: the course UI is a self-contained app shell
-// (fixed top bar + bottom nav), so it sits above the site chrome.
+// The course sits under the site header like every other tool; its own
+// bottom tab bar stays fixed. Lessons open as a focused full-screen layer.
 export default function FullStackApp() {
   return (
-    <div className="fs-root fixed inset-0 z-[200] overflow-y-auto">
+    <div className="fs-root relative min-h-[calc(100svh-4rem)] md:min-h-[calc(100svh-5rem)]">
       <StoreProvider>
         <App />
       </StoreProvider>

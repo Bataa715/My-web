@@ -2,7 +2,7 @@
  * MyWord AI without an AI key: a rule-based assistant that runs in the
  * browser on the user's own data. It plans the day, reviews the week, makes
  * exercises from the built-in curriculum and explains topics by searching the
- * lessons, the user's notes and the tool catalog. Nothing leaves the device.
+ * lessons and the tool catalog. Nothing leaves the device.
  * Pure (tested): callers pass the data in.
  */
 import { CURRICULA, type CurriculumLang, type GrammarLessonData, type LessonLevel } from '@/features/language/curriculum';
@@ -30,23 +30,16 @@ export function detectIntent(text: string): Intent {
 
 /* ── Plan ───────────────────────────────────────────── */
 
-function plan({ today, data }: LocalInput): string {
-  const tasks = data.tasks ?? [];
-  const overdue = tasks.filter(t => t.due && t.due < today);
-  const dueToday = tasks.filter(t => t.due === today);
-  const important = tasks.filter(t => t.priority === 'high' && !overdue.includes(t) && !dueToday.includes(t));
-  const goalsSoon = (data.goals ?? []).filter(g => g.deadline && g.deadline >= today).sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 2);
-  const habits = data.habits?.missing ?? [];
+function plan({ data }: LocalInput): string {
+  const learning = data.learning ?? [];
+  const act = data.activity ?? [];
+  const quiet = act.filter(a => a.count <= 1).map(a => a.area);
   const lines = ['## Өнөөдрийн төлөвлөгөө', ''];
-  const first = [...overdue, ...dueToday, ...important].slice(0, 3);
-  lines.push('**1. Эхлээд (хамгийн чухал 3):**');
-  lines.push(...(first.length ? first.map(t => `- [ ] ${t.task}${t.due ? ` _(хугацаа ${t.due}${t.due < today ? ' — хоцорсон' : ''})_` : ''}`) : ['- [ ] Чухал даалгавар алга — зорилгынхоо дараагийн алхмыг сонго.']));
-  lines.push('', '**2. Төвлөрөх цаг:** 2 × 25 минутын Pomodoro — дээрх эхний даалгавар дээр.');
-  if (goalsSoon.length) lines.push('', '**3. Зорилго:**', ...goalsSoon.map(g => `- ${g.title} — ${Math.round(g.progress * 100)}%, хугацаа ${g.deadline}`));
-  if (data.learning?.length) lines.push('', '**4. Суралцах:**', ...data.learning.map(l => `- ${l.label}: ${l.line}`));
-  if (habits.length) lines.push('', `**5. Зуршил:** ${habits.slice(0, 5).join(', ')}`);
-  const rest = tasks.length - first.length;
-  if (rest > 0) lines.push('', `_Бусад ${rest} даалгавар маргааш эсвэл цаг гарвал._`);
+  lines.push('**1. Суралцах:**');
+  lines.push(...(learning.length ? learning.map(l => `- [ ] ${l.label}: ${l.line}`) : ['- [ ] Англи эсвэл япон хэлний нэг хичээл, давтах үгсээ дуусга.']));
+  lines.push('', '**2. Төвлөрөх цаг:** 2 × 25 минутын Pomodoro — хамгийн хүнд хичээл дээрээ.');
+  lines.push('', '**3. Хөдөлгөөн:** 20–30 минут дасгал, Фитнесс хэрэгсэлд тэмдэглэ.');
+  if (quiet.length) lines.push('', `**4. Энэ 7 хоногт бага анхаарсан:** ${quiet.slice(0, 4).join(', ')} — өнөөдөр жижиг алхам хий.`);
   return lines.join('\n');
 }
 
@@ -62,15 +55,13 @@ function review({ data }: LocalInput): string {
     const weak = act.filter(a => a.count <= 1).map(a => a.area);
     if (weak.length) lines.push(`Бага анхаарсан: ${weak.join(', ')}.`);
   }
-  if (data.habits?.consistency != null) lines.push(`Зуршлын тогтвортой байдал: **${Math.round(data.habits.consistency * 100)}%**.`);
-  const goals = data.goals ?? [];
-  if (goals.length) lines.push('', '**Зорилгууд:**', ...goals.slice(0, 5).map(g => `- ${g.title}: ${Math.round(g.progress * 100)}%`));
+  if (data.learning?.length) lines.push('', '**Суралцалт:**', ...data.learning.map(l => `- ${l.label}: ${l.line}`));
   lines.push('', '## Дараагийн 7 хоногт');
   const tips: string[] = [];
-  if ((data.tasks ?? []).length > 10) tips.push(`Нээлттэй ${data.tasks!.length} даалгавар байна — 3-ыг нь сонгоод бусдыг хойшлуул.`);
-  if (data.habits && data.habits.consistency != null && data.habits.consistency < 0.6) tips.push('Зуршлаа 1–2 болгож цөөлөөд, өдөр бүр тогтмол хий.');
-  const lowGoal = goals.filter(g => g.progress < 0.3)[0];
-  if (lowGoal) tips.push(`«${lowGoal.title}» зорилгын дараагийн алхмыг календарьт тогтмол цаг болгон тавь.`);
+  const weak = act.filter(a => a.count <= 1)[0];
+  if (weak) tips.push(`«${weak.area}» чиглэлд 7 хоногт дор хаяж 3 удаа цаг гарга.`);
+  if (total > 0 && act[0] && act[0].count > total * 0.7) tips.push(`Ихэнх цаг «${act[0].area}» дээр орсон — бусад чиглэлээ ч мартуузай.`);
+  tips.push('Давтах үгсээ өдөр бүр цэвэрлэ — цуваагаа бүү тасал.');
   tips.push('7 хоногийн сүүлийн өдөр 10 минут энэ тоймыг дахин хараарай.');
   lines.push(...tips.map(t => `- ${t}`));
   return lines.join('\n');
@@ -113,7 +104,7 @@ function exercise(text: string, rand: () => number): string {
   return out.join('\n');
 }
 
-/* ── Explain: search lessons, notes and tools ───────── */
+/* ── Explain: search lessons and tools ─────────────── */
 
 function explain(text: string, input: LocalInput): string {
   const t = terms(text);
@@ -142,22 +133,20 @@ function explain(text: string, input: LocalInput): string {
     const s = t.filter(x => hay.includes(x)).length;
     if (s) hits.push({ score: s * 0.8, md: `### ${tool.title}\n${tool.description}\n\n[Нээх →](${tool.href})` });
   }
-  const notes = (input.data.notes ?? []).filter(n => t.some(x => `${n.title} ${n.tags.join(' ')}`.toLowerCase().includes(x)));
   hits.sort((a, b) => b.score - a.score);
-  if (!hits.length && !notes.length) return help(true);
+  if (!hits.length) return help(true);
   const out = hits.slice(0, 2).map(h => h.md);
-  if (notes.length) out.push(`**Таны тэмдэглэлээс:** ${notes.slice(0, 5).map(n => `«${n.title}»`).join(', ')}`);
   return out.join('\n\n---\n\n');
 }
 
 function help(notFound = false): string {
   return [
-    notFound ? 'Энэ сэдвээр сайтын хичээл, тэмдэглэлээс юм олдсонгүй.' : '',
+    notFound ? 'Энэ сэдвээр сайтын хичээл, хэрэгслээс юм олдсонгүй.' : '',
     'AI тохируулагдаагүй үед би таны төхөөрөмж дээр ажилладаг. Дараахыг хийж чадна:',
-    '- **«Өнөөдрийн төлөвлөгөө»** — даалгавар, зорилго, зуршлаас өдрийн төлөвлөгөө',
-    '- **«7 хоногийн тойм»** — үйл ажиллагаа, зуршил, зорилгын дүгнэлт',
+    '- **«Өнөөдрийн төлөвлөгөө»** — суралцалтын явцаас өдрийн төлөвлөгөө',
+    '- **«7 хоногийн тойм»** — үйл ажиллагаа, суралцалтын дүгнэлт',
     '- **«Англи хэлний B1 дасгал»**, **«N4 дүрмийн тест»** — хичээлээс асуулт',
-    '- **«Present perfect гэж юу вэ?»**, **«～ようにする тайлбарла»** — хичээл, тэмдэглэлээс хайж тайлбарлана',
+    '- **«Present perfect гэж юу вэ?»**, **«～ようにする тайлбарла»** — хичээлээс хайж тайлбарлана',
   ]
     .filter(Boolean)
     .join('\n');

@@ -11,16 +11,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogFooter,
-  DialogClose,
-  DialogDescription,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -47,18 +38,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import type { EnglishWord, JapaneseWord } from '@/lib/types';
 import { useSupabase } from '@/supabase';
-import {
-  collection,
-  doc,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  getDocs,
-  setDoc,
-  query,
-  serverTimestamp,
-  writeBatch,
-} from '@/supabase/db';
+import { collection, doc, addDoc, updateDoc, deleteDoc, getDocs, setDoc, writeBatch } from '@/supabase/db';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';

@@ -306,24 +306,22 @@ export default function PhotoboothApp() {
 // Layout
 
 const btnDark =
-  'mt-6 inline-flex items-center justify-center gap-2 bg-[#111] px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] text-[#f4efe6] transition hover:bg-black disabled:opacity-40';
+  'mt-6 inline-flex items-center justify-center gap-2 bg-ink px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] text-paper transition hover:bg-ink/85 disabled:opacity-40';
 const btnLight =
-  'inline-flex items-center justify-center gap-2 border border-[#111]/25 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.12em] transition hover:border-[#111] disabled:opacity-40';
+  'inline-flex items-center justify-center gap-2 border border-ink/25 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.12em] transition hover:border-ink disabled:opacity-40';
 const input =
-  'w-full border-b-2 border-[#111]/20 bg-transparent px-1 py-2 text-base font-semibold outline-none placeholder:text-[#111]/35 focus:border-[#111]';
+  'w-full border-b-2 border-ink/20 bg-transparent px-1 py-2 text-base font-semibold outline-none placeholder:text-ink/35 focus:border-ink';
 
 function Frame({ children, onBack }: { children: React.ReactNode; onBack?: () => void }) {
   return (
-    <div className="min-h-screen bg-[#efeae1] text-[#141414] selection:bg-[#141414] selection:text-[#efeae1]">
+    <div className="min-h-screen bg-paper text-ink selection:bg-ink selection:text-paper">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-8">
         {onBack ? (
           <button onClick={onBack} className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] opacity-70 hover:opacity-100">
             <ArrowLeft className="h-4 w-4" /> Эхлэл
           </button>
         ) : (
-          <Link href="/#tools" className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] opacity-70 hover:opacity-100">
-            <ArrowLeft className="h-4 w-4" /> Хэрэгслүүд
-          </Link>
+          <span />
         )}
         <span className="text-[10px] font-bold uppercase tracking-[0.3em] opacity-50">photobooth · for two</span>
       </header>
@@ -380,7 +378,7 @@ function Home({
               onClick={() => setMode(id)}
               className={cn(
                 'flex items-start gap-3 border-2 p-4 text-left transition',
-                mode === id ? 'border-[#111] bg-[#111] text-[#efeae1]' : 'border-[#111]/15 hover:border-[#111]/50'
+                mode === id ? 'border-ink bg-ink text-paper' : 'border-ink/15 hover:border-ink/50'
               )}
             >
               <Icon className="mt-0.5 h-5 w-5 shrink-0" />
@@ -448,7 +446,7 @@ function Picker<T extends string | number>({
           <button
             key={String(v)}
             onClick={() => onChange(v)}
-            className={cn('border px-3 py-1.5 text-xs font-bold transition', value === v ? 'border-[#111] bg-[#111] text-[#efeae1]' : 'border-[#111]/20 hover:border-[#111]/60')}
+            className={cn('border px-3 py-1.5 text-xs font-bold transition', value === v ? 'border-ink bg-ink text-paper' : 'border-ink/20 hover:border-ink/60')}
           >
             {l}
           </button>
@@ -483,7 +481,7 @@ function Saved({ rooms, onForget }: { rooms: RoomRef[]; onForget: (id: string) =
   return (
     <div className="mt-12">
       <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] opacity-60">Өмнөх туузууд</p>
-      <ul className="divide-y divide-[#111]/10 border-y border-[#111]/10">
+      <ul className="divide-y divide-ink/10 border-y border-ink/10">
         {rooms.map(r => (
           <li key={r.id} className="flex items-center gap-2 py-2.5">
             <Link href={`/tools/photobooth?b=${r.id}`} className="flex-1 truncate text-sm font-semibold hover:underline">
@@ -765,7 +763,7 @@ function Shoot({
       </div>
 
       {cam.error && (
-        <div className="mt-5 max-w-xl border border-[#111]/20 bg-white/60 px-4 py-3 text-sm">
+        <div className="mt-5 max-w-xl border border-ink/20 bg-white/60 px-4 py-3 text-sm">
           {cam.error}
           <div className="mt-3 flex flex-wrap gap-2">
             <button className={btnLight} onClick={() => void cam.start(cam.facing)}>
@@ -781,7 +779,7 @@ function Shoot({
       {/* thumbnails */}
       <div className="mt-5 flex gap-2">
         {shots.map((s, i) => (
-          <div key={i} className={cn('h-12 overflow-hidden border-2', half ? 'w-8' : 'w-16', i === current ? 'border-[#111]' : 'border-transparent', !s && 'bg-[#111]/10')}>
+          <div key={i} className={cn('h-12 overflow-hidden border-2', half ? 'w-8' : 'w-16', i === current ? 'border-ink' : 'border-transparent', !s && 'bg-ink/10')}>
             {s && <img src={s} alt="" className="h-full w-full object-cover" />}
           </div>
         ))}
@@ -853,7 +851,7 @@ function Review({
         <p className="mt-3 text-sm opacity-70">Аль нэг кадрыг дахин авах бол дээр нь дар.</p>
         <div className="mt-5 flex flex-wrap gap-2">
           {shots.map((s, i) => (
-            <button key={i} onClick={() => onRetake(i)} className="group relative h-24 w-20 overflow-hidden bg-[#111]/10" aria-label={`${i + 1}-р кадрыг дахин авах`}>
+            <button key={i} onClick={() => onRetake(i)} className="group relative h-24 w-20 overflow-hidden bg-ink/10" aria-label={`${i + 1}-р кадрыг дахин авах`}>
               {s && <img src={s} alt="" className="h-full w-full object-cover" />}
               <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-white opacity-0 transition group-hover:opacity-100">
                 <RotateCcw className="h-5 w-5" />
@@ -906,7 +904,7 @@ function Waiting({ meta, roomId, left, local, onHandOver }: { meta: BoothMeta; r
         ) : (
           <>
             <p className="mt-5 max-w-sm text-sm opacity-70">Холбоосоо хайртдаа явуул. Тэр нээгээд хагасаа авмагц тууз энд автоматаар бүтэн болно.</p>
-            <div className="mt-6 flex max-w-sm items-center gap-2 border-b-2 border-[#111]/20 py-2 text-xs">
+            <div className="mt-6 flex max-w-sm items-center gap-2 border-b-2 border-ink/20 py-2 text-xs">
               <span className="flex-1 truncate opacity-70">{url}</span>
             </div>
             <button className={btnDark} onClick={() => void share()}>

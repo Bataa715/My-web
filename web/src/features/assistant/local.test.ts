@@ -4,16 +4,8 @@ import { detectIntent, detectLang, localReply, type LocalInput } from './local';
 const input: LocalInput = {
   today: '2026-11-28',
   data: {
-    tasks: [
-      { task: 'Тайлан', due: '2026-11-27', priority: 'medium' },
-      { task: 'Имэйл', due: '2026-11-28', priority: 'low' },
-      { task: 'Чухал', due: '', priority: 'high' },
-      { task: 'Бусад', due: '', priority: 'low' },
-    ],
-    goals: [{ title: 'JLPT N4', progress: 0.2, deadline: '2026-12-20', area: 'Суралцах' }],
-    habits: { today: ['Унших'], missing: ['Гүйх'], consistency: 0.4 },
-    activity: [{ area: 'Даалгавар', count: 6 }, { area: 'Фитнесс', count: 1 }],
-    notes: [{ title: 'Present perfect тэмдэглэл', tags: ['english'] }],
+    learning: [{ label: 'Англи хэл', line: 'өнөөдөр 5/20 мин, давтах үг 12' }],
+    activity: [{ area: 'Хэл', count: 6 }, { area: 'Фитнесс', count: 1 }],
   },
   tools: [{ title: 'Pomodoro', description: 'Төвлөрлийн таймер', href: '/tools/pomodoro' }],
 };
@@ -28,19 +20,17 @@ describe('local assistant', () => {
     expect(detectLang('B1 дасгал')).toBe('english');
   });
 
-  it('plans the day: overdue and due-today first', () => {
+  it('plans the day from learning and the quiet areas', () => {
     const md = localReply('Өнөөдрийн төлөвлөгөө', input).markdown;
-    expect(md.indexOf('Тайлан')).toBeLessThan(md.indexOf('Чухал'));
-    expect(md).toContain('хоцорсон');
-    expect(md).toContain('Гүйх');
-    expect(md).toContain('JLPT N4');
+    expect(md).toContain('Англи хэл: өнөөдөр 5/20 мин');
+    expect(md).toContain('Фитнесс');
   });
 
   it('reviews the week with advice', () => {
     const md = localReply('7 хоногийн тойм', input).markdown;
     expect(md).toContain('Нийт **7**');
-    expect(md).toContain('40%');
-    expect(md).toContain('Зуршлаа 1–2');
+    expect(md).toContain('«Фитнесс» чиглэлд');
+    expect(md).toContain('Ихэнх цаг «Хэл»');
   });
 
   it('builds exercises with hidden answers', () => {
@@ -50,11 +40,11 @@ describe('local assistant', () => {
     expect(md).toContain('## Хариулт');
   });
 
-  it('explains from lessons and notes', () => {
+  it('explains from lessons and tools', () => {
     const md = localReply('Present perfect гэж юу вэ?', input).markdown;
     expect(md.toLowerCase()).toContain('present perfect');
     expect(md).toContain('/grammar/lesson/');
-    expect(md).toContain('Таны тэмдэглэлээс');
+    expect(localReply('pomodoro таймер гэж юу вэ', input).markdown).toContain('/tools/pomodoro');
     expect(localReply('zzzz qqqq гэж юу вэ', input).markdown).toContain('олдсонгүй');
   });
 });

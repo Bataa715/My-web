@@ -1,19 +1,16 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { X } from 'lucide-react';
 import { useTheme } from '@/providers/ThemeProvider';
 import { isFestive } from '@/lib/appearance';
-import { newYearInfo } from './countdown';
 
 /** Pages with their own full-screen design (or a camera) stay undecorated. */
-const QUIET = ['/tools/fullstack', '/tools/photobooth', '/tools/office', '/tools/voice', '/login', '/signup'];
+const QUIET = ['/tools/fullstack', '/tools/photobooth', '/tools/office', '/login', '/signup'];
 
 /**
- * Site-wide New Year decorations: falling snow, a string of lights along the
- * top edge and a countdown pill. Shown when Settings → «Шинэ жилийн чимэглэл»
+ * Site-wide New Year decorations: falling snow and a string of lights along
+ * the top edge. Shown when Settings → «Шинэ жилийн чимэглэл»
  * is on (or automatically 1 Dec – 15 Jan).
  */
 export default function SeasonalLayer() {
@@ -30,12 +27,63 @@ export default function SeasonalLayer() {
     <>
       <Snowfall dark={isDark} />
       <Garland />
-      <CountdownPill />
     </>
   );
 }
 
 // ---------------------------------------------------------------- snow
+
+type Flake = { x: number; y: number; size: number; vy: number; sway: number; phase: number; spin: number; rot: number; alpha: number; crystal: boolean };
+
+/** A soft, glowing dot: bright core fading out. */
+function dotSprite(core: string, edge: string) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d')!;
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, core);
+  grad.addColorStop(0.35, core);
+  grad.addColorStop(1, edge);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  return c;
+}
+
+/** A six-armed crystal with small side branches. */
+function crystalSprite(color: string) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 96;
+  const g = c.getContext('2d')!;
+  g.translate(48, 48);
+  g.strokeStyle = color;
+  g.lineCap = 'round';
+  g.shadowColor = color;
+  g.shadowBlur = 4;
+  for (let i = 0; i < 6; i++) {
+    g.save();
+    g.rotate((i * Math.PI) / 3);
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(0, -40);
+    g.stroke();
+    g.lineWidth = 2.4;
+    for (const [y, l] of [[-16, 10], [-27, 8]] as const) {
+      g.beginPath();
+      g.moveTo(0, y);
+      g.lineTo(-l, y - l);
+      g.moveTo(0, y);
+      g.lineTo(l, y - l);
+      g.stroke();
+    }
+    g.restore();
+  }
+  g.beginPath();
+  g.arc(0, 0, 4, 0, Math.PI * 2);
+  g.fillStyle = color;
+  g.fill();
+  return c;
+}
 
 function Snowfall({ dark }: { dark: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -44,11 +92,31 @@ function Snowfall({ dark }: { dark: boolean }) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const canvas = ref.current!;
     const ctx = canvas.getContext('2d')!;
+    // white on dark; icy blue on light paper, so flakes read as snow instead of grey smudges
+    const dot = dark ? dotSprite('rgba(255,255,255,0.95)', 'rgba(255,255,255,0)') : dotSprite('rgba(168,204,240,0.95)', 'rgba(168,204,240,0)');
+    const crystal = crystalSprite(dark ? 'rgba(255,255,255,0.95)' : 'rgba(126,172,222,0.95)');
     let w = 0;
     let h = 0;
     let raf = 0;
-    type Flake = { x: number; y: number; r: number; vy: number; sway: number; phase: number };
     let flakes: Flake[] = [];
+
+    const make = (anyY: boolean): Flake => {
+      const near = Math.random() < 0.28; // a few bigger, faster flakes in front
+      const crystalFlake = near && Math.random() < 0.55;
+      const size = crystalFlake ? 12 + Math.random() * 10 : near ? 5 + Math.random() * 4 : 2.5 + Math.random() * 3;
+      return {
+        x: Math.random() * w,
+        y: anyY ? Math.random() * h : -size,
+        size,
+        vy: (near ? 0.55 : 0.25) + Math.random() * 0.45,
+        sway: 0.4 + Math.random() * 1.1,
+        phase: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.02,
+        rot: Math.random() * Math.PI,
+        alpha: near ? 0.75 + Math.random() * 0.25 : 0.35 + Math.random() * 0.35,
+        crystal: crystalFlake,
+      };
+    };
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -59,45 +127,38 @@ function Snowfall({ dark }: { dark: boolean }) {
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (!dark) {
-        ctx.shadowColor = 'rgba(80,100,135,0.55)';
-        ctx.shadowBlur = 3;
-      }
-      const count = Math.round(Math.min(110, (w * h) / 16000));
-      flakes = Array.from({ length: count }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: 0.8 + Math.random() * 2.4,
-        vy: 0.25 + Math.random() * 0.8,
-        sway: 0.3 + Math.random() * 0.9,
-        phase: Math.random() * Math.PI * 2,
-      }));
+      const count = Math.round(Math.min(70, (w * h) / 22000));
+      flakes = Array.from({ length: count }, () => make(true));
     };
 
-    // white flakes everywhere; on the light paper theme a soft shadow makes them read as snow
-    const color = '255,255,255';
-    if (!dark) {
-      ctx.shadowColor = 'rgba(80,100,135,0.55)';
-      ctx.shadowBlur = 3;
-    }
     let last = performance.now();
+    let wind = 0;
     const tick = (now: number) => {
       const dt = Math.min(50, now - last) / 16.7;
       last = now;
+      wind = Math.sin(now / 9000) * 0.35; // a slow breeze that changes direction
       ctx.clearRect(0, 0, w, h);
-      for (const f of flakes) {
-        f.y += f.vy * dt * (0.6 + f.r / 3);
-        f.phase += 0.012 * dt;
-        f.x += Math.sin(f.phase) * f.sway * 0.4 * dt;
-        if (f.y > h + 4) {
-          f.y = -4;
-          f.x = Math.random() * w;
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.y += f.vy * dt;
+        f.phase += 0.01 * dt;
+        f.rot += f.spin * dt;
+        f.x += (Math.sin(f.phase) * f.sway * 0.35 + wind) * dt;
+        if (f.y > h + f.size) flakes[i] = make(false);
+        if (f.x > w + 20) f.x = -20;
+        if (f.x < -20) f.x = w + 20;
+        ctx.globalAlpha = f.alpha;
+        if (f.crystal) {
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.rot);
+          ctx.drawImage(crystal, -f.size, -f.size, f.size * 2, f.size * 2);
+          ctx.restore();
+        } else {
+          ctx.drawImage(dot, f.x - f.size, f.y - f.size, f.size * 2, f.size * 2);
         }
-        ctx.beginPath();
-        ctx.fillStyle = `rgba(${color},${dark ? 0.35 + f.r / 6 : 0.95})`;
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
       }
+      ctx.globalAlpha = 1;
       raf = requestAnimationFrame(tick);
     };
 
@@ -161,49 +222,4 @@ function wire(n: number) {
     d += ` Q${(x0 + x1) / 2} ${i % 2 ? 16 : 12} ${x1} 5`;
   }
   return d;
-}
-
-// ---------------------------------------------------------------- countdown
-
-function CountdownPill() {
-  const [info, setInfo] = useState(() => newYearInfo(new Date()));
-  const [hidden, setHidden] = useState(true);
-
-  useEffect(() => {
-    try {
-      setHidden(sessionStorage.getItem('ny-pill') === 'hide');
-    } catch {
-      setHidden(false);
-    }
-    const t = setInterval(() => setInfo(newYearInfo(new Date())), 30_000);
-    return () => clearInterval(t);
-  }, []);
-
-  if (hidden) return null;
-  const hide = () => {
-    setHidden(true);
-    try {
-      sessionStorage.setItem('ny-pill', 'hide');
-    } catch {
-      /* ignore */
-    }
-  };
-
-  return (
-    <div className="fixed bottom-4 right-4 z-40 flex items-center gap-1 rounded-full border border-ink/15 bg-paper/90 py-1 pl-3 pr-1 text-xs shadow-lg backdrop-blur print:hidden">
-      <Link href="/tools/voice" title="Шинэ жилийн дуу сонсох" className="flex items-center gap-2 py-1 font-semibold hover:text-brand">
-        <span aria-hidden>🎄</span>
-        {info.celebrating ? (
-          <span>Шинэ оны мэнд, {info.year}!</span>
-        ) : (
-          <span>
-            {info.year} хүртэл <b className="tabular-nums text-brand">{info.days}</b> өдөр
-          </span>
-        )}
-      </Link>
-      <button onClick={hide} aria-label="Нуух" className="rounded-full p-1.5 text-ink/40 hover:bg-ink/5 hover:text-ink">
-        <X className="h-3.5 w-3.5" />
-      </button>
-    </div>
-  );
 }

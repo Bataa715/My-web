@@ -2,27 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import {
-  ArrowLeft,
-  Bot,
-  Briefcase,
-  Check,
-  ClipboardList,
-  Copy,
-  Crown,
-  FileText,
-  Loader2,
-  Play,
-  Power,
-  ScrollText,
-  Send,
-  Sparkles,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { Bot, Briefcase, Check, ClipboardList, Copy, Crown, FileText, Loader2, Play, Power, ScrollText, Send, Sparkles, Trash2, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getSessionToken } from '@/supabase/client';
 import { PRESETS, TYPE_LABEL, nextStep, type AgentId, type CompanyState, type PresetId, type Task } from '@/lib/company/model';
@@ -207,9 +189,6 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="portal-page min-h-screen bg-paper pb-20 text-ink">
       <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-8">
-        <Link href="/#tools" className="mb-4 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/55 hover:text-brand">
-          <ArrowLeft className="h-3.5 w-3.5" /> Хэрэгслүүд
-        </Link>
         {children}
       </div>
     </div>

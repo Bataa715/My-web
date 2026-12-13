@@ -52,8 +52,8 @@ export default function LessonSession({ lesson, onExit }) {
   const boss = battle ? bossFor(lesson.id) : null
   const bossMax = lesson.exercises.length
   const bossLeft = Math.max(0, bossMax - right)
-  // Амь зөвхөн замын энгийн хичээлд хасагдана (дасгалын горим, шалгалт тулаанд биш)
-  const usesHearts = !lesson.ephemeral && !isBoss
+  // Амь хязгааргүй: алдаа гаргасан ч хичээл хэзээ ч түгжигдэхгүй
+  const usesHearts = false
 
   useEffect(() => {
     const onKey = (e) => {

@@ -132,6 +132,12 @@ function makeChain(ctx: BaseAudioContext, dest: AudioNode, preset: VoicePreset, 
   const vibDepth = ctx.createGain();
   vibDepth.gain.value = 0;
   vib.connect(vibDepth).connect(osc.frequency);
+  // slow, tiny pitch drift (a few cents) so held notes and choir lines sound human, not locked
+  const drift = ctx.createOscillator();
+  drift.frequency.value = 0.3 + Math.random() * 0.5;
+  const driftDepth = ctx.createGain();
+  driftDepth.gain.value = preset.buzz ? 0 : 6;
+  drift.connect(driftDepth).connect(osc.detune);
   const voiced = ctx.createGain();
   voiced.gain.value = 0;
   osc.connect(voiced);
@@ -173,7 +179,7 @@ function makeChain(ctx: BaseAudioContext, dest: AudioNode, preset: VoicePreset, 
   panner.pan.value = pan;
   sum.connect(out).connect(panner).connect(dest);
 
-  return { osc, vib, vibDepth, voiced, formants, fGains, noise: src, nFilter, nGain, asp, out, scale: preset.scale, nodes: [osc, vib, src] };
+  return { osc, vib, vibDepth, voiced, formants, fGains, noise: src, nFilter, nGain, asp, out, scale: preset.scale, nodes: [osc, vib, drift, src] };
 }
 
 /** Moves the formant filters toward a shape (scaled to the voice). */
@@ -472,11 +478,23 @@ export function perform(
   const master = ctx.createGain();
   master.gain.value = 0.9;
   const comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -14;
+  comp.threshold.value = -16;
   comp.ratio.value = 3;
+  comp.attack.value = 0.008;
+  comp.release.value = 0.18;
   master.connect(comp).connect(dest);
+  // tone: a little "singer's formant" presence, softer fizz on top
+  const presence = ctx.createBiquadFilter();
+  presence.type = 'peaking';
+  presence.frequency.value = 2900;
+  presence.Q.value = 1.1;
+  presence.gain.value = 3;
+  const air = ctx.createBiquadFilter();
+  air.type = 'highshelf';
+  air.frequency.value = 7500;
+  air.gain.value = -4;
   const bus = ctx.createGain();
-  bus.connect(master);
+  bus.connect(presence).connect(air).connect(master);
   if (opts.reverb) {
     const conv = ctx.createConvolver();
     conv.buffer = impulse(ctx);
