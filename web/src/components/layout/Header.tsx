@@ -23,6 +23,7 @@ import {
   ArrowLeft,
   LayoutDashboard,
   Search,
+  UserRound,
 } from 'lucide-react';
 import { openCommandPalette } from '@/features/workspace/CommandPalette';
 import { ACCOUNT_LINKS, isActive } from '@/features/workspace/nav';
@@ -98,6 +99,7 @@ const Header = () => {
 
   const mainLinks = [
     { href: '/', label: t('common.home'), icon: Home },
+    { href: '/about', label: 'Миний тухай', icon: UserRound },
     ...(user ? [{ href: '/dashboard', label: 'Самбар', icon: LayoutDashboard }] : []),
   ];
 

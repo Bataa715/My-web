@@ -16,6 +16,7 @@ export const SITE_DESCRIPTION =
 /** Indexable routes, in rough order of importance. */
 export const PUBLIC_ROUTES = [
   '/',
+  '/about',
   '/blog',
   '/tools/fullstack',
   '/tools/poems',

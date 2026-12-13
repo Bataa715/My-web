@@ -39,7 +39,7 @@ export default function MainLayout({
   /** Home and portfolio pages: open to visitors (read-only portfolio). */
   const isVisitorPage =
     pathname === '/' ||
-    pathname.startsWith('/portfolio') ||
+    pathname === '/about' ||
     // the photobooth partner joins through a shared link, no account
     pathname === '/tools/photobooth' ||
     // a festive toy anyone can open (nothing is written to the server without a login)

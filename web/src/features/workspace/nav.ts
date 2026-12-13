@@ -1,4 +1,4 @@
-import { BarChart3, Bot, Home, LayoutDashboard, Newspaper, Settings, type LucideIcon } from 'lucide-react';
+import { BarChart3, Bot, Home, LayoutDashboard, Newspaper, Settings, UserRound, type LucideIcon } from 'lucide-react';
 import { TOOLS, type ToolEntry } from '@/lib/tools';
 
 export interface NavItem {
@@ -30,7 +30,8 @@ export const WORKSPACE_NAV: NavGroup[] = [
       { id: 'dashboard', title: 'Хянах самбар', href: '/dashboard', icon: LayoutDashboard, keywords: 'dashboard home өнөөдөр' },
       { id: 'assistant', title: 'MyWord AI', href: '/assistant', icon: Bot, keywords: 'ai assistant chat туслах асуух' },
       { id: 'analytics', title: 'Analytics', href: '/analytics', icon: BarChart3, keywords: 'analytics тайлан статистик report' },
-      { id: 'home', title: 'Портфолио', href: '/', icon: Home, keywords: 'portfolio нүүр' },
+      { id: 'home', title: 'Нүүр', href: '/', icon: Home, keywords: 'home нүүр хэрэгслүүд 3d' },
+      { id: 'about', title: 'Миний тухай', href: '/about', icon: UserRound, keywords: 'about me профайл боловсрол education hobby' },
       { id: 'blog', title: 'Блог', href: '/blog', icon: Newspaper, keywords: 'blog post нийтлэл бичих' },
       { id: 'settings', title: 'Тохиргоо', href: '/settings', icon: Settings, keywords: 'settings theme dark загвар өнгө' },
     ],

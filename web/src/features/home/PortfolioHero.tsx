@@ -180,17 +180,17 @@ export default function PortfolioHero() {
 
           <motion.div {...fade(0.4)} className="mt-9 flex flex-wrap items-center gap-3">
             <a
-              href="#projects"
+              href="/#tools"
               className="group inline-flex items-center gap-2 bg-brand px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-brand-strong"
             >
-              Төслүүд үзэх
+              Хэрэгслүүд
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
             </a>
             <a
-              href="#tools"
+              href="#education"
               className="inline-flex items-center gap-2 border border-ink px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors hover:bg-ink hover:text-paper"
             >
-              Хэрэгслүүд
+              Боловсрол
             </a>
             {profile.cvUrl && (
               <a
@@ -371,10 +371,10 @@ function EditHeroDialog({
                 className="mt-1 accent-brand"
               />
               <span>
-                <b>Портфолиог нийтэд нээх</b>
+                <b>«Миний тухай» хуудсыг нийтэд нээх</b>
                 <span className="mt-1 block text-xs text-ink/60">
-                  Нэвтрээгүй зочид нүүр хуудсан дээрх танилцуулга, төсөл, ур чадвар, боловсрол, ажлын туршлага,
-                  хоббиг харна. Үгсийн сан, санхүү, todo зэрэг бусад бүх зүйл хувийн хэвээр.
+                  Нэвтрээгүй зочид /about хуудсан дээрх танилцуулга, хобби, боловсрол, ажлын туршлагыг харна.
+                  Хичээл, тэмдэглэл зэрэг бусад бүх зүйл хувийн хэвээр.
                 </span>
               </span>
             </label>

@@ -170,7 +170,7 @@ export default function SettingsApp() {
             label="Нээх хуудас"
             value={appearance.landing}
             onChange={landing => setAppearance({ ...appearance, landing })}
-            options={[{ v: '/', label: 'Портфолио' }, { v: '/dashboard', label: 'Хянах самбар' }]}
+            options={[{ v: '/', label: 'Нүүр' }, { v: '/dashboard', label: 'Хянах самбар' }]}
           />
         </div>
         <label className="flex items-start gap-3">

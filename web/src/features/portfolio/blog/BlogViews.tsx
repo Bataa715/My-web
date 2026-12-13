@@ -10,7 +10,7 @@ import { useSupabase } from '@/supabase';
 import { ConfirmDelete, TagInput, fieldClass, ghostButton, primaryButton } from '@/components/common/workspace-ui';
 import { cn } from '@/lib/utils';
 import { usePortfolioCollection, toPost, type BlogPost } from '../portfolio-data';
-import { readingMinutes, slugify } from '../layout';
+import { readingMinutes, slugify } from './text';
 
 const fmt = (ms: number) => (ms ? new Date(ms).toLocaleDateString('mn-MN', { year: 'numeric', month: 'long', day: 'numeric' }) : '');
 const safeUrl = (u: string) => (/^https?:\/\//i.test(u) ? u : '');
