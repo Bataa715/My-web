@@ -105,7 +105,7 @@ export default function RootLayout({
     <html
       lang="mn"
       suppressHydrationWarning
-      className={`${exo2.variable} ${jetbrainsMono.variable} ${cormorant.variable}`}
+      className={`site-dark dark ${exo2.variable} ${jetbrainsMono.variable} ${cormorant.variable}`}
     >
       <head>
         {/* Preconnect to critical external resources */}

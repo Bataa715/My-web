@@ -68,8 +68,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
 export function useLanguage() {
   const context = useContext(LanguageContext);
-  if (context === undefined) {
-    throw new Error('useLanguage must be used within an I18nProvider');
-  }
+  // Before the provider mounts (first render) fall back to the default language.
+  if (context === undefined) return { language: 'mn', setLanguage: () => {}, languages };
   return context;
 }

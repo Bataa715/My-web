@@ -147,3 +147,44 @@ export function Spotlight({ children, className }: { children: ReactNode; classN
     </div>
   );
 }
+
+/** A border of light that keeps running around its child (conic gradient spin). */
+export function ShimmerBorder({ children, className, inner, speed = 2.4 }: { children: ReactNode; className?: string; inner?: string; speed?: number }) {
+  return (
+    <span className={cn('relative inline-flex overflow-hidden rounded-[12px] p-px', className)}>
+      <span
+        aria-hidden
+        className="site-motion absolute inset-[-1000%] bg-[conic-gradient(from_90deg_at_50%_50%,transparent_0%,#7c6cff_30%,var(--brand)_50%,transparent_70%)]"
+        style={{ animation: `spin ${speed}s linear infinite` }}
+      />
+      <span className={cn('relative inline-flex h-full w-full items-center justify-center rounded-[11px] bg-paper', inner)}>{children}</span>
+    </span>
+  );
+}
+
+/** Rings that keep spreading out from the centre, like a sonar ping. */
+export function Ripples({ className, count = 4, color = 'var(--brand)' }: { className?: string; count?: number; color?: string }) {
+  return (
+    <span aria-hidden className={cn('pointer-events-none absolute inset-0 overflow-hidden', className)}>
+      {Array.from({ length: count }, (_, i) => (
+        <span
+          key={i}
+          className="site-motion absolute left-1/2 top-1/2 h-40 w-40 rounded-full border"
+          style={{ borderColor: `color-mix(in srgb, ${color} 45%, transparent)`, background: `color-mix(in srgb, ${color} 6%, transparent)`, animation: `site-ripple 6s ease-out ${(-6 / count) * i}s infinite` }}
+        />
+      ))}
+    </span>
+  );
+}
+
+/** A thin connector with a light dot flowing along it. */
+export function FlowLine({ vertical, delay = 0, className }: { vertical?: boolean; delay?: number; className?: string }) {
+  return (
+    <span aria-hidden className={cn('relative block shrink-0 overflow-hidden', vertical ? 'h-3 w-px bg-ink/20' : 'h-px w-4 bg-ink/20', className)}>
+      <span
+        className={cn('site-motion absolute rounded-full bg-brand shadow-[0_0_6px_var(--brand)]', vertical ? 'left-0 h-1.5 w-px' : 'top-0 h-px w-1.5')}
+        style={{ animation: `${vertical ? 'site-flow-y' : 'site-flow-x'} 0.9s linear ${delay}s infinite` }}
+      />
+    </span>
+  );
+}

@@ -1822,31 +1822,69 @@ html[data-edit-mode='true'] body::after {
   60%, 100% { transform: translateY(200%); }
 }
 
-/* ── Portfolio home: always a dark, monospace page (accent follows the site accent) ── */
+/* ── The whole site: one dark, monospace look (accent follows the chosen accent) ──
+   Unlayered, so it wins over the layered :root / :root.dark tokens above. */
+:root.site-dark,
 .site-dark {
   --ink: #eceef4;
   --paper: #0e0e17;
   --surface: #151522;
+  --site-surface: #151522;
   --brand: var(--accent-d, #ff4d57);
   --brand-strong: var(--accent-ds, #e5323c);
   --background: 240 24% 7%;
   --foreground: 228 20% 94%;
   --card: 240 22% 11%;
   --card-foreground: 228 20% 94%;
+  --popover: 240 22% 11%;
+  --popover-foreground: 228 20% 94%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 240 16% 16%;
+  --secondary-foreground: 228 20% 94%;
   --muted: 240 16% 16%;
   --muted-foreground: 230 10% 66%;
+  --accent-foreground: 0 0% 100%;
   --border: 240 14% 22%;
   --input: 240 14% 22%;
+  --radius: 0.75rem;
+  --font-sans: var(--font-jetbrainsMono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-body: var(--font-jetbrainsMono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: var(--font-jetbrainsMono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: var(--font-jetbrainsMono), ui-monospace, SFMono-Regular, Menlo, monospace;
   color-scheme: dark;
   color: var(--ink);
-  background-color: var(--paper);
   font-family: var(--font-jetbrainsMono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
+:root.site-dark {
+  background-color: var(--paper);
+}
+.site-dark body,
 .site-dark :is(input, textarea, select, button) {
-  font-family: inherit;
+  font-family: var(--font-jetbrainsMono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 .site-dark .brand-mark {
   font-family: var(--font-jetbrainsMono), ui-monospace, monospace;
 }
+.site-dark ::selection {
+  background: color-mix(in srgb, var(--brand) 40%, transparent);
+}
 @keyframes site-spin { to { transform: rotate(360deg); } }
 @keyframes site-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+/* ── Motion kit for the site (beams, flowing connectors, spinning border, ripples, intro) ── */
+@keyframes site-beam { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+.site-beam { animation: site-beam 8s ease-in-out infinite; }
+@keyframes site-flow-x { from { left: -10%; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } to { left: 100%; opacity: 0; } }
+@keyframes site-flow-y { from { top: -10%; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } to { top: 100%; opacity: 0; } }
+@keyframes site-ripple { from { transform: translate(-50%, -50%) scale(0.4); opacity: 0.55; } to { transform: translate(-50%, -50%) scale(2.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .site-beam, .site-motion { animation: none !important; }
+}
+
+/* Old hard ink rules read as bright white lines on the dark theme: soften them. */
+.site-dark .border-ink {
+  border-color: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.site-dark .divide-ink > * + * {
+  border-color: color-mix(in srgb, var(--ink) 12%, transparent);
+}

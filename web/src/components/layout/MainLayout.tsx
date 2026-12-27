@@ -7,6 +7,7 @@ import { useSupabase } from '@/supabase';
 import { Fragment, useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import IntroOverlay from '@/components/layout/IntroOverlay';
+import { SiteSwitch } from '@/features/site/shared';
 import TitleReveal from '@/components/motion/TitleReveal';
 import CommandPalette from '@/features/workspace/CommandPalette';
 import { ActivityProvider } from '@/features/progress/ActivityProvider';
@@ -107,7 +108,7 @@ export default function MainLayout({
       >
         Үндсэн агуулга руу очих
       </a>
-      <div className={isSitePage ? 'site-dark relative min-h-screen' : 'relative min-h-screen'}>
+      <div className="relative min-h-screen">
         {/* Barely-there grid overlay for structure over the starfield */}
         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
           <div
@@ -128,6 +129,7 @@ export default function MainLayout({
           </AnimatePresence>
         </main>
         {!isSitePage && <Footer />}
+        {(pathname === '/' || pathname === '/personal') && <SiteSwitch />}
       </div>
       {user && <CommandPalette />}
       {user && <AppearanceSync />}

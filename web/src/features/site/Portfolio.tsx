@@ -29,7 +29,7 @@ import type { Education, Experience, Hobby } from '@/lib/types';
 import type { SiteExtras } from '@/lib/site-extras';
 import { SITE_NAME } from '@/lib/brand';
 import { cn } from '@/lib/utils';
-import { CountUp, EASE, Reveal, SectionHead, SplitText, WordCycle } from './motion';
+import { CountUp, EASE, FlowLine, Reveal, Ripples, SectionHead, ShimmerBorder, SplitText, WordCycle } from './motion';
 import { duration, fmtMonth, toDate, useExtras, useGithub, useProfile, usePublishSnapshot, yearsOfExperience, type Profile, type PublishState } from './data';
 import { Projects } from './Projects';
 import { HobbiesPreview, Photo } from './Hobbies';
@@ -202,9 +202,11 @@ function Hero({ profile, roles, tagline, cert }: { profile: Profile; roles: stri
         </h1>
 
         {cert && (
-          <motion.p {...fade(0.45)} className="mt-7 inline-flex items-center gap-2 rounded-full border border-brand/40 bg-brand/10 px-4 py-1.5 text-[12px] font-semibold text-brand">
-            <BadgeCheck className="h-4 w-4" /> {cert}
-          </motion.p>
+          <motion.div {...fade(0.45)} className="mt-7">
+            <ShimmerBorder className="rounded-full" inner="gap-2 rounded-full bg-[color-mix(in_srgb,var(--brand)_10%,var(--paper))] px-4 py-1.5 text-[12px] font-semibold text-brand" speed={3.2}>
+              <BadgeCheck className="h-4 w-4" /> {cert}
+            </ShimmerBorder>
+          </motion.div>
         )}
         {roles.length > 1 && (
           <motion.p {...fade(0.5)} className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink/60">
@@ -253,7 +255,7 @@ function Hero({ profile, roles, tagline, cert }: { profile: Profile; roles: stri
 function Portrait({ src, name }: { src?: string; name: string }) {
   const reduce = useReducedMotion();
   return (
-    <motion.div initial={reduce ? false : { opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.2, ease: EASE, delay: 0.15 }} className="relative aspect-square">
+    <motion.div initial={reduce ? false : { opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.1, ease: EASE, delay: 0.75 }} className="relative aspect-square">
       <svg aria-hidden viewBox="0 0 200 200" className="absolute inset-0 h-full w-full text-brand motion-safe:animate-[site-spin_28s_linear_infinite]">
         <circle cx="100" cy="100" r="97" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="2 9 46 12 18 9 70 14" />
       </svg>
@@ -376,7 +378,7 @@ function Bento({ profile, extras, jobs, schools, stack, roles, hobbies }: { prof
             <ul className="mt-5 flex flex-wrap items-center gap-y-2">
               {stack.slice(0, 10).map((t, i) => (
                 <li key={t} className="flex items-center">
-                  {i > 0 && <span aria-hidden className="h-px w-3 bg-brand/50" />}
+                  {i > 0 && <FlowLine delay={(i % 4) * 0.22} />}
                   <span className="rounded-[10px] border border-ink/15 bg-paper/70 px-2.5 py-1 text-[12px] transition group-hover:border-brand/40">{t}</span>
                 </li>
               ))}
@@ -390,7 +392,8 @@ function Bento({ profile, extras, jobs, schools, stack, roles, hobbies }: { prof
         <Card delay={0.04} className="md:col-span-2">
           {cert ? (
             <>
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/15 text-sm font-extrabold text-brand">{cert.issuer && cert.issuer.length <= 4 ? cert.issuer.toUpperCase() : initials(cert.issuer || cert.name)}</span>
+              <Ripples className="-z-10 [&>span]:left-[48px] [&>span]:top-[52px]" />
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/15 text-sm font-extrabold text-brand ring-1 ring-brand/30">{cert.issuer && cert.issuer.length <= 4 ? cert.issuer.toUpperCase() : initials(cert.issuer || cert.name)}</span>
               <p className="mt-4 text-lg font-bold leading-snug">{cert.name}</p>
               <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-paper/70 px-4 py-3">
                 <span className="text-[12px] text-ink/60">
@@ -603,11 +606,11 @@ function Contact({ profile }: { profile: Profile }) {
           <p className="mx-auto mt-6 max-w-2xl text-[14px] leading-relaxed text-ink/80">Энд юу хайж ирсэн бэ? Ажлын санал, хамтын төсөл эсвэл зүгээр л нэг асуулт — онлайн кофе уух зуураа ярилцахад таатай байна.</p>
         </Reveal>
         <Reveal delay={0.1} className="mt-10 flex flex-col items-center gap-8">
-          {profile.email && (
-            <a href={`mailto:${profile.email}`} className="group inline-flex items-center gap-2.5 rounded-xl border border-[#7c6cff]/70 bg-black/40 px-7 py-3.5 text-[13px] font-bold transition hover:border-brand hover:shadow-[0_0_30px_-6px_var(--brand)]">
-              Надтай холбогдох <Send className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </a>
-          )}
+          <Link href="/contact" className="group rounded-[12px] transition hover:shadow-[0_0_30px_-6px_var(--brand)]">
+              <ShimmerBorder inner="gap-2.5 px-7 py-3.5 text-[13px] font-bold">
+                Надтай холбогдох <Send className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </ShimmerBorder>
+          </Link>
           <Link href="/personal" className="mt-6 inline-flex items-center gap-2 rounded-full border border-brand px-7 py-3 text-[13px] font-bold text-brand transition hover:bg-brand hover:text-white">
             Хувийн амьдралаас минь сонирхох
           </Link>

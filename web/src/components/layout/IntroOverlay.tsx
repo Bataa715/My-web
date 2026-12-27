@@ -3,17 +3,18 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
 
-const STORAGE_KEY = 'pw_intro_seen_v1';
+const STORAGE_KEY = 'pw_intro_seen_v2';
+const ROWS = 6;
 
+/**
+ * First visit of a session: the screen is covered in the accent colour, which
+ * then slides away row by row (a stepped edge), revealing the page.
+ */
 const IntroOverlay = () => {
-  // Show only once per browser session — no re-trigger on route change.
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    // Respect reduced-motion users completely.
-    const prefersReduced =
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     if (prefersReduced) return;
     try {
       if (sessionStorage.getItem(STORAGE_KEY)) return;
@@ -22,29 +23,26 @@ const IntroOverlay = () => {
       /* ignore (private mode) */
     }
     setShow(true);
-    const t = setTimeout(() => setShow(false), 1200);
+    const t = setTimeout(() => setShow(false), 1900);
     return () => clearTimeout(t);
   }, []);
 
   return (
     <AnimatePresence>
       {show && (
-        <>
-          <motion.div
-            key="intro-primary"
-            className="fixed top-0 left-0 w-full h-full bg-primary z-101 pointer-events-none"
-            initial={{ y: '0%' }}
-            animate={{ y: '-100%' }}
-            transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1], delay: 0.2 }}
-          />
-          <motion.div
-            key="intro-bg"
-            className="fixed top-0 left-0 w-full h-full bg-black z-100 pointer-events-none"
-            initial={{ y: '0%' }}
-            animate={{ y: '-100%' }}
-            transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
-          />
-        </>
+        <motion.div key="intro" className="pointer-events-none fixed inset-0 z-[101]" exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+          <motion.div className="absolute inset-0 bg-paper" initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.6, delay: 1.15 }} />
+          {Array.from({ length: ROWS }, (_, i) => (
+            <motion.div
+              key={i}
+              className="absolute left-0 w-full bg-brand"
+              style={{ top: `${(i * 100) / ROWS}%`, height: `${100 / ROWS + 0.2}%` }}
+              initial={{ x: '0%' }}
+              animate={{ x: '-101%' }}
+              transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1], delay: 0.3 + (ROWS - 1 - i) * 0.09 }}
+            />
+          ))}
+        </motion.div>
       )}
     </AnimatePresence>
   );

@@ -61,7 +61,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = React.useMemo(
-    () => ({ appearance, setAppearance, isDark: resolveDark(appearance.mode, systemDark) }),
+    () => ({ appearance, setAppearance, isDark: true }),
     [appearance, setAppearance, systemDark]
   );
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

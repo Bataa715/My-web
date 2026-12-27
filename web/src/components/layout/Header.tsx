@@ -27,6 +27,7 @@ import {
   LayoutDashboard,
   Search,
   UserRound,
+  ChevronDown,
 } from 'lucide-react';
 import { openCommandPalette } from '@/features/workspace/CommandPalette';
 import { ACCOUNT_LINKS, isActive } from '@/features/workspace/nav';
@@ -54,6 +55,13 @@ const Header = () => {
   const { isEditMode, setIsEditMode, toggleEditMode } = useEditMode();
   const [isOpen, setIsOpen] = useState(false);
   const [hash, setHash] = useState('');
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 12);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
   const { toast } = useToast();
   const pathname = usePathname();
   const router = useRouter();
@@ -152,9 +160,12 @@ const Header = () => {
     <header className="sticky top-0 left-0 w-full z-50 pt-[env(safe-area-inset-top,0px)]">
       <div className="relative">
         <div
-          className="grid h-16 grid-cols-[1fr_auto_1fr] items-center border-b border-ink/10 bg-paper/90 px-4 backdrop-blur-md md:h-20 md:px-8"
+          className={cn(
+            'flex h-16 items-center justify-between gap-3 border-b px-4 transition-[background-color,border-color,height] duration-500 md:px-9',
+            scrolled ? 'border-ink/10 bg-paper/75 backdrop-blur-xl md:h-20' : 'border-transparent bg-transparent md:h-24'
+          )}
         >
-          <div className="flex justify-self-start items-center gap-1 sm:gap-2">
+          <div className="flex min-w-0 items-center gap-1 sm:gap-2">
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="md:hidden">
@@ -217,8 +228,20 @@ const Header = () => {
                 )}
               </SheetContent>
             </Sheet>
+            <Link
+              href="/"
+              onClick={onBrandClick}
+              className="brand-mark group flex select-none items-baseline gap-1.5 text-xl font-bold text-ink md:text-[28px]"
+            >
+              {SITE_NAME}
+              <span aria-hidden className="h-2 w-2 rounded-full bg-brand transition-transform duration-500 group-hover:scale-150" />
+            </Link>
 
-            <nav className="hidden md:flex items-center gap-1">
+          </div>
+
+
+          <div className="flex items-center gap-2">
+            <nav className="mr-2 hidden items-center gap-1 md:flex">
               {mainLinks.map(link => {
                 const isActive = isLinkActive(link.href);
                 return (
@@ -228,33 +251,24 @@ const Header = () => {
                     onClick={event => handleNavClick(event, link.href)}
                     aria-current={isActive ? 'page' : undefined}
                     className={cn(
-                      'relative px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors duration-200',
+                      'group relative px-3 py-2 text-[14px] font-semibold transition-colors duration-300',
                       isActive
-                        ? 'text-ink'
-                        : 'text-ink/50 hover:text-ink'
+                        ? 'text-brand'
+                        : 'text-ink hover:text-brand'
                     )}
                   >
                     {link.label}
-                    {isActive && (
-                      <span className="absolute bottom-0 left-2 right-2 h-px bg-primary" />
-                    )}
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'absolute -bottom-0.5 left-3 right-3 h-[2px] origin-left bg-brand transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
+                        isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                      )}
+                    />
                   </Link>
                 );
               })}
             </nav>
-          </div>
-
-          <div className="justify-self-center min-w-0 px-2">
-            <Link
-              href="/"
-              onClick={onBrandClick}
-              className="brand-mark block select-none text-base text-ink hover:text-brand sm:text-lg md:text-xl"
-            >
-              {SITE_NAME}
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-2 justify-self-end">
             {user && (
               <Button variant="ghost" size="icon" onClick={openCommandPalette} aria-label="Хайх (Ctrl+K)" title="Хайх (Ctrl+K)">
                 <Search className="h-5 w-5" />
@@ -262,19 +276,18 @@ const Header = () => {
             )}
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className={cn('relative', isEditMode && 'badge-pulse')}
+                <button
+                  type="button"
+                  className={cn(
+                    'relative inline-flex h-10 items-center gap-2 rounded-full bg-brand px-3.5 text-[13px] font-bold text-white shadow-[0_0_24px_-6px_var(--brand)] transition hover:brightness-110 sm:h-11 sm:px-5',
+                    isEditMode && 'badge-pulse'
+                  )}
                 >
-                  <SplitChoiceIcon
-                    className={cn(
-                      'h-5 w-5 transition-colors duration-200',
-                      isEditMode && 'text-primary'
-                    )}
-                  />
+                  <Globe className="h-[18px] w-[18px]" />
+                  <span className="hidden sm:inline">{languages.find(l => l.code === language)?.name ?? 'Монгол'}</span>
+                  <ChevronDown className="h-3.5 w-3.5" />
                   <span className="sr-only">{t('common.settings')}</span>
-                </Button>
+                </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-[200px]">
                 <DropdownMenuSub>
@@ -352,24 +365,5 @@ const Header = () => {
     </header>
   );
 };
-
-function SplitChoiceIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      className={className}
-      aria-hidden
-    >
-      <path d="M4 8h16" />
-      <path d="M4 16h16" />
-      <path d="M7.5 4.5 16.5 19.5" />
-      <path d="M16.5 4.5 7.5 19.5" />
-    </svg>
-  );
-}
 
 export default Header;

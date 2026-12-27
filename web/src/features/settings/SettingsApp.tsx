@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Check, Download, Laptop, Loader2, LogOut, Moon, Sun, Upload } from 'lucide-react';
+import { Check, Download, Loader2, LogOut, Upload } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useSupabase } from '@/supabase';
 import { signOut } from '@/supabase/auth';
@@ -9,7 +9,7 @@ import { useTheme } from '@/providers/ThemeProvider';
 import { useLanguage } from '@/providers/I18nContext';
 import { useActivity } from '@/features/progress/ActivityProvider';
 import { useToast } from '@/hooks/use-toast';
-import { ACCENTS, BACKDROPS, type ThemeMode } from '@/lib/appearance';
+import { ACCENTS } from '@/lib/appearance';
 import { ConfirmDelete, ghostButton, primaryButton } from '@/components/common/workspace-ui';
 import { cn } from '@/lib/utils';
 import ReminderToggle from '@/features/pwa/ReminderToggle';
@@ -116,47 +116,7 @@ export default function SettingsApp() {
       <h1 className="mt-1 mb-6 text-3xl sm:text-4xl" style={{ fontFamily: 'var(--font-display), ui-serif, Georgia, serif' }}>Тохиргоо</h1>
 
       <Section title="Загвар" description="Бүх төхөөрөмж дээр ижил харагдана.">
-        <Segmented<ThemeMode>
-          label="Өнгөний горим"
-          value={appearance.mode}
-          onChange={mode => setAppearance({ ...appearance, mode })}
-          options={[
-            { v: 'light', label: 'Цайвар', icon: <Sun className="h-3.5 w-3.5" /> },
-            { v: 'dark', label: 'Бараан', icon: <Moon className="h-3.5 w-3.5" /> },
-            { v: 'system', label: 'Системийн', icon: <Laptop className="h-3.5 w-3.5" /> },
-          ]}
-        />
-        <div>
-          <p className="mb-2 text-xs text-ink/60">Арын өнгө</p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Арын өнгө">
-            {BACKDROPS.map(b => {
-              const on = appearance.backdrop === b.id;
-              return (
-                <button
-                  key={b.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => setAppearance({ ...appearance, backdrop: b.id })}
-                  className={cn('border p-1.5 text-left text-xs transition', on ? 'border-ink' : 'border-ink/20 hover:border-ink/50')}
-                >
-                  <span className="flex h-12 overflow-hidden" aria-hidden>
-                    <span className="flex flex-1 items-end p-1.5" style={{ background: b.light.paper }}>
-                      <span className="h-4 w-full shadow-sm" style={{ background: b.light.surface }} />
-                    </span>
-                    <span className="flex flex-1 items-end p-1.5" style={{ background: b.dark.paper }}>
-                      <span className="h-4 w-full" style={{ background: b.dark.surface }} />
-                    </span>
-                  </span>
-                  <span className="mt-1.5 flex items-center justify-between px-0.5">
-                    {b.label}
-                    {on && <Check className="h-3.5 w-3.5" aria-hidden />}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <p className="text-xs text-ink/60">Сайт нэг бараан загвартай. Доорх “онцлох өнгө” нь бүх хуудасны accent өнгийг солино.</p>
         <div>
           <p className="mb-2 text-xs text-ink/60">Онцлох өнгө</p>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Онцлох өнгө">
