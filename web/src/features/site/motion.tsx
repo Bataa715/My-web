@@ -109,19 +109,15 @@ export function WordCycle({ words, interval = 2200, className }: { words: string
   );
 }
 
-/** Numbered section heading: "02 — Туршлага". */
-export function SectionHead({ index, kicker, title, children }: { index: string; kicker: string; title: string; children?: ReactNode }) {
+/** Section heading in the portfolio style: "Миний <accent>туршлага</accent>". */
+export function SectionHead({ title, accent, sub, center, children }: { title: string; accent?: string; sub?: string; center?: boolean; children?: ReactNode }) {
   return (
-    <div className="mb-12 flex flex-col gap-4 md:mb-16 md:flex-row md:items-end md:justify-between">
+    <div className={cn('mb-12 flex flex-col gap-5 md:mb-14', center ? 'items-center text-center' : 'md:flex-row md:items-end md:justify-between')}>
       <Reveal>
-        <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-brand">
-          <span className="tabular-nums">{index}</span>
-          <span className="h-px w-10 bg-brand/60" />
-          {kicker}
-        </p>
-        <h2 className="mt-4 text-[clamp(2.2rem,5vw,4rem)] font-semibold leading-[0.95] tracking-tight" style={{ fontFamily: 'var(--font-display), ui-serif, Georgia, serif' }}>
-          {title}
+        <h2 className="text-[clamp(1.9rem,4.4vw,3.2rem)] font-bold leading-[1.1] tracking-tight">
+          {title} {accent && <span className="text-brand">{accent}</span>}
         </h2>
+        {sub && <p className={cn('mt-4 max-w-xl text-[14px] leading-relaxed text-ink/60', center && 'mx-auto')}>{sub}</p>}
       </Reveal>
       {children && <Reveal delay={0.1}>{children}</Reveal>}
     </div>
@@ -142,7 +138,7 @@ export function Spotlight({ children, className }: { children: ReactNode; classN
         el.style.setProperty('--my', `${e.clientY - r.top}px`);
       }}
       className={cn(
-        'group/spot relative isolate overflow-hidden border border-ink/12 bg-surface transition-[border-color,transform] duration-500 hover:-translate-y-1 hover:border-ink/40',
+        'group/spot relative isolate overflow-hidden rounded-3xl border border-ink/10 bg-surface transition-[border-color,transform] duration-500 hover:-translate-y-1 hover:border-brand/40',
         "before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:opacity-0 before:transition-opacity before:duration-500 before:content-[''] before:[background:radial-gradient(420px_circle_at_var(--mx)_var(--my),color-mix(in_srgb,var(--brand)_14%,transparent),transparent_60%)] hover:before:opacity-100",
         className
       )}

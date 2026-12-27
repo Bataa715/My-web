@@ -36,19 +36,19 @@ const LAYOUTS: Record<number, string[]> = {
   6: [BIG, '', '', '', '', 'md:col-span-4'],
 };
 
-export function HobbiesPreview({ index, hobbies }: { index: string; hobbies: Hobby[] }) {
+export function HobbiesPreview({ hobbies }: { hobbies: Hobby[] }) {
   if (!hobbies.length) return null;
   const list = hobbies.slice(0, 6);
   return (
-    <section id="life" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 sm:px-8 md:py-32">
-      <SectionHead index={index} kicker="Ажлаас гадуур" title="Сонирхол">
-        <Link href="/about" className="group inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.18em] text-ink/70 hover:text-ink">
+    <section id="life" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 sm:px-8 md:py-28">
+      <SectionHead title="Ажлаас гадуурх" accent="сонирхол">
+        <Link href="/about" className="group inline-flex items-center gap-2 rounded-full border border-ink/20 px-4 py-2 text-[12px] font-semibold text-ink/75 transition hover:border-brand hover:text-brand">
           Хувийн амьдрал <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </Link>
       </SectionHead>
       <div className="grid auto-rows-[220px] grid-cols-1 gap-3 sm:grid-cols-2 md:auto-rows-[240px] md:grid-cols-4">
         {list.map((h, i) => (
-          <Reveal key={h.id ?? i} delay={(i % 3) * 0.08} className={cn('group relative overflow-hidden border border-ink/12 bg-surface', LAYOUTS[list.length][i] ?? '')}>
+          <Reveal key={h.id ?? i} delay={(i % 3) * 0.08} className={cn('group relative overflow-hidden rounded-3xl border border-ink/10 bg-surface', LAYOUTS[list.length][i] ?? '')}>
             {h.image ? (
               <Photo
                 src={h.image}

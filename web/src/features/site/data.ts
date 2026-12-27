@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSupabase } from '@/supabase';
 import { getSessionToken } from '@/supabase/client';
-import { doc, getDoc } from '@/supabase/db';
+import { doc, encode, getDoc } from '@/supabase/db';
 import { usePublicPortfolio } from '@/features/portfolio/public';
 import type { UserProfile } from '@/lib/types';
 import { EMPTY_EXTRAS, type SiteExtras } from '@/lib/site-extras';
 import { githubLogin, type GithubData } from '@/lib/github/repos';
+import { PUBLIC_PROFILE_FIELDS } from '@/lib/site-snapshot';
 
 export type Profile = Partial<UserProfile>;
 
@@ -38,6 +39,56 @@ export function useProfile(): { profile: Profile; loading: boolean } {
   }, [firestore, user, pub]);
 
   return { profile, loading };
+}
+
+type Row = { id?: string } & Record<string, unknown>;
+const toDocs = (rows: Row[]) => rows.filter(r => r.id).map(({ id, ...rest }) => ({ id: id as string, data: encode(rest) as Record<string, unknown> }));
+
+export type PublishState = 'idle' | 'publishing' | 'published' | 'error';
+
+/**
+ * While the owner looks at the portfolio, keep the public copy in step with
+ * the live data, so visitors always see the same page. Sends only when
+ * something changed.
+ */
+export function usePublishSnapshot(opts: { enabled: boolean; ready: boolean; profile: Profile; experiences: Row[]; education: Row[]; hobbies: Row[] }) {
+  const { enabled, ready, profile, experiences, education, hobbies } = opts;
+  const [state, setState] = useState<PublishState>('idle');
+  const [message, setMessage] = useState('');
+  useEffect(() => {
+    if (!enabled || !ready || !profile.name) return;
+    const pub: Record<string, unknown> = {};
+    for (const k of PUBLIC_PROFILE_FIELDS) if (profile[k] !== undefined) pub[k] = profile[k];
+    const snapshot = { profile: encode(pub), collections: { experiences: toDocs(experiences), education: toDocs(education), hobbies: toDocs(hobbies) } };
+    const body = JSON.stringify({ snapshot });
+    let hash = 0;
+    for (let i = 0; i < body.length; i++) hash = (Math.imul(31, hash) + body.charCodeAt(i)) | 0;
+    const sig = `${body.length}:${hash}`;
+    if (localStorage.getItem('site-snapshot-sig') === sig) {
+      setState('published');
+      return;
+    }
+    const t = setTimeout(async () => {
+      setState('publishing');
+      try {
+        const res = await fetch('/api/site/snapshot', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-session-token': getSessionToken() ?? '' },
+          body,
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(d.message || 'Нийтэлж чадсангүй.');
+        localStorage.setItem('site-snapshot-sig', sig);
+        setState('published');
+        setMessage('');
+      } catch (e) {
+        setState('error');
+        setMessage((e as Error).message);
+      }
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [enabled, ready, profile, experiences, education, hobbies]);
+  return { state, message };
 }
 
 export function useExtras() {

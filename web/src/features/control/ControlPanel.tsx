@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Bot, CircleDollarSign, ExternalLink, Image as ImageIcon, Instagram, Link2, Loader2, LogOut, Pause, Play, Power, RefreshCw, Send, ShieldAlert, Sparkles, Upload, Wand2 } from 'lucide-react';
+import { Bot, CircleDollarSign, Mail, Trash2, ExternalLink, Image as ImageIcon, Instagram, Link2, Loader2, LogOut, Pause, Play, Power, RefreshCw, Send, ShieldAlert, Sparkles, Upload, Wand2 } from 'lucide-react';
 import { useSupabase } from '@/supabase';
 import { getSessionToken } from '@/supabase/client';
 import { getDownloadURL, ref, uploadBytes } from '@/supabase/storage';
@@ -45,8 +45,71 @@ export default function ControlPanel() {
       <div className="grid gap-4 lg:grid-cols-2">
         <AiCard />
         <InstagramCard />
+        <InboxCard />
       </div>
     </section>
+  );
+}
+
+// ---------------------------------------------------------------- inbox
+
+interface InboxMessage {
+  id: string;
+  name: string;
+  email: string;
+  message: string;
+  at: string;
+}
+
+/** Messages left on the /contact page. */
+function InboxCard() {
+  const [list, setList] = useState<InboxMessage[] | null>(null);
+  const [error, setError] = useState('');
+  const load = useCallback(() => {
+    call<{ messages: InboxMessage[] }>('/api/contact')
+      .then(d => setList(d.messages))
+      .catch(e => setError((e as Error).message));
+  }, []);
+  useEffect(load, [load]);
+  const remove = async (id: string) => {
+    const res = await fetch(`/api/contact?id=${encodeURIComponent(id)}`, { method: 'DELETE', headers: { 'x-session-token': getSessionToken() ?? '' } });
+    const d = await res.json().catch(() => ({}));
+    if (res.ok) setList(d.messages);
+  };
+  return (
+    <div id="inbox" className={cn(card, 'scroll-mt-24 lg:col-span-2')}>
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="flex items-center gap-2 text-base font-semibold">
+          <Mail className="h-5 w-5" /> Ирсэн захидал {list && list.length > 0 && <span className="bg-brand px-1.5 text-[11px] text-white">{list.length}</span>}
+        </h3>
+        <button onClick={load} className={cn(btn, 'border-ink/20 hover:border-ink')}>
+          <RefreshCw className="h-3.5 w-3.5" /> Шинэчлэх
+        </button>
+      </div>
+      {error && <p className="mt-3 text-[12.5px] text-red-600">{error}</p>}
+      {list && !list.length && <p className="mt-3 text-[13px] text-ink/55">Одоогоор захидал алга. “Холбоо барих” хуудаснаас ирсэн захидал энд гарч, утсанд тань мэдэгдэл очно.</p>}
+      {list && list.length > 0 && (
+        <ul className="mt-4 divide-y divide-ink/10">
+          {list.map(m => (
+            <li key={m.id} className="flex gap-3 py-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-[13px]">
+                  <b>{m.name}</b>{' '}
+                  <a href={`mailto:${m.email}?subject=${encodeURIComponent('Re: Таны захидал')}`} className="text-brand hover:underline">
+                    {m.email}
+                  </a>{' '}
+                  <span className="text-ink/40">· {new Date(m.at).toLocaleString('mn-MN')}</span>
+                </p>
+                <p className="mt-1 whitespace-pre-line text-[13px] text-ink/75">{m.message}</p>
+              </div>
+              <button onClick={() => remove(m.id)} aria-label="Устгах" className="self-start p-1 text-ink/40 hover:text-red-600">
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 

@@ -11,6 +11,12 @@ const list = (s: string) =>
     .map(x => x.trim())
     .filter(Boolean);
 
+const lines = (s: string) =>
+  s
+    .split('\n')
+    .map(x => x.trim())
+    .filter(Boolean);
+
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="block">
@@ -26,6 +32,9 @@ export default function ExtrasEditor({ value, onSave, onClose, githubFallback }:
   const [v, setV] = useState<SiteExtras>(value);
   const [skills, setSkills] = useState(value.skills.join(', '));
   const [langs, setLangs] = useState(value.languages.join(', '));
+  const [day, setDay] = useState(value.day.map(d => `${d.time} ${d.label}`).join('\n'));
+  const [plans, setPlans] = useState(value.plans.map(p => `${p.done ? '+ ' : ''}${p.text}`).join('\n'));
+  const [counters, setCounters] = useState(value.counters.map(c => `${c.label}: ${c.value}`).join('\n'));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const set = <K extends keyof SiteExtras>(k: K, x: SiteExtras[K]) => setV(p => ({ ...p, [k]: x }));
@@ -35,7 +44,20 @@ export default function ExtrasEditor({ value, onSave, onClose, githubFallback }:
     setBusy(true);
     setError(null);
     try {
-      await onSave({ ...v, skills: list(skills), languages: list(langs) });
+      await onSave({
+        ...v,
+        skills: list(skills),
+        languages: list(langs),
+        day: lines(day).map(l => {
+          const m = l.match(/^(\d{1,2}[:.]\d{2}(?:\s*[AaPp][Mm])?)\s+(.+)$/);
+          return m ? { time: m[1], label: m[2] } : { time: '', label: l };
+        }),
+        plans: lines(plans).map(l => (/^[+✓x]\s+/i.test(l) ? { text: l.replace(/^[+✓x]\s+/i, ''), done: true } : { text: l, done: false })),
+        counters: lines(counters)
+          .map(l => l.match(/^(.+?)\s*[:：]\s*(.+)$/))
+          .filter((m): m is RegExpMatchArray => !!m)
+          .map(m => ({ label: m[1], value: m[2] })),
+      });
       onClose();
     } catch (e) {
       setError((e as Error).message);
@@ -77,6 +99,20 @@ export default function ExtrasEditor({ value, onSave, onClose, githubFallback }:
           </Field>
           <Field label="Хэл (таслалаар)" hint="Монгол (төрөлх), English (B2), …">
             <input className={input} value={langs} onChange={e => setLangs(e.target.value)} />
+          </Field>
+
+          <p className="mt-2 border-t border-ink/15 pt-4 text-[11px] font-bold uppercase tracking-[0.2em] text-brand">Хувийн амьдрал хуудас</p>
+          <Field label="Хоч нэр" hint="“Намайг … гэдэг” хэсэгт гарна. Хоосон бол нэрийн эхний үг.">
+            <input className={input} value={v.nickname} onChange={e => set('nickname', e.target.value)} />
+          </Field>
+          <Field label="Миний өдөр (мөр бүрт: цаг үйлдэл)" hint="06:00 Сэрэх ↵ 09:00 Ажил ↵ 19:00 Спорт">
+            <textarea rows={4} className={input} value={day} onChange={e => setDay(e.target.value)} />
+          </Field>
+          <Field label="Ирээдүйн төлөвлөгөө (мөр бүрт нэг)" hint="Биелсэнийг “+ ” гэж эхлүүлнэ: + IBM гэрчилгээ авах">
+            <textarea rows={4} className={input} value={plans} onChange={e => setPlans(e.target.value)} />
+          </Field>
+          <Field label="Тоолуур (мөр бүрт: нэр: тоо)" hint="Уншсан ном: 40 ↵ Үзсэн кино: 200 ↵ Очсон улс: 5">
+            <textarea rows={3} className={input} value={counters} onChange={e => setCounters(e.target.value)} />
           </Field>
 
           <div>

@@ -40,7 +40,11 @@ export default function MainLayout({
   /** Home and portfolio pages: open to visitors (read-only portfolio). */
   const isVisitorPage =
     pathname === '/' ||
+    pathname === '/personal' ||
+    pathname === '/contact' ||
     pathname === '/about';
+  /** The portfolio pages share one dark, monospace look. */
+  const isSitePage = pathname === '/' || pathname === '/personal' || pathname === '/contact';
   const isPublicPath = isAuthPage || isVisitorPage;
 
   // Hard-cap auth wait at 2.5s. If Supabase hasn't responded by then,
@@ -103,7 +107,7 @@ export default function MainLayout({
       >
         Үндсэн агуулга руу очих
       </a>
-      <div className="relative min-h-screen">
+      <div className={isSitePage ? 'site-dark relative min-h-screen' : 'relative min-h-screen'}>
         {/* Barely-there grid overlay for structure over the starfield */}
         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
           <div
@@ -123,7 +127,7 @@ export default function MainLayout({
             {children}
           </AnimatePresence>
         </main>
-        <Footer />
+        {!isSitePage && <Footer />}
       </div>
       {user && <CommandPalette />}
       {user && <AppearanceSync />}

@@ -39,7 +39,27 @@ export const PORTFOLIO_OWNER_ID = process.env.NEXT_PUBLIC_PORTFOLIO_OWNER_ID || 
 
 let cache: Promise<PublicPortfolio> | null = null;
 
+/** The copy the owner's browser published (see /api/site/snapshot). */
+async function loadSnapshot(): Promise<PublicPortfolio | null> {
+  try {
+    const r = await fetch('/api/site/snapshot');
+    if (!r.ok) return null;
+    const { snapshot } = (await r.json()) as { snapshot?: { profile?: unknown; collections?: Record<string, { id: string; data: unknown }[]> } | null };
+    if (!snapshot) return null;
+    const col = (k: PublicCollection): PublicDoc[] => (snapshot.collections?.[k] ?? []).map(d => ({ id: d.id, data: decode(d.data) ?? {} }));
+    return {
+      status: 'ready',
+      profile: (decode(snapshot.profile) ?? {}) as Partial<UserProfile>,
+      collections: { education: col('education'), experiences: col('experiences'), hobbies: col('hobbies'), blog: [] },
+    };
+  } catch {
+    return null;
+  }
+}
+
 async function load(): Promise<PublicPortfolio> {
+  const snap = await loadSnapshot();
+  if (snap) return snap;
   if (!PORTFOLIO_OWNER_ID) return { status: 'not_configured', profile: null, collections: EMPTY };
   try {
     const { data, error } = await getSupabaseClient().rpc('public_portfolio', { owner_id: PORTFOLIO_OWNER_ID });

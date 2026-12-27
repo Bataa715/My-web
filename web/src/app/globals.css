@@ -1821,3 +1821,32 @@ html[data-edit-mode='true'] body::after {
   0% { transform: translateY(-100%); }
   60%, 100% { transform: translateY(200%); }
 }
+
+/* ── Portfolio home: always a dark, monospace page (accent follows the site accent) ── */
+.site-dark {
+  --ink: #eceef4;
+  --paper: #0e0e17;
+  --surface: #151522;
+  --brand: var(--accent-d, #ff4d57);
+  --brand-strong: var(--accent-ds, #e5323c);
+  --background: 240 24% 7%;
+  --foreground: 228 20% 94%;
+  --card: 240 22% 11%;
+  --card-foreground: 228 20% 94%;
+  --muted: 240 16% 16%;
+  --muted-foreground: 230 10% 66%;
+  --border: 240 14% 22%;
+  --input: 240 14% 22%;
+  color-scheme: dark;
+  color: var(--ink);
+  background-color: var(--paper);
+  font-family: var(--font-jetbrainsMono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.site-dark :is(input, textarea, select, button) {
+  font-family: inherit;
+}
+.site-dark .brand-mark {
+  font-family: var(--font-jetbrainsMono), ui-monospace, monospace;
+}
+@keyframes site-spin { to { transform: rotate(360deg); } }
+@keyframes site-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }

@@ -132,7 +132,7 @@ function isPlainObject(value: unknown): value is Record<string, any> {
 }
 
 /** App value -> JSON stored in Postgres. */
-function encode(value: any): any {
+export function encode(value: any): any {
   if (value === undefined) return undefined;
   if (value === null) return null;
   if (value instanceof ServerTimestampSentinel) {

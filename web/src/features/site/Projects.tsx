@@ -3,12 +3,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ArrowUpRight, ExternalLink, GitFork, Github, Star } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, GitFork, Github, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { useGithub } from './data';
-import { EASE, Reveal, SectionHead, Spotlight } from './motion';
+import { EASE, Reveal, SectionHead } from './motion';
 
-const PER_PAGE = 6;
+const PER_PAGE = 4;
 
 /** GitHub's own language colours for the common ones. */
 const LANG_COLOR: Record<string, string> = {
@@ -49,7 +49,7 @@ const ago = (iso: string) => {
 };
 const pretty = (name: string) => name.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 
-export function Projects({ index, gh }: { index: string; gh: ReturnType<typeof useGithub> }) {
+export function Projects({ gh }: { gh: ReturnType<typeof useGithub> }) {
   const reduce = useReducedMotion();
   const [lang, setLang] = useState<string>('Бүгд');
   const [page, setPage] = useState(0);
@@ -58,7 +58,7 @@ export function Projects({ index, gh }: { index: string; gh: ReturnType<typeof u
   const langs = useMemo(() => {
     const count = new Map<string, number>();
     for (const r of repos) if (r.language) count.set(r.language, (count.get(r.language) ?? 0) + 1);
-    return ['Бүгд', ...[...count.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7).map(([l]) => l)];
+    return ['Бүгд', ...[...count.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([l]) => l)];
   }, [repos]);
   const list = lang === 'Бүгд' ? repos : repos.filter(r => r.language === lang);
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
@@ -68,47 +68,36 @@ export function Projects({ index, gh }: { index: string; gh: ReturnType<typeof u
   if (!gh.login) return null;
 
   return (
-    <section id="projects" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 sm:px-8 md:py-32">
-      <SectionHead index={index} kicker="GitHub-аас шууд" title="Төслүүд">
-        {gh.data && (
-          <a href={gh.data.user.url} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-3 border border-ink/15 bg-surface py-2 pl-2 pr-4 transition hover:border-ink">
-            <Image src={gh.data.user.avatar} alt="" width={40} height={40} className="h-10 w-10 rounded-full" unoptimized />
-            <span className="text-sm">
-              <b className="block">@{gh.data.user.login}</b>
-              <span className="text-ink/55">
-                {gh.data.user.repos} repo · {gh.data.user.followers} дагагч
-              </span>
-            </span>
-            <ArrowUpRight className="h-4 w-4 text-ink/50 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
-          </a>
-        )}
-      </SectionHead>
+    <section id="projects" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 sm:px-8 md:py-28">
+      <SectionHead title="Сүүлийн үеийн" accent="төслүүдээс дээж" sub="GitHub дээрх нээлттэй кодоос шууд татаж харуулж байна." />
 
       {gh.loading && !gh.data && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="h-64 animate-pulse border border-ink/10 bg-surface/60" />
+        <div className="grid gap-6 md:grid-cols-2">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="h-[420px] animate-pulse rounded-3xl border border-ink/10 bg-surface/60" />
           ))}
         </div>
       )}
-      {gh.error && <p className="border border-ink/15 bg-surface p-6 text-sm text-ink/60">{gh.error}</p>}
+      {gh.error && <p className="rounded-2xl border border-ink/15 bg-surface p-6 text-sm text-ink/60">{gh.error}</p>}
 
       {repos.length > 0 && (
         <>
-          <div className="mb-8 flex flex-wrap gap-2" role="tablist" aria-label="Хэлээр шүүх">
-            {langs.map(l => (
-              <button
-                key={l}
-                role="tab"
-                aria-selected={lang === l}
-                onClick={() => setLang(l)}
-                className={cn('inline-flex items-center gap-2 border px-4 py-2 text-[12px] font-semibold transition', lang === l ? 'border-ink bg-ink text-paper' : 'border-ink/15 text-ink/65 hover:border-ink/50 hover:text-ink')}
-              >
-                {l !== 'Бүгд' && <span className="h-2 w-2 rounded-full" style={{ background: LANG_COLOR[l] ?? 'currentColor' }} />}
-                {l}
-              </button>
-            ))}
-          </div>
+          {langs.length > 2 && (
+            <div className="mb-8 flex flex-wrap gap-2" role="tablist" aria-label="Хэлээр шүүх">
+              {langs.map(l => (
+                <button
+                  key={l}
+                  role="tab"
+                  aria-selected={lang === l}
+                  onClick={() => setLang(l)}
+                  className={cn('inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-[12px] font-semibold transition', lang === l ? 'border-brand bg-brand/15 text-brand' : 'border-ink/15 text-ink/60 hover:border-ink/40 hover:text-ink')}
+                >
+                  {l !== 'Бүгд' && <span className="h-2 w-2 rounded-full" style={{ background: LANG_COLOR[l] ?? 'currentColor' }} />}
+                  {l}
+                </button>
+              ))}
+            </div>
+          )}
 
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
@@ -117,99 +106,99 @@ export function Projects({ index, gh }: { index: string; gh: ReturnType<typeof u
               animate={{ opacity: 1, y: 0 }}
               exit={reduce ? undefined : { opacity: 0, y: -16 }}
               transition={{ duration: 0.45, ease: EASE }}
-              className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              className="grid gap-6 md:grid-cols-2"
             >
-              {shown.map((r, i) => (
-                <Spotlight key={r.name} className="flex min-h-64 flex-col p-6">
-                  <div className="flex items-start justify-between gap-4">
-                    <span className="text-[11px] font-semibold tabular-nums text-ink/35">{String(page * PER_PAGE + i + 1).padStart(2, '0')}</span>
-                    <div className="flex items-center gap-3 text-[12px] text-ink/55">
-                      {r.stars > 0 && (
-                        <span className="inline-flex items-center gap-1">
-                          <Star className="h-3.5 w-3.5" /> {r.stars}
-                        </span>
-                      )}
-                      {r.forks > 0 && (
-                        <span className="inline-flex items-center gap-1">
-                          <GitFork className="h-3.5 w-3.5" /> {r.forks}
-                        </span>
-                      )}
+              {shown.map(r => (
+                <article key={r.name} className="group relative flex flex-col overflow-hidden rounded-3xl border border-ink/10 bg-surface transition duration-500 hover:-translate-y-1 hover:border-brand/40">
+                  <Cover name={pretty(r.name)} lang={r.language} />
+                  <div className="flex flex-1 flex-col p-6 md:p-7">
+                    <div className="flex items-start justify-between gap-4">
+                      <h3 className="text-xl font-bold leading-tight tracking-tight">{pretty(r.name)}</h3>
+                      <span className="flex shrink-0 items-center gap-3 text-[12px] text-ink/50">
+                        {r.stars > 0 && (
+                          <span className="inline-flex items-center gap-1">
+                            <Star className="h-3.5 w-3.5" /> {r.stars}
+                          </span>
+                        )}
+                        {r.forks > 0 && (
+                          <span className="inline-flex items-center gap-1">
+                            <GitFork className="h-3.5 w-3.5" /> {r.forks}
+                          </span>
+                        )}
+                      </span>
                     </div>
-                  </div>
-                  <h3 className="mt-5 text-xl font-semibold leading-tight tracking-tight">
-                    <a href={r.url} target="_blank" rel="noopener noreferrer" className="after:absolute after:inset-0">
-                      {pretty(r.name)}
-                    </a>
-                  </h3>
-                  <p className="mt-2 line-clamp-3 text-[14px] leading-relaxed text-ink/60">{r.description || 'Тайлбаргүй төсөл — кодыг GitHub дээр үзнэ үү.'}</p>
-                  {r.topics.length > 0 && (
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {r.topics.map(t => (
-                        <span key={t} className="bg-ink/5 px-2 py-0.5 text-[11px] text-ink/60">
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  <div className="mt-auto flex items-center justify-between gap-3 border-t border-ink/10 pt-4 text-[12px] text-ink/55">
-                    <span className="flex items-center gap-2">
-                      {r.language && (
-                        <span className="flex items-center gap-2">
-                          <span className="h-2.5 w-2.5 rounded-full" style={{ background: LANG_COLOR[r.language] ?? 'var(--ink)' }} />
-                          {r.language}
-                        </span>
-                      )}
-                      <span className="text-ink/35">{r.language ? '· ' : ''}{ago(r.pushedAt)}</span>
-                    </span>
-                    <span className="relative z-10 flex items-center gap-2">
-                      {r.homepage && (
-                        <a href={r.homepage} target="_blank" rel="noopener noreferrer" aria-label={`${r.name} сайт`} className="flex h-8 w-8 items-center justify-center border border-ink/15 transition hover:border-ink hover:text-ink">
-                          <ExternalLink className="h-3.5 w-3.5" />
+                    <p className="mt-3 line-clamp-2 text-[13.5px] leading-relaxed text-ink/60">{r.description || 'Тайлбаргүй төсөл — кодыг GitHub дээр үзнэ үү.'}</p>
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-6">
+                      <span className="flex flex-wrap items-center gap-1.5">
+                        {[r.language, ...r.topics].filter(Boolean).slice(0, 4).map(t => (
+                          <span key={t} className="flex h-9 items-center gap-1.5 rounded-full border border-ink/12 bg-paper px-3 text-[11px] text-ink/70">
+                            {t === r.language && <span className="h-2 w-2 rounded-full" style={{ background: LANG_COLOR[t] ?? 'var(--ink)' }} />}
+                            {t}
+                          </span>
+                        ))}
+                        <span className="pl-1 text-[11px] text-ink/35">{ago(r.pushedAt)}</span>
+                      </span>
+                      <span className="flex items-center gap-4 text-[13px] font-semibold">
+                        <a href={r.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-ink/70 transition hover:text-ink">
+                          <Github className="h-4 w-4" /> Код
                         </a>
-                      )}
-                      <a href={r.url} target="_blank" rel="noopener noreferrer" aria-label={`${r.name} GitHub`} className="flex h-8 w-8 items-center justify-center border border-ink/15 transition hover:border-ink hover:text-ink">
-                        <Github className="h-3.5 w-3.5" />
-                      </a>
-                    </span>
+                        {r.homepage && (
+                          <a href={r.homepage} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand">
+                            Сайт үзэх <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                          </a>
+                        )}
+                      </span>
+                    </div>
                   </div>
-                </Spotlight>
+                </article>
               ))}
             </motion.div>
           </AnimatePresence>
 
-          {pages > 1 && (
-            <Reveal className="mt-10 flex items-center justify-between gap-4">
-              <button
-                onClick={() => setPage(p => Math.max(0, p - 1))}
-                disabled={page === 0}
-                className="inline-flex items-center gap-2 border border-ink/20 px-4 py-2.5 text-[12px] font-semibold uppercase tracking-[0.16em] transition hover:border-ink disabled:opacity-30"
-              >
-                <ArrowLeft className="h-4 w-4" /> Өмнөх
-              </button>
-              <div className="flex items-center gap-1.5" aria-label="Хуудас">
-                {Array.from({ length: pages }, (_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setPage(i)}
-                    aria-label={`${i + 1}-р хуудас`}
-                    aria-current={i === page}
-                    className={cn('h-9 min-w-9 border px-2 text-[12px] font-semibold tabular-nums transition', i === page ? 'border-ink bg-ink text-paper' : 'border-ink/15 text-ink/60 hover:border-ink/50')}
-                  >
-                    {i + 1}
-                  </button>
-                ))}
-              </div>
-              <button
-                onClick={() => setPage(p => Math.min(pages - 1, p + 1))}
-                disabled={page >= pages - 1}
-                className="inline-flex items-center gap-2 border border-ink/20 px-4 py-2.5 text-[12px] font-semibold uppercase tracking-[0.16em] transition hover:border-ink disabled:opacity-30"
-              >
-                Дараах <ArrowRight className="h-4 w-4" />
-              </button>
-            </Reveal>
-          )}
+          <Reveal className="mt-10 flex flex-wrap items-center justify-center gap-3">
+            {pages > 1 && (
+              <span className="flex items-center gap-2">
+                <button onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0} aria-label="Өмнөх" className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/20 transition hover:border-brand hover:text-brand disabled:opacity-30">
+                  <ArrowLeft className="h-4 w-4" />
+                </button>
+                <span className="min-w-14 text-center text-[12px] tabular-nums text-ink/55">
+                  {page + 1} / {pages}
+                </span>
+                <button onClick={() => setPage(p => Math.min(pages - 1, p + 1))} disabled={page >= pages - 1} aria-label="Дараах" className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/20 transition hover:border-brand hover:text-brand disabled:opacity-30">
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </span>
+            )}
+            {gh.data && (
+              <a href={gh.data.user.url} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-3 rounded-full border border-ink/20 py-1.5 pl-1.5 pr-5 text-[13px] font-semibold transition hover:border-brand">
+                <Image src={gh.data.user.avatar} alt="" width={32} height={32} className="h-8 w-8 rounded-full" unoptimized />
+                Бүх төслийг GitHub дээр ({gh.data.user.repos})
+                <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </a>
+            )}
+          </Reveal>
         </>
       )}
     </section>
+  );
+}
+
+/** A cover drawn from the repo itself: its name over a glow in the language colour. */
+function Cover({ name, lang }: { name: string; lang: string | null }) {
+  const c = (lang && LANG_COLOR[lang]) || 'var(--brand)';
+  return (
+    <div className="relative h-52 overflow-hidden border-b border-ink/10 bg-paper">
+      <div aria-hidden className="absolute inset-0 opacity-60 [background-image:linear-gradient(color-mix(in_srgb,var(--ink)_6%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_srgb,var(--ink)_6%,transparent)_1px,transparent_1px)] [background-size:28px_28px]" />
+      <div aria-hidden className="absolute -right-10 -top-16 h-64 w-64 rounded-full opacity-40 blur-3xl transition-opacity duration-700 group-hover:opacity-70" style={{ background: c }} />
+      <div aria-hidden className="absolute -bottom-20 left-6 h-48 w-48 rounded-full bg-brand/30 blur-3xl" />
+      <div className="relative flex h-full flex-col justify-between p-6">
+        <span className="flex gap-1.5" aria-hidden>
+          <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
+          <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
+          <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
+        </span>
+        <p className="line-clamp-2 text-[clamp(1.5rem,3vw,2.2rem)] font-bold leading-[1.05] tracking-tight text-ink/90 transition-transform duration-700 group-hover:translate-x-1">{name}</p>
+      </div>
+    </div>
   );
 }

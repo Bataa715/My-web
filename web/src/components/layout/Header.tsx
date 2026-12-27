@@ -13,7 +13,6 @@ import {
 } from '@/components/ui/sheet';
 import {
   Briefcase,
-  FolderGit2,
   Mail,
   Shapes,
   ShieldAlert,
@@ -78,11 +77,9 @@ const Header = () => {
         { href: '/news', label: 'Мэдээ', icon: ShieldAlert },
       ]
     : [
-        { href: '/', label: 'Нүүр', icon: Home },
-        { href: '/#experience', label: 'Туршлага', icon: Briefcase },
-        { href: '/#projects', label: 'Төслүүд', icon: FolderGit2 },
-        { href: '/about', label: 'Миний тухай', icon: UserRound },
-        { href: '/#contact', label: 'Холбоо барих', icon: Mail },
+        { href: '/', label: 'Мэргэжлийн профайл', icon: Briefcase },
+        { href: '/personal', label: 'Хувийн амьдрал', icon: UserRound },
+        { href: '/contact', label: 'Холбоо барих', icon: Mail },
       ];
 
   const isLinkActive = (href: string) => {
