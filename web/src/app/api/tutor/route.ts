@@ -4,6 +4,7 @@ import { buildSystemPrompt, parseTutorOutput } from '@/features/tutor/prompts';
 import type { TutorError, TutorRequest } from '@/features/tutor/types';
 import { checkLimits, LIMIT_MESSAGE } from '@/lib/rate-limit';
 import { verifyUser } from '@/lib/verify-user';
+import { aiGate, noteAiError, recordUsage } from '@/lib/ai-control';
 
 /**
  * AI language tutor endpoint.
@@ -62,6 +63,8 @@ export async function POST(req: Request) {
 
   const userId = await verifyUser(req.headers.get('x-session-token'));
   if (!userId) return fail(401, 'unauthorized', 'Нэвтэрсэн байх шаардлагатай.');
+  const gate = await aiGate('tutor');
+  if (!gate.ok) return fail(gate.status, 'not_configured', gate.message);
   const limit = await checkLimits('TUTOR', userId);
   if (!limit.ok) return fail(429, 'rate_limited', LIMIT_MESSAGE[limit.reason!]);
 
@@ -99,11 +102,13 @@ export async function POST(req: Request) {
 
   if (!upstream.ok) {
     const detail = await upstream.text().catch(() => '');
+    if (/credit balance/i.test(detail)) void noteAiError(detail);
     console.error('[tutor] upstream error', upstream.status, detail.slice(0, 500));
     return fail(502, 'upstream', `AI үйлчилгээ алдаа буцаалаа (${upstream.status}).`);
   }
 
-  const json = (await upstream.json()) as { content?: { type: string; text?: string }[] };
+  const json = (await upstream.json()) as { content?: { type: string; text?: string }[]; usage?: Record<string, number> };
+  void recordUsage('tutor', process.env.TUTOR_MODEL || DEFAULT_MODEL, json.usage);
   const text = (json.content ?? [])
     .filter(b => b.type === 'text')
     .map(b => b.text ?? '')

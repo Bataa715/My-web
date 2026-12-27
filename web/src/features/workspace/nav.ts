@@ -1,4 +1,4 @@
-import { Bot, Home, LayoutDashboard, Newspaper, Settings, UserRound, type LucideIcon } from 'lucide-react';
+import { Bot, Home, LayoutDashboard, Newspaper, Settings, Shapes, ShieldAlert, UserRound, type LucideIcon } from 'lucide-react';
 import { TOOLS, type ToolEntry } from '@/lib/tools';
 
 export interface NavItem {
@@ -29,7 +29,9 @@ export const WORKSPACE_NAV: NavGroup[] = [
     items: [
       { id: 'dashboard', title: 'Хянах самбар', href: '/dashboard', icon: LayoutDashboard, keywords: 'dashboard өнөөдөр analytics тайлан статистик report' },
       { id: 'assistant', title: 'MyWord AI', href: '/assistant', icon: Bot, keywords: 'ai assistant chat туслах асуух' },
-      { id: 'home', title: 'Нүүр', href: '/', icon: Home, keywords: 'home нүүр хэрэгслүүд 3d' },
+      { id: 'news', title: 'Аюулгүй байдлын мэдээ', href: '/news', icon: ShieldAlert, keywords: 'security news cve vulnerability эмзэг байдал халдлага мэдээ' },
+      { id: 'hub', title: 'Хэрэгслүүд', href: '/hub', icon: Shapes, keywords: 'tools hub хэрэгслүүд 3d' },
+      { id: 'home', title: 'Портфолио', href: '/', icon: Home, keywords: 'portfolio нүүр home cv' },
       { id: 'about', title: 'Миний тухай', href: '/about', icon: UserRound, keywords: 'about me профайл боловсрол education hobby' },
       { id: 'blog', title: 'Блог', href: '/blog', icon: Newspaper, keywords: 'blog post нийтлэл бичих' },
       { id: 'settings', title: 'Тохиргоо', href: '/settings', icon: Settings, keywords: 'settings theme dark загвар өнгө' },
@@ -38,12 +40,12 @@ export const WORKSPACE_NAV: NavGroup[] = [
   {
     id: 'learning',
     title: 'Суралцах',
-    items: [tool('english', 'english'), tool('japanese', 'japanese nihongo'), tool('fullstack', 'coding код'), tool('cyber', 'security')],
+    items: [tool('english', 'english'), tool('japanese', 'japanese nihongo'), tool('fullstack', 'coding код'), tool('cyber', 'security'), tool('trading', 'trade forex mt5 трейд')],
   },
   {
     id: 'make',
     title: 'Бүтээх',
-    items: [tool('office', 'ai agent company компани агент оффис'), tool('voice', 'sing synth дуу хоолой vocal'), tool('photobooth', 'photo booth camera зураг хос')],
+    items: [tool('office', 'ai agent company компани агент оффис'), tool('voice', 'sing synth дуу хоолой vocal')],
   },
   {
     id: 'life',

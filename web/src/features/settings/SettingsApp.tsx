@@ -182,16 +182,6 @@ export default function SettingsApp() {
           onChange={density => setAppearance({ ...appearance, density })}
           options={[{ v: 'comfortable', label: 'Чөлөөтэй' }, { v: 'compact', label: 'Нягт' }]}
         />
-        <div>
-          <p className="mb-2 text-xs text-ink/60">Шинэ жилийн чимэглэл 🎄</p>
-          <Segmented
-            label="Шинэ жилийн чимэглэл"
-            value={appearance.season}
-            onChange={season => setAppearance({ ...appearance, season })}
-            options={[{ v: 'auto', label: 'Автомат' }, { v: 'on', label: 'Асаах' }, { v: 'off', label: 'Унтраах' }]}
-          />
-          <p className="mt-1.5 text-xs text-ink/55">Цас, гэрлэн чимэглэл. «Автомат» — 12-р сарын 1-ээс 1-р сарын 15 хүртэл.</p>
-        </div>
       </Section>
 
       <Section title="Workspace">
@@ -201,7 +191,7 @@ export default function SettingsApp() {
             label="Нээх хуудас"
             value={appearance.landing}
             onChange={landing => setAppearance({ ...appearance, landing })}
-            options={[{ v: '/', label: 'Нүүр' }, { v: '/dashboard', label: 'Хянах самбар' }]}
+            options={[{ v: '/hub', label: 'Хэрэгслүүд' }, { v: '/dashboard', label: 'Хянах самбар' }]}
           />
         </div>
         <label className="flex items-start gap-3">

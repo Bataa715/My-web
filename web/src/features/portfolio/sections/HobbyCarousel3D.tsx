@@ -68,7 +68,11 @@ export default function HobbyCarousel3D({
       const x = Math.sign(d) * (a <= 1 ? a * gap : gap + (a - 1) * cardW * 0.2);
       const z = -Math.min(a, 2.5) * cardW * 0.34;
       const rot = -Math.max(-1, Math.min(1, d)) * 38;
-      el.style.transform = `translate3d(${x}px,0,${z}px) rotateY(${rot}deg)`;
+      // At rest, the front card drops its 3D transform and GPU layer so the photo is drawn
+      // at full resolution instead of from a scaled, blurred compositor texture.
+      const still = a < 0.002;
+      el.style.transform = still ? 'none' : `translate3d(${x}px,0,${z}px) rotateY(${rot}deg)`;
+      el.style.willChange = still ? 'auto' : 'transform';
       el.style.opacity = String(a <= 1 ? 1 - a * 0.2 : Math.max(0, 0.8 * (1 - (a - 1) / Math.max(0.01, fadeEnd - 1))));
       el.style.zIndex = String(100 - Math.round(a * 10));
       el.style.filter = a < 0.05 ? 'none' : `brightness(${1 - Math.min(a, 1) * 0.35}) saturate(${1 - Math.min(a, 1) * 0.3})`;
@@ -204,7 +208,7 @@ export default function HobbyCarousel3D({
               ref={el => {
                 cardsRef.current[i] = el;
               }}
-              className="absolute inset-0 overflow-hidden border border-ink bg-ink will-change-transform"
+              className="absolute inset-0 overflow-hidden border border-ink bg-ink"
               onClick={() => {
                 if (i !== active) goToIndex(i);
               }}
@@ -220,6 +224,8 @@ export default function HobbyCarousel3D({
                   alt={hobby.title}
                   draggable={false}
                   className="h-full w-full object-cover"
+                  decoding="async"
+                  style={{ imageRendering: 'auto' }}
                   loading={i === 0 ? 'eager' : 'lazy'}
                 />
               ) : (

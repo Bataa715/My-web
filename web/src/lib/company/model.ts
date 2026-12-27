@@ -7,7 +7,7 @@
 export type AgentId = 'manager' | 'worker';
 export type Activity = 'idle' | 'thinking' | 'typing' | 'reviewing' | 'meeting' | 'coffee';
 export type TaskStatus = 'todo' | 'doing' | 'review' | 'done' | 'dropped';
-export type DeliverableType = 'article' | 'lesson' | 'quiz' | 'social' | 'plan';
+export type DeliverableType = 'analysis' | 'setup' | 'backtest' | 'article' | 'carousel' | 'reel' | 'story' | 'calendar';
 
 export interface Agent {
   id: AgentId;
@@ -56,6 +56,8 @@ export interface Company {
   preset: PresetId;
   mission: string;
   ceoName: string;
+  /** facts about the CEO's business (watchlist, niche, tone…), see Preset.fields */
+  profile: Record<string, string>;
   createdAt: number;
   /** keep working on the daily schedule and while the office is open */
   autopilot: boolean;
@@ -77,38 +79,84 @@ export interface CompanyState {
 
 // ---------------------------------------------------------------- presets
 
-export type PresetId = 'studio' | 'newsletter' | 'agency';
+export type PresetId = 'trading' | 'instagram';
 
-export const PRESETS: Record<PresetId, { name: string; mission: string; types: DeliverableType[]; blurb: string }> = {
-  studio: {
-    name: 'MyWord Студи',
+export interface ProfileField {
+  key: string;
+  label: string;
+  placeholder: string;
+  hint?: string;
+}
+
+export interface Preset {
+  name: string;
+  /** label on the company switcher */
+  short: string;
+  mission: string;
+  blurb: string;
+  types: DeliverableType[];
+  manager: { name: string; title: string; color: string; hello: string };
+  worker: { name: string; title: string; color: string; hello: string };
+  /** facts about the CEO's business the agents always see */
+  fields: ProfileField[];
+  defaults: Record<string, string>;
+  /** example directive for the CEO's input */
+  example: string;
+}
+
+export const PRESETS: Record<PresetId, Preset> = {
+  trading: {
+    name: 'Алтан Свинг Трейд',
+    short: 'Трейд',
     mission:
-      'Монгол хэлээр сурч буй хүмүүст зориулсан чанартай сургалтын контент бүтээх: англи, япон хэлний үгсийн хичээл, програмчлалын ойлгомжтой нийтлэл, давтлагын quiz. Бүтээл бүр шууд MyWord сайтад нийтлэхэд бэлэн байх ёстой.',
-    types: ['lesson', 'article', 'quiz'],
-    blurb: 'Сайтдаа нийтлэх хичээл, нийтлэл, quiz бүтээнэ. Санал болгож байна — бүтээл нь шууд танай сайтад хэрэг болно.',
+      'Захиралд (хувь хүн трейдер) крипто свинг трейдингийн судалгааны баг болох: ажиглах коинуудын бодит өдрийн ханш, индикатор дээр үндэслэн зах зээлийн тойм, stop-loss, R:R, позицын хэмжээ бүхий тодорхой трейд санаа, backtest төлөвлөгөө, сургалт бэлтгэх. Зорилго — эрсдэлээ хянаж, дүрэмтэй, сахилга баттай арилжаалах. Агентууд арилжаа хийхгүй; шийдвэрийг захирал өөрөө график дээр шалгаад гаргана.',
+    blurb: 'Coinbase-ийн бодит ханш, SMA/RSI/ATR дээр тулгуурласан зах зээлийн тойм, stop-loss ба позицын хэмжээтэй трейд санаа, backtest, сургалт.',
+    types: ['analysis', 'setup', 'backtest', 'article'],
+    manager: { name: 'Болд', title: 'Ахлах трейдер · эрсдэлийн менежер', color: '#c9a227', hello: 'Зах зээлийн тоог уншаад энэ долоо хоногийн ажлаа төлөвлөе.' },
+    worker: { name: 'Сараа', title: 'Зах зээлийн аналист', color: '#2f9e6e', hello: 'График, индикаторууд бэлэн. Даалгавраа хүлээж байна.' },
+    fields: [
+      { key: 'watchlist', label: 'Ажиглах коинууд', placeholder: 'BTC, ETH, SOL', hint: 'Coinbase дээрх USD хос, 6-аас ихгүй' },
+      { key: 'account', label: 'Дансны хэмжээ', placeholder: '$1,000', hint: 'Позицын хэмжээг тооцоход' },
+      { key: 'risk', label: 'Нэг трейдийн эрсдэл', placeholder: '1%' },
+      { key: 'style', label: 'Арга барил', placeholder: 'Свинг (2–10 хоног), спот, зөвхөн long' },
+    ],
+    defaults: { watchlist: 'BTC, ETH, SOL', account: '', risk: '1%', style: 'Свинг трейд (2–10 хоног), спот, зөвхөн long' },
+    example: '«ETH дээр 4H биш өдрийн график дээр pullback-ийн setup хайж, 2 трейд санаа бэлтгэ»',
   },
-  newsletter: {
-    name: 'Техно Товхимол',
+  instagram: {
+    name: 'Инста Контент Студи',
+    short: 'Instagram',
     mission:
-      'Монгол уншигчдад технологи, AI, програм хангамжийн хөгжлийн тухай долоо хоног бүрийн ойлгомжтой товхимол бэлтгэх: гол сэдвүүд, тайлбар, практик зөвлөгөө.',
-    types: ['article', 'plan'],
-    blurb: 'Долоо хоногийн технологийн товхимол бэлтгэнэ (агентууд интернэтээс хайхгүй — өөрсдийн мэдлэгээр бичнэ).',
-  },
-  agency: {
-    name: 'Нүүдэл Маркетинг',
-    mission:
-      'Монголын жижиг бизнесүүдэд (кофе шоп, онлайн дэлгүүр, сургалтын төв) зориулсан маркетингийн контент: сошиал пост, сурталчилгааны текст, сарын контент төлөвлөгөө.',
-    types: ['social', 'plan', 'article'],
-    blurb: 'Жижиг бизнесүүдэд зориулсан сошиал пост, сурталчилгааны текст, контент төлөвлөгөө.',
+      'Захирлын Instagram хуудсанд Монгол хэлээр тогтмол, чанартай контент бүтээх: carousel пост, Reels-ийн скрипт, Story, долоо хоногийн контент календарь. Контент бүр шууд нийтлэх эсвэл бичлэг хийхэд бэлэн байх ёстой; дагагчдыг өсгөж, хадгалалт (save), хуваалцалт (share), сэтгэгдлийг нэмэгдүүлэх.',
+    blurb: 'Carousel (слайд бүрийн текст + дизайны чиглэл), Reels скрипт, Story, caption, hashtag, долоо хоногийн календарь.',
+    types: ['carousel', 'reel', 'story', 'calendar'],
+    manager: { name: 'Ану', title: 'Контент стратегич', color: '#d6336c', hello: 'Брэндийн профайлыг уншаад контентын төлөвлөгөө гаргая.' },
+    worker: { name: 'Тэмүүлэн', title: 'Контент бүтээгч', color: '#7048e8', hello: 'Камер, текст бэлэн. Анхны постоо хүлээж байна.' },
+    fields: [
+      { key: 'handle', label: 'Instagram хаяг', placeholder: '@minii_huudas' },
+      { key: 'niche', label: 'Сэдэв / ниш', placeholder: 'Эрүүл хоол, гэрийн фитнес' },
+      { key: 'audience', label: 'Зорилтот үзэгчид', placeholder: '18–30 насны, УБ-д амьдардаг залуус' },
+      { key: 'tone', label: 'Өнгө аяс', placeholder: 'Найрсаг, хөгжилтэй, товч' },
+      { key: 'cadence', label: 'Нийтлэх давтамж', placeholder: 'Долоо хоногт 3 carousel, 3 Reels, өдөр бүр Story' },
+      { key: 'offer', label: 'Санал болгож буй зүйл (заавал биш)', placeholder: 'Онлайн хоолны төлөвлөгөө, 29,000₮' },
+    ],
+    defaults: { handle: '', niche: '', audience: '', tone: 'Найрсаг, товч, ойлгомжтой', cadence: 'Долоо хоногт 3 carousel, 3 Reels, 3 Story', offer: '' },
+    example: '«Шинэ жилийн дараах "дахин эхлэх" сэдвээр 3 carousel, 2 Reels бэлтгэ»',
   },
 };
 
+export const PRESET_IDS = Object.keys(PRESETS) as PresetId[];
+export const isPreset = (v: unknown): v is PresetId => typeof v === 'string' && v in PRESETS;
+
 export const TYPE_LABEL: Record<DeliverableType, string> = {
-  article: 'Нийтлэл',
-  lesson: 'Хичээл',
-  quiz: 'Quiz',
-  social: 'Сошиал пост',
-  plan: 'Төлөвлөгөө',
+  analysis: 'Зах зээлийн тойм',
+  setup: 'Трейд санаа',
+  backtest: 'Backtest',
+  article: 'Сургалт',
+  carousel: 'Carousel',
+  reel: 'Reels скрипт',
+  story: 'Story',
+  calendar: 'Контент календарь',
 };
 
 export const MAX_TASKS = 60;
@@ -118,27 +166,44 @@ export const DEFAULT_STEPS_PER_DAY = 40;
 
 export const newId = () => Math.random().toString(36).slice(2, 10);
 
-export function initialState(input: { name?: string; preset?: PresetId; mission?: string; ceoName?: string }, now = Date.now(), demo = false): CompanyState {
-  const preset = input.preset && input.preset in PRESETS ? input.preset : 'studio';
+/** The profile with only known fields, trimmed, and defaults for the rest. */
+export function cleanProfile(preset: PresetId, input: Record<string, unknown> | undefined): Record<string, string> {
   const p = PRESETS[preset];
+  const out: Record<string, string> = {};
+  for (const f of p.fields) {
+    const v = input?.[f.key];
+    out[f.key] = (typeof v === 'string' ? v : p.defaults[f.key] ?? '').trim().slice(0, 200);
+  }
+  return out;
+}
+
+export function initialState(
+  input: { name?: string; preset?: PresetId; mission?: string; ceoName?: string; profile?: Record<string, unknown> },
+  now = Date.now(),
+  demo = false
+): CompanyState {
+  const preset = isPreset(input.preset) ? input.preset : 'trading';
+  const p = PRESETS[preset];
+  const name = (input.name ?? '').trim().slice(0, 60) || p.name;
   return {
     company: {
-      name: (input.name ?? '').trim().slice(0, 60) || p.name,
+      name,
       preset,
       mission: (input.mission ?? '').trim().slice(0, 800) || p.mission,
       ceoName: (input.ceoName ?? '').trim().slice(0, 40) || 'Захирал',
+      profile: cleanProfile(preset, input.profile),
       createdAt: now,
       autopilot: true,
       day: { date: '', steps: 0 },
       demo,
     },
     agents: {
-      manager: { id: 'manager', name: 'Оюука', title: 'Менежер', color: '#e07a5f', activity: 'idle', say: 'Сайн байна уу! Компанийн зорилгыг уншаад ажлаа төлөвлөе.', at: now },
-      worker: { id: 'worker', name: 'Тэмүүжин', title: 'Ажилтан', color: '#3d85c6', activity: 'idle', say: 'Бэлэн байна. Анхны даалгавраа хүлээж байна.', at: now },
+      manager: { id: 'manager', name: p.manager.name, title: p.manager.title, color: p.manager.color, activity: 'idle', say: p.manager.hello, at: now },
+      worker: { id: 'worker', name: p.worker.name, title: p.worker.title, color: p.worker.color, activity: 'idle', say: p.worker.hello, at: now },
     },
     tasks: [],
     directives: [],
-    log: [{ id: newId(), at: now, who: 'system', text: `«${(input.name ?? '').trim() || p.name}» компани байгуулагдлаа.` }],
+    log: [{ id: newId(), at: now, who: 'system', text: `«${name}» компани байгуулагдлаа.` }],
     reports: [],
     version: 1,
   };
@@ -218,7 +283,7 @@ export function applyManager(s: CompanyState, out: ManagerOutput, now = Date.now
       id: newId(),
       title: nt.title.slice(0, 120),
       brief: nt.brief.slice(0, 1200),
-      type: (Object.keys(TYPE_LABEL) as DeliverableType[]).includes(nt.type) ? nt.type : 'article',
+      type: PRESETS[s.company.preset].types.includes(nt.type) ? nt.type : PRESETS[s.company.preset].types[0],
       priority: (Math.min(3, Math.max(1, Math.round(nt.priority))) as 1 | 2 | 3) || 2,
       status: 'todo',
       createdAt: now,
@@ -303,5 +368,12 @@ export function busy(s: CompanyState, agent: AgentId, now = Date.now()): Company
 /** Shape check for anything loaded from storage. */
 export function isState(v: unknown): v is CompanyState {
   const s = v as CompanyState;
-  return !!s && typeof s === 'object' && !!s.company && !!s.agents?.manager && !!s.agents?.worker && Array.isArray(s.tasks) && Array.isArray(s.log);
+  return (
+    !!s && typeof s === 'object' && !!s.company && isPreset(s.company.preset) && !!s.agents?.manager && !!s.agents?.worker && Array.isArray(s.tasks) && Array.isArray(s.log)
+  );
+}
+
+/** Fills fields that older saved companies do not have. */
+export function normalize(s: CompanyState): CompanyState {
+  return { ...s, company: { ...s.company, profile: cleanProfile(s.company.preset, s.company.profile) }, reports: s.reports ?? [], directives: s.directives ?? [] };
 }

@@ -5,6 +5,8 @@ import { useProgress } from '@/features/cyber/store/progress';
 import { DOMAIN_META } from '@/features/cyber/curriculum/domains';
 import { domainAccuracy, quickDeck, weakDeck, mockDeck, topicDeck, byDomain } from '@/features/cyber/curriculum/analytics';
 import type { PageProps } from './learnTypes';
+import { AiDrill } from '@/features/learn-ai/AiHelp';
+import { weakDomains } from '@/features/cyber/curriculum/analytics';
 
 export function Test({ launch }: PageProps) {
   const s = useProgress();
@@ -36,6 +38,19 @@ export function Test({ launch }: PageProps) {
           onClick={() => launch({ build: () => ({ deck: weakDeck(useProgress.getState(), 20), mode: 'practice', label: 'Сул талын дасгал', recordMode: 'weak' }) })}
         />
       </div>
+
+      {/* AI drill on weak spots */}
+      {answered >= 5 && (
+        <AiDrill
+          className="text-txt"
+          course="cyber"
+          title="CEH дасгал"
+          topics={weakDomains(s, 3).map((a) => DOMAIN_META[a.domain].en)}
+          mistakes={QUESTIONS.filter((q) => s.qstats[q.id]?.last === 'wrong')
+            .slice(-8)
+            .map((q) => q.q)}
+        />
+      )}
 
       {/* By topic */}
       <div>

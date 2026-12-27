@@ -16,7 +16,7 @@ export default function JapaneseVocabularyPage() {
       title="Vocabulary"
       description="N5–N4 түвшний бэлэн сангаас үг нэм, өөрийн үгээ бич, дараа нь карт, тест, холбох тоглоомоор цээжил."
       breadcrumbs={[
-        { label: 'Хэрэгслүүд', href: '/#tools' },
+        { label: 'Хэрэгслүүд', href: '/hub#tools' },
         { label: 'Япон хэл', href: '/tools/japanese' },
         { label: 'Үгс' },
       ]}

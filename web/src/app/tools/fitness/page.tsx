@@ -615,7 +615,7 @@ export default function FitnessPage() {
       description="Дасгал хөдөлгөөнөө бүртгэж, хянаарай"
       icon={<Dumbbell className="h-8 w-8" />}
       breadcrumbs={[
-        { label: 'Хэрэгслүүд', href: '/#tools' },
+        { label: 'Хэрэгслүүд', href: '/hub#tools' },
         { label: 'Fitness' },
       ]}
     >

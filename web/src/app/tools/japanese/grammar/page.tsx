@@ -10,7 +10,7 @@ export default function JapaneseGrammarPage() {
       title="Дүрэм"
       description="JLPT N5-аас N1 хүртэлх дүрмийг тайлбар, жишээ, дасгалтайгаар алхам алхмаар сур."
       breadcrumbs={[
-        { label: 'Хэрэгслүүд', href: '/#tools' },
+        { label: 'Хэрэгслүүд', href: '/hub#tools' },
         { label: 'Япон хэл', href: '/tools/japanese' },
         { label: 'Дүрэм' },
       ]}

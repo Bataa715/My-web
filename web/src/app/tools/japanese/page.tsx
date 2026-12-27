@@ -10,7 +10,7 @@ export default function JapaneseToolsPage() {
       title="Япон хэл"
       description="Кана → дүрэм → үгсийн сан дарааллаар сур."
       breadcrumbs={[
-        { label: 'Хэрэгслүүд', href: '/#tools' },
+        { label: 'Хэрэгслүүд', href: '/hub#tools' },
         { label: 'Япон хэл' },
       ]}
     >

@@ -63,8 +63,8 @@ export default function Office3D({ state, busy }: { state: CompanyState; busy: A
 
       <Floor night={night} />
       <CeoRoom name={state.company.ceoName} night={night} />
-      <Desk position={[-2.2, 0, 0]} color={state.agents.manager.color} glow={busy === 'manager'} label="Менежер" />
-      <Desk position={[2.4, 0, 0]} color={state.agents.worker.color} glow={busy === 'worker'} label="Ажилтан" />
+      <Desk position={[-2.2, 0, 0]} color={state.agents.manager.color} glow={busy === 'manager'} label={state.agents.manager.title.split(' · ')[0]} />
+      <Desk position={[2.4, 0, 0]} color={state.agents.worker.color} glow={busy === 'worker'} label={state.agents.worker.title.split(' · ')[0]} />
       <MeetingArea state={state} />
       <CoffeeCorner />
       <Plant position={[-6.2, 0, 4.6]} />

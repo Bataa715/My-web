@@ -102,7 +102,7 @@ export default function KanaPage() {
       title={script === 'hiragana' ? 'Hiragana' : 'Katakana'}
       description="Эхлээд хүснэгтээс үсгээ сур, дараа нь тест болон карт ашиглан шалга."
       breadcrumbs={[
-        { label: 'Хэрэгслүүд', href: '/#tools' },
+        { label: 'Хэрэгслүүд', href: '/hub#tools' },
         { label: 'Япон хэл', href: '/tools/japanese' },
         { label: 'Кана' },
       ]}

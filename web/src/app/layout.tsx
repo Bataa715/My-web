@@ -10,7 +10,6 @@ import { I18nProvider } from '@/providers/I18nContext';
 import MotionProvider from '@/providers/MotionProvider';
 import UiTranslator from '@/providers/UiTranslator';
 import SiteBackground from '@/components/background/SiteBackground';
-import SeasonalLayer from '@/features/newyear/SeasonalLayer';
 import { JetBrains_Mono, Exo_2, Cormorant_Garamond } from 'next/font/google';
 import { SITE_NAME } from '@/lib/brand';
 import { prePaintScript } from '@/lib/appearance';
@@ -122,7 +121,6 @@ export default function RootLayout({
         <ThemeProvider>
           {/* Palette-aware persistent backdrop — lives behind every page */}
           <SiteBackground />
-          <SeasonalLayer />
           <SupabaseClientProvider>
             <EditModeProvider>
               <I18nProvider>

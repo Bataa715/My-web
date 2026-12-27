@@ -5,6 +5,8 @@ import type { Domain, Question } from '@/features/cyber/quiz/questions';
 import { useProgress } from '@/features/cyber/store/progress';
 import { domainLabel } from '@/features/cyber/curriculum/domains';
 import { Confetti } from './Confetti';
+import { AiExplainWrong } from '@/features/learn-ai/AiHelp';
+import { DOMAIN_META } from '@/features/cyber/curriculum/domains';
 
 export interface SessionConfig {
   deck: Question[];
@@ -234,6 +236,19 @@ export function QuizSession({
       {isRevealed && (
         <div className="rounded-none border border-line-bright bg-ink-800 p-4 text-sm text-txt-dim animate-fade-in">
           <p><span className="font-semibold text-cspc">Тайлбар:</span> {q.explain}</p>
+          {answers[idx] !== null && answers[idx] !== undefined && answers[idx] !== q.answer && (
+            <AiExplainWrong
+              key={q.id}
+              className="mt-3"
+              course="cyber"
+              title={DOMAIN_META[q.domain].en}
+              question={q.q}
+              options={q.options}
+              picked={q.options[answers[idx] as number]}
+              correct={q.options[q.answer]}
+              note={q.explain}
+            />
+          )}
           {q.whyWrong && (
             <div className="mt-3 border-t border-line pt-3">
               <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-txt-dim">Бусад хариултууд яагаад буруу вэ</p>
@@ -416,6 +431,16 @@ function Result({
                 <p className="mt-2 text-txt-dim">
                   <span className="font-semibold text-cspc">Тайлбар:</span> {a.question.explain}
                 </p>
+                <AiExplainWrong
+                  className="mt-2 text-txt-dim"
+                  course="cyber"
+                  title={DOMAIN_META[a.question.domain].en}
+                  question={a.question.q}
+                  options={a.question.options}
+                  picked={a.picked === null ? '(хариулаагүй)' : a.question.options[a.picked]}
+                  correct={a.question.options[a.question.answer]}
+                  note={a.question.explain}
+                />
               </div>
             ))}
           </div>

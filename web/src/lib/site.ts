@@ -14,23 +14,5 @@ export const SITE_DESCRIPTION =
   'Хувийн систем — англи · япон · программчлалын хэрэгслүүд.';
 
 /** Indexable routes, in rough order of importance. */
-export const PUBLIC_ROUTES = [
-  '/',
-  '/about',
-  '/blog',
-  '/tools/fullstack',
-  '/tools/english',
-  '/tools/english/grammar',
-  '/tools/english/vocabulary',
-  '/tools/english/irregular-verbs',
-  '/tools/english/mylingo',
-  '/tools/japanese',
-  '/tools/japanese/kana',
-  '/tools/japanese/kanji',
-  '/tools/japanese/grammar',
-  '/tools/japanese/vocabulary',
-  '/tools/cyber',
-  '/tools/pomodoro',
-  '/tools/fitness',
-  '/tools/clock',
-] as const;
+/** Pages visitors can open (everything else is the owner's private area). */
+export const PUBLIC_ROUTES = ['/', '/about'] as const;

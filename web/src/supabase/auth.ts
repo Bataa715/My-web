@@ -2,8 +2,9 @@
 
 /**
  * Email + password auth verified directly by the database
- * (functions app_signup / app_login / app_me / app_logout).
- * Errors are mapped to the `auth/*` codes the login / signup screens expect.
+ * (functions app_login / app_me / app_logout). Sign-up is closed: the site has
+ * one account, its owner.
+ * Errors are mapped to the `auth/*` codes the login screen expects.
  */
 
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -80,7 +81,7 @@ function mapRpcError(error: { code?: string; message?: string }): AuthError {
 
 async function startSession(
   auth: Auth,
-  fn: 'app_login' | 'app_signup',
+  fn: 'app_login',
   args: Record<string, unknown>
 ): Promise<{ user: User }> {
   const { data, error } = await auth.client.rpc(fn, args);
@@ -104,19 +105,6 @@ export function signInWithEmailAndPassword(
   password: string
 ): Promise<{ user: User }> {
   return startSession(auth, 'app_login', { p_email: email, p_password: password });
-}
-
-export function createUserWithEmailAndPassword(
-  auth: Auth,
-  email: string,
-  password: string,
-  profile?: { name?: string }
-): Promise<{ user: User }> {
-  return startSession(auth, 'app_signup', {
-    p_email: email,
-    p_password: password,
-    p_name: profile?.name ?? null,
-  });
 }
 
 /** Signs out; returns false when the user chose to stay because offline changes are unsent. */

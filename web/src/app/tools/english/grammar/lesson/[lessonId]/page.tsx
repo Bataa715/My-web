@@ -18,7 +18,7 @@ export default function EnglishLessonPage({
     <ToolPageShell
       title={lesson?.title ?? 'Хичээл'}
       breadcrumbs={[
-        { label: 'Хэрэгслүүд', href: '/#tools' },
+        { label: 'Хэрэгслүүд', href: '/hub#tools' },
         { label: 'Англи хэл', href: '/tools/english' },
         { label: 'Дүрэм', href: '/tools/english/grammar' },
         { label: lesson?.title ?? 'Хичээл' },

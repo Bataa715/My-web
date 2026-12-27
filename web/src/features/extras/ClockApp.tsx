@@ -56,7 +56,7 @@ export default function ClockApp() {
   const localOffset = at ? tzOffsetMinutes(localZone, at) : 0;
 
   return (
-    <ToolPageShell title="Дэлхийн цаг" description="Хэд хэдэн цагийн бүсийг зэрэг харж, цаг хөрвүүлэх." breadcrumbs={[{ label: 'Хэрэгслүүд', href: '/#tools' }, { label: 'Дэлхийн цаг' }]}>
+    <ToolPageShell title="Дэлхийн цаг" description="Хэд хэдэн цагийн бүсийг зэрэг харж, цаг хөрвүүлэх." breadcrumbs={[{ label: 'Хэрэгслүүд', href: '/hub#tools' }, { label: 'Дэлхийн цаг' }]}>
       <div className="flex flex-wrap items-end gap-3 border border-ink bg-surface/70 p-4">
         <label className="text-xs text-ink/60">
           Цагийн бүс нэмэх

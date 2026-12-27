@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { checkLimits, LIMIT_MESSAGE } from '@/lib/rate-limit';
 import { verifyUser } from '@/lib/verify-user';
+import { aiGate, noteAiError, recordUsage } from '@/lib/ai-control';
 import { buildAssistantSystem } from '@/features/assistant/prompt';
 
 /**
@@ -41,6 +42,8 @@ export async function POST(req: Request) {
 
   const userId = await verifyUser(req.headers.get('x-session-token'));
   if (!userId) return fail(401, 'unauthorized', 'Нэвтэрсэн байх шаардлагатай.');
+  const gate = await aiGate('assistant');
+  if (!gate.ok) return fail(gate.status, 'paused', gate.message);
   const limit = await checkLimits('ASSISTANT', userId);
   if (!limit.ok) return fail(429, 'rate_limited', LIMIT_MESSAGE[limit.reason!]);
 
@@ -70,10 +73,13 @@ export async function POST(req: Request) {
     return fail(502, 'upstream', 'AI үйлчилгээнд холбогдож чадсангүй.');
   }
   if (!upstream.ok) {
-    console.error('[assistant] upstream error', upstream.status, (await upstream.text().catch(() => '')).slice(0, 500));
+    const detail = (await upstream.text().catch(() => '')).slice(0, 500);
+    if (/credit balance/i.test(detail)) void noteAiError(detail);
+    console.error('[assistant] upstream error', upstream.status, detail);
     return fail(502, 'upstream', `AI үйлчилгээ алдаа буцаалаа (${upstream.status}).`);
   }
-  const json = (await upstream.json()) as { content?: { type: string; text?: string }[] };
+  const json = (await upstream.json()) as { content?: { type: string; text?: string }[]; usage?: Record<string, number> };
+  void recordUsage('assistant', process.env.ASSISTANT_MODEL || process.env.TUTOR_MODEL || DEFAULT_MODEL, json.usage);
   const text = (json.content ?? []).filter(b => b.type === 'text').map(b => b.text ?? '').join('').trim();
   if (!text) return fail(502, 'upstream', 'AI хоосон хариу буцаалаа. Дахин оролдоно уу.');
   return NextResponse.json({ text });

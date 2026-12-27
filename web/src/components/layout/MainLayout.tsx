@@ -19,9 +19,12 @@ function savedLanding() {
   try {
     return sanitizeAppearance(JSON.parse(localStorage.getItem(APPEARANCE_KEY) || '{}')).landing;
   } catch {
-    return '/';
+    return '/hub';
   }
 }
+
+/** Set after the owner signs in on this device: only then do private URLs lead to the login. */
+export const OWNER_DEVICE_KEY = 'owner-device';
 
 export default function MainLayout({
   children,
@@ -32,16 +35,12 @@ export default function MainLayout({
   const router = useRouter();
   const { user, isUserLoading } = useSupabase();
 
-  /** Login / signup: rendered bare, without the site shell. */
-  const isAuthPage = pathname === '/login' || pathname === '/signup';
+  /** The owner's sign-in: rendered bare, without the site shell. */
+  const isAuthPage = pathname === '/login';
   /** Home and portfolio pages: open to visitors (read-only portfolio). */
   const isVisitorPage =
     pathname === '/' ||
-    pathname === '/about' ||
-    // the photobooth partner joins through a shared link, no account
-    pathname === '/tools/photobooth' ||
-    // a festive toy anyone can open (nothing is written to the server without a login)
-    pathname === '/tools/voice';
+    pathname === '/about';
   const isPublicPath = isAuthPage || isVisitorPage;
 
   // Hard-cap auth wait at 2.5s. If Supabase hasn't responded by then,
@@ -59,16 +58,20 @@ export default function MainLayout({
     if (stillWaitingForAuth) return;
 
     if (!user && !isPublicPath) {
-      router.push('/login');
+      // Private area: strangers just land on the portfolio; the owner's own device goes to the sign-in.
+      let owner = false;
+      try {
+        owner = localStorage.getItem(OWNER_DEVICE_KEY) === '1';
+      } catch {
+        /* storage blocked */
+      }
+      router.replace(owner ? `/login?next=${encodeURIComponent(pathname)}` : '/');
       return;
     }
 
-    if (user && (pathname === '/login' || pathname === '/signup')) {
-      // Don't cut the signup onboarding dialog short.
-      if (pathname === '/signup' && sessionStorage.getItem('signup-onboarding')) {
-        return;
-      }
-      router.push(savedLanding());
+    if (user && pathname === '/login') {
+      const next = new URLSearchParams(window.location.search).get('next');
+      router.push(next && next.startsWith('/') && !next.startsWith('//') ? next : savedLanding());
       return;
     }
   }, [stillWaitingForAuth, user, isPublicPath, router, pathname]);

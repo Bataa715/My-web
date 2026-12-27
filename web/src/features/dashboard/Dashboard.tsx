@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Reorder, useDragControls } from 'framer-motion';
 import {
@@ -34,6 +35,8 @@ import { cn } from '@/lib/utils';
 import { useUserCollection } from './data';
 import { DEFAULT_LAYOUT, WIDGET_BY_ID, resolveWidgetLayout, type DashboardLayout } from './widgets';
 
+const ControlPanel = dynamic(() => import('@/features/control/ControlPanel'), { ssr: false });
+
 const SPAN: Record<number, string> = { 1: '', 2: 'lg:col-span-2', 3: 'md:col-span-2 lg:col-span-3' };
 const WEEKDAYS = ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба'];
 const display = { fontFamily: 'var(--font-display), ui-serif, Georgia, serif' };
@@ -66,6 +69,7 @@ export default function Dashboard() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 sm:px-8">
       <ProfileHero />
+      <ControlPanel />
       <MySite />
 
       <section aria-labelledby="widgets-h" className="mt-12">
@@ -185,7 +189,7 @@ function ProfileHero() {
             <Link href="/about" className="inline-flex items-center gap-2 border border-ink px-3 py-2 text-xs font-semibold hover:bg-ink hover:text-paper">
               <UserRound className="h-3.5 w-3.5" /> Миний тухай
             </Link>
-            <Link href="/#tools" className="inline-flex items-center gap-2 border border-ink/30 px-3 py-2 text-xs font-semibold hover:border-ink">
+            <Link href="/hub#tools" className="inline-flex items-center gap-2 border border-ink/30 px-3 py-2 text-xs font-semibold hover:border-ink">
               <LayoutGrid className="h-3.5 w-3.5" /> Хэрэгслүүд
             </Link>
             <button type="button" onClick={openCommandPalette} className="inline-flex items-center gap-2 border border-ink/30 px-3 py-2 text-xs font-semibold hover:border-ink">
@@ -221,7 +225,7 @@ function MySite() {
   const posts = blog.docs.filter(d => d.data.published !== false).length;
 
   const tiles = [
-    { label: 'Хэрэгсэл', value: TOOLS.length, icon: LayoutGrid, href: '/#tools' },
+    { label: 'Хэрэгсэл', value: TOOLS.length, icon: LayoutGrid, href: '/hub#tools' },
     { label: 'Хобби', value: hobbies.docs.length, icon: Heart, href: '/about#about', loading: hobbies.loading },
     { label: 'Боловсрол, туршлага', value: education.docs.length + experiences.docs.length, icon: GraduationCap, href: '/about#education', loading: education.loading || experiences.loading },
     { label: 'Блог нийтлэл', value: posts, icon: blog.docs.length ? Newspaper : BookOpen, href: '/blog', loading: blog.loading },

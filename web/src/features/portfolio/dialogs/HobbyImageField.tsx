@@ -25,7 +25,7 @@ export function HobbyImageField({ value, onChange }: { value: string; onChange: 
     setBusy(true);
     setNote(null);
     try {
-      const { blob, width, height } = await prepareImage(file, 1920);
+      const { blob, width, height } = await prepareImage(file, 3200, 0.93);
       const path = `users/${user.uid}/hobbies/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
       await uploadBytes(ref(storage, path), blob, { contentType: 'image/jpeg' });
       onChange(await getDownloadURL(ref(storage, path)));

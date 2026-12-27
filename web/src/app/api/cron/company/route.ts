@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { activeUids, doStep } from '@/lib/company/store';
+import { activeCompanies, doStep } from '@/lib/company/store';
 
 /**
  * Daily work shift for the AI companies (Vercel Cron, see vercel.json): every
@@ -20,13 +20,13 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
   const started = Date.now();
-  const uids = await activeUids();
+  const companies = await activeCompanies();
   let steps = 0;
   const errors: string[] = [];
-  outer: for (const uid of uids) {
+  outer: for (const { uid, preset } of companies) {
     for (let i = 0; i < STEPS_PER_RUN; i++) {
       if (Date.now() - started > TIME_BUDGET_MS) break outer;
-      const r = await doStep(uid);
+      const r = await doStep(uid, preset);
       if ('error' in r) {
         if (r.status !== 429 && r.status !== 409) errors.push(r.error);
         break;
@@ -34,5 +34,5 @@ export async function GET(req: Request) {
       steps++;
     }
   }
-  return NextResponse.json({ companies: uids.length, steps, errors: errors.slice(0, 5) });
+  return NextResponse.json({ companies: companies.length, steps, errors: errors.slice(0, 5) });
 }

@@ -2196,3 +2196,15 @@ textarea.code {
     animation: none;
   }
 }
+
+/* AI tutor (features/learn-ai) inside the lesson */
+.fb-ai {
+  margin: 6px 0;
+  max-height: 38vh;
+  overflow-y: auto;
+  font-weight: 500;
+}
+.reader-ai {
+  margin-top: 10px;
+  color: rgba(255, 255, 255, 0.82);
+}

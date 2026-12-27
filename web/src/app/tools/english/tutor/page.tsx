@@ -10,7 +10,7 @@ export default function TutorPage() {
       title="AI багш"
       description="Алдааг засаж Монголоор тайлбарлана, бодит нөхцөлд ярилцана, таны сул талд тохирсон дасгал үүсгэнэ."
       breadcrumbs={[
-        { label: 'Хэрэгслүүд', href: '/#tools' },
+        { label: 'Хэрэгслүүд', href: '/hub#tools' },
         { label: 'Англи хэл', href: '/tools/english' },
         { label: 'AI багш' },
       ]}

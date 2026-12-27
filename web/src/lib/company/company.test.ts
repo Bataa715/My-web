@@ -6,6 +6,7 @@ import {
   ceoVerdict,
   initialState,
   isState,
+  normalize,
   MAX_REVISIONS,
   nextStep,
   spendStep,
@@ -17,7 +18,7 @@ import {
 
 const plan = (titles: string[]): ManagerOutput => ({
   say: 'Төлөвлөлөө',
-  new_tasks: titles.map((title, i) => ({ title, brief: `${title} brief`, type: 'lesson', priority: i === 0 ? 1 : 2 })),
+  new_tasks: titles.map((title, i) => ({ title, brief: `${title} brief`, type: 'setup', priority: i === 0 ? 1 : 2 })),
   reviews: [],
   report_to_ceo: '',
 });
@@ -29,11 +30,31 @@ const deliver = (s: CompanyState) => {
 
 describe('AI company', () => {
   it('starts with a manager and a worker and asks the manager to plan', () => {
-    const s = initialState({ preset: 'studio', ceoName: 'Бат' });
+    const s = initialState({ preset: 'instagram', ceoName: 'Бат', profile: { niche: ' Фитнес ', bogus: 'x' } });
     expect(isState(s)).toBe(true);
-    expect(s.company.name).toBe('MyWord Студи');
+    expect(s.company.name).toBe('Инста Контент Студи');
     expect(s.company.ceoName).toBe('Бат');
+    expect(s.agents.manager.title).toBe('Контент стратегич');
+    // known fields only, trimmed, defaults for the rest
+    expect(s.company.profile.niche).toBe('Фитнес');
+    expect(s.company.profile.bogus).toBeUndefined();
+    expect(s.company.profile.tone).toBeTruthy();
     expect(nextStep(s)).toEqual({ agent: 'manager', reason: 'plan' });
+  });
+
+  it('defaults to the trading desk and keeps tasks within its deliverable types', () => {
+    let s = initialState({});
+    expect(s.company.preset).toBe('trading');
+    expect(s.company.profile.watchlist).toBe('BTC, ETH, SOL');
+    s = applyManager(s, { say: '', new_tasks: [{ title: 'Reel', brief: '', type: 'reel', priority: 1 }], reviews: [], report_to_ceo: '' });
+    expect(s.tasks[0].type).toBe('analysis');
+  });
+
+  it('rejects unknown company types from storage and fills missing fields', () => {
+    const s = initialState({ preset: 'trading' });
+    expect(isState({ ...s, company: { ...s.company, preset: 'studio' } })).toBe(false);
+    const legacy = { ...s, company: { ...s.company, profile: undefined as unknown as Record<string, string> } };
+    expect(normalize(legacy).company.profile.risk).toBe('1%');
   });
 
   it('runs the plan → work → review → done loop', () => {

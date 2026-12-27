@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -26,6 +26,10 @@ import {
   EyeOff,
 } from 'lucide-react';
 import AuthShell from '@/features/auth/AuthShell';
+import { OWNER_DEVICE_KEY } from '@/components/layout/MainLayout';
+
+const EMAIL_KEY = 'owner-email';
+const mask = (e: string) => e.replace(/^(.{2})[^@]*(@.*)$/, (_, a, b) => `${a}•••${b}`);
 
 const formSchema = z.object({
   email: z.string().trim().email({ message: 'И-мэйл хаяг буруу байна.' }),
@@ -37,11 +41,25 @@ export default function LoginPage() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  // the owner's email is remembered on this device, so next time only the password is asked
+  const [remembered, setRemembered] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: { email: '', password: '' },
   });
+
+  useEffect(() => {
+    try {
+      const e = localStorage.getItem(EMAIL_KEY);
+      if (e) {
+        setRemembered(e);
+        form.setValue('email', e);
+      }
+    } catch {
+      /* storage blocked */
+    }
+  }, [form]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
@@ -56,15 +74,21 @@ export default function LoginPage() {
     }
     try {
       await signInWithEmailAndPassword(auth, values.email, values.password);
+      try {
+        localStorage.setItem(EMAIL_KEY, values.email.trim());
+        localStorage.setItem(OWNER_DEVICE_KEY, '1');
+      } catch {
+        /* storage blocked */
+      }
       toast({
         title: 'Амжилттай нэвтэрлээ',
-        description: 'Таныг нүүр хуудас руу шилжүүлж байна...',
+        description: 'Нууц хэсэг рүү шилжүүлж байна...',
         duration: 3000,
       });
     } catch (error: any) {
       let errorMessage = 'Нэвтрэхэд тодорхойгүй алдаа гарлаа.';
       if (error?.code === 'auth/user-not-found') {
-        errorMessage = 'Хэрэглэгч олдсонгүй. Бүртгүүлнэ үү.';
+        errorMessage = 'Нэвтрэх эрхгүй байна.';
       } else if (error?.code === 'auth/wrong-password') {
         errorMessage = 'Нууц үг буруу байна.';
       } else if (error?.code === 'auth/invalid-credential') {
@@ -90,14 +114,28 @@ export default function LoginPage() {
 
   return (
     <AuthShell
-      title="Нэвтрэх"
-      subtitle="Имэйл болон нууц үгээрээ нэвтэрнэ үү."
-      switchLabel="Шинэ хэрэглэгч үү?"
-      switchHref="/signup"
-      switchCta="Бүртгүүлэх"
+      title="Нууц хэсэг"
+      subtitle={remembered ? `${mask(remembered)} · нууц үгээ оруулна уу.` : 'Зөвхөн эзэмшигч нэвтэрнэ.'}
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+          {remembered ? (
+            <button
+              type="button"
+              onClick={() => {
+                setRemembered(null);
+                form.setValue('email', '');
+                try {
+                  localStorage.removeItem(EMAIL_KEY);
+                } catch {
+                  /* ignore */
+                }
+              }}
+              className="text-xs text-muted-foreground underline-offset-4 hover:underline"
+            >
+              Өөр имэйлээр нэвтрэх
+            </button>
+          ) : (
           <FormField
               control={form.control}
               name="email"
@@ -113,7 +151,7 @@ export default function LoginPage() {
                         type="email"
                         autoComplete="email"
                         placeholder="name@example.com"
-                        autoFocus
+                        autoFocus={!remembered}
                         disabled={isLoading}
                         className="h-12 pl-10 pr-3 rounded-xl bg-muted/30 border-border/60 focus-visible:border-primary/60 focus-visible:ring-primary/30"
                         {...field}
@@ -124,6 +162,7 @@ export default function LoginPage() {
                 </FormItem>
               )}
             />
+          )}
 
           <FormField
               control={form.control}

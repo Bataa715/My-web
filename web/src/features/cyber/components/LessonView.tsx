@@ -10,6 +10,15 @@ import { useProgress } from '@/features/cyber/store/progress';
 import { MiniCheck } from './MiniCheck';
 import { Confetti } from './Confetti';
 import type { PageProps } from './learnTypes';
+import { AiAsk, AiSimplify } from '@/features/learn-ai/AiHelp';
+import type { Lesson } from '@/features/cyber/curriculum/lessons';
+
+/** The lesson as plain text, for the AI tutor's context. */
+function lessonText(l: Lesson): string {
+  return [l.intro, l.analogy, ...l.sections.map(s => `## ${s.h}\n${s.body}${s.bullets ? '\n- ' + s.bullets.join('\n- ') : ''}`), `Summary:\n- ${l.summary.join('\n- ')}`]
+    .filter(Boolean)
+    .join('\n\n');
+}
 
 export function LessonView({
   domain,
@@ -85,6 +94,12 @@ export function LessonView({
               ))}
             </ul>
           )}
+          <AiSimplify
+            className="mt-3 text-txt-dim"
+            course="cyber"
+            title={`${l.titleEn} — ${sec.h}`}
+            text={`${sec.h}\n${sec.body}${sec.bullets ? '\n- ' + sec.bullets.join('\n- ') : ''}`}
+          />
         </div>
       ))}
 
@@ -115,6 +130,15 @@ export function LessonView({
           ))}
         </ul>
       </div>
+
+      {/* AI tutor */}
+      <AiAsk
+        className="text-txt"
+        course="cyber"
+        title={`${l.titleEn} (${l.titleMn})`}
+        context={lessonText(l)}
+        suggestions={['Үүнийг хэрхэн илрүүлж, хамгаалах вэ?']}
+      />
 
       {/* Understanding check */}
       <MiniCheck

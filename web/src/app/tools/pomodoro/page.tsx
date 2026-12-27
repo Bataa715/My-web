@@ -15,7 +15,7 @@ export default function PomodoroPage() {
       eyebrow="Бүтээмж"
       icon={<TimerIcon className="h-8 w-8" />}
       breadcrumbs={[
-        { label: 'Хэрэгслүүд', href: '/#tools' },
+        { label: 'Хэрэгслүүд', href: '/hub#tools' },
         { label: 'Pomodoro' },
       ]}
     >

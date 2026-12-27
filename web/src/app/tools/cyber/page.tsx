@@ -10,7 +10,7 @@ export default function CyberLearningPage() {
       title="Cyber Security"
       description="Кибер аюулгүй байдлын хичээл, тест, дадлага."
       breadcrumbs={[
-        { label: 'Хэрэгслүүд', href: '/#tools' },
+        { label: 'Хэрэгслүүд', href: '/hub#tools' },
         { label: 'Cyber Security' },
       ]}
     >

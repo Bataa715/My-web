@@ -10,7 +10,7 @@ export default function EnglishDashboardPage() {
       title="English"
       description="Англи хэлийг дүрэм → үг → дадлага дарааллаар сур."
       breadcrumbs={[
-        { label: 'Хэрэгслүүд', href: '/#tools' },
+        { label: 'Хэрэгслүүд', href: '/hub#tools' },
         { label: 'Англи хэл' },
       ]}
     >

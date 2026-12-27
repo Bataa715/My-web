@@ -11,6 +11,20 @@ import { XP_PER_EXERCISE, XP_LESSON_BONUS, levelFor } from '../data/curriculum.j
 import { comboMultiplier } from '../data/game.js'
 import { HeartsStat, OutOfHearts } from './Hearts.jsx'
 import { bossFor, CHEST_TIERS } from '../data/rewards.js'
+import { AiExplainWrong } from '@/features/learn-ai/AiHelp'
+
+/** The learner's answer as text, for the AI tutor. */
+function answerText(ex, v) {
+  if (v === null || v === undefined || v === '') return '(хариулаагүй)'
+  if ((ex.t === 'choice' || ex.t === 'multi') && Array.isArray(ex.options)) {
+    const pick = Array.isArray(v) ? v : [v]
+    if (pick.every((i) => typeof i === 'number')) return pick.map((i) => ex.options[i]).join(' · ')
+  }
+  if (ex.t === 'tf' && typeof v === 'boolean') return v ? 'Үнэн' : 'Худал'
+  if (Array.isArray(v)) return v.join(' → ')
+  if (typeof v === 'object') return JSON.stringify(v).slice(0, 400)
+  return String(v)
+}
 
 const BOSS_HP = 5 // тулааны үеийн таны амь (дэлхийн зүрхнээс тусдаа)
 
@@ -570,6 +584,19 @@ export default function LessonSession({ lesson, onExit }) {
                     <div style={{ marginBottom: 4 }}>
                       <b>Зөв хариулт:</b> {correctText(ex)}
                     </div>
+                  )}
+                  {!checked.correct && correctText(ex) && ex.q && (
+                    <AiExplainWrong
+                      key={`${pos}-${exIndex}`}
+                      className="fb-ai"
+                      course="fullstack"
+                      title={lesson.title}
+                      question={typeof ex.code === "string" ? `${ex.q}\n\n${ex.code}` : ex.q}
+                      options={Array.isArray(ex.options) ? ex.options : undefined}
+                      picked={answerText(ex, value)}
+                      correct={correctText(ex)}
+                      note={ex.why}
+                    />
                   )}
                   {ex.why && (
                     <motion.div

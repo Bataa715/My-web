@@ -4,6 +4,29 @@ import CodeSample from './CodeSample.jsx'
 import Diagram from './Diagram.jsx'
 import { DIAGRAM_MAP } from '../data/diagramMap.js'
 import { COURSE_BY_UNIT, mascotLine } from '../data/courses.js'
+import { AiAsk, AiSimplify } from '@/features/learn-ai/AiHelp'
+
+/** One section as plain text (for the AI tutor). */
+function sectionText(s) {
+  return [
+    s.h && `## ${s.h}`,
+    ...(s.p || []),
+    ...(s.list || []).map((x) => `- ${x}`),
+    ...(s.numbered || []).map((x, i) => `${i + 1}. ${x}`),
+    s.table && [s.table.head.join(' | '), ...s.table.rows.map((r) => r.join(' | '))].join('\n'),
+    s.example && `Жишээ: ${s.example}`,
+    s.code && `\`\`\`${s.code.lang || ''}\n${s.code.src}\n\`\`\``,
+    s.note && `Тэмдэглэл: ${s.note}`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
+/** The whole lesson as plain text (for the AI tutor). */
+export function lessonText(lesson) {
+  const t = lesson.teach || {}
+  return [t.lead, ...(t.sections || []).map(sectionText), t.recap?.length && `Санаж үлдээх:\n- ${t.recap.join('\n- ')}`].filter(Boolean).join('\n\n')
+}
 
 /**
  * Хичээлийн бүрэн эх — уншихад зориулсан байрлуулалт.
@@ -135,6 +158,10 @@ export default function LessonReader({ lesson, compact = false }) {
           )}
 
           {diagramsAfter(i, s)}
+
+          {!compact && (
+            <AiSimplify className="reader-ai" course="fullstack" title={`${lesson.title}${s.h ? ` — ${s.h}` : ''}`} text={sectionText(s)} />
+          )}
         </section>
       ))}
 
@@ -164,6 +191,12 @@ export default function LessonReader({ lesson, compact = false }) {
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {!compact && (
+        <section className="reader-section">
+          <AiAsk course="fullstack" title={lesson.title} context={lessonText(lesson)} suggestions={['Энийг жижиг кодоор үзүүлээч']} />
         </section>
       )}
     </Wrap>

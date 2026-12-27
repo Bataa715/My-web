@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
 
   // /tools has no page of its own — the tool list lives on the home page.
   async redirects() {
-    return [{ source: '/tools', destination: '/#tools', permanent: false }];
+    return [{ source: '/tools', destination: '/hub#tools', permanent: false }];
   },
 
   compiler: {
@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
 
   images: {
     formats: ['image/avif', 'image/webp'],
+    // 90 for portfolio photos (hobbies, projects), 75 everywhere else
+    qualities: [75, 90],
     // Hosts that project / profile pictures are loaded from through next/image.
     remotePatterns: [
       { protocol: 'https', hostname: '*.supabase.co', pathname: '/storage/v1/object/public/**' },

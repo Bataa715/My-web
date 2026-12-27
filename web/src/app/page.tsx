@@ -1,5 +1,5 @@
-import HomeHub from '@/features/home/HomeHub';
+import Portfolio from '@/features/site/Portfolio';
 
 export default function HomePage() {
-  return <HomeHub />;
+  return <Portfolio />;
 }

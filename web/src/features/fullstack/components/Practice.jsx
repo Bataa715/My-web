@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { AiDrill } from '@/features/learn-ai/AiHelp'
 import { motion } from 'framer-motion'
 import { PATH, LESSON_BY_ID } from '../data/curriculum.js'
 import { useStore } from '../state/store.jsx'
@@ -204,6 +205,16 @@ export default function Practice({ onOpen }) {
           </motion.button>
         ))}
       </div>
+
+      {mistakes.length > 0 && (
+        <AiDrill
+          className="mt-32 card-flat"
+          course="fullstack"
+          title="Full Stack давтлага"
+          topics={[...new Set(mistakes.map((m) => m.lessonTitle))].slice(0, 6)}
+          mistakes={mistakes.slice(0, 8).map((m) => m.q)}
+        />
+      )}
 
       {mistakes.length > 0 && (
         <>

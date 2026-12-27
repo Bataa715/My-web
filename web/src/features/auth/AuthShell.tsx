@@ -6,9 +6,9 @@ import { SITE_NAME } from '@/lib/brand';
 interface AuthShellProps {
   title: string;
   subtitle: string;
-  switchLabel: string;
-  switchHref: string;
-  switchCta: string;
+  switchLabel?: string;
+  switchHref?: string;
+  switchCta?: string;
   children: React.ReactNode;
 }
 
@@ -47,10 +47,18 @@ export default function AuthShell({
             {children}
 
             <div className="mt-6 border-t border-ink/20 pt-5 text-center text-sm text-ink/55">
-              {switchLabel}{' '}
-              <Link href={switchHref} className="font-semibold text-brand">
-                {switchCta}
-              </Link>
+              {switchHref ? (
+                <>
+                  {switchLabel}{' '}
+                  <Link href={switchHref} className="font-semibold text-brand">
+                    {switchCta}
+                  </Link>
+                </>
+              ) : (
+                <Link href="/" className="hover:text-ink">
+                  ← Портфолио руу буцах
+                </Link>
+              )}
             </div>
           </div>
         </div>

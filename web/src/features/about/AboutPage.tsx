@@ -66,9 +66,8 @@ function VisitorGate({ children }: { children: ReactNode }) {
         <div className="max-w-md border border-ink bg-surface p-8 text-center">
           <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">Хувийн сайт</p>
           <p className="mt-3 text-xl">Энэ хуудас одоогоор нийтэд нээлттэй биш байна.</p>
-          <p className="mt-2 text-sm text-ink/65">Эзэмшигч бол нэвтэрч орно уу.</p>
-          <Link href="/login" className="mt-6 inline-flex bg-brand px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white">
-            Нэвтрэх
+          <Link href="/" className="mt-6 inline-flex bg-brand px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white">
+            Портфолио руу
           </Link>
         </div>
       </div>

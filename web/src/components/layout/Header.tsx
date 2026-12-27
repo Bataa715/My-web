@@ -12,6 +12,11 @@ import {
   SheetClose,
 } from '@/components/ui/sheet';
 import {
+  Briefcase,
+  FolderGit2,
+  Mail,
+  Shapes,
+  ShieldAlert,
   Menu,
   PencilRuler,
   Eye,
@@ -64,26 +69,59 @@ const Header = () => {
 
   const { user, isUserLoading, auth } = useSupabase();
 
-  const mainLinks = [
-    { href: '/', label: t('common.home'), icon: Home },
-    { href: '/about', label: 'Миний тухай', icon: UserRound },
-    ...(user ? [{ href: '/dashboard', label: 'Самбар', icon: LayoutDashboard }] : []),
-  ];
+  // Visitors see only the portfolio; the private area (tools, AI, dashboard) is for the owner.
+  const mainLinks = user
+    ? [
+        { href: '/', label: 'Портфолио', icon: Home },
+        { href: '/hub', label: 'Хэрэгслүүд', icon: Shapes },
+        { href: '/dashboard', label: 'Самбар', icon: LayoutDashboard },
+        { href: '/news', label: 'Мэдээ', icon: ShieldAlert },
+      ]
+    : [
+        { href: '/', label: 'Нүүр', icon: Home },
+        { href: '/#experience', label: 'Туршлага', icon: Briefcase },
+        { href: '/#projects', label: 'Төслүүд', icon: FolderGit2 },
+        { href: '/about', label: 'Миний тухай', icon: UserRound },
+        { href: '/#contact', label: 'Холбоо барих', icon: Mail },
+      ];
 
-  const isLinkActive = (href: string) =>
-    href === '/' ? pathname === '/' && hash !== '#tools' : isActive(pathname, href);
+  const isLinkActive = (href: string) => {
+    if (href.startsWith('/#')) return pathname === '/' && hash === href.slice(1);
+    return href === '/' ? pathname === '/' && !hash : isActive(pathname, href);
+  };
 
   const handleNavClick = (
     event: MouseEvent<HTMLAnchorElement>,
     href: string
   ) => {
-    if (pathname !== '/' || href !== '/') return;
+    if (pathname !== '/' || !(href === '/' || href.startsWith('/#'))) return;
     event.preventDefault();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    window.history.replaceState(null, '', '/');
+    const id = href.startsWith('/#') ? href.slice(2) : '';
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.history.replaceState(null, '', id ? `/#${id}` : '/');
     window.dispatchEvent(new HashChangeEvent('hashchange'));
-    setHash('');
+    setHash(id ? `#${id}` : '');
     setIsOpen(false);
+  };
+
+  // The way in to the private area: Ctrl/⌘ + Shift + L, or three quick clicks on the name.
+  useEffect(() => {
+    if (user) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyL') {
+        e.preventDefault();
+        router.push('/login');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [user, router]);
+  const onBrandClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (!user && e.detail === 3) {
+      e.preventDefault();
+      router.push('/login');
+    }
   };
 
   useEffect(() => {
@@ -104,7 +142,7 @@ const Header = () => {
         if (!(await signOut(auth))) return;
         setIsEditMode(false);
         toast({ title: 'Амжилттай гарлаа.' });
-        router.push('/login');
+        router.push('/');
       }
     } catch (error) {
       console.error('Logout error:', error);
@@ -212,21 +250,14 @@ const Header = () => {
           <div className="justify-self-center min-w-0 px-2">
             <Link
               href="/"
-              className="brand-mark block text-base text-ink hover:text-brand sm:text-lg md:text-xl"
+              onClick={onBrandClick}
+              className="brand-mark block select-none text-base text-ink hover:text-brand sm:text-lg md:text-xl"
             >
               {SITE_NAME}
             </Link>
           </div>
 
           <div className="flex items-center gap-2 justify-self-end">
-            {!user && !isUserLoading && (
-              <Link
-                href="/login"
-                className="border border-ink px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors hover:bg-ink hover:text-paper"
-              >
-                Нэвтрэх
-              </Link>
-            )}
             {user && (
               <Button variant="ghost" size="icon" onClick={openCommandPalette} aria-label="Хайх (Ctrl+K)" title="Хайх (Ctrl+K)">
                 <Search className="h-5 w-5" />

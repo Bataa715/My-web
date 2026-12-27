@@ -8,7 +8,7 @@ export default function Page() {
     <ToolPageShell
       title="Бичих дасгал"
       breadcrumbs={[
-        { label: 'Хэрэгслүүд', href: '/#tools' },
+        { label: 'Хэрэгслүүд', href: '/hub#tools' },
         { label: 'Япон хэл', href: '/tools/japanese' },
         { label: 'Бичих дасгал' },
       ]}

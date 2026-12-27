@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { shuffle, type Domain, type Question } from '@/features/cyber/quiz/questions';
 import { byDomain } from '@/features/cyber/curriculum/analytics';
 import { useProgress } from '@/features/cyber/store/progress';
+import { AiExplainWrong } from '@/features/learn-ai/AiHelp';
 
 /**
  * Хичээлийн төгсгөлийн "Ойлгосон уу?" 3 асуултын хурдан шалгалт.
@@ -101,6 +102,19 @@ export function MiniCheck({ domain, onDone }: { domain: Domain; onDone: (passed:
       {revealed && (
         <div className="mt-3 rounded-none border border-line-bright bg-ink-900/50 p-3 text-[12.5px] text-txt-dim animate-fade-in">
           <span className="font-semibold text-cspc">Тайлбар:</span> {q.explain}
+          {picks[idx] !== q.answer && picks[idx] !== null && (
+            <AiExplainWrong
+              key={q.id}
+              className="mt-2"
+              course="cyber"
+              title={domain}
+              question={q.q}
+              options={q.options}
+              picked={q.options[picks[idx] as number]}
+              correct={q.options[q.answer]}
+              note={q.explain}
+            />
+          )}
         </div>
       )}
 
