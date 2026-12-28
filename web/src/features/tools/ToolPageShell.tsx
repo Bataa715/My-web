@@ -28,7 +28,7 @@ export default function ToolPageShell({
   children,
 }: ToolPageShellProps) {
   return (
-    <div className="portal-page relative min-h-screen bg-paper pb-24 text-ink">
+    <div className="portal-page relative min-h-screen pb-24 text-ink">
       {breadcrumbs.length > 0 && (
         <nav aria-label="Breadcrumb" className="px-4 pt-6 sm:px-8">
           <ol className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/45">

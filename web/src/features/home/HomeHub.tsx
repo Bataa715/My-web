@@ -8,7 +8,7 @@ import { ArrowRight, LayoutDashboard, MousePointerClick, UserRound } from 'lucid
 import { useSupabase } from '@/supabase';
 import { doc, getDoc } from '@/supabase/db';
 import { useTheme } from '@/providers/ThemeProvider';
-import { TOOL_GROUPS, TOOLS } from '@/lib/tools';
+import ToolsGrid from './ToolsGrid';
 
 const Hub3D = dynamic(() => import('./Hub3D'), { ssr: false, loading: () => <div className="h-full w-full" /> });
 
@@ -99,39 +99,8 @@ export default function HomeHub() {
         </div>
       </section>
 
-      {/* ---------------- the same tools as a grid */}
-      <section id="tools" className="relative mx-auto max-w-7xl scroll-mt-24 px-4 pb-24 sm:px-8">
-        <div className="mb-8 flex items-end justify-between gap-4 border-b border-ink/15 pb-4">
-          <h2 className="text-3xl sm:text-4xl" style={{ fontFamily: 'var(--font-display), ui-serif, Georgia, serif' }}>
-            Хэрэгслүүд
-          </h2>
-          <span className="text-xs text-ink/50">{TOOLS.length} хэрэгсэл</span>
-        </div>
-        <div className="grid gap-10 lg:grid-cols-3">
-          {TOOL_GROUPS.map(g => (
-            <div key={g.id}>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-brand">{g.title}</p>
-              <p className="mb-4 mt-1 text-xs text-ink/50">{g.blurb}</p>
-              <ul className="space-y-2">
-                {TOOLS.filter(t => t.group === g.id).map(t => (
-                  <li key={t.id}>
-                    <Link href={t.href} className="group flex items-center gap-3 border border-ink/12 bg-surface/70 p-3 transition hover:-translate-y-0.5 hover:border-ink/40 hover:shadow-md">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white" style={{ background: t.color }}>
-                        <t.icon className="h-5 w-5" aria-hidden />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-semibold">{t.title}</span>
-                        <span className="block truncate text-xs text-ink/55">{t.description}</span>
-                      </span>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-ink/30 transition group-hover:translate-x-0.5 group-hover:text-brand" aria-hidden />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
+      {/* ---------------- the same tools as a bento */}
+      <ToolsGrid />
     </div>
   );
 }

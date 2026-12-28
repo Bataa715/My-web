@@ -45,7 +45,7 @@ export const WORKSPACE_NAV: NavGroup[] = [
   {
     id: 'make',
     title: 'Бүтээх',
-    items: [tool('office', 'ai agent company компани агент оффис'), tool('voice', 'sing synth дуу хоолой vocal')],
+    items: [tool('office', 'ai agent company компани агент оффис')],
   },
   {
     id: 'life',

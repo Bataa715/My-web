@@ -28,7 +28,9 @@ export default function TitleReveal() {
       document.querySelectorAll<HTMLElement>(
         '.portal-title:not([data-inview]), .reveal-block:not([data-inview]), .reveal-stagger:not([data-inview])'
       ).forEach(el => {
-        if (el.dataset.reveal) return;
+        // Always (re)observe: an element marked by a previous, now-disconnected
+        // observer (route change, strict-mode remount) would otherwise stay hidden.
+        // observe() on an already-watched target is a no-op.
         el.dataset.reveal = 'true';
         io.observe(el);
       });

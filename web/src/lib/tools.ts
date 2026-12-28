@@ -6,7 +6,6 @@ import {
   Dumbbell,
   Globe2,
   Languages,
-  Mic,
   ShieldCheck,
   Timer,
   type LucideIcon,
@@ -29,7 +28,7 @@ export interface ToolEntry {
 export type ToolGroup = 'learn' | 'make' | 'life';
 export const TOOL_GROUPS: { id: ToolGroup; title: string; blurb: string }[] = [
   { id: 'learn', title: 'Суралцах', blurb: 'Хэл, програмчлал, аюулгүй байдал' },
-  { id: 'make', title: 'Бүтээх', blurb: 'AI компани, шүлэг, дуу, зураг' },
+  { id: 'make', title: 'Бүтээх', blurb: 'AI компани, агентууд' },
   { id: 'life', title: 'Өдөр тутам', blurb: 'Төвлөрөл, биеийн тамир, цаг' },
 ];
 
@@ -42,6 +41,5 @@ export const TOOLS: ToolEntry[] = [
   { id: 'fitness', icon: Dumbbell, title: 'Fitness', description: 'Дасгал · Биеийн жин', href: '/tools/fitness', tag: 'BODY', group: 'life', color: '#22c55e' },
   { id: 'pomodoro', icon: Timer, title: 'Pomodoro', description: 'Төвлөрөл · 25 минут', href: '/tools/pomodoro', tag: 'FOCUS', group: 'life', color: '#f97316' },
   { id: 'office', icon: Building2, title: 'AI компани', description: 'Менежер · Ажилтан · 3D оффис', href: '/tools/office', tag: 'AI', group: 'make', color: '#e07a5f' },
-  { id: 'voice', icon: Mic, title: 'Дуулдаг синт', description: 'Үг бич · Шинэ жилийн дуу · WAV', href: '/tools/voice', tag: 'MUSIC', group: 'make', color: '#eab308' },
   { id: 'clock', icon: Globe2, title: 'Дэлхийн цаг', description: 'Цагийн бүс · Хөрвүүлэх', href: '/tools/clock', tag: 'TIME', group: 'life', color: '#06b6d4' },
 ];

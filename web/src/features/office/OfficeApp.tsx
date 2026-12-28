@@ -235,7 +235,7 @@ function CompanyOffice({ preset, onFounded }: { preset: PresetId; onFounded: (f:
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="portal-page min-h-screen bg-paper pb-20 text-ink">
+    <div className="portal-page min-h-screen pb-20 text-ink">
       <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-8">{children}</div>
     </div>
   );

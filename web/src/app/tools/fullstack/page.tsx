@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 // localStorage-backed progress → client only
 const FullStackApp = dynamic(() => import('@/features/fullstack/FullStackApp'), {
   ssr: false,
-  loading: () => <div className="min-h-[calc(100svh-5rem)] bg-paper" />,
+  loading: () => <div className="min-h-[calc(100svh-5rem)]" />,
 });
 
 export default function FullStackLearningPage() {

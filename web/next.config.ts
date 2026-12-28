@@ -10,7 +10,10 @@ const nextConfig: NextConfig = {
 
   // /tools has no page of its own — the tool list lives on the home page.
   async redirects() {
-    return [{ source: '/tools', destination: '/hub#tools', permanent: false }];
+    return [
+      { source: '/tools', destination: '/hub#tools', permanent: false },
+      { source: '/tools/voice', destination: '/hub#tools', permanent: false },
+    ];
   },
 
   compiler: {
