@@ -1840,177 +1840,185 @@ textarea.code {
 }
 
 /* ==========================================================================
-   Portal skin — matches the main site: paper ground, ink lines, crimson
-   accent, square corners, thin serif display type. Semantic green/red/amber
-   stay (correct / wrong / reward) but are darkened for the light ground.
+   Site skin — matches the case-study pages: dark ground, soft 10% rules,
+   rounded panels, accent pills, monospace type. Semantic green / red / amber
+   stay (correct / wrong / reward), tuned to read on the dark ground.
    ========================================================================== */
 .fs-root {
-  --bg: var(--paper);
-  --bg-grad-1: var(--paper);
-  --bg-grad-2: var(--paper);
-  --surface: var(--site-surface);
-  --surface-2: color-mix(in srgb, var(--ink) 3%, var(--site-surface));
-  --surface-3: color-mix(in srgb, var(--ink) 8%, var(--paper));
-  --line: var(--ink);
-  --line-soft: color-mix(in srgb, var(--ink) 18%, var(--paper));
+  --bg: transparent;
+  --bg-grad-1: transparent;
+  --bg-grad-2: transparent;
+  --surface: color-mix(in srgb, var(--site-surface) 86%, transparent);
+  --surface-2: color-mix(in srgb, var(--ink) 4%, var(--site-surface));
+  --surface-3: color-mix(in srgb, var(--ink) 9%, var(--site-surface));
+  --line: color-mix(in srgb, var(--ink) 12%, transparent);
+  --line-soft: color-mix(in srgb, var(--ink) 8%, transparent);
 
   --text: var(--ink);
-  --text-dim: color-mix(in srgb, var(--ink) 66%, var(--paper));
-  --text-faint: color-mix(in srgb, var(--ink) 46%, var(--paper));
+  --text-dim: color-mix(in srgb, var(--ink) 64%, transparent);
+  --text-faint: color-mix(in srgb, var(--ink) 42%, transparent);
 
-  --green: #15803d;
-  --green-dark: #0f5c2b;
-  --green-glow: rgba(21, 128, 61, 0.25);
-  --red: #b91c1c;
-  --red-dark: #7f1313;
-  --amber: #b45309;
-  --amber-dark: #8a3f06;
-  /* "blue" = the interactive/selection accent → site crimson */
+  --green: #22c55e;
+  --green-dark: #16a34a;
+  --green-glow: rgba(34, 197, 94, 0.25);
+  --red: #f87171;
+  --red-dark: #dc2626;
+  --amber: #fbbf24;
+  --amber-dark: #d97706;
+  /* "blue" = the interactive / selection accent → site accent */
   --blue: var(--brand);
   --blue-dark: var(--brand-strong);
-  --purple: color-mix(in srgb, var(--ink) 78%, var(--paper));
+  --purple: color-mix(in srgb, var(--ink) 78%, transparent);
   --purple-dark: var(--ink);
 
-  --radius: 2px;
-  --radius-lg: 2px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --shadow-lift: 0 0 0;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
   --top-h: 0px;
-  color-scheme: inherit;
-  font-weight: 600;
+  color-scheme: dark;
+  font-family: var(--font-jetbrainsMono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 500;
 
-  /* type — thin serif display for titles, like the portal headings */
   .h1,
   .reader-h,
   .q-title {
-    font-family: var(--font-display), ui-serif, Georgia, serif;
-    font-weight: 400;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-family: inherit;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-transform: none;
   }
 
   /* chrome */
   .app {
-    background:
-      radial-gradient(ellipse at 20% 0%, color-mix(in srgb, var(--brand) 5%, transparent) 0%, transparent 45%),
-      var(--paper);
+    background: transparent;
   }
   .topbar {
-    background: color-mix(in srgb, var(--paper) 94%, transparent);
-    border-bottom: 1px solid var(--ink);
+    background: transparent;
+    border-bottom: 0;
   }
   .nav {
-    background: color-mix(in srgb, var(--paper) 96%, transparent);
-    border-top: 1px solid var(--ink);
-    backdrop-filter: none;
+    background: color-mix(in srgb, var(--paper) 80%, transparent);
+    border-top: 1px solid var(--line);
+    backdrop-filter: blur(16px);
+  }
+  .nav-btn {
+    border-radius: 14px;
   }
   .nav-btn.on {
     color: var(--brand);
+    background: color-mix(in srgb, var(--brand) 12%, transparent);
+    border-color: transparent;
+    box-shadow: none;
   }
   .stat.streak {
-    color: #c2410c;
+    color: #fb923c;
   }
   .lesson-shell {
     background: var(--paper);
   }
   .modal-back,
   .peek-back {
-    background: color-mix(in srgb, var(--ink) 55%, transparent);
-    backdrop-filter: none;
+    background: rgba(5, 5, 10, 0.7);
+    backdrop-filter: blur(6px);
   }
   .toast {
     background: var(--site-surface);
     color: var(--ink);
-    border: 1px solid var(--ink);
-    box-shadow: 4px 4px 0 var(--brand);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 20px 50px -20px #000;
   }
 
-  /* buttons: crimson primary, ink secondary, flat offset shadow */
+  /* buttons: accent pill primary, quiet secondary */
   .btn {
-    --bd: color-mix(in srgb, var(--ink) 35%, var(--paper));
-    border: 1px solid var(--ink);
-    border-radius: 0;
+    --bd: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
     color: var(--ink);
+    box-shadow: none;
   }
   .btn-green {
     --b: var(--brand);
-    --bd: var(--brand-strong);
+    --bd: transparent;
     color: #fff;
-    border-color: var(--brand-strong);
+    border-color: transparent;
   }
   .btn-blue {
-    --b: var(--ink);
-    --bd: #000;
+    --b: color-mix(in srgb, var(--ink) 92%, transparent);
+    --bd: transparent;
     color: var(--paper);
   }
   .btn-red {
-    --b: var(--site-surface);
-    --bd: #7f1313;
-    color: #b91c1c;
-    border-color: #b91c1c;
+    --b: color-mix(in srgb, #f87171 12%, transparent);
+    --bd: transparent;
+    color: #fca5a5;
+    border-color: color-mix(in srgb, #f87171 40%, transparent);
   }
   .btn-amber {
-    --b: #f3e3b3;
-    --bd: #b89a3a;
-    color: #4a3300;
+    --b: color-mix(in srgb, #fbbf24 14%, transparent);
+    --bd: transparent;
+    color: #fde68a;
+    border-color: color-mix(in srgb, #fbbf24 35%, transparent);
   }
   .btn-ghost,
   .icon-btn {
-    border-color: var(--ink);
-    border-radius: 0;
-    background: var(--site-surface);
+    border-color: var(--line);
+    border-radius: 999px;
+    background: var(--surface);
   }
 
   /* cards & surfaces */
   .unit-header {
     --text: #fff;
-    --text-dim: rgba(255, 255, 255, 0.72);
+    --text-dim: rgba(255, 255, 255, 0.7);
     color: #fff;
-    background: #15161a;
-    border: 1px solid var(--ink);
-    border-bottom: 3px solid var(--brand);
-    border-radius: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 22px;
   }
   .unit-header::after {
     display: none;
   }
   .stop-node {
-    box-shadow: 0 6px 0 color-mix(in srgb, var(--ink) 35%, var(--paper)), inset 0 0 0 3px var(--line-soft);
+    box-shadow: 0 0 0 1px var(--line), 0 10px 24px -12px #000;
   }
   .stop-node:active:not(.locked) {
-    box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 35%, var(--paper)), inset 0 0 0 3px var(--line-soft);
+    box-shadow: 0 0 0 1px var(--line);
   }
   .stop-node.current {
     background: linear-gradient(160deg, var(--brand), var(--brand-strong));
-    box-shadow: 0 6px 0 #5e0808, inset 0 0 0 3px rgba(255, 255, 255, 0.4);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--brand) 18%, transparent), 0 12px 30px -10px var(--brand);
   }
   .stop-ring {
     border-color: var(--brand);
   }
   .rider {
-    filter: drop-shadow(0 6px 8px color-mix(in srgb, var(--ink) 35%, transparent));
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
   }
   .rider-glow {
-    background: radial-gradient(circle, color-mix(in srgb, var(--brand) 20%, transparent), transparent 65%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--brand) 22%, transparent), transparent 65%);
   }
   .bar-fill {
-    background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--brand) 70%, #ffffff));
+    background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--brand) 60%, #ffffff));
   }
   .bar-fill.amber {
-    background: linear-gradient(90deg, #b45309, #e0a24a);
+    background: linear-gradient(90deg, #d97706, #fbbf24);
   }
   .bar-fill.blue {
-    background: linear-gradient(90deg, var(--ink), color-mix(in srgb, var(--ink) 66%, var(--paper)));
+    background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 80%, transparent), var(--ink));
   }
   .week-bar {
     background: linear-gradient(180deg, var(--brand), var(--brand-strong));
   }
   .combo-chip {
-    box-shadow: 0 3px 0 #8a3f06;
+    box-shadow: none;
   }
 
   /* exercise states */
   .opt.sel,
   .match-item.sel {
-    background: color-mix(in srgb, var(--brand) 7%, transparent);
+    background: color-mix(in srgb, var(--brand) 12%, transparent);
   }
   .opt.sel .opt-check,
   .order-item.placed .order-num,
@@ -2018,69 +2026,70 @@ textarea.code {
     color: #fff;
   }
   .opt.right {
-    background: rgba(21, 128, 61, 0.1);
+    background: rgba(34, 197, 94, 0.12);
   }
   .opt.wrong {
-    background: rgba(185, 28, 28, 0.08);
+    background: rgba(248, 113, 113, 0.12);
   }
   .match-item.paired,
   .test-row.pass {
-    background: rgba(21, 128, 61, 0.08);
-    border-color: rgba(21, 128, 61, 0.5);
+    background: rgba(34, 197, 94, 0.1);
+    border-color: rgba(34, 197, 94, 0.45);
   }
   .test-row.fail {
-    background: rgba(185, 28, 28, 0.07);
-    border-color: rgba(185, 28, 28, 0.45);
+    background: rgba(248, 113, 113, 0.1);
+    border-color: rgba(248, 113, 113, 0.45);
   }
   .feedback.ok {
-    background: color-mix(in srgb, #15803d 14%, var(--site-surface));
-    border-color: #15803d;
+    background: color-mix(in srgb, #22c55e 12%, var(--site-surface));
+    border-color: color-mix(in srgb, #22c55e 50%, transparent);
     color: var(--ink);
   }
   .feedback.no {
-    background: color-mix(in srgb, #b91c1c 12%, var(--site-surface));
-    border-color: #b91c1c;
+    background: color-mix(in srgb, #f87171 12%, var(--site-surface));
+    border-color: color-mix(in srgb, #f87171 50%, transparent);
     color: var(--ink);
   }
   .feedback.ok .fb-title {
-    color: #0f5c2b;
+    color: #4ade80;
   }
   .feedback.no .fb-title {
-    color: #8a1111;
+    color: #fca5a5;
   }
   .fb-icon {
     background: color-mix(in srgb, var(--ink) 8%, transparent);
   }
   .fb-why {
-    color: color-mix(in srgb, var(--ink) 80%, var(--paper));
+    color: color-mix(in srgb, var(--ink) 80%, transparent);
   }
   .err-box {
-    background: rgba(185, 28, 28, 0.07);
-    border-color: rgba(185, 28, 28, 0.4);
-    color: #8a1111;
+    background: rgba(248, 113, 113, 0.1);
+    border-color: rgba(248, 113, 113, 0.4);
+    color: #fca5a5;
   }
   .hint-box {
-    background: rgba(180, 83, 9, 0.08);
-    border-color: rgba(180, 83, 9, 0.35);
-    color: #7a4a05;
+    background: rgba(251, 191, 36, 0.08);
+    border-color: rgba(251, 191, 36, 0.35);
+    color: #fde68a;
   }
 
-  /* code stays a dark editor block (deliberate), inline code goes light */
+  /* code: a dark editor block */
   .editor {
     --text: #eaeffb;
     color: #eaeffb;
-    background: #14151a;
-    border-radius: 0;
+    background: #0b0b12;
+    border-radius: 14px;
   }
   .code-brief {
-    background: color-mix(in srgb, var(--brand) 5%, transparent);
+    background: color-mix(in srgb, var(--brand) 7%, transparent);
     border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent);
+    border-radius: 14px;
   }
   .code-brief code,
   .intro-points code,
   .reader-example code {
-    background: color-mix(in srgb, var(--ink) 7%, transparent);
-    color: #8a3f06;
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+    color: #fbbf24;
   }
 
   /* reading surface */
@@ -2088,7 +2097,7 @@ textarea.code {
   .reader-p,
   .reader-ol li,
   .reader-table td {
-    color: var(--ink);
+    color: color-mix(in srgb, var(--ink) 86%, transparent);
   }
   .intro-points b,
   .reader-h,
@@ -2099,26 +2108,30 @@ textarea.code {
   }
   .reader-lead {
     color: var(--ink);
-    background: color-mix(in srgb, var(--brand) 5%, transparent);
-    border: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
-    border-left: 4px solid var(--brand);
+    background: color-mix(in srgb, var(--brand) 6%, transparent);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--brand);
+    border-radius: 14px;
   }
   .reader-example {
     color: var(--ink);
-    background: var(--site-surface);
-    border: 1px solid var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
   }
   .reader-note {
-    color: #5b3b06;
-    background: rgba(180, 83, 9, 0.08);
-    border: 1px solid rgba(180, 83, 9, 0.3);
+    color: #fde68a;
+    background: rgba(251, 191, 36, 0.08);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 14px;
   }
   .recap {
-    background: var(--site-surface);
-    border: 1px solid var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
   }
   .recap-title {
-    color: #15803d;
+    color: #4ade80;
   }
   .recap li {
     color: var(--ink);

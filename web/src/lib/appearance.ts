@@ -18,15 +18,17 @@ export interface Accent {
   darkStrong: string;
   /** "H S% L%" for shadcn components (bg-primary, focus rings) */
   hsl: string;
+  /** text colour on a fill of `dark` (light pastel accents need dark text) */
+  darkFg: string;
 }
 
 export const ACCENTS: Accent[] = [
-  { id: 'crimson', label: 'Улаан', light: '#c41212', lightStrong: '#a50f0f', dark: '#ef4444', darkStrong: '#dc2626', hsl: '0 78% 42%' },
-  { id: 'blue', label: 'Цэнхэр', light: '#1d4ed8', lightStrong: '#1e40af', dark: '#60a5fa', darkStrong: '#3b82f6', hsl: '224 76% 48%' },
-  { id: 'green', label: 'Ногоон', light: '#15803d', lightStrong: '#166534', dark: '#4ade80', darkStrong: '#22c55e', hsl: '142 72% 29%' },
-  { id: 'violet', label: 'Нил ягаан', light: '#6d28d9', lightStrong: '#5b21b6', dark: '#a78bfa', darkStrong: '#8b5cf6', hsl: '263 70% 50%' },
-  { id: 'amber', label: 'Шар', light: '#b45309', lightStrong: '#92400e', dark: '#fbbf24', darkStrong: '#f59e0b', hsl: '26 90% 37%' },
-  { id: 'teal', label: 'Оюу', light: '#0f766e', lightStrong: '#115e59', dark: '#2dd4bf', darkStrong: '#14b8a6', hsl: '175 77% 26%' },
+  { id: 'crimson', label: 'Улаан', light: '#c41212', lightStrong: '#a50f0f', dark: '#ef4444', darkStrong: '#dc2626', hsl: '0 78% 42%', darkFg: '#ffffff' },
+  { id: 'blue', label: 'Цэнхэр', light: '#1d4ed8', lightStrong: '#1e40af', dark: '#60a5fa', darkStrong: '#3b82f6', hsl: '224 76% 48%', darkFg: '#0b1020' },
+  { id: 'green', label: 'Ногоон', light: '#15803d', lightStrong: '#166534', dark: '#4ade80', darkStrong: '#22c55e', hsl: '142 72% 29%', darkFg: '#06140b' },
+  { id: 'violet', label: 'Нил ягаан', light: '#6d28d9', lightStrong: '#5b21b6', dark: '#a78bfa', darkStrong: '#8b5cf6', hsl: '263 70% 50%', darkFg: '#120b24' },
+  { id: 'amber', label: 'Шар', light: '#b45309', lightStrong: '#92400e', dark: '#fbbf24', darkStrong: '#f59e0b', hsl: '26 90% 37%', darkFg: '#1a1202' },
+  { id: 'teal', label: 'Оюу', light: '#0f766e', lightStrong: '#115e59', dark: '#2dd4bf', darkStrong: '#14b8a6', hsl: '175 77% 26%', darkFg: '#041614' },
 ];
 
 /** Page background theme: the paper and card colours on light / dark. */
@@ -92,6 +94,7 @@ export function appearanceVars(a: Appearance) {
     '--accent-d': acc.dark,
     '--accent-ds': acc.darkStrong,
     '--accent-hsl': acc.hsl,
+    '--accent-dfg': acc.darkFg,
     ...backdropVars(a.backdrop),
   } as Record<string, string>;
 }
@@ -124,7 +127,7 @@ export function applyAppearance(root: HTMLElement, a: Appearance, _systemDark: b
  * paint. Kept tiny and dependency-free; mirrors applyAppearance.
  */
 export function prePaintScript() {
-  const accents = Object.fromEntries(ACCENTS.map(a => [a.id, [a.light, a.lightStrong, a.dark, a.darkStrong, a.hsl]]));
+  const accents = Object.fromEntries(ACCENTS.map(a => [a.id, [a.light, a.lightStrong, a.dark, a.darkStrong, a.hsl, a.darkFg]]));
   const backdrops = Object.fromEntries(BACKDROPS.map(b => [b.id, backdropVars(b.id)]));
-  return `(function(){try{var r=document.documentElement;r.setAttribute('data-theme','aot');var a=JSON.parse(localStorage.getItem('${APPEARANCE_KEY}')||'{}');r.classList.add('dark','site-dark');if(a.density==='compact')r.classList.add('density-compact');var c=${JSON.stringify(accents)}[a.accent];if(c){r.style.setProperty('--accent-l',c[0]);r.style.setProperty('--accent-ls',c[1]);r.style.setProperty('--accent-d',c[2]);r.style.setProperty('--accent-ds',c[3]);r.style.setProperty('--accent-hsl',c[4]);}var b=${JSON.stringify(backdrops)}[a.backdrop||'snow'];if(b){for(var k in b)r.style.setProperty(k,b[k]);}}catch(e){}})();`;
+  return `(function(){try{var r=document.documentElement;r.setAttribute('data-theme','aot');var a=JSON.parse(localStorage.getItem('${APPEARANCE_KEY}')||'{}');r.classList.add('dark','site-dark');if(a.density==='compact')r.classList.add('density-compact');var c=${JSON.stringify(accents)}[a.accent];if(c){r.style.setProperty('--accent-l',c[0]);r.style.setProperty('--accent-ls',c[1]);r.style.setProperty('--accent-d',c[2]);r.style.setProperty('--accent-ds',c[3]);r.style.setProperty('--accent-hsl',c[4]);r.style.setProperty('--accent-dfg',c[5]);}var b=${JSON.stringify(backdrops)}[a.backdrop||'snow'];if(b){for(var k in b)r.style.setProperty(k,b[k]);}}catch(e){}})();`;
 }

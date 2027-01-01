@@ -1,7 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { TOOL_GROUPS, TOOLS } from '@/lib/tools';
 
 export interface Breadcrumb {
   label: string;
@@ -16,52 +19,45 @@ interface ToolPageShellProps {
   breadcrumbs?: Breadcrumb[];
   headerAlign?: 'left' | 'center';
   particles?: boolean;
+  /** wide apps (dashboards) use a 7xl column instead of 5xl */
+  wide?: boolean;
   className?: string;
   children: React.ReactNode;
 }
 
-export default function ToolPageShell({
-  title,
-  description,
-  breadcrumbs = [],
-  className,
-  children,
-}: ToolPageShellProps) {
+/**
+ * Shared frame for every tool page, in the case-study layout: a small back
+ * link, an accent eyebrow, a large left-aligned title and a muted lead, then
+ * the tool itself. `classic-ui` switches on the soft, rounded component layer
+ * in globals.css for everything rendered inside.
+ */
+export default function ToolPageShell({ title, description, eyebrow, breadcrumbs = [], wide, className, children }: ToolPageShellProps) {
+  const column = wide ? 'max-w-7xl' : 'max-w-5xl';
+  const pathname = usePathname() ?? '';
+  const tool = TOOLS.find(t => pathname === t.href || pathname.startsWith(t.href + '/'));
+
+  // Back goes one level up: the nearest crumb with a link, else the tools list.
+  const back = [...breadcrumbs].reverse().find(c => c.href) ?? { label: 'Хэрэгслүүд', href: '/hub#tools' };
+  const trail = breadcrumbs.filter(c => !c.href).slice(0, -1);
+  const group = tool ? TOOL_GROUPS.find(g => g.id === tool.group)?.title : undefined;
+  const kicker =
+    eyebrow ??
+    [group, tool && tool.title !== title ? tool.title : undefined, ...trail.map(c => c.label)].filter(Boolean).join(' · ');
+
   return (
-    <div className="portal-page relative min-h-screen pb-24 text-ink">
-      {breadcrumbs.length > 0 && (
-        <nav aria-label="Breadcrumb" className="px-4 pt-6 sm:px-8">
-          <ol className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/45">
-            {breadcrumbs.map((crumb, i) => (
-              <li key={i} className="flex items-center gap-2">
-                {i > 0 && <span aria-hidden>/</span>}
-                {crumb.href ? (
-                  <Link href={crumb.href} className="hover:text-brand">
-                    {crumb.label}
-                  </Link>
-                ) : (
-                  <span aria-current="page" className="text-brand">
-                    {crumb.label}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ol>
-        </nav>
-      )}
+    <div className="classic-ui relative min-h-screen pb-28 text-ink">
+      <header className={cn('mx-auto px-5 pt-6 sm:px-8 sm:pt-10', column)}>
+        <Link href={back.href!} className="group inline-flex items-center gap-2 text-[12.5px] text-ink/50 transition-colors hover:text-ink">
+          <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden />
+          {back.label}
+        </Link>
 
-      <div className="px-4 pt-8 sm:px-8">
-        <h1 className="portal-title portal-title--sm">{title}</h1>
-        {description && (
-          <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-ink/50">
-            {description}
-          </p>
-        )}
-      </div>
+        {kicker && <p className="mt-8 text-[11px] font-bold uppercase tracking-[0.3em] text-brand">{kicker}</p>}
+        <h1 className={cn('text-[clamp(2.1rem,5vw,3.4rem)] font-bold leading-[1.08] tracking-tight', kicker ? 'mt-3' : 'mt-8')}>{title}</h1>
+        {description && <p className="mt-5 max-w-2xl text-[14.5px] leading-relaxed text-ink/60">{description}</p>}
+      </header>
 
-      <div className={cn('mx-auto max-w-5xl px-4 pt-12 sm:px-8', className)}>
-        {children}
-      </div>
+      <div className={cn('mx-auto px-5 pt-10 sm:px-8', column, className)}>{children}</div>
     </div>
   );
 }

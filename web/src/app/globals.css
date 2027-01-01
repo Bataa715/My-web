@@ -1888,3 +1888,195 @@ html[data-edit-mode='true'] body::after {
 .site-dark .divide-ink > * + * {
   border-color: color-mix(in srgb, var(--ink) 12%, transparent);
 }
+
+/* ── Classic component layer for tool pages (.classic-ui on ToolPageShell) ──
+   The tools were built from square, hard-ruled "brutalist" primitives
+   (border-ink boxes, white bg-ink actives). Inside .classic-ui those same
+   classes render as soft, rounded panels with accent pill actives, matching
+   the case-study pages. Unlayered so it wins over the Tailwind utilities. */
+.classic-ui :is([class~='border-ink'], [class*=' border-ink/'], [class^='border-ink/'], .border-line):not(td, th, tr, hr) {
+  border-color: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.classic-ui :is(.border, .border-2):is([class~='border-ink'], [class*=' border-ink/'], [class^='border-ink/'], .border-line):not(td, th, tr, table, hr),
+.classic-ui .rounded-none:not(td, th, tr, table, hr, .h-px, .w-px) {
+  border-radius: 14px;
+}
+/* Big blocks (generous padding) read as panels: larger radius, quiet surface. */
+.classic-ui :is(.border.border-ink, .border.border-line):is(.p-5, .p-6, .p-8, .sm\:p-6, .sm\:p-8, .md\:p-8) {
+  border-radius: 22px;
+}
+.classic-ui :is(.border.border-ink, .border.border-line):is(.bg-paper, .bg-surface, .bg-ink-800) {
+  background-color: color-mix(in srgb, var(--surface) 82%, transparent);
+}
+/* Solid buttons: softly rounded. */
+.classic-ui :is(button, a).bg-ink,
+.classic-ui :is(button, a).bg-brand {
+  border-radius: 12px;
+}
+/* Hard ink fills (active tab, primary button, filled bar) become the accent. */
+.classic-ui .bg-ink:not(.gap-px) {
+  background-color: var(--brand);
+  color: var(--brand-fg);
+}
+.classic-ui .bg-ink:not(.gap-px) :is(.text-paper, [class*='text-paper\/']),
+.classic-ui .bg-ink.text-paper {
+  color: var(--brand-fg);
+}
+.classic-ui .hover\:bg-ink:hover {
+  background-color: var(--brand);
+  color: var(--brand-fg);
+}
+.classic-ui .hover\:text-paper:hover {
+  color: var(--brand-fg);
+}
+.classic-ui :is(.hover\:border-ink, .focus\:border-ink, .focus-within\:border-ink):is(:hover, :focus, :focus-within) {
+  border-color: color-mix(in srgb, var(--brand) 55%, transparent);
+}
+/* Hairline grids (parent ink fill + 1px gaps): soft 10% lines in a rounded
+   frame; the cells themselves stay square so the lines meet cleanly. */
+.classic-ui .gap-px.bg-ink {
+  background-color: color-mix(in srgb, var(--ink) 10%, transparent);
+  color: inherit;
+  border-radius: 22px;
+  overflow: hidden;
+}
+.classic-ui .gap-px.bg-ink > *,
+.classic-ui .gap-px.bg-ink > *[class] {
+  border-radius: 0;
+  background-color: color-mix(in srgb, var(--surface) 80%, var(--paper));
+}
+.classic-ui .gap-px.bg-ink > :is(.bg-ink, [class*='bg-ink ']) {
+  background-color: var(--brand);
+}
+/* Tab strips: a row of buttons becomes a track of pills. */
+.classic-ui nav:has(> button):not([aria-label='Breadcrumb'], .gap-px),
+.classic-ui [role='tablist']:not(.gap-px) {
+  gap: 4px;
+  padding: 6px;
+}
+.classic-ui nav:has(> button):not(.gap-px) > button,
+.classic-ui [role='tablist']:not(.gap-px) > button {
+  border-radius: 999px;
+  border: 0;
+}
+/* Fields: rounded, accent focus ring. */
+.classic-ui :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select) {
+  border-radius: 12px;
+}
+.classic-ui :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select):focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--brand) 70%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
+}
+/* Brutalist offset shadows have no place in the soft look. */
+.classic-ui [class*='shadow-[3px_3px_0'],
+.classic-ui [class*='shadow-[4px_4px_0'] {
+  box-shadow: none;
+}
+.classic-ui table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+@layer base {
+  /* Calm, short transitions on every control (utilities still win). */
+  .classic-ui :is(button, a, [role='tab'], input, textarea, select) {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: 0.2s;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-wipe { display: none; }
+}
+
+/* ── Readable colour on the dark theme ───────────────────────────────────────
+   Much of the tool code was written for a light page: deep 600–900 text shades,
+   pale 50–200 tint panels and a deep-red primary. On the dark ground those read
+   as dark-on-dark. Map them to their light counterparts (unlayered, so they win
+   over the utilities). Light "paper" chips inside 3D scenes (bg-white) keep
+   their dark text. */
+:root.site-dark,
+.site-dark {
+  --color-primary: var(--brand);
+  --color-ring: var(--brand);
+  --color-accent: color-mix(in srgb, var(--brand) 22%, var(--surface));
+  --color-accent-foreground: var(--ink);
+  --color-destructive: #f87171;
+  --color-destructive-foreground: #fff;
+  --color-muted-foreground: color-mix(in srgb, var(--ink) 70%, transparent);
+}
+.site-dark :is(.text-red-500, .text-red-600, .text-red-700, .text-red-800, .text-red-900, .text-rose-600, .text-rose-700, .text-rose-800):not(:is(.bg-white, [class*='bg-white/']) *) {
+  color: #fca5a5;
+}
+.site-dark :is(.text-emerald-600, .text-emerald-700, .text-emerald-800, .text-emerald-900, .text-green-600, .text-green-700, .text-green-800, .text-green-900):not(:is(.bg-white, [class*='bg-white/']) *) {
+  color: #6ee7b7;
+}
+.site-dark :is(.text-amber-600, .text-amber-700, .text-amber-800, .text-amber-900, .text-yellow-600, .text-yellow-700, .text-yellow-800, .text-orange-600, .text-orange-700, .text-orange-800):not(:is(.bg-white, [class*='bg-white/']) *) {
+  color: #fcd34d;
+}
+.site-dark :is(.text-blue-600, .text-blue-700, .text-blue-800, .text-blue-900, .text-sky-600, .text-sky-700, .text-sky-800, .text-indigo-600, .text-indigo-700, .text-violet-700, .text-purple-700):not(:is(.bg-white, [class*='bg-white/']) *) {
+  color: #93c5fd;
+}
+.site-dark :is(.text-slate-600, .text-slate-700, .text-slate-800, .text-slate-900, .text-gray-600, .text-gray-700, .text-gray-800, .text-gray-900, .text-zinc-700, .text-zinc-800, .text-neutral-700, .text-neutral-800, .text-black):not(:is(.bg-white, [class*='bg-white/'], .bg-amber-400, .bg-yellow-300, .bg-yellow-400) *):not(.bg-white, [class*='bg-white/']) {
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
+}
+.site-dark :is(.bg-red-50, .bg-red-100, .bg-rose-50, .bg-rose-100) { background-color: rgba(248, 113, 113, 0.1); }
+.site-dark :is(.bg-emerald-50, .bg-emerald-100, .bg-green-50, .bg-green-100) { background-color: rgba(52, 211, 153, 0.1); }
+.site-dark :is(.bg-amber-50, .bg-amber-100, .bg-yellow-50, .bg-yellow-100, .bg-orange-50, .bg-orange-100) { background-color: rgba(251, 191, 36, 0.1); }
+.site-dark :is(.bg-blue-50, .bg-blue-100, .bg-sky-50, .bg-sky-100, .bg-indigo-50) { background-color: rgba(96, 165, 250, 0.1); }
+.site-dark :is(.bg-gray-50, .bg-gray-100, .bg-slate-50, .bg-slate-100, .bg-zinc-50, .bg-neutral-50, .bg-neutral-100) { background-color: color-mix(in srgb, var(--ink) 6%, transparent); }
+
+/* Accent text sitting on an (accent-filled) active item would vanish. */
+.classic-ui :is(.bg-ink, .bg-brand):not(.gap-px) :is(.text-brand, [class*='text-brand/'], .text-primary),
+.classic-ui :is(.bg-ink, .bg-brand):is(.text-brand, .text-primary) {
+  color: var(--brand-fg);
+}
+.classic-ui :is(.bg-ink, .bg-brand):not(.gap-px) :is([class*='text-ink/']) {
+  color: color-mix(in srgb, var(--brand-fg) 78%, transparent);
+}
+/* Native dropdown lists follow the dark scheme. */
+.site-dark :is(select, option, optgroup) {
+  background-color: var(--surface);
+  color: var(--ink);
+}
+/* Cyber palette states: light enough to read on dark; solid fills stay deep
+   so their white labels keep contrast. */
+:root.site-dark,
+.site-dark {
+  --color-state-ok: #4ade80;
+  --color-state-warn: #fbbf24;
+  --color-state-err: #f87171;
+  --color-line: color-mix(in srgb, var(--ink) 12%, transparent);
+  --color-txt-dim: color-mix(in srgb, var(--ink) 66%, transparent);
+}
+.site-dark .bg-state-ok { background-color: #15803d; }
+.site-dark .bg-state-err { background-color: #b91c1c; }
+.site-dark .bg-state-warn { background-color: #b45309; }
+/* Secondary lines inside picked / right / wrong answers: not dimmer than 85%. */
+.classic-ui :is([class*='text-state-'], [class*='bg-state-']) .opacity-70,
+.classic-ui :is([class*='text-state-'], [class*='bg-state-']) .opacity-60 {
+  opacity: 0.85;
+}
+
+/* Text on accent fills: white on the red accent, dark ink on the light pastel
+   accents (blue / green / violet / amber / teal), so labels never vanish. */
+:root.site-dark,
+.site-dark {
+  --brand-fg: var(--accent-dfg, #ffffff);
+  --color-primary-foreground: var(--brand-fg);
+}
+.site-dark :is(.bg-brand, .bg-brand-strong, .bg-primary, .bg-cspc, .hover\:bg-brand:hover, .hover\:bg-brand-strong:hover, .hover\:bg-primary:hover),
+.site-dark :is(.bg-brand, .bg-brand-strong, .bg-primary, .bg-cspc) :is(.text-white, [class*='text-white/'], .text-primary-foreground, .text-paper) {
+  color: var(--brand-fg);
+}
+.site-dark :is([data-state='active'], [aria-selected='true'], [aria-pressed='true'])[class*=':bg-brand'] {
+  color: var(--brand-fg);
+}
+.site-dark :is(.bg-brand, .bg-brand-strong, .bg-primary, .bg-cspc) [class*='text-white/'],
+.classic-ui .bg-ink:not(.gap-px) [class*='text-white/'] {
+  color: color-mix(in srgb, var(--brand-fg) 80%, transparent);
+}
+.classic-ui .bg-ink:not(.gap-px) .text-white {
+  color: var(--brand-fg);
+}

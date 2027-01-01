@@ -482,7 +482,7 @@ function LessonNode({ entry, localIdx, stars, unlocked, isCurrent, onTap }: Node
       disabled={!unlocked}
       className={cn(
         'group flex w-full items-center gap-4 border-b border-ink/15 py-5 text-left sm:gap-8',
-        !unlocked && 'cursor-not-allowed opacity-35',
+        !unlocked && 'cursor-not-allowed opacity-55',
         isCurrent && 'bg-brand/5'
       )}
     >

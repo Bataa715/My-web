@@ -1,0 +1,77 @@
+/* Loaded last: brings the remaining light-ground pieces of the course in line
+   with the dark, rounded site look (see the Site skin block in styles.css). */
+.fs-root {
+  .quest-card,
+  .course-banner,
+  .stats-card,
+  .card {
+    border-radius: 22px;
+  }
+  .quest-card {
+    border: 1px solid var(--line);
+  }
+  .quest-bar {
+    height: 8px;
+    border: 0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .quest-bar-fill {
+    border-radius: 999px;
+    background: var(--brand);
+  }
+  .quest-btn,
+  .quest-got {
+    border-radius: 999px;
+  }
+
+  .course-chips {
+    gap: 8px;
+  }
+  .course-chip {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    padding: 7px 14px;
+  }
+  .course-chip:hover {
+    background: color-mix(in srgb, hsl(var(--hue) 70% 55%) 14%, var(--surface));
+    border-color: color-mix(in srgb, hsl(var(--hue) 70% 55%) 50%, transparent);
+  }
+
+  .course-banner {
+    border: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+    background:
+      radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, hsl(var(--hue) 75% 55%) 18%, transparent), transparent 60%),
+      var(--surface);
+  }
+  .cb-mascot {
+    background: color-mix(in srgb, hsl(var(--hue) 75% 55%) 16%, var(--surface));
+    border: 1px solid color-mix(in srgb, hsl(var(--hue) 75% 55%) 40%, transparent);
+  }
+  .ms-bubble {
+    background: var(--surface-2);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .ms-bubble::before {
+    background: var(--surface-2);
+    border-left-color: var(--line);
+    border-bottom-color: var(--line);
+  }
+  .lab-tabs button {
+    border-radius: 999px;
+  }
+  .lab-tabs button.on {
+    background: var(--brand);
+    color: #fff;
+  }
+  .lab-frame,
+  .lh-preview {
+    border-radius: 14px;
+    overflow: hidden;
+  }
+}
