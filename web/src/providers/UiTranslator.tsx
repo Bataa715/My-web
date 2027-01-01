@@ -22,7 +22,7 @@ const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'NOSCRIPT', 'CODE', 'PRE'])
 
 function readLang(): UiLang {
   try {
-    const v = localStorage.getItem(LANGUAGE_KEY);
+    const v = (localStorage.getItem(LANGUAGE_KEY) ?? '').slice(0, 2).toLowerCase();
     return v === 'en' || v === 'ja' ? v : 'mn';
   } catch {
     return 'mn';

@@ -2189,3 +2189,74 @@ a[class*='rounded-full']:active { scale: 0.96; }
   .fx-hl-block, .fx-glowborder-orb { animation: none; display: none; }
   button:not(:disabled):active { scale: none; }
 }
+
+/* 3D pin card: tips back on hover, label pill + beam above */
+.fx-pin { perspective: 1000px; }
+.fx-pin-card {
+  transform-origin: 50% 50%;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.7s;
+  transform-style: preserve-3d;
+}
+.fx-pin:hover .fx-pin-card { transform: rotateX(40deg) scale(0.8); }
+.fx-pin-label { opacity: 0; transform: translateY(12px); transition: opacity 0.4s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.fx-pin:hover .fx-pin-label { opacity: 1; transform: translateY(-4px); }
+.fx-pin-beam { width: 1px; height: 64px; background: linear-gradient(to bottom, var(--brand), transparent); filter: drop-shadow(0 0 4px var(--brand)); }
+.fx-pin-ring {
+  width: 10px; height: 10px; margin-top: -4px; border-radius: 999px;
+  background: var(--brand); box-shadow: 0 0 14px var(--brand);
+  animation: fx-ping 1.6s ease-out infinite;
+}
+@keyframes fx-ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 60%, transparent); } 100% { box-shadow: 0 0 0 16px transparent; } }
+
+/* stage spotlights */
+.fx-spot {
+  position: absolute; top: -20%; width: 60%; height: 140%;
+  background: conic-gradient(from 180deg at 50% 0%, transparent 42%, rgb(255 255 255 / 0.07) 50%, transparent 58%);
+  filter: blur(18px);
+  transform-origin: 50% 0%;
+}
+.fx-spot-l { left: -12%; rotate: -28deg; animation: fx-sway-l 9s ease-in-out infinite alternate; }
+.fx-spot-r { right: -12%; rotate: 28deg; animation: fx-sway-r 11s ease-in-out infinite alternate; }
+@keyframes fx-sway-l { to { rotate: -14deg; } }
+@keyframes fx-sway-r { to { rotate: 14deg; } }
+
+/* blur-in word */
+.fx-blur-in { animation: fx-blur-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes fx-blur-in { from { opacity: 0; filter: blur(10px); transform: translateY(40%); } to { opacity: 1; filter: blur(0); transform: none; } }
+
+/* rain + splash: each drop falls until its tail meets the bottom edge, then splashes */
+.fx-drop {
+  position: absolute; top: -120px; width: 1px;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--brand) 80%, #fff));
+  animation: fx-fall linear infinite;
+}
+@keyframes fx-fall { 0% { top: -120px; opacity: 0; } 10% { opacity: 1; } 100% { top: calc(100% - var(--h, 60px)); opacity: 0.9; } }
+.fx-splash {
+  position: absolute; left: 50%; bottom: -2px; width: 18px; height: 6px; translate: -50% 0;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--brand) 90%, transparent), transparent);
+  opacity: 0;
+  animation: fx-splash linear infinite;
+}
+@keyframes fx-splash { 0%, 94% { opacity: 0; scale: 0.2; } 97% { opacity: 1; scale: 1.2; } 100% { opacity: 0; scale: 1.8; } }
+
+/* tracing beam along a timeline */
+.fx-trace { transform-origin: top; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-pin:hover .fx-pin-card { transform: none; }
+  .fx-spot, .fx-drop, .fx-splash, .fx-pin-ring, .fx-blur-in { animation: none !important; }
+  .fx-drop { display: none; }
+}
+
+/* place-editing (owner): hover shows what can be edited, focus gets an accent ring */
+.site-editable {
+  outline: 1px dashed transparent;
+  outline-offset: 4px;
+  border-radius: 6px;
+  cursor: text;
+  transition: outline-color 0.2s, background-color 0.2s;
+}
+.site-editable:hover { outline-color: color-mix(in srgb, var(--brand) 55%, transparent); }
+.site-editable:focus { outline: 2px solid var(--brand); background: color-mix(in srgb, var(--brand) 7%, transparent); }
+.site-editable:empty::before { content: attr(data-placeholder); color: color-mix(in srgb, var(--ink) 35%, transparent); }

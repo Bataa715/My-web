@@ -8,7 +8,7 @@ export default function Page() {
     <ToolPageShell
       title="Жишиг шалгалт"
       breadcrumbs={[
-        { label: 'Хэрэгслүүд', href: '/hub#tools' },
+        { label: 'Хэрэгсэл', href: '/hub#tools' },
         { label: 'Япон хэл', href: '/tools/japanese' },
         { label: 'Жишиг шалгалт' },
       ]}

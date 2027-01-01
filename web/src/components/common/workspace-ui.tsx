@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Search, X, type LucideIcon } from 'lucide-react';
+import { X } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,20 +15,6 @@ import {
 import { cn } from '@/lib/utils';
 
 /** Building blocks shared by the workspace tools (notes, ideas, goals, …). */
-
-export function SearchBox({ value, onChange, placeholder = 'Хайх…', className }: { value: string; onChange: (v: string) => void; placeholder?: string; className?: string }) {
-  return (
-    <label className={cn('flex items-center gap-2 border border-ink/20 bg-surface px-2.5 py-2 focus-within:border-ink', className)}>
-      <Search className="h-4 w-4 shrink-0 text-ink/40" aria-hidden />
-      <input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="w-full min-w-0 bg-transparent text-sm outline-none" />
-      {value && (
-        <button type="button" onClick={() => onChange('')} aria-label="Цэвэрлэх" className="text-ink/40 hover:text-ink">
-          <X className="h-3.5 w-3.5" />
-        </button>
-      )}
-    </label>
-  );
-}
 
 export function Chip({ active, onClick, children }: { active?: boolean; onClick?: () => void; children: React.ReactNode }) {
   return (
@@ -77,16 +63,6 @@ export function TagInput({ tags, onChange }: { tags: string[]; onChange: (tags: 
         aria-label="Шошго нэмэх"
         className="min-w-[90px] flex-1 bg-transparent py-0.5 text-xs outline-none"
       />
-    </div>
-  );
-}
-
-export function EmptyState({ icon: Icon, text, action }: { icon: LucideIcon; text: string; action?: React.ReactNode }) {
-  return (
-    <div className="flex flex-col items-center justify-center gap-3 px-6 py-14 text-center text-sm text-ink/55">
-      <Icon className="h-8 w-8 text-brand" strokeWidth={1.4} aria-hidden />
-      <p>{text}</p>
-      {action}
     </div>
   );
 }

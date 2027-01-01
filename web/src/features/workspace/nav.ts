@@ -1,4 +1,4 @@
-import { Bot, Home, LayoutDashboard, Newspaper, Settings, Shapes, ShieldAlert, UserRound, type LucideIcon } from 'lucide-react';
+import { Home, LayoutDashboard, Newspaper, Settings, Shapes, ShieldAlert, UserRound, type LucideIcon } from 'lucide-react';
 import { TOOLS, type ToolEntry } from '@/lib/tools';
 
 export interface NavItem {
@@ -28,9 +28,8 @@ export const WORKSPACE_NAV: NavGroup[] = [
     title: 'Ерөнхий',
     items: [
       { id: 'dashboard', title: 'Хянах самбар', href: '/dashboard', icon: LayoutDashboard, keywords: 'dashboard өнөөдөр analytics тайлан статистик report' },
-      { id: 'assistant', title: 'MyWord AI', href: '/assistant', icon: Bot, keywords: 'ai assistant chat туслах асуух' },
       { id: 'news', title: 'Аюулгүй байдлын мэдээ', href: '/news', icon: ShieldAlert, keywords: 'security news cve vulnerability эмзэг байдал халдлага мэдээ' },
-      { id: 'hub', title: 'Хэрэгслүүд', href: '/hub', icon: Shapes, keywords: 'tools hub хэрэгслүүд 3d' },
+      { id: 'hub', title: 'Хэрэгсэл', href: '/hub', icon: Shapes, keywords: 'tools hub хэрэгслүүд 3d' },
       { id: 'home', title: 'Портфолио', href: '/', icon: Home, keywords: 'portfolio нүүр home cv' },
       { id: 'about', title: 'Миний тухай', href: '/about', icon: UserRound, keywords: 'about me профайл боловсрол education hobby' },
       { id: 'blog', title: 'Блог', href: '/blog', icon: Newspaper, keywords: 'blog post нийтлэл бичих' },
@@ -47,11 +46,6 @@ export const WORKSPACE_NAV: NavGroup[] = [
     title: 'Бүтээх',
     items: [tool('office', 'ai agent company компани агент оффис')],
   },
-  {
-    id: 'life',
-    title: 'Амьдрал',
-    items: [tool('pomodoro', 'focus timer'), tool('fitness', 'workout'), tool('clock', 'timezone world clock')],
-  },
 ];
 
 /** Everything, for the command palette (Ctrl+K). */
@@ -63,4 +57,4 @@ export function isActive(pathname: string, href: string) {
 }
 
 /** Pages reached from the header menu (desktop dropdown and phone menu). */
-export const ACCOUNT_LINKS: NavItem[] = ALL_NAV_ITEMS.filter(i => i.id === 'assistant' || i.id === 'settings');
+export const ACCOUNT_LINKS: NavItem[] = ALL_NAV_ITEMS.filter(i => i.id === 'settings');

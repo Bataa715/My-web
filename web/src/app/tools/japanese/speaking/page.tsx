@@ -9,7 +9,7 @@ export default function Page() {
       title="Дуудлага"
       description="Өгүүлбэрийг чангаар уншиж, дуудлагаа үнэлүүлнэ."
       breadcrumbs={[
-        { label: 'Хэрэгслүүд', href: '/hub#tools' },
+        { label: 'Хэрэгсэл', href: '/hub#tools' },
         { label: 'Япон хэл', href: '/tools/japanese' },
         { label: 'Дуудлага' },
       ]}

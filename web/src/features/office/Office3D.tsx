@@ -121,7 +121,7 @@ function Floor({ night }: { night: boolean }) {
       {/* company sign */}
       <Html position={[1.8, 2.85, -5.35]} transform distanceFactor={6} occlude={false} zIndexRange={[10, 0]}>
         <div className="pointer-events-none select-none whitespace-nowrap rounded-md bg-[#1d2433] px-4 py-1.5 text-[13px] font-black uppercase tracking-[0.2em] text-white shadow">
-          MyWord AI Office
+          AI Office
         </div>
       </Html>
     </group>

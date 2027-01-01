@@ -19,7 +19,7 @@ export default function NotFound() {
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-center">
           <Button asChild variant="ghost">
             <Link href="/hub#tools">
-              <Wrench className="mr-2 h-4 w-4" /> Хэрэгслүүд
+              <Wrench className="mr-2 h-4 w-4" /> Хэрэгсэл
             </Link>
           </Button>
           <Button asChild>

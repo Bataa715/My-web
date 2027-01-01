@@ -165,11 +165,9 @@ export interface Mission {
 }
 
 export const MISSION_POOL: Mission[] = [
-  { id: 'focus2', title: '2 Pomodoro дуусгах', types: ['focus.session'], goal: 2, xp: 30 },
   { id: 'study30', title: 'Хэл 30 минут сурах', types: ['study.minutes'], goal: 2, xp: 30 },
   { id: 'code1', title: 'Full Stack 1 хичээл', types: ['fullstack.lesson'], goal: 1, xp: 25 },
   { id: 'cyber1', title: 'Кибер 1 тест өгөх', types: ['cyber.quiz'], goal: 1, xp: 25 },
-  { id: 'move1', title: '1 дасгал хийх', types: ['workout.log'], goal: 1, xp: 25 },
 ];
 
 function hash(str: string) {
@@ -202,10 +200,8 @@ const ALL_REAL_TYPES = (Object.keys(RULES) as ActivityType[]).filter(t => t !== 
 
 export const WEEKLY_POOL: Mission[] = [
   { id: 'w-active5', title: '7 хоногт 5 өдөр идэвхтэй байх', types: ALL_REAL_TYPES, goal: 5, xp: 120, distinctDays: true },
-  { id: 'w-focus8', title: '8 Pomodoro дуусгах', types: ['focus.session'], goal: 8, xp: 110 },
   { id: 'w-study5', title: '5 өдөр хэл сурах', types: ['study.minutes'], goal: 5, xp: 120, distinctDays: true },
   { id: 'w-code3', title: 'Full Stack 3 хичээл', types: ['fullstack.lesson'], goal: 3, xp: 100 },
-  { id: 'w-move3', title: '3 удаа дасгал хийх', types: ['workout.log'], goal: 3, xp: 100 },
 ];
 
 /** Monday (YYYY-MM-DD) of the week containing `day`. */

@@ -37,12 +37,11 @@ export default function ToolPageShell({ title, description, eyebrow, breadcrumbs
   const tool = TOOLS.find(t => pathname === t.href || pathname.startsWith(t.href + '/'));
 
   // Back goes one level up: the nearest crumb with a link, else the tools list.
-  const back = [...breadcrumbs].reverse().find(c => c.href) ?? { label: 'Хэрэгслүүд', href: '/hub#tools' };
+  const back = [...breadcrumbs].reverse().find(c => c.href) ?? { label: 'Хэрэгсэл', href: '/hub#tools' };
   const trail = breadcrumbs.filter(c => !c.href).slice(0, -1);
   const group = tool ? TOOL_GROUPS.find(g => g.id === tool.group)?.title : undefined;
-  const kicker =
-    eyebrow ??
-    [group, tool && tool.title !== title ? tool.title : undefined, ...trail.map(c => c.label)].filter(Boolean).join(' · ');
+  // parts stay separate text nodes so the UI translator can swap each one
+  const kicker: string[] = eyebrow ? [eyebrow] : ([group, tool && tool.title !== title ? tool.title : undefined, ...trail.map(c => c.label)].filter(Boolean) as string[]);
 
   return (
     <div className="classic-ui relative min-h-screen pb-28 text-ink">
@@ -52,8 +51,17 @@ export default function ToolPageShell({ title, description, eyebrow, breadcrumbs
           {back.label}
         </Link>
 
-        {kicker && <p className="mt-8 text-[11px] font-bold uppercase tracking-[0.3em] text-brand">{kicker}</p>}
-        <h1 className={cn('text-[clamp(2.1rem,5vw,3.4rem)] font-bold leading-[1.08] tracking-tight', kicker ? 'mt-3' : 'mt-8')}>{title}</h1>
+        {kicker.length > 0 && (
+          <p className="mt-8 text-[11px] font-bold uppercase tracking-[0.3em] text-brand">
+            {kicker.map((k, i) => (
+              <span key={`${k}-${i}`}>
+                {i > 0 && <span aria-hidden> · </span>}
+                <span>{k}</span>
+              </span>
+            ))}
+          </p>
+        )}
+        <h1 className={cn('text-[clamp(2.1rem,5vw,3.4rem)] font-bold leading-[1.08] tracking-tight', kicker.length ? 'mt-3' : 'mt-8')}>{title}</h1>
         {description && <p className="mt-5 max-w-2xl text-[14.5px] leading-relaxed text-ink/60">{description}</p>}
       </header>
 

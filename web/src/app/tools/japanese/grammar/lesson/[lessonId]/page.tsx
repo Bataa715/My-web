@@ -18,7 +18,7 @@ export default function JapaneseLessonPage({
     <ToolPageShell
       title={lesson?.title ?? 'Хичээл'}
       breadcrumbs={[
-        { label: 'Хэрэгслүүд', href: '/hub#tools' },
+        { label: 'Хэрэгсэл', href: '/hub#tools' },
         { label: 'Япон хэл', href: '/tools/japanese' },
         { label: 'Дүрэм', href: '/tools/japanese/grammar' },
         { label: lesson?.title ?? 'Хичээл' },

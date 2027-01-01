@@ -39,11 +39,3 @@ export function writeCache<T>(key: string, data: T): void {
   }
 }
 
-export function clearCache(key: string): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.removeItem(PREFIX + key);
-  } catch {
-    /* ignore */
-  }
-}

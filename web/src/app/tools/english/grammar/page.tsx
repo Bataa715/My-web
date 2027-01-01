@@ -10,7 +10,7 @@ export default function EnglishGrammarPage() {
       title="Grammar"
       description="A1-ээс C2 хүртэлх дүрмийг тайлбар, жишээ, дасгалтайгаар алхам алхмаар сур."
       breadcrumbs={[
-        { label: 'Хэрэгслүүд', href: '/hub#tools' },
+        { label: 'Хэрэгсэл', href: '/hub#tools' },
         { label: 'Англи хэл', href: '/tools/english' },
         { label: 'Дүрэм' },
       ]}

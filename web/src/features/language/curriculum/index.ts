@@ -1,4 +1,4 @@
-import type { Curriculum, CurriculumLang, GrammarLessonData, LessonLevel } from './types';
+import type { Curriculum, CurriculumLang, GrammarLessonData } from './types';
 import { ENGLISH_BEGINNER } from './english-beginner';
 import { ENGLISH_INTERMEDIATE } from './english-intermediate';
 import { JAPANESE_BEGINNER } from './japanese-beginner';
@@ -38,10 +38,6 @@ export const CURRICULA: Record<CurriculumLang, Curriculum> = {
 
 export function getLesson(lang: CurriculumLang, id: string): GrammarLessonData | undefined {
   return CURRICULA[lang].lessons.find(l => l.id === id);
-}
-
-export function lessonsByLevel(lang: CurriculumLang, level: LessonLevel): GrammarLessonData[] {
-  return CURRICULA[lang].lessons.filter(l => l.level === level);
 }
 
 /** Lessons grouped by category, preserving authoring order */

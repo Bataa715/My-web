@@ -44,18 +44,6 @@ export function WidgetSkeleton({ lines = 3 }: { lines?: number }) {
   );
 }
 
-/** Empty state with a single clear next step. */
-export function WidgetEmpty({ text, href, cta }: { text: string; href: string; cta: string }) {
-  return (
-    <div className="flex flex-1 flex-col items-start justify-center gap-3 py-2 text-sm text-ink/55">
-      <p>{text}</p>
-      <Link href={href} className="border border-ink px-3 py-1.5 text-xs text-ink hover:bg-ink hover:text-paper">
-        {cta}
-      </Link>
-    </div>
-  );
-}
-
 export function Stat({ label, value, sub, accent }: { label: string; value: React.ReactNode; sub?: string; accent?: boolean }) {
   return (
     <div className="min-w-0">

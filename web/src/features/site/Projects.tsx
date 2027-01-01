@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, GitFork, Github, Star } from 'luci
 import { cn } from '@/lib/utils';
 import type { useGithub } from './data';
 import { EASE, Reveal, SectionHead } from './motion';
-import TiltCard from '@/components/motion/TiltCard';
+import { PinCard } from '@/components/motion/fx';
 
 const PER_PAGE = 4;
 
@@ -110,15 +110,9 @@ export function Projects({ gh }: { gh: ReturnType<typeof useGithub> }) {
               className="grid gap-6 md:grid-cols-2"
             >
               {shown.map(r => (
-                <article key={r.name} className="group relative flex flex-col overflow-hidden rounded-3xl border border-ink/10 bg-surface transition duration-500 hover:-translate-y-1 hover:border-brand/40">
-                  <div className="relative">
-                    <TiltCard max={6}>
-                      <Cover name={pretty(r.name)} lang={r.language} />
-                    </TiltCard>
-                    <span className="pointer-events-none absolute left-1/2 top-4 z-10 max-w-[85%] -translate-x-1/2 translate-y-2 truncate rounded-full bg-zinc-950 px-4 py-0.5 text-[11px] text-white/85 opacity-0 ring-1 ring-white/10 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                      {(r.homepage || r.url).replace(/^https?:\/\//, '')}
-                    </span>
-                  </div>
+                <PinCard key={r.name} label={r.homepage || r.url}>
+                <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-ink/10 bg-surface transition-colors duration-500 hover:border-brand/40">
+                  <Cover name={pretty(r.name)} lang={r.language} />
                   <div className="flex flex-1 flex-col p-6 md:p-7">
                     <div className="flex items-start justify-between gap-4">
                       <h3 className="text-xl font-bold leading-tight tracking-tight">{pretty(r.name)}</h3>
@@ -159,6 +153,7 @@ export function Projects({ gh }: { gh: ReturnType<typeof useGithub> }) {
                     </div>
                   </div>
                 </article>
+                </PinCard>
               ))}
             </motion.div>
           </AnimatePresence>

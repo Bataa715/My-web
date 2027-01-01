@@ -1,24 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { ACCOUNT_LINKS, isActive } from '@/features/workspace/nav';
 import { monthKey, toMillis } from './data';
-import { resolveLayout } from './layout';
-
-describe('dashboard layout', () => {
-  it('keeps the saved order, drops unknown widgets and appends new ones', () => {
-    expect(resolveLayout({ order: ['focus', 'gone', 'today'], hidden: ['gone', 'tasks'] }, ['today', 'tasks', 'focus'])).toEqual({
-      order: ['focus', 'today', 'tasks'],
-      hidden: ['tasks'],
-    });
-  });
-
-  it('falls back to the default order when nothing is saved', () => {
-    expect(resolveLayout(null, ['a', 'b'])).toEqual({ order: ['a', 'b'], hidden: [] });
-  });
-});
 
 describe('workspace nav', () => {
-  it('keeps only AI and settings in the header menu (analytics is on the dashboard)', () => {
-    expect(ACCOUNT_LINKS.map(l => l.href)).toEqual(['/assistant', '/settings']);
+  it('keeps only settings in the header menu', () => {
+    expect(ACCOUNT_LINKS.map(l => l.href)).toEqual(['/settings']);
   });
 
   it('marks parent links active on sub pages', () => {

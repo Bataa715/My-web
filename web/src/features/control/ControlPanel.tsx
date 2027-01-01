@@ -22,13 +22,13 @@ async function call<T>(url: string, body?: unknown): Promise<T> {
 }
 
 const card = 'border border-ink/15 bg-surface p-5 sm:p-6';
-const btn = 'inline-flex items-center gap-2 border px-3 py-2 text-[12px] font-semibold transition disabled:opacity-40';
+const btn = 'inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[12px] font-semibold transition disabled:opacity-40';
 const usd = (n: number) => (n >= 1 ? `$${n.toFixed(2)}` : n > 0 ? `$${n.toFixed(4)}` : '$0');
 
 /** Everything the owner runs from one place: AI switches and spend, Instagram, security feed. */
 export default function ControlPanel() {
   return (
-    <section aria-labelledby="control-h" className="mt-12">
+    <section aria-labelledby="control-h" className="pt-6">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-ink/15 pb-3">
         <h2 id="control-h" className="text-xl font-semibold tracking-tight">
           Удирдлага

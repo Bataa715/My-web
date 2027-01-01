@@ -1,7 +1,6 @@
 'use client';
 
 import React, {
-  DependencyList,
   createContext,
   useContext,
   useEffect,
@@ -202,14 +201,4 @@ export const useUser = (): UserHookResult => {
   };
 };
 
-type MemoSupabase<T> = T & { __memo?: boolean };
 
-export function useMemoSupabase<T>(
-  factory: () => T,
-  deps: DependencyList
-): T | MemoSupabase<T> {
-  const memoized = useMemo(factory, deps);
-  if (typeof memoized !== 'object' || memoized === null) return memoized;
-  (memoized as MemoSupabase<T>).__memo = true;
-  return memoized;
-}

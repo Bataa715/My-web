@@ -37,7 +37,7 @@ export async function exportUserData(fs: Firestore, uid: string): Promise<Backup
 /** Check a backup file before writing anything. Returns an error message or null. */
 export function validateBackup(v: unknown): string | null {
   const b = v as Partial<Backup>;
-  if (!b || typeof b !== 'object' || b.app !== 'MyWord' || b.version !== 1) return 'Энэ MyWord-ийн нөөц файл биш байна.';
+  if (!b || typeof b !== 'object' || b.app !== 'MyWord' || b.version !== 1) return 'Энэ сайтын нөөц файл биш байна.';
   if (!b.collections || typeof b.collections !== 'object') return 'Файлд өгөгдөл алга.';
   for (const [name, docs] of Object.entries(b.collections)) {
     if (!(USER_COLLECTIONS as readonly string[]).includes(name)) return `Танихгүй хэсэг: ${name}`;

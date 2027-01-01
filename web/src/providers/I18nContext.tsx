@@ -32,7 +32,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setMounted(true);
-    const savedLang = localStorage.getItem('i18nextLng') || 'mn';
+    const raw = (localStorage.getItem('i18nextLng') || 'mn').slice(0, 2).toLowerCase();
+    const savedLang = ['mn', 'en', 'ja'].includes(raw) ? raw : 'mn';
     setLanguageState(savedLang);
     if (i18n.isInitialized) {
       i18n.changeLanguage(savedLang);

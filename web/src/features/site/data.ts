@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSupabase } from '@/supabase';
 import { getSessionToken } from '@/supabase/client';
-import { doc, encode, getDoc } from '@/supabase/db';
+import { doc, encode, getDoc, updateDoc } from '@/supabase/db';
 import { usePublicPortfolio } from '@/features/portfolio/public';
 import type { UserProfile } from '@/lib/types';
 import { EMPTY_EXTRAS, type SiteExtras } from '@/lib/site-extras';
@@ -13,7 +13,7 @@ import { PUBLIC_PROFILE_FIELDS } from '@/lib/site-snapshot';
 export type Profile = Partial<UserProfile>;
 
 /** The owner's profile: live for the owner, the published copy for visitors. */
-export function useProfile(): { profile: Profile; loading: boolean } {
+export function useProfile(): { profile: Profile; loading: boolean; update: (patch: Profile) => Promise<void> } {
   const { firestore, user } = useSupabase();
   const pub = usePublicPortfolio();
   const [profile, setProfile] = useState<Profile>({});
@@ -38,7 +38,16 @@ export function useProfile(): { profile: Profile; loading: boolean } {
     };
   }, [firestore, user, pub]);
 
-  return { profile, loading };
+  const update = useCallback(
+    async (patch: Profile) => {
+      if (!firestore || !user) throw new Error('Нэвтрээгүй байна.');
+      setProfile(p => ({ ...p, ...patch }));
+      await updateDoc(doc(firestore, 'users', user.uid), patch);
+    },
+    [firestore, user]
+  );
+
+  return { profile, loading, update };
 }
 
 type Row = { id?: string } & Record<string, unknown>;

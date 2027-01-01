@@ -17,19 +17,14 @@ import {
   Shapes,
   ShieldAlert,
   Menu,
-  PencilRuler,
-  Eye,
-  Settings,
   LogOut,
   Check,
   Home,
   Globe,
   LayoutDashboard,
-  Search,
   UserRound,
   ChevronDown,
 } from 'lucide-react';
-import { openCommandPalette } from '@/features/workspace/CommandPalette';
 import { ACCOUNT_LINKS, isActive } from '@/features/workspace/nav';
 import { useEditMode } from '@/providers/EditModeContext';
 import { useState, useEffect, type MouseEvent } from 'react';
@@ -44,9 +39,6 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuLabel,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useLanguage } from '@/providers/I18nContext';
@@ -82,7 +74,7 @@ const Header = () => {
   const mainLinks = user
     ? [
         { href: '/', label: 'Портфолио', icon: Home },
-        { href: '/hub', label: 'Хэрэгслүүд', icon: Shapes },
+        { href: '/hub', label: 'Хэрэгсэл', icon: Shapes },
         { href: '/dashboard', label: 'Самбар', icon: LayoutDashboard },
         { href: '/news', label: 'Мэдээ', icon: ShieldAlert },
       ]
@@ -271,11 +263,6 @@ const Header = () => {
                 );
               })}
             </nav>
-            {user && (
-              <Button variant="ghost" size="icon" onClick={openCommandPalette} aria-label="Хайх (Ctrl+K)" title="Хайх (Ctrl+K)">
-                <Search className="h-5 w-5" />
-              </Button>
-            )}
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <button
@@ -288,7 +275,7 @@ const Header = () => {
                   <Globe className="h-[18px] w-[18px]" />
                   <span className="hidden sm:inline">{languages.find(l => l.code === langCode)?.name ?? 'Монгол'}</span>
                   <ChevronDown className="h-3.5 w-3.5" />
-                  <span className="sr-only">{t('common.settings')}</span>
+                  <span className="sr-only">Тохиргоо</span>
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" sideOffset={8} className="min-w-[200px] rounded-xl border-brand/70 bg-[#0e0e17]/95 p-2 backdrop-blur-xl">
@@ -304,41 +291,21 @@ const Header = () => {
                     {langCode === lang.code && <Check className="h-4 w-4" />}
                   </DropdownMenuItem>
                 ))}
-                {user && !isUserLoading && <DropdownMenuSeparator className="my-2" />}
                 {user && !isUserLoading && (
-                  <DropdownMenuSub>
-                    <DropdownMenuSubTrigger>
-                      <Settings className="h-4 w-4" />
-                      Тохиргоо
-                    </DropdownMenuSubTrigger>
-                    <DropdownMenuSubContent className="min-w-[200px]">
-                      {ACCOUNT_LINKS.map(item => (
-                        <DropdownMenuItem key={item.id} onClick={() => router.push(item.href)}>
-                          <item.icon className="h-4 w-4" />
-                          <span className="flex-1">{item.title}</span>
-                        </DropdownMenuItem>
-                      ))}
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem onClick={() => setIsEditMode(!isEditMode)}>
-                        {isEditMode ? (
-                          <Eye className="h-4 w-4" />
-                        ) : (
-                          <PencilRuler className="h-4 w-4" />
-                        )}
-                        <span className="flex-1">
-                          {isEditMode ? t('common.view') : t('common.edit')}
-                        </span>
-                        <kbd className="rounded border border-border/60 px-1.5 text-[10px] font-mono text-muted-foreground">
-                          Alt+E
-                        </kbd>
+                  <>
+                    <DropdownMenuSeparator className="my-2" />
+                    <DropdownMenuLabel className="px-3 pb-2 pt-1.5 text-[14px] font-bold">Бүртгэл</DropdownMenuLabel>
+                    {ACCOUNT_LINKS.map(item => (
+                      <DropdownMenuItem key={item.id} onClick={() => router.push(item.href)} className="flex cursor-pointer items-center gap-4 rounded-lg px-3 py-2 text-[14px] focus:bg-brand/15">
+                        <item.icon className="h-4 w-4" />
+                        <span className="flex-1">{item.title}</span>
                       </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem onClick={handleLogout}>
-                        <LogOut className="h-4 w-4" />
-                        <span>{t('common.logout')}</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuSubContent>
-                  </DropdownMenuSub>
+                    ))}
+                    <DropdownMenuItem onClick={handleLogout} className="flex cursor-pointer items-center gap-4 rounded-lg px-3 py-2 text-[14px] focus:bg-brand/15">
+                      <LogOut className="h-4 w-4" />
+                      <span>{t('common.logout')}</span>
+                    </DropdownMenuItem>
+                  </>
                 )}
               </DropdownMenuContent>
             </DropdownMenu>

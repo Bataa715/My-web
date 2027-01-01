@@ -125,7 +125,3 @@ export function useActivity() {
   return v;
 }
 
-/** For components that may render without a signed-in user. */
-export function useOptionalActivity() {
-  return useContext(Ctx);
-}

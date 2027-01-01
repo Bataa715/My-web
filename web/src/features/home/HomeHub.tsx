@@ -9,6 +9,7 @@ import { useSupabase } from '@/supabase';
 import { doc, getDoc } from '@/supabase/db';
 import { useTheme } from '@/providers/ThemeProvider';
 import ToolsGrid from './ToolsGrid';
+import { SITE_NAME } from '@/lib/brand';
 
 const Hub3D = dynamic(() => import('./Hub3D'), { ssr: false, loading: () => <div className="h-full w-full" /> });
 
@@ -58,7 +59,13 @@ export default function HomeHub() {
       <section className="relative mx-auto grid max-w-7xl lg:min-h-[calc(100svh-80px)] items-center gap-6 px-4 pb-10 pt-6 sm:px-8 lg:grid-cols-[0.9fr_1.4fr]">
         <div className="relative z-10 order-2 lg:order-1">
           <motion.p {...fade(0)} className="text-[10px] font-semibold uppercase tracking-[0.3em] text-brand">
-            MyWord · {now ? `${now.getMonth() + 1}-р сарын ${now.getDate()}, ${WEEKDAYS[now.getDay()]}` : ' '}
+            {SITE_NAME} · {now ? (
+              <>
+                <span>{`${now.getMonth() + 1}-р сарын ${now.getDate()}`}</span>, <span>{WEEKDAYS[now.getDay()]}</span>
+              </>
+            ) : (
+              ' '
+            )}
           </motion.p>
           <motion.h1 {...fade(0.08)} className="mt-3 text-[clamp(2.6rem,6vw,4.8rem)] leading-[0.95]" style={{ fontFamily: 'var(--font-display), ui-serif, Georgia, serif' }}>
             {now ? greeting(now.getHours()) : ' '}

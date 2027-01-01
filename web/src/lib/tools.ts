@@ -3,11 +3,8 @@ import {
   CandlestickChart,
   Building2,
   Code2,
-  Dumbbell,
-  Globe2,
   Languages,
   ShieldCheck,
-  Timer,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -25,11 +22,10 @@ export interface ToolEntry {
   color: string;
 }
 
-export type ToolGroup = 'learn' | 'make' | 'life';
+export type ToolGroup = 'learn' | 'make';
 export const TOOL_GROUPS: { id: ToolGroup; title: string; blurb: string }[] = [
   { id: 'learn', title: 'Суралцах', blurb: 'Хэл, програмчлал, аюулгүй байдал' },
   { id: 'make', title: 'Бүтээх', blurb: 'AI компани, агентууд' },
-  { id: 'life', title: 'Өдөр тутам', blurb: 'Төвлөрөл, биеийн тамир, цаг' },
 ];
 
 export const TOOLS: ToolEntry[] = [
@@ -38,8 +34,5 @@ export const TOOLS: ToolEntry[] = [
   { id: 'cyber', icon: ShieldCheck, title: 'Cyber Security', description: 'Хичээл · Тест · Дадлага', href: '/tools/cyber', tag: 'SECURITY', group: 'learn', color: '#10b981' },
   { id: 'trading', icon: CandlestickChart, title: 'Trading', description: 'Хичээл · MT5 demo · Журнал', href: '/tools/trading', tag: 'TRADING', group: 'learn', color: '#f59e0b' },
   { id: 'fullstack', icon: Code2, title: 'Full Stack', description: 'IBM · Аялал · Хичээл · Дасгал', href: '/tools/fullstack', tag: 'CODE', group: 'learn', color: '#8b5cf6' },
-  { id: 'fitness', icon: Dumbbell, title: 'Fitness', description: 'Дасгал · Биеийн жин', href: '/tools/fitness', tag: 'BODY', group: 'life', color: '#22c55e' },
-  { id: 'pomodoro', icon: Timer, title: 'Pomodoro', description: 'Төвлөрөл · 25 минут', href: '/tools/pomodoro', tag: 'FOCUS', group: 'life', color: '#f97316' },
   { id: 'office', icon: Building2, title: 'AI компани', description: 'Менежер · Ажилтан · 3D оффис', href: '/tools/office', tag: 'AI', group: 'make', color: '#e07a5f' },
-  { id: 'clock', icon: Globe2, title: 'Дэлхийн цаг', description: 'Цагийн бүс · Хөрвүүлэх', href: '/tools/clock', tag: 'TIME', group: 'life', color: '#06b6d4' },
 ];

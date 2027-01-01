@@ -14,6 +14,7 @@ import { EASE, Reveal } from './motion';
 import { useExtras, useProfile } from './data';
 import { Photo } from './Hobbies';
 import { PageGrid, SiteData, SiteFooter, TopGlow } from './shared';
+import { BlurCycle, RainPanel, Spotlights } from '@/components/motion/fx';
 
 const ExtrasEditor = dynamic(() => import('./ExtrasEditor'), { ssr: false });
 
@@ -27,6 +28,8 @@ export default function Personal() {
     </SiteData>
   );
 }
+
+const TRAITS = ['Сониуч', 'Тууштай', 'Бүтээлч', 'Зорилготой', 'Хөгжилтэй'];
 
 function PersonalInner() {
   const { user } = useSupabase();
@@ -43,6 +46,7 @@ function PersonalInner() {
     <div className="relative isolate overflow-x-clip">
       <PageGrid />
       <TopGlow />
+      <Spotlights />
 
       {/* hero */}
       <section className="mx-auto flex min-h-[calc(92svh-80px)] max-w-6xl flex-col items-center justify-center px-5 py-20 text-center sm:px-8">
@@ -55,13 +59,15 @@ function PersonalInner() {
           </motion.span>
         </h1>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 0.9 }} className="mt-14 text-[clamp(1.1rem,2.4vw,1.8rem)] leading-snug text-ink/45">
-          <span className="block">{nick} нь</span>
+          <span className="block">
+            {nick} нь <BlurCycle words={TRAITS} className="font-semibold text-ink" />
+          </span>
           <span className="block">
             энэ сайтыг өөрөө бүтээсэн <span className="font-emoji">❤️ ☕ 🚀</span>
           </span>
         </motion.p>
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1.1 }} className="mt-16">
-          <Link href="/contact" className="rounded-[8px] bg-ink px-5 py-3 text-[14px] font-semibold text-paper transition hover:bg-brand hover:text-white">
+          <Link href="/contact" className="rounded-[8px] bg-white px-5 py-3 text-[14px] font-semibold text-[#0e0e17] transition-colors duration-200 hover:bg-white/85">
             Захидал бичих
           </Link>
         </motion.div>
@@ -95,14 +101,15 @@ function PersonalInner() {
 
       {/* thanks */}
       <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
-        <Reveal className="relative flex min-h-[420px] items-center justify-center overflow-hidden rounded-3xl border border-ink/10 bg-linear-to-b from-surface/40 to-surface px-6 text-center">
-          <span aria-hidden className="absolute left-0 top-12 h-40 w-[2px] bg-linear-to-b from-transparent via-brand to-transparent motion-safe:animate-[site-float_3s_ease-in-out_infinite]" />
+        <Reveal>
+          <RainPanel tag={(profile.name || SITE_NAME).trim()} className="flex min-h-[420px] items-center justify-center rounded-3xl border border-ink/10 bg-linear-to-b from-surface/40 to-surface px-6 text-center">
           <p className="text-[clamp(1.8rem,5vw,3.6rem)] font-bold leading-tight tracking-tight">
             Миний профайлаар зочилсонд
             <br />
             <span className="bg-linear-to-r from-[#a855f7] via-[#c026d3] to-brand bg-clip-text text-transparent">Баярлалаа</span>
             <span className="text-brand">.</span>
           </p>
+          </RainPanel>
         </Reveal>
       </section>
 

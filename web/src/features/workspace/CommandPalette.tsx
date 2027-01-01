@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CornerDownLeft, Search, Timer } from 'lucide-react';
+import { CornerDownLeft, Search } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { ALL_NAV_ITEMS } from './nav';
@@ -68,7 +68,6 @@ export default function CommandPalette() {
     const out: Entry[] = [];
 
     const actions: Entry[] = [
-      { id: 'act-pomodoro', group: 'Үйлдэл', title: 'Pomodoro эхлүүлэх', icon: Timer, run: () => go('/tools/pomodoro') },
     ];
     out.push(...actions.filter(a => !q || norm(a.title).includes(q)));
 

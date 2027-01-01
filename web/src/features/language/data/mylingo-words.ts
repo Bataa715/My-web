@@ -298,10 +298,6 @@ export const LEVEL_LABELS: Record<MLWord['level'], string> = {
   C1: 'Дэвшилтэт',
 };
 
-export function getWordsByLevel(level: MLWord['level']): MLWord[] {
-  return WORDS.filter(w => w.level === level);
-}
-
 export function getDistractors(word: MLWord, count = 3): string[] {
   // Prefer same-level distractors, then any level
   const sameLevel = WORDS.filter(w => w.id !== word.id && w.level === word.level);

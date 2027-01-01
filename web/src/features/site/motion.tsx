@@ -64,24 +64,6 @@ export function CountUp({ value, suffix = '', decimals = 0 }: { value: number; s
   );
 }
 
-/** Endless horizontal strip; pauses on hover. */
-export function Marquee({ children, speed = 40, reverse = false, className }: { children: ReactNode; speed?: number; reverse?: boolean; className?: string }) {
-  return (
-    <div className={cn('group relative flex overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]', className)}>
-      {[0, 1].map(k => (
-        <div
-          key={k}
-          aria-hidden={k === 1}
-          className="flex shrink-0 items-center gap-3 pr-3 motion-safe:animate-[site-marquee_var(--dur)_linear_infinite] group-hover:[animation-play-state:paused]"
-          style={{ ['--dur' as string]: `${speed}s`, animationDirection: reverse ? 'reverse' : 'normal' }}
-        >
-          {children}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 /** Cycles through words with a vertical slide. */
 export function WordCycle({ words, interval = 2200, className }: { words: string[]; interval?: number; className?: string }) {
   const [i, setI] = useState(0);
@@ -120,30 +102,6 @@ export function SectionHead({ title, accent, sub, center, children }: { title: s
         {sub && <p className={cn('mt-4 max-w-xl text-[14px] leading-relaxed text-ink/60', center && 'mx-auto')}>{sub}</p>}
       </Reveal>
       {children && <Reveal delay={0.1}>{children}</Reveal>}
-    </div>
-  );
-}
-
-/** A card whose border lights up under the pointer. */
-export function Spotlight({ children, className }: { children: ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  return (
-    <div
-      ref={ref}
-      onPointerMove={e => {
-        const el = ref.current;
-        if (!el) return;
-        const r = el.getBoundingClientRect();
-        el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-        el.style.setProperty('--my', `${e.clientY - r.top}px`);
-      }}
-      className={cn(
-        'group/spot relative isolate overflow-hidden rounded-3xl border border-ink/10 bg-surface transition-[border-color,transform] duration-500 hover:-translate-y-1 hover:border-brand/40',
-        "before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:opacity-0 before:transition-opacity before:duration-500 before:content-[''] before:[background:radial-gradient(420px_circle_at_var(--mx)_var(--my),color-mix(in_srgb,var(--brand)_14%,transparent),transparent_60%)] hover:before:opacity-100",
-        className
-      )}
-    >
-      {children}
     </div>
   );
 }

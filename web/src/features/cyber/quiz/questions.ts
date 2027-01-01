@@ -2628,11 +2628,6 @@ export const QUESTIONS: Question[] = [
   // BANK-END
 ];
 
-/** Домэйн бүрээр асуулт бүлэглэх */
-export function questionsByDomain(domain: Domain): Question[] {
-  return QUESTIONS.filter((q) => q.domain === domain);
-}
-
 /** Массивыг Fisher-Yates аргаар холих (шинэ массив буцаана) */
 export function shuffle<T>(arr: readonly T[]): T[] {
   const a = [...arr];

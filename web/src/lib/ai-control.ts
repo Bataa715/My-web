@@ -15,7 +15,6 @@ import { redis } from './redis';
 
 export const AI_FEATURES = {
   learn: 'Хичээлийн AI багш',
-  assistant: 'MyWord AI туслах',
   tutor: 'Хэлний багш',
   company: 'AI компаниуд',
   secnews: 'Аюулгүй байдлын мэдээ',

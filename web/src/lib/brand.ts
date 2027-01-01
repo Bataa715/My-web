@@ -1,1 +1,1 @@
-export const SITE_NAME = 'MyWord';
+export const SITE_NAME = 'Batmyagmar';

@@ -16,7 +16,6 @@ import { TOOL_GROUPS, TOOLS, type ToolEntry, type ToolGroup } from '@/lib/tools'
 const RINGS: Record<ToolGroup, { radius: number; tilt: [number, number, number]; speed: number }> = {
   learn: { radius: 2.3, tilt: [0.55, 0.15, 0.25], speed: 0.16 },
   make: { radius: 3.35, tilt: [0.7, -0.2, -0.3], speed: -0.11 },
-  life: { radius: 4.35, tilt: [0.85, 0.1, 0.12], speed: 0.07 },
 };
 
 function useBrand() {
@@ -115,7 +114,7 @@ function Ring({ group, tools, dark, reduce }: { group: ToolGroup; tools: ToolEnt
       </mesh>
       <group ref={spin}>
         {tools.map((t, i) => {
-          const a = (i / tools.length) * Math.PI * 2 + (group === 'make' ? 0.5 : group === 'life' ? 1.1 : 0);
+          const a = (i / tools.length) * Math.PI * 2 + (group === 'make' ? 0.5 : 0);
           return (
             <Planet
               key={t.id}

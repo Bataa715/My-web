@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
@@ -11,15 +11,12 @@ import {
   Briefcase,
   ChevronRight,
   Check,
-  CloudUpload,
   Code2,
   Copy,
   GraduationCap,
   MapPin,
-  PencilLine,
   Send,
   ShieldCheck,
-  TriangleAlert,
 } from 'lucide-react';
 import { useSupabase } from '@/supabase';
 import { useEducation } from '@/features/portfolio/context/EducationContext';
@@ -35,6 +32,7 @@ import { Projects } from './Projects';
 import { HobbiesPreview, Photo } from './Hobbies';
 import { initials, PageGrid, SiteData, SiteFooter, socialLinks } from './shared';
 import { GlowBorder, HighlightLines } from '@/components/motion/fx';
+import { EditProvider, Editable, SaveStatus, useCanEdit } from './Editable';
 
 const ExtrasEditor = dynamic(() => import('./ExtrasEditor'), { ssr: false });
 
@@ -55,7 +53,7 @@ export default function Portfolio() {
 
 function PortfolioInner() {
   const { user } = useSupabase();
-  const { profile, loading } = useProfile();
+  const { profile, loading, update } = useProfile();
   const { extras, save } = useExtras();
   const { experiences, loading: l1 } = useExperience();
   const { education, loading: l2 } = useEducation();
@@ -69,7 +67,7 @@ function PortfolioInner() {
     education: education as never,
     hobbies: hobbies as never,
   });
-  return <PortfolioView owner={!!user} profile={profile} extras={extras} onSaveExtras={save} experiences={experiences} education={education} hobbies={hobbies} gh={gh} publish={publish} />;
+  return <PortfolioView owner={!!user} profile={profile} onProfile={update} extras={extras} onSaveExtras={save} experiences={experiences} education={education} hobbies={hobbies} gh={gh} publish={publish} />;
 }
 
 export interface PortfolioViewProps {
@@ -77,6 +75,7 @@ export interface PortfolioViewProps {
   profile: Profile;
   extras: SiteExtras;
   onSaveExtras: (v: SiteExtras) => Promise<void>;
+  onProfile?: (patch: Profile) => Promise<void>;
   experiences: Experience[];
   education: Education[];
   hobbies: Hobby[];
@@ -88,8 +87,16 @@ type Job = Experience & { start: Date | null; end: Date | null };
 type School = Education & { start: Date | null; end: Date | null };
 
 /** The page itself, from plain data (also used for previews). */
-export function PortfolioView({ owner, profile, extras, onSaveExtras: save, experiences, education, hobbies, gh, publish }: PortfolioViewProps) {
+export function PortfolioView({ owner, profile, onProfile, extras, onSaveExtras: save, experiences, education, hobbies, gh }: PortfolioViewProps) {
   const [editing, setEditing] = useState(false);
+  // the dashboard's «Портфолио засах» opens the list editor (skills, certificates…) with ?edit
+  useEffect(() => {
+    if (owner && new URLSearchParams(window.location.search).has('edit')) setEditing(true);
+  }, [owner]);
+  const saveExtras = (patch: Partial<SiteExtras>) => save({ ...extras, ...patch });
+  const saveProfile = async (patch: Profile) => {
+    if (onProfile) await onProfile(patch);
+  };
 
   const jobs: Job[] = useMemo(
     () =>
@@ -110,10 +117,11 @@ export function PortfolioView({ owner, profile, extras, onSaveExtras: save, expe
   const stack = extras.skills.length ? extras.skills : [...new Set(gh.data?.repos.map(r => r.language).filter((l): l is string => !!l) ?? [])];
 
   return (
+    <EditProvider on={owner}>
     <div className="relative isolate overflow-x-clip pb-6">
       <ScrollBar />
       <PageGrid />
-      <Hero profile={profile} roles={roles} tagline={extras.tagline} cert={extras.certifications[0]?.name} />
+      <Hero profile={profile} roles={roles} tagline={extras.tagline} cert={extras.certifications[0]?.name} onProfile={saveProfile} onExtras={saveExtras} headline={extras.headline || profile.role || ''} />
 
       <Stats
         items={[
@@ -124,6 +132,8 @@ export function PortfolioView({ owner, profile, extras, onSaveExtras: save, expe
           { value: schools.length, label: 'Сургууль, хөтөлбөр', show: schools.length > 0 },
         ]}
       />
+
+      {schools.length > 0 && <EducationCards schools={schools} />}
 
       <Bento profile={profile} extras={extras} jobs={jobs} schools={schools} stack={stack} roles={roles} hobbies={hobbies} />
 
@@ -137,36 +147,10 @@ export function PortfolioView({ owner, profile, extras, onSaveExtras: save, expe
 
       <Contact profile={profile} />
 
-      {owner && (
-        <>
-          <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2">
-            {publish && <PublishBadge {...publish} />}
-            <button onClick={() => setEditing(true)} className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-[12px] font-bold text-white shadow-lg shadow-brand/30 transition hover:brightness-110">
-              <PencilLine className="h-4 w-4" /> Портфолио засах
-            </button>
-            <Link href="/about" className="rounded-full border border-ink/20 bg-surface/90 px-4 py-1.5 text-[11px] text-ink/70 backdrop-blur hover:text-ink">
-              Туршлага, боловсрол засах →
-            </Link>
-          </div>
-          {editing && <ExtrasEditor value={extras} onClose={() => setEditing(false)} onSave={save} githubFallback={profile.github ?? ''} />}
-        </>
-      )}
+      <SaveStatus />
+      {owner && editing && <ExtrasEditor value={extras} onClose={() => setEditing(false)} onSave={save} githubFallback={profile.github ?? ''} />}
     </div>
-  );
-}
-
-function PublishBadge({ state, message }: { state: PublishState; message: string }) {
-  if (state === 'idle') return null;
-  const map = {
-    publishing: { icon: CloudUpload, text: 'Нийтэлж байна…', cls: 'text-ink/70' },
-    published: { icon: Check, text: 'Зочдод харагдаж байна', cls: 'text-emerald-400' },
-    error: { icon: TriangleAlert, text: message || 'Нийтэлж чадсангүй', cls: 'text-amber-400' },
-  } as const;
-  const m = map[state];
-  return (
-    <span className={cn('inline-flex max-w-72 items-center gap-1.5 rounded-full border border-ink/15 bg-surface/90 px-3 py-1 text-[11px] backdrop-blur', m.cls)} title="Таныг энэ хуудсыг үзэх бүрт нийтийн хуулбар шинэчлэгдэнэ.">
-      <m.icon className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{m.text}</span>
-    </span>
+    </EditProvider>
   );
 }
 
@@ -178,7 +162,8 @@ function ScrollBar() {
 
 // ---------------------------------------------------------------- hero
 
-function Hero({ profile, roles, tagline, cert }: { profile: Profile; roles: string[]; tagline: string; cert?: string }) {
+function Hero({ profile, roles, tagline, cert, headline, onProfile, onExtras }: { profile: Profile; roles: string[]; tagline: string; cert?: string; headline: string; onProfile: (p: Profile) => Promise<void>; onExtras: (p: Partial<SiteExtras>) => Promise<void> }) {
+  const canEdit = useCanEdit();
   const reduce = useReducedMotion();
   const { scrollY } = useScroll();
   const imgY = useTransform(scrollY, [0, 800], [0, reduce ? 0 : 70]);
@@ -192,17 +177,23 @@ function Hero({ profile, roles, tagline, cert }: { profile: Profile; roles: stri
     <section id="top" className="relative mx-auto grid min-h-[calc(100svh-80px)] max-w-6xl items-center gap-14 px-5 pb-16 pt-10 sm:px-8 lg:grid-cols-[1.25fr_1fr]">
       <div className="order-2 lg:order-1">
         <motion.p {...fade(0)} className="text-[15px] text-ink/80">
-          {roles[0]}
+          <Editable value={headline} onSave={v => onExtras({ headline: v })} placeholder="Мэргэжил (· тусгаарлана)">
+            {roles[0]}
+          </Editable>
         </motion.p>
         <h1 className="mt-4 text-[clamp(2.5rem,6.6vw,5rem)] font-bold leading-[1.06] tracking-tight">
           <motion.span {...fade(0.08)} className="block">
-            {profile.greeting || 'Сайн уу, би'}
+            <Editable value={profile.greeting || 'Сайн уу, би'} onSave={v => onProfile({ greeting: v })} />
           </motion.span>
+          {canEdit ? (
+            <Editable as="span" value={name} onSave={v => onProfile({ name: v })} className="block text-brand" />
+          ) : (
           <HighlightLines
             lines={rest.length > 0 ? [first, rest.join(' ')] : [first]}
             lineClassName="cursor-default text-brand"
             render={(line, i) => <SplitText text={line} delay={0.2 + i * 0.12} />}
           />
+          )}
         </h1>
 
         {cert && (
@@ -222,9 +213,9 @@ function Hero({ profile, roles, tagline, cert }: { profile: Profile; roles: stri
             ))}
           </motion.p>
         )}
-        {bio && (
+        {(bio || canEdit) && (
           <motion.p {...fade(0.55)} className="mt-5 max-w-xl text-[14.5px] leading-relaxed text-ink/70">
-            {bio}
+            <Editable value={bio} onSave={v => onExtras({ tagline: v })} multiline placeholder="Өөрийгөө товч танилцуул…" />
           </motion.p>
         )}
 
@@ -293,6 +284,41 @@ function Stats({ items }: { items: { value: number; label: string; suffix?: stri
               <CountUp value={s.value} suffix={s.suffix} />
             </p>
             <p className="max-w-[8.5rem] text-[13px] leading-snug text-ink/75">{s.label}</p>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------- education
+
+function EducationCards({ schools }: { schools: School[] }) {
+  const { updateEducation } = useEducation();
+  return (
+    <section id="education" className="mx-auto max-w-6xl scroll-mt-24 px-5 pt-20 sm:px-8 md:pt-28">
+      <Reveal>
+        <h2 className="flex items-center justify-center gap-2 text-center text-[clamp(1.6rem,3.4vw,2.2rem)] font-bold tracking-tight">
+          <GraduationCap className="h-7 w-7 text-brand" /> Боловсрол
+        </h2>
+      </Reveal>
+      <div className="mx-auto mt-10 grid max-w-3xl gap-4 sm:grid-cols-2">
+        {schools.slice(0, 4).map((sc, i) => (
+          <Reveal key={sc.id ?? i} delay={i * 0.08}>
+            <div className="group h-full rounded-2xl border border-ink/10 bg-surface/70 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/70 hover:bg-[color-mix(in_srgb,var(--brand)_22%,var(--surface))] hover:shadow-[0_0_34px_-8px_var(--brand)]">
+              <Editable as="p" value={sc.degree} onSave={v => sc.id && updateEducation(sc.id, { degree: v })} className="block text-[15px] font-bold leading-snug" />
+              <p className="mt-2 flex items-center justify-between gap-3 text-[12px] text-ink/55 transition-colors group-hover:text-ink/80">
+                <span>
+                  {fmtMonth(sc.start)} — {sc.end ? fmtMonth(sc.end) : 'Одоо'}
+                </span>
+                {sc.score && (
+                  <span className="inline-flex items-center gap-1 font-semibold text-brand transition-colors group-hover:text-ink">
+                    <GraduationCap className="h-3.5 w-3.5" /> {sc.score}
+                  </span>
+                )}
+              </p>
+              <Editable as="p" value={sc.school} onSave={v => sc.id && updateEducation(sc.id, { school: v })} className="mt-6 block text-[12px] text-ink/50 transition-colors group-hover:text-ink/75" />
+            </div>
           </Reveal>
         ))}
       </div>
@@ -502,6 +528,8 @@ function jobIcon(title: string) {
 }
 
 function ExperienceCards({ jobs }: { jobs: Job[] }) {
+  const canEdit = useCanEdit();
+  const { updateExperience } = useExperience();
   return (
     <section id="experience" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 sm:px-8 md:py-28">
       <SectionHead title="Миний" accent="туршлага" />
@@ -516,12 +544,14 @@ function ExperienceCards({ jobs }: { jobs: Job[] }) {
                 <Icon className="h-9 w-9" strokeWidth={1.6} />
               </span>
               <div className="min-w-0">
-                <h3 className="text-xl font-bold leading-snug tracking-tight">{j.title}</h3>
-                <p className="mt-1 text-[13px] font-semibold text-brand">{j.company}</p>
+                <Editable as="h3" value={j.title} onSave={v => j.id && updateExperience(j.id, { title: v })} className="block text-xl font-bold leading-snug tracking-tight" />
+                <Editable as="p" value={j.company} onSave={v => j.id && updateExperience(j.id, { company: v })} className="mt-1 block text-[13px] font-semibold text-brand" />
                 <p className="mt-1 text-[12px] text-ink/45">
                   {fmtMonth(j.start)} — {j.current ? 'Одоог хүртэл' : fmtMonth(j.end)} · {duration(j.start, j.end)}
                 </p>
-                {j.description && <p className="mt-3 line-clamp-4 whitespace-pre-line text-[13px] leading-relaxed text-ink/70">{j.description}</p>}
+                {(j.description || canEdit) && (
+                  <Editable as="p" multiline value={j.description ?? ''} onSave={v => j.id && updateExperience(j.id, { description: v })} placeholder="Юу хийсэн бэ…" className={cn('mt-3 block whitespace-pre-line text-[13px] leading-relaxed text-ink/70', !canEdit && 'line-clamp-4')} />
+                )}
               </div>
               </GlowBorder>
             </Reveal>
@@ -557,8 +587,22 @@ function Journey({ jobs, schools, extras }: { jobs: Job[]; schools: School[]; ex
       <div className="md:pl-[9%]">
         <SectionHead title="Миний аяллын" accent="тайлан" sub="Ажил, сургууль, гэрчилгээ — он оноор нь. Жижиг ажлаас эхлээд том байгууллага хүртэлх миний зам." />
       </div>
-      <ol className="relative mt-10">
+      <JourneyList groups={groups} />
+    </section>
+  );
+}
+
+/** The timeline itself: owns the scroll-linked trace so its ref always exists when the hook runs. */
+function JourneyList({ groups }: { groups: [string, Event[]][] }) {
+  const listRef = useRef<HTMLOListElement>(null);
+  const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 70%', 'end 60%'] });
+  const trace = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
+  const traceTip = useTransform(trace, v => `calc(${(v * 100).toFixed(2)}% - 4px)`);
+  return (
+      <ol ref={listRef} className="relative mt-10">
         <span aria-hidden className="absolute bottom-0 left-[19px] top-2 w-px bg-linear-to-b from-ink/25 via-ink/15 to-transparent" />
+        <motion.span aria-hidden style={{ scaleY: trace }} className="fx-trace absolute bottom-0 left-[18.5px] top-2 w-[2px] rounded-full bg-linear-to-b from-[#a855f7] via-brand to-brand shadow-[0_0_12px_var(--brand)]" />
+        <motion.span aria-hidden style={{ top: traceTip }} className="absolute left-[19.5px] h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-brand shadow-[0_0_14px_3px_var(--brand)]" />
         {groups.map(([year, events], gi) => (
           <li key={year} className="relative grid gap-6 pb-20 pl-14 last:pb-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-12">
             <span aria-hidden className="absolute left-0 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-black ring-1 ring-ink/10">
@@ -592,15 +636,12 @@ function Journey({ jobs, schools, extras }: { jobs: Job[]; schools: School[]; ex
           </li>
         ))}
       </ol>
-    </section>
   );
 }
 
 // ---------------------------------------------------------------- contact + footer
 
 function Contact({ profile }: { profile: Profile }) {
-  const socials = socialLinks(profile);
-  const name = (profile.name || SITE_NAME).trim();
   return (
     <section id="contact" className="relative scroll-mt-24 overflow-hidden">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 [background-image:linear-gradient(color-mix(in_srgb,var(--ink)_5%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_srgb,var(--ink)_5%,transparent)_1px,transparent_1px)] [background-size:92px_92px] [mask-image:radial-gradient(ellipse_at_50%_60%,#000_10%,transparent_70%)]" />

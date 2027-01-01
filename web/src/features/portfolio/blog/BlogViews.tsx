@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Loader2, PenLine, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, Check, Eye, EyeOff, Loader2, PenLine, Plus, Trash2 } from 'lucide-react';
 import { useSupabase } from '@/supabase';
 import { ConfirmDelete, TagInput, fieldClass, ghostButton, primaryButton } from '@/components/common/workspace-ui';
 import { cn } from '@/lib/utils';
@@ -39,41 +39,6 @@ function PostCard({ post, large }: { post: BlogPost; large?: boolean }) {
         {post.tags.length > 0 && <p className="mt-auto pt-3 text-[11px] text-ink/45">{post.tags.map(t => `#${t}`).join(' ')}</p>}
       </div>
     </Link>
-  );
-}
-
-/** Home page section: the three newest posts. */
-export function BlogSection() {
-  const { posts, loading, readOnly } = usePosts();
-  // The home page is what visitors see, so drafts stay on /blog even for the owner
-  const latest = posts.filter(p => p.published).slice(0, 3);
-  if (!loading && latest.length === 0 && readOnly) return null;
-  return (
-    <section className="bg-paper py-16 text-ink sm:py-20">
-      <div className="mx-auto max-w-5xl px-4 sm:px-8">
-        <h2 className="portal-title">Blog</h2>
-        {loading ? (
-          <div className="mt-14 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-brand" aria-label="Ачаалж байна" /></div>
-        ) : latest.length === 0 ? (
-          <p className="mt-14 text-center text-sm text-ink/55">
-            Нийтлэгдсэн нийтлэл алга. <Link href="/blog" className="text-brand hover:underline">Нийтлэл бичих →</Link>
-          </p>
-        ) : (
-          <div className={cn('mt-14 grid gap-4', latest.length === 1 ? 'mx-auto max-w-xl' : latest.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3')}>
-            {latest.map((p, i) => (
-              <div key={p.id} className={cn(i === 0 && latest.length === 3 && 'md:col-span-3')}>
-                <PostCard post={p} large={i === 0 && latest.length === 3} />
-              </div>
-            ))}
-          </div>
-        )}
-        <div className="mt-8 text-center">
-          <Link href="/blog" className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.18em] text-brand hover:underline">
-            Бүх нийтлэл <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-      </div>
-    </section>
   );
 }
 

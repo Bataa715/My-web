@@ -75,12 +75,15 @@ i18n
   .init({
     resources,
     fallbackLng: 'mn',
+    supportedLngs: ['mn', 'en', 'ja'],
+    load: 'languageOnly',
     debug: false,
     interpolation: {
       escapeValue: false,
     },
     detection: {
-      order: ['localStorage', 'navigator'],
+      // The site is authored in Mongolian: only an explicit choice switches it
+      order: ['localStorage'],
       caches: ['localStorage'],
     },
   });
