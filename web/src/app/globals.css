@@ -1945,7 +1945,7 @@ html[data-edit-mode='true'] body::after {
   border-radius: 0;
   background-color: color-mix(in srgb, var(--surface) 80%, var(--paper));
 }
-.classic-ui .gap-px.bg-ink > :is(.bg-ink, [class*='bg-ink ']) {
+.classic-ui .gap-px.bg-ink > :is(.bg-ink, [class~='bg-ink']) {
   background-color: var(--brand);
 }
 /* Tab strips: a row of buttons becomes a track of pills. */
