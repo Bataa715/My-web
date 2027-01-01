@@ -296,4 +296,18 @@ export const PART9: DictRow[] = [
   ['төслүүд', 'projects', 'プロジェクト'],
   ['Асуулт, санал хүсэлтээ энд бичнэ үү', 'Write your question or request here', '質問やご要望をここに'],
   ['Амжилттай илгээгдлээ', 'Sent successfully', '送信しました'],
+  // personal redesign
+  ['Ажлын гадна талд', 'Outside of work', '仕事の外では'],
+  ['товчхон', 'in brief', 'ざっくり'],
+  ['зүйлс', 'things', 'もの'],
+  ['Уншсан ном, үзсэн кино, тоглосон тоглоомоос.', 'From books I read, films I watched and games I played.', '読んだ本、観た映画、遊んだゲームから。'],
+  ['Ажлаас гадуур цагаа юунд зарцуулдаг вэ.', 'How I spend my time outside work.', '仕事以外の時間の過ごし方。'],
+  ['Үргэлжилж буй', 'In progress', '進行中'],
+  ['Төлөвлөсөн', 'Planned', '予定'],
+  ['Үргэлж', 'Always', 'いつも'],
+  ['Зорилгууд', 'Goals', '目標'],
+  ['Одоо сонсож байгаа', 'Now listening', '再生中'],
+  ['Тоглуулах', 'Play', '再生'],
+  ['Миний өдөр', 'My day', '私の一日'],
+  ['“Миний өдөр”, зорилго, тоолуур, дуртай дуу нэмэхийн тулд энд дарна уу (зөвхөн танд харагдана).', 'Click here to add “My day”, goals, counters and a favourite song (only you see this).', '「私の一日」、目標、カウンター、好きな曲を追加するにはここをクリック（あなたにだけ表示）。'],
 ];

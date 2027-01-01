@@ -2,7 +2,14 @@
 
 import { useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
-import type { Cert, SiteExtras } from '@/lib/site-extras';
+import { planStatus, type Cert, type PlanStatus, type SiteExtras } from '@/lib/site-extras';
+
+const PREFIX: Record<PlanStatus, string> = { done: '+ ', doing: '~ ', always: '* ', planned: '' };
+const parsePlan = (l: string) => {
+  const m = l.match(/^([+✓x~*])\s+(.+)$/i);
+  const status: PlanStatus = !m ? 'planned' : m[1] === '~' ? 'doing' : m[1] === '*' ? 'always' : 'done';
+  return { text: m ? m[2] : l, done: status === 'done', status };
+};
 
 const input = 'w-full border border-ink/20 bg-paper px-3 py-2 text-sm outline-none focus:border-ink';
 const list = (s: string) =>
@@ -33,7 +40,8 @@ export default function ExtrasEditor({ value, onSave, onClose, githubFallback }:
   const [skills, setSkills] = useState(value.skills.join(', '));
   const [langs, setLangs] = useState(value.languages.join(', '));
   const [day, setDay] = useState(value.day.map(d => `${d.time} ${d.label}`).join('\n'));
-  const [plans, setPlans] = useState(value.plans.map(p => `${p.done ? '+ ' : ''}${p.text}`).join('\n'));
+  const [plans, setPlans] = useState(value.plans.map(p => `${PREFIX[planStatus(p)]}${p.text}`).join('\n'));
+  const [favs, setFavs] = useState(value.favorites.map(f => [f.title, f.image, f.kind].filter(Boolean).join(' | ')).join('\n'));
   const [counters, setCounters] = useState(value.counters.map(c => `${c.label}: ${c.value}`).join('\n'));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,7 +60,11 @@ export default function ExtrasEditor({ value, onSave, onClose, githubFallback }:
           const m = l.match(/^(\d{1,2}[:.]\d{2}(?:\s*[AaPp][Mm])?)\s+(.+)$/);
           return m ? { time: m[1], label: m[2] } : { time: '', label: l };
         }),
-        plans: lines(plans).map(l => (/^[+✓x]\s+/i.test(l) ? { text: l.replace(/^[+✓x]\s+/i, ''), done: true } : { text: l, done: false })),
+        plans: lines(plans).map(parsePlan),
+        favorites: lines(favs).map(l => {
+          const [title = '', image = '', kind = ''] = l.split('|').map(x => x.trim());
+          return { title, image, kind };
+        }),
         counters: lines(counters)
           .map(l => l.match(/^(.+?)\s*[:：]\s*(.+)$/))
           .filter((m): m is RegExpMatchArray => !!m)
@@ -108,12 +120,29 @@ export default function ExtrasEditor({ value, onSave, onClose, githubFallback }:
           <Field label="Миний өдөр (мөр бүрт: цаг үйлдэл)" hint="06:00 Сэрэх ↵ 09:00 Ажил ↵ 19:00 Спорт">
             <textarea rows={4} className={input} value={day} onChange={e => setDay(e.target.value)} />
           </Field>
-          <Field label="Ирээдүйн төлөвлөгөө (мөр бүрт нэг)" hint="Биелсэнийг “+ ” гэж эхлүүлнэ: + IBM гэрчилгээ авах">
+          <Field label="Зорилгууд (мөр бүрт нэг)" hint="“+ ” дууссан · “~ ” үргэлжилж буй · “* ” үргэлж · тэмдэггүй бол төлөвлөсөн">
             <textarea rows={4} className={input} value={plans} onChange={e => setPlans(e.target.value)} />
           </Field>
           <Field label="Тоолуур (мөр бүрт: нэр: тоо)" hint="Уншсан ном: 40 ↵ Үзсэн кино: 200 ↵ Очсон улс: 5">
             <textarea rows={3} className={input} value={counters} onChange={e => setCounters(e.target.value)} />
           </Field>
+          <Field label="Дуртай ном, кино, тоглоом (мөр бүрт: нэр | зургийн https холбоос | төрөл)" hint="Dune | https://…/dune.jpg | Ном">
+            <textarea rows={4} className={input} value={favs} onChange={e => setFavs(e.target.value)} />
+          </Field>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Дуртай дуу">
+              <input className={input} value={v.song.title} onChange={e => set('song', { ...v.song, title: e.target.value })} />
+            </Field>
+            <Field label="Дуучин">
+              <input className={input} value={v.song.artist} onChange={e => set('song', { ...v.song, artist: e.target.value })} />
+            </Field>
+            <Field label="Дууны холбоос" hint="mp3 эсвэл YouTube/Spotify (https)">
+              <input className={input} value={v.song.url} onChange={e => set('song', { ...v.song, url: e.target.value })} />
+            </Field>
+            <Field label="Хавтасны зураг (https)">
+              <input className={input} value={v.song.cover} onChange={e => set('song', { ...v.song, cover: e.target.value })} />
+            </Field>
+          </div>
 
           <div>
             <div className="mb-2 flex items-center justify-between">
