@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
       { source: '/tools', destination: '/hub#tools', permanent: false },
       { source: '/tools/voice', destination: '/hub#tools', permanent: false },
       { source: '/tools/:tool(fitness|pomodoro|clock)', destination: '/hub#tools', permanent: false },
+      { source: '/about', destination: '/personal', permanent: true },
+      { source: '/analytics', destination: '/dashboard', permanent: false },
     ];
   },
 

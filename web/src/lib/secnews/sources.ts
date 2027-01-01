@@ -32,6 +32,8 @@ export interface NewsItem {
   source: string;
   published: string;
   summary: string;
+  /** cover picture from the feed or the article's og:image */
+  image?: string;
 }
 
 const UA = 'Mozilla/5.0 (compatible; secnews-digest/1.0)';
@@ -177,6 +179,34 @@ const decodeXml = (s: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+const amp = (u: string) => u.replace(/&amp;/g, '&');
+const httpsOnly = (u?: string) => (u && /^https:\/\//.test(u) ? u : undefined);
+
+/** Picture of one RSS item: enclosure / media:content / media:thumbnail / first <img> in the body. */
+export function rssImage(raw: string): string | undefined {
+  const enc = raw.match(/<enclosure\b[^>]*>/)?.[0];
+  if (enc && /type=["']image\//.test(enc)) return httpsOnly(amp(enc.match(/url=["']([^"']+)/)?.[1] ?? ''));
+  const media = raw.match(/<media:(?:content|thumbnail)\b[^>]*url=["']([^"']+)/)?.[1];
+  if (media) return httpsOnly(amp(media));
+  const img = raw.match(/<img\b[^>]*src=["']([^"']+)/)?.[1] ?? raw.match(/&lt;img\b[\s\S]*?src=(?:&quot;|["'])([^"&]+)/)?.[1];
+  return httpsOnly(img && amp(img));
+}
+
+/** og:image / twitter:image of an article page (only the head is read). */
+export async function ogImage(url: string): Promise<string | undefined> {
+  try {
+    const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'text/html' }, cache: 'no-store', signal: AbortSignal.timeout(8_000) });
+    if (!res.ok) return undefined;
+    const html = (await res.text()).slice(0, 200_000);
+    const m =
+      html.match(/<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)(?::src)?["'][^>]*content=["']([^"']+)/i) ??
+      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:image|twitter:image)["']/i);
+    return httpsOnly(m?.[1] && amp(m[1]));
+  } catch {
+    return undefined;
+  }
+}
+
 export function parseRss(xml: string, source: string): NewsItem[] {
   const items: NewsItem[] = [];
   for (const m of xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/g)) {
@@ -185,7 +215,7 @@ export function parseRss(xml: string, source: string): NewsItem[] {
     const url = tag('link') || tag('guid');
     const date = Date.parse(tag('pubDate'));
     if (!title || !/^https?:\/\//.test(url)) continue;
-    items.push({ title: clip(title, 200), url, source, published: Number.isFinite(date) ? new Date(date).toISOString() : new Date().toISOString(), summary: clip(tag('description'), 300) });
+    items.push({ title: clip(title, 200), url, source, published: Number.isFinite(date) ? new Date(date).toISOString() : new Date().toISOString(), summary: clip(tag('description'), 300), image: rssImage(m[1]) });
   }
   return items;
 }

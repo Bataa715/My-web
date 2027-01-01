@@ -35,7 +35,7 @@ export default function SyncConflicts() {
   const [open, setOpen] = useState<string | null>(null);
 
   if (loading || docs.length === 0) {
-    return <p className="text-xs text-ink/55">Зөрчил алга. Интернэтгүй үед хийсэн өөрчлөлт өөр төхөөрөмжийн өөрчлөлттэй давхцвал энд харагдана.</p>;
+    return null;
   }
 
   const dismiss = (id: string) => firestore && user && deleteDoc(doc(firestore, `users/${user.uid}/syncConflicts`, id));
@@ -47,7 +47,7 @@ export default function SyncConflicts() {
   };
 
   return (
-    <ul className="divide-y divide-ink/10 border border-ink/15">
+    <ul className="divide-y divide-ink/10 overflow-hidden rounded-2xl border border-amber-500/30 bg-amber-500/5">
       {[...docs]
         .sort((a, b) => Number(b.data.at) - Number(a.data.at))
         .map(({ id, data }) => {

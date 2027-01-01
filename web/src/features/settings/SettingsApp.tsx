@@ -6,8 +6,6 @@ import { useRouter } from 'next/navigation';
 import { useSupabase } from '@/supabase';
 import { signOut } from '@/supabase/auth';
 import { useTheme } from '@/providers/ThemeProvider';
-import { useLanguage } from '@/providers/I18nContext';
-import { useActivity } from '@/features/progress/ActivityProvider';
 import { useToast } from '@/hooks/use-toast';
 import { ACCENTS } from '@/lib/appearance';
 import { ConfirmDelete, ghostButton, primaryButton } from '@/components/common/workspace-ui';
@@ -16,35 +14,12 @@ import ReminderToggle from '@/features/pwa/ReminderToggle';
 import SyncConflicts from './SyncConflicts';
 import { exportUserData, restoreUserData, validateBackup, type Backup } from './backup';
 
-function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
+function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-4 border-t border-ink/15 py-8 md:grid-cols-[240px_minmax(0,1fr)]">
-      <div>
-        <h2 className="text-sm font-semibold">{title}</h2>
-        {description && <p className="mt-1 text-xs text-ink/55">{description}</p>}
-      </div>
-      <div className="space-y-5">{children}</div>
+    <section className="rounded-3xl border border-ink/10 bg-surface/60 p-6">
+      <h2 className="mb-4 text-[13px] font-semibold text-ink/60">{title}</h2>
+      {children}
     </section>
-  );
-}
-
-function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { v: T; label: string; icon?: React.ReactNode }[]; onChange: (v: T) => void; label: string }) {
-  return (
-    <div role="radiogroup" aria-label={label} className="inline-flex flex-wrap border border-ink/20">
-      {options.map(o => (
-        <button
-          key={o.v}
-          type="button"
-          role="radio"
-          aria-checked={value === o.v}
-          onClick={() => onChange(o.v)}
-          className={cn('inline-flex items-center gap-1.5 px-3 py-2 text-xs transition-colors', value === o.v ? 'bg-brand text-white' : 'hover:bg-ink/5')}
-        >
-          {o.icon}
-          {o.label}
-        </button>
-      ))}
-    </div>
   );
 }
 
@@ -53,8 +28,6 @@ export default function SettingsApp() {
   const router = useRouter();
   const { toast } = useToast();
   const { appearance, setAppearance } = useTheme();
-  const { language, setLanguage, languages } = useLanguage();
-  const { preferences, setPreferences } = useActivity();
   const [busy, setBusy] = useState<'export' | 'restore' | null>(null);
   const [progress, setProgress] = useState('');
   const [pending, setPending] = useState<Backup | null>(null);
@@ -69,7 +42,7 @@ export default function SettingsApp() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `myword-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `batmyagmar-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       const count = Object.values(data.collections).reduce((s, l) => s + l.length, 0);
@@ -111,109 +84,62 @@ export default function SettingsApp() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 pb-24 pt-6 sm:px-8">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-brand">Workspace</p>
-      <h1 className="mt-1 mb-6 text-3xl sm:text-4xl" style={{ fontFamily: 'var(--font-display), ui-serif, Georgia, serif' }}>Тохиргоо</h1>
+    <div className="classic-ui mx-auto w-full max-w-2xl space-y-4 px-4 pb-24 pt-8 sm:px-8">
+      <h1 className="mb-6 text-3xl font-bold tracking-tight">Тохиргоо</h1>
 
-      <Section title="Загвар" description="Бүх төхөөрөмж дээр ижил харагдана.">
-        <p className="text-xs text-ink/60">Сайт нэг бараан загвартай. Доорх “онцлох өнгө” нь бүх хуудасны accent өнгийг солино.</p>
-        <div>
-          <p className="mb-2 text-xs text-ink/60">Онцлох өнгө</p>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Онцлох өнгө">
-            {ACCENTS.map(a => (
-              <button
-                key={a.id}
-                type="button"
-                role="radio"
-                aria-checked={appearance.accent === a.id}
-                onClick={() => setAppearance({ ...appearance, accent: a.id })}
-                className={cn('flex items-center gap-2 border px-3 py-2 text-xs', appearance.accent === a.id ? 'border-ink' : 'border-ink/20 hover:border-ink/50')}
-              >
-                <span className="h-4 w-4" style={{ background: a.light }} aria-hidden />
-                {a.label}
-                {appearance.accent === a.id && <Check className="h-3.5 w-3.5" aria-hidden />}
-              </button>
-            ))}
-          </div>
+      <SyncConflicts />
+
+      <Card title="Онцлох өнгө">
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Онцлох өнгө">
+          {ACCENTS.map(a => (
+            <button
+              key={a.id}
+              type="button"
+              role="radio"
+              aria-checked={appearance.accent === a.id}
+              title={a.label}
+              onClick={() => setAppearance({ ...appearance, accent: a.id })}
+              className={cn('grid h-9 w-9 place-items-center rounded-full ring-2 ring-offset-2 ring-offset-[var(--paper)] transition', appearance.accent === a.id ? 'ring-ink' : 'ring-transparent hover:ring-ink/30')}
+              style={{ background: a.light }}
+            >
+              {appearance.accent === a.id && <Check className="h-4 w-4 text-white" aria-hidden />}
+              <span className="sr-only">{a.label}</span>
+            </button>
+          ))}
         </div>
-        <Segmented
-          label="Нягтрал"
-          value={appearance.density}
-          onChange={density => setAppearance({ ...appearance, density })}
-          options={[{ v: 'comfortable', label: 'Чөлөөтэй' }, { v: 'compact', label: 'Нягт' }]}
-        />
-      </Section>
+      </Card>
 
-      <Section title="Workspace">
-        <div>
-          <p className="mb-2 text-xs text-ink/60">Нэвтэрсний дараа нээх хуудас</p>
-          <Segmented
-            label="Нээх хуудас"
-            value={appearance.landing}
-            onChange={landing => setAppearance({ ...appearance, landing })}
-            options={[{ v: '/hub', label: 'Хэрэгсэл' }, { v: '/dashboard', label: 'Хянах самбар' }]}
-          />
-        </div>
-        <label className="flex items-start gap-3">
-          <input
-            type="checkbox"
-            checked={preferences.gamification}
-            onChange={e => setPreferences({ ...preferences, gamification: e.target.checked })}
-            className="mt-0.5 h-4 w-4 accent-[var(--brand)]"
-          />
-          <span>
-            <span className="block text-sm">XP, түвшин, өдрийн даалгавар харуулах</span>
-            <span className="block text-xs text-ink/55">Унтраасан ч үйл ажиллагаа Analytics-д бүртгэгдсээр байна.</span>
-          </span>
-        </label>
-      </Section>
-
-      <Section title="Хэл" description="Интерфейсийн хэл. Хичээлийн агуулга өөрийн хэлээрээ үлдэнэ.">
-        <Segmented
-          label="Хэл"
-          value={language}
-          onChange={setLanguage}
-          options={languages.map(l => ({ v: l.code, label: `${l.flag} ${l.name}` }))}
-        />
-      </Section>
-
-      <Section title="Сануулга" description="Англи, япон хэл, Full Stack, кибер хичээлээ давтахыг сануулах мэдэгдэл (өглөө 09:00, орой 20:00).">
+      <Card title="Сануулга">
         <ReminderToggle />
-      </Section>
+      </Card>
 
-      <Section title="Офлайн ба синк" description="Интернэтгүй үед хийсэн өөрчлөлт энэ төхөөрөмжид хадгалагдаж, холбогдмогц илгээгдэнэ. Өөр төхөөрөмж дээр зэрэг өөрчилсөн бол нөгөө хувилбар энд үлдэнэ.">
-        <SyncConflicts />
-      </Section>
-
-      <Section title="Өгөгдөл" description="Бүх өгөгдлөө JSON файлаар татаж авах эсвэл нөөцөөс сэргээх.">
+      <Card title="Өгөгдөл">
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={exportData} disabled={busy !== null} className={primaryButton}>
+          <button type="button" onClick={exportData} disabled={busy !== null} className={cn(primaryButton, 'rounded-full')}>
             {busy === 'export' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Нөөц татах
           </button>
-          <button type="button" onClick={() => fileRef.current?.click()} disabled={busy !== null} className={ghostButton}>
-            {busy === 'restore' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />} Нөөцөөс сэргээх {progress}
+          <button type="button" onClick={() => fileRef.current?.click()} disabled={busy !== null} className={cn(ghostButton, 'rounded-full')}>
+            {busy === 'restore' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />} Сэргээх {progress}
           </button>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={e => { const f = e.target.files?.[0]; if (f) void pickFile(f); e.target.value = ''; }} />
         </div>
-        <p className="text-xs text-ink/55">Сэргээхэд ижил ID-тай бичлэгүүд файлынхаар солигдоно, бусад нь хэвээр үлдэнэ.</p>
-      </Section>
+      </Card>
 
-      <Section title="Бүртгэл">
-        <p className="text-sm">{user?.email}</p>
-        <button
-          type="button"
-          onClick={async () => {
-            if (!auth) return;
-            if (await signOut(auth)) router.push('/login');
-          }}
-          className={ghostButton}
-        >
-          <LogOut className="h-3.5 w-3.5" /> Гарах
-        </button>
-        <p className="text-xs text-ink/55">
-          Бүртгэлээ бүрмөсөн устгах нь серверийн эрх шаарддаг тул одоогоор сайтаас хийх боломжгүй. Устгуулах бол эхлээд өгөгдлөө татаж аваад эзэмшигчтэй холбогдоно уу.
-        </p>
-      </Section>
+      <Card title="Бүртгэл">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm">{user?.email}</p>
+          <button
+            type="button"
+            onClick={async () => {
+              if (!auth) return;
+              if (await signOut(auth)) router.push('/login');
+            }}
+            className={cn(ghostButton, 'rounded-full')}
+          >
+            <LogOut className="h-3.5 w-3.5" /> Гарах
+          </button>
+        </div>
+      </Card>
 
       <ConfirmDelete
         open={!!pending}

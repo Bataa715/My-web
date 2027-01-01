@@ -90,7 +90,7 @@ export default function HomeHub() {
                 Нэвтрэх <ArrowRight className="h-4 w-4" />
               </Link>
             )}
-            <Link href="/about" className="fx-outline h-[52px] px-7 text-[12px] uppercase tracking-[2px]">
+            <Link href="/personal" className="fx-outline h-[52px] px-7 text-[12px] uppercase tracking-[2px]">
               <UserRound className="h-4 w-4" /> Миний тухай
             </Link>
           </motion.div>

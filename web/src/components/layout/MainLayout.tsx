@@ -42,8 +42,7 @@ export default function MainLayout({
   const isVisitorPage =
     pathname === '/' ||
     pathname === '/personal' ||
-    pathname === '/contact' ||
-    pathname === '/about';
+    pathname === '/contact';
   /** The portfolio pages share one dark, monospace look. */
   const isSitePage = pathname === '/' || pathname === '/personal' || pathname === '/contact';
   const isPublicPath = isAuthPage || isVisitorPage;

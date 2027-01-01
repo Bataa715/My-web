@@ -183,7 +183,7 @@ function Hero({ profile, roles, tagline, cert, headline, onProfile, onExtras }: 
         </motion.p>
         <h1 className="mt-4 text-[clamp(2.5rem,6.6vw,5rem)] font-bold leading-[1.06] tracking-tight">
           <motion.span {...fade(0.08)} className="block">
-            <Editable value={profile.greeting || 'Сайн уу, би'} onSave={v => onProfile({ greeting: v })} />
+            <Editable value={profile.greeting || 'Би бол'} onSave={v => onProfile({ greeting: v })} />
           </motion.span>
           {canEdit ? (
             <Editable as="span" value={name} onSave={v => onProfile({ name: v })} className="block text-brand" />
@@ -460,8 +460,8 @@ function Bento({ profile, extras, jobs, schools, stack, roles, hobbies }: { prof
         {/* question card */}
         <Reveal delay={0.1} className="relative overflow-hidden rounded-3xl bg-linear-to-br from-brand via-[#8b3dff] to-[#3b2bd1] p-6 text-white md:col-span-2 md:p-7">
           <div aria-hidden className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/15 blur-2xl" />
-          <p className="relative text-xl font-bold leading-snug">Надаас асуух зүйл байна уу?</p>
-          <p className="relative mt-2 text-[13px] text-white/75">Хамтран ажиллах санал, асуулт — хариулахдаа баяртай байх болно.</p>
+          <p className="relative text-xl font-bold leading-snug">Хамтарч ажиллах уу?</p>
+          <p className="relative mt-2 text-[13px] text-white/75">Аудит, дата анализ эсвэл вэб төслийн санал байвал имэйлээр бичээрэй.</p>
           {profile.email ? (
             <button
               onClick={() =>
@@ -487,8 +487,8 @@ function Bento({ profile, extras, jobs, schools, stack, roles, hobbies }: { prof
           <pre aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden p-5 pt-28 text-[11px] leading-5 text-ink/[0.09] transition-colors duration-700 [mask-image:linear-gradient(to_bottom,transparent,#000_45%)] group-hover:text-ink/[0.16]">
             {codeCard(profile, roles, extras, stack, current)}
           </pre>
-          <p className="text-[13px] text-ink/60">Одоо юун дээр</p>
-          <p className="text-xl font-bold">ажиллаж байна вэ?</p>
+          <p className="text-[13px] text-ink/60">Одоогийн</p>
+          <p className="text-xl font-bold">ажил</p>
           <p className="mt-4 text-[13px] leading-relaxed text-ink/75">
             {extras.status || (current ? `${current.company}-д ${current.title.toLowerCase()} — өгөгдөл, систем, аудит.` : 'Шинэ төсөл, суралцах зүйлс.')}
           </p>
@@ -585,7 +585,7 @@ function Journey({ jobs, schools, extras }: { jobs: Job[]; schools: School[]; ex
   return (
     <section id="journey" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 sm:px-8 md:py-28">
       <div className="md:pl-[9%]">
-        <SectionHead title="Миний аяллын" accent="тайлан" sub="Ажил, сургууль, гэрчилгээ — он оноор нь. Жижиг ажлаас эхлээд том байгууллага хүртэлх миний зам." />
+        <SectionHead title="Он цагийн" accent="хэлхээс" sub="Ажил, сургууль, гэрчилгээгээ он дарааллаар нь нэг дор харуулав." />
       </div>
       <JourneyList groups={groups} />
     </section>
@@ -648,9 +648,9 @@ function Contact({ profile }: { profile: Profile }) {
       <div className="mx-auto max-w-6xl px-5 pb-10 pt-24 text-center sm:px-8 md:pt-32">
         <Reveal>
           <h2 className="text-[clamp(2.4rem,6vw,4rem)] font-bold tracking-tight">
-            Холбоо <span className="text-brand">барья</span>
+            Хамтдаа <span className="text-brand">бүтээе</span>
           </h2>
-          <p className="mx-auto mt-6 max-w-2xl text-[14px] leading-relaxed text-ink/80">Энд юу хайж ирсэн бэ? Ажлын санал, хамтын төсөл эсвэл зүгээр л нэг асуулт — онлайн кофе уух зуураа ярилцахад таатай байна.</p>
+          <p className="mx-auto mt-6 max-w-2xl text-[14px] leading-relaxed text-ink/80">Ажлын санал, төсөл эсвэл зөвлөгөө хэрэгтэй бол доорх сувгаар холбогдоорой. Ихэвчлэн 1–2 өдрийн дотор хариулдаг.</p>
         </Reveal>
         <Reveal delay={0.1} className="mt-10 flex flex-col items-center gap-8">
           <Link href="/contact" className="group rounded-[12px] transition hover:shadow-[0_0_30px_-6px_var(--brand)]">

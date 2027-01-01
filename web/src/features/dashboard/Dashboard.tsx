@@ -99,7 +99,7 @@ function ProfileHero() {
           <Link href="/" className="inline-flex h-10 items-center gap-2 rounded-full bg-brand px-5 text-[13px] font-semibold text-white transition-colors hover:bg-brand-strong">
             <PencilLine className="h-4 w-4" /> Портфолио засах
           </Link>
-          <Link href="/about" className="fx-outline h-10 px-5 text-[13px]">
+          <Link href="/personal" className="fx-outline h-10 px-5 text-[13px]">
             <UserRound className="h-4 w-4" /> Миний тухай
           </Link>
         </div>

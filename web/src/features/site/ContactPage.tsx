@@ -128,7 +128,7 @@ function MessageForm({ email }: { email?: string }) {
     return (
       <div className="mt-8 flex flex-col items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-10 text-center">
         <CheckCircle2 className="h-10 w-10 text-emerald-400" />
-        <p className="text-lg font-bold">Захидал хүрлээ!</p>
+        <p className="text-lg font-bold">Амжилттай илгээгдлээ</p>
         <p className="text-[13px] text-ink/65">Удахгүй {email ? 'имэйлээр' : ''} хариу бичнэ. Баярлалаа.</p>
         <button onClick={() => setState('idle')} className="mt-2 text-[12px] text-ink/55 underline underline-offset-4 hover:text-ink">
           Дахин бичих
@@ -151,7 +151,7 @@ function MessageForm({ email }: { email?: string }) {
       </div>
       <label className="block">
         <span className="mb-2 block text-[13px] font-semibold">Агуулга</span>
-        <textarea required minLength={5} maxLength={3000} rows={4} className={field} placeholder="Юу ч асууж болно — заавал уншина 👀" value={v.message} onChange={e => setV({ ...v, message: e.target.value })} />
+        <textarea required minLength={5} maxLength={3000} rows={4} className={field} placeholder="Асуулт, санал хүсэлтээ энд бичнэ үү" value={v.message} onChange={e => setV({ ...v, message: e.target.value })} />
       </label>
       {/* honeypot */}
       <input tabIndex={-1} autoComplete="off" aria-hidden className="hidden" value={v.website} onChange={e => setV({ ...v, website: e.target.value })} />

@@ -70,7 +70,7 @@ export function Projects({ gh }: { gh: ReturnType<typeof useGithub> }) {
 
   return (
     <section id="projects" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 sm:px-8 md:py-28">
-      <SectionHead title="Сүүлийн үеийн" accent="төслүүдээс дээж" sub="GitHub дээрх нээлттэй кодоос шууд татаж харуулж байна." />
+      <SectionHead title="Миний" accent="төслүүд" sub="GitHub-аас автоматаар шинэчлэгддэг жагсаалт." />
 
       {gh.loading && !gh.data && (
         <div className="grid gap-6 md:grid-cols-2">

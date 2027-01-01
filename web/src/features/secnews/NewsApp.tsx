@@ -63,11 +63,18 @@ const cover = (key: string) => {
   return COVERS[h % COVERS.length];
 };
 
-/** Image-less "photo": a gradient with a big glyph and a soft grid, so the layout reads like a magazine. */
-function Cover({ k, label, className, round }: { k: string; label: string; className?: string; round?: boolean }) {
+/** Story picture from the source; until it loads (or if it fails) a gradient with a soft grid stands in. */
+function Cover({ k, label, src, className, round }: { k: string; label: string; src?: string; className?: string; round?: boolean }) {
+  const [broken, setBroken] = useState(false);
+  const photo = src && !broken;
   return (
     <div className={cn('relative isolate overflow-hidden bg-gradient-to-br', cover(k), round ? 'rounded-full' : 'rounded-2xl', className)} aria-hidden>
       <div className="absolute inset-0 -z-10 opacity-25 [background-image:linear-gradient(rgba(255,255,255,.12)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.12)_1px,transparent_1px)] [background-size:22px_22px]" />
+      {photo && (
+        // eslint-disable-next-line @next/next/no-img-element -- pictures come from many news sites
+        <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
+      )}
+      {photo && !round && <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />}
       <span className={cn('absolute font-mono font-bold text-white/85', round ? 'inset-0 grid place-items-center text-[11px]' : 'bottom-3 left-4 text-[13px] tracking-wide')}>{label}</span>
     </div>
   );
@@ -165,6 +172,8 @@ export default function NewsApp() {
   const d = view?.digest ?? null;
   const byId = useMemo(() => new Map((d?.vulns ?? []).map(v => [v.id, v])), [d]);
   const exploited = d?.vulns.filter(v => v.exploited).length ?? 0;
+  const images = useMemo(() => new Map((d?.news ?? []).filter(n => n.image).map(n => [n.url, n.image!])), [d]);
+  const heroImage = (d?.ai?.news ?? d?.news ?? []).map(n => images.get(n.url)).find(Boolean);
   const lead = d?.ai?.items[0];
   const leadV = lead ? byId.get(lead.id) : d?.vulns[0];
 
@@ -228,7 +237,7 @@ export default function NewsApp() {
       {/* featured story */}
       {d && (
         <section className="group grid items-center gap-6 md:grid-cols-[1.15fr_1fr] md:gap-10">
-          <Cover k={leadV?.id ?? d.day} label={leadV?.id ?? d.day} className="aspect-[16/10] w-full transition duration-500 group-hover:scale-[1.01]" />
+          <Cover k={leadV?.id ?? d.day} label={leadV?.id ?? d.day} src={heroImage} className="aspect-[16/10] w-full transition duration-500 group-hover:scale-[1.01]" />
           <div>
             <div className="flex flex-wrap items-center gap-2 text-[12px] text-ink/55">
               <Pill tone="brand">Өдрийн тойм</Pill>
@@ -373,6 +382,7 @@ export default function NewsApp() {
                     <Cover
                       k={n.url}
                       label={host(n.url)}
+                      src={images.get(n.url)}
                       className={cn(
                         'w-full rounded-none rounded-t-3xl',
                         i === 0 ? 'aspect-[16/8]' : 'aspect-[16/7]',

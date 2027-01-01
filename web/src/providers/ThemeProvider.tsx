@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { APPEARANCE_KEY, DEFAULT_APPEARANCE, applyAppearance, resolveDark, sanitizeAppearance, type Appearance } from '@/lib/appearance';
+import { APPEARANCE_KEY, DEFAULT_APPEARANCE, applyAppearance, sanitizeAppearance, type Appearance } from '@/lib/appearance';
 
 interface ThemeContextValue {
   appearance: Appearance;

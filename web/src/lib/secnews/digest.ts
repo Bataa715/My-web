@@ -14,7 +14,7 @@ import { z } from 'zod';
 import { aiGate, noteAiError, recordUsage } from '../ai-control';
 import { pushOwner } from '../push';
 import { redis } from '../redis';
-import { fetchGhsa, fetchKev, fetchNews, fetchNvd, isUrgent, merge, rank, type NewsItem, type Vuln } from './sources';
+import { fetchGhsa, fetchKev, fetchNews, fetchNvd, isUrgent, merge, ogImage, rank, type NewsItem, type Vuln } from './sources';
 
 export const DIGEST_MODEL = 'claude-sonnet-5-5';
 const DAY = 86_400_000;
@@ -58,6 +58,15 @@ export interface Digest {
   /** why there is no AI part (paused, no credit, …) */
   aiNote?: string;
   errors: string[];
+  /** og:image lookup already done for the shown stories */
+  imagesTried?: boolean;
+}
+
+/** Fill in pictures for the stories the page shows (the AI's picks, else the newest six). */
+async function withImages(d: Digest): Promise<Digest> {
+  const shown = new Set(d.ai?.news.length ? d.ai.news.map(n => n.url) : d.news.slice(0, 6).map(n => n.url));
+  const news = await Promise.all(d.news.map(async n => (n.image || !shown.has(n.url) ? n : { ...n, image: await ogImage(n.url) })));
+  return { ...d, news, imagesTried: true };
 }
 
 // ---------------------------------------------------------------- gathering
@@ -173,7 +182,7 @@ async function explain(vulns: Vuln[], news: NewsItem[]): Promise<{ ai: DigestAi 
 export async function buildDigest(notify = true): Promise<Digest> {
   const { vulns, news, errors } = await gather(26);
   const { ai, note } = await explain(vulns, news);
-  const digest: Digest = { day: ubDay(), createdAt: Date.now(), vulns: vulns.slice(0, 40), news: news.slice(0, 30), ai, aiNote: note, errors };
+  const digest = await withImages({ day: ubDay(), createdAt: Date.now(), vulns: vulns.slice(0, 40), news: news.slice(0, 30), ai, aiNote: note, errors });
   await redis([
     ['SET', `secnews:digest:${digest.day}`, JSON.stringify(digest), 'EX', 120 * 86_400],
     ['ZADD', 'secnews:days', Date.parse(digest.day), digest.day],
@@ -211,6 +220,11 @@ export async function readNews(day?: string): Promise<{ digest: Digest | null; d
     digest = d?.[0] ? (JSON.parse(d[0]) as Digest) : null;
   } catch {
     /* ignore */
+  }
+  // digests saved before pictures existed: look them up once and keep them
+  if (digest && !digest.imagesTried) {
+    digest = await withImages(digest);
+    await redis([['SET', `secnews:digest:${want}`, JSON.stringify(digest), 'KEEPTTL']]).catch(() => null);
   }
   return { digest, days, alerts };
 }

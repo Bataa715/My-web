@@ -15,4 +15,4 @@ export const SITE_DESCRIPTION =
 
 /** Indexable routes, in rough order of importance. */
 /** Pages visitors can open (everything else is the owner's private area). */
-export const PUBLIC_ROUTES = ['/', '/personal', '/contact', '/about'] as const;
+export const PUBLIC_ROUTES = ['/', '/personal', '/contact'] as const;

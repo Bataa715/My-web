@@ -31,7 +31,7 @@ export const WORKSPACE_NAV: NavGroup[] = [
       { id: 'news', title: 'Аюулгүй байдлын мэдээ', href: '/news', icon: ShieldAlert, keywords: 'security news cve vulnerability эмзэг байдал халдлага мэдээ' },
       { id: 'hub', title: 'Хэрэгсэл', href: '/hub', icon: Shapes, keywords: 'tools hub хэрэгслүүд 3d' },
       { id: 'home', title: 'Портфолио', href: '/', icon: Home, keywords: 'portfolio нүүр home cv' },
-      { id: 'about', title: 'Миний тухай', href: '/about', icon: UserRound, keywords: 'about me профайл боловсрол education hobby' },
+      { id: 'about', title: 'Миний тухай', href: '/personal', icon: UserRound, keywords: 'about me профайл боловсрол education hobby' },
       { id: 'blog', title: 'Блог', href: '/blog', icon: Newspaper, keywords: 'blog post нийтлэл бичих' },
       { id: 'settings', title: 'Тохиргоо', href: '/settings', icon: Settings, keywords: 'settings theme dark загвар өнгө' },
     ],

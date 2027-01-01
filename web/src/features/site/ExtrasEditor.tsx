@@ -102,7 +102,7 @@ export default function ExtrasEditor({ value, onSave, onClose, githubFallback }:
           </Field>
 
           <p className="mt-2 border-t border-ink/15 pt-4 text-[11px] font-bold uppercase tracking-[0.2em] text-brand">Хувийн амьдрал хуудас</p>
-          <Field label="Хоч нэр" hint="“Намайг … гэдэг” хэсэгт гарна. Хоосон бол нэрийн эхний үг.">
+          <Field label="Хоч нэр" hint="Хувийн хуудасны гарчигт гарна. Хоосон бол нэрийн эхний үг.">
             <input className={input} value={v.nickname} onChange={e => set('nickname', e.target.value)} />
           </Field>
           <Field label="Миний өдөр (мөр бүрт: цаг үйлдэл)" hint="06:00 Сэрэх ↵ 09:00 Ажил ↵ 19:00 Спорт">
