@@ -8,7 +8,7 @@ export default function PlacementPage() {
     <ToolPageShell
       title="Түвшин тогтоох"
       breadcrumbs={[
-        { label: 'Хэрэгсэл', href: '/hub#tools' },
+        { label: 'Хэрэгсэл', href: '/dashboard#tools' },
         { label: 'Япон хэл', href: '/tools/japanese' },
         { label: 'Түвшин тогтоох' },
       ]}

@@ -9,7 +9,7 @@ export default function Page() {
       title="Сонсгол"
       description="Сонсоод утгыг нь ойлгох, сонссоноо бичих дасгал. Түвшин, хурдаа сонгоно."
       breadcrumbs={[
-        { label: 'Хэрэгсэл', href: '/hub#tools' },
+        { label: 'Хэрэгсэл', href: '/dashboard#tools' },
         { label: 'Япон хэл', href: '/tools/japanese' },
         { label: 'Сонсгол' },
       ]}

@@ -11,9 +11,9 @@ const nextConfig: NextConfig = {
   // /tools has no page of its own — the tool list lives on the home page.
   async redirects() {
     return [
-      { source: '/tools', destination: '/hub#tools', permanent: false },
-      { source: '/tools/voice', destination: '/hub#tools', permanent: false },
-      { source: '/tools/:tool(fitness|pomodoro|clock)', destination: '/hub#tools', permanent: false },
+      { source: '/hub', destination: '/dashboard', permanent: true },
+      { source: '/tools/voice', destination: '/dashboard#tools', permanent: false },
+      { source: '/tools/:tool(fitness|pomodoro|clock)', destination: '/dashboard#tools', permanent: false },
       { source: '/about', destination: '/personal', permanent: true },
       { source: '/analytics', destination: '/dashboard', permanent: false },
     ];

@@ -14,12 +14,9 @@ import {
 import {
   Briefcase,
   Mail,
-  Shapes,
-  ShieldAlert,
   Menu,
   LogOut,
   Check,
-  Home,
   Globe,
   LayoutDashboard,
   UserRound,
@@ -73,10 +70,9 @@ const Header = () => {
   // Visitors see only the portfolio; the private area (tools, AI, dashboard) is for the owner.
   const mainLinks = user
     ? [
-        { href: '/', label: 'Портфолио', icon: Home },
-        { href: '/hub', label: 'Хэрэгсэл', icon: Shapes },
+        { href: '/', label: 'Мэргэжлийн профайл', icon: Briefcase },
+        { href: '/personal', label: 'Хувийн амьдрал', icon: UserRound },
         { href: '/dashboard', label: 'Самбар', icon: LayoutDashboard },
-        { href: '/news', label: 'Мэдээ', icon: ShieldAlert },
       ]
     : [
         { href: '/', label: 'Мэргэжлийн профайл', icon: Briefcase },

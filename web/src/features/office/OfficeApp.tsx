@@ -240,7 +240,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       wide
       title="AI компани"
       description="Өөрийн AI багуудыг удирдах: менежер, ажилтнууд, 3D оффис."
-      breadcrumbs={[{ label: 'Хэрэгсэл', href: '/hub#tools' }, { label: 'AI компани' }]}
+      breadcrumbs={[{ label: 'Хэрэгсэл', href: '/dashboard#tools' }, { label: 'AI компани' }]}
     >
       {children}
     </ToolPageShell>

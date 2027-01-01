@@ -20,7 +20,7 @@ function savedLanding() {
   try {
     return sanitizeAppearance(JSON.parse(localStorage.getItem(APPEARANCE_KEY) || '{}')).landing;
   } catch {
-    return '/hub';
+    return '/dashboard';
   }
 }
 

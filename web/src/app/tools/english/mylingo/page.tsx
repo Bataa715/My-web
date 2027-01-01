@@ -952,7 +952,7 @@ export default function MyLingoPage() {
       eyebrow="Vocabulary & Grammar Map"
       icon={<Zap className="h-8 w-8" />}
       breadcrumbs={[
-        { label: 'Хэрэгсэл', href: '/hub#tools' },
+        { label: 'Хэрэгсэл', href: '/dashboard#tools' },
         { label: 'Англи хэл', href: '/tools/english' },
         { label: 'MyLingo' },
       ]}

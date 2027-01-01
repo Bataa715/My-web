@@ -9,7 +9,7 @@ export default function ReviewPage() {
       title="Давталт"
       description="Санах ойн муруйд тулгуурласан өдөр тутмын үгийн давталт. Мартсан үг ойр ойрхон, сайн мэддэг үг ховор гарна."
       breadcrumbs={[
-        { label: 'Хэрэгсэл', href: '/hub#tools' },
+        { label: 'Хэрэгсэл', href: '/dashboard#tools' },
         { label: 'Англи хэл', href: '/tools/english' },
         { label: 'Давталт' },
       ]}

@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import dynamic from 'next/dynamic';
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import {
   ArrowUpRight,
@@ -27,14 +26,15 @@ import type { SiteExtras } from '@/lib/site-extras';
 import { SITE_NAME } from '@/lib/brand';
 import { cn } from '@/lib/utils';
 import { CountUp, EASE, FlowLine, Reveal, Ripples, SectionHead, ShimmerBorder, SplitText, WordCycle } from './motion';
-import { duration, fmtMonth, toDate, useExtras, useGithub, useProfile, usePublishSnapshot, yearsOfExperience, type Profile, type PublishState } from './data';
+import { duration, toDate, useExtras, useGithub, useProfile, usePublishSnapshot, yearsOfExperience, type Profile, type PublishState } from './data';
 import { Projects } from './Projects';
-import { HobbiesPreview, Photo } from './Hobbies';
+import { Photo } from './Hobbies';
+import { AddButton, EditDock, RemoveButton, dropAt, setAt, useEditMode } from './Inline';
+import { CareerSection, ExpertiseSection, ReplaceImage, YearPhotos } from './Career';
 import { initials, PageGrid, SiteData, SiteFooter, socialLinks } from './shared';
-import { GlowBorder, HighlightLines } from '@/components/motion/fx';
+import { HighlightLines } from '@/components/motion/fx';
 import { EditProvider, Editable, SaveStatus, useCanEdit } from './Editable';
 
-const ExtrasEditor = dynamic(() => import('./ExtrasEditor'), { ssr: false });
 
 const GREETINGS = ['Сайн байна уу', 'Hello', 'こんにちは', 'Bonjour', '안녕하세요', 'Hola', 'Привет', 'Hallo', '你好'];
 
@@ -88,11 +88,7 @@ type School = Education & { start: Date | null; end: Date | null };
 
 /** The page itself, from plain data (also used for previews). */
 export function PortfolioView({ owner, profile, onProfile, extras, onSaveExtras: save, experiences, education, hobbies, gh }: PortfolioViewProps) {
-  const [editing, setEditing] = useState(false);
-  // the dashboard's «Портфолио засах» opens the list editor (skills, certificates…) with ?edit
-  useEffect(() => {
-    if (owner && new URLSearchParams(window.location.search).has('edit')) setEditing(true);
-  }, [owner]);
+  const { editing, toggle } = useEditMode(owner);
   const saveExtras = (patch: Partial<SiteExtras>) => save({ ...extras, ...patch });
   const saveProfile = async (patch: Profile) => {
     if (onProfile) await onProfile(patch);
@@ -117,7 +113,7 @@ export function PortfolioView({ owner, profile, onProfile, extras, onSaveExtras:
   const stack = extras.skills.length ? extras.skills : [...new Set(gh.data?.repos.map(r => r.language).filter((l): l is string => !!l) ?? [])];
 
   return (
-    <EditProvider on={owner}>
+    <EditProvider on={editing}>
     <div className="relative isolate overflow-x-clip pb-6">
       <ScrollBar />
       <PageGrid />
@@ -133,22 +129,20 @@ export function PortfolioView({ owner, profile, onProfile, extras, onSaveExtras:
         ]}
       />
 
-      {schools.length > 0 && <EducationCards schools={schools} />}
+      <Bento profile={profile} extras={extras} jobs={jobs} schools={schools} stack={stack} roles={roles} hobbies={hobbies} onExtras={saveExtras} />
 
-      <Bento profile={profile} extras={extras} jobs={jobs} schools={schools} stack={stack} roles={roles} hobbies={hobbies} />
+      <ExpertiseSection extras={extras} onExtras={saveExtras} />
 
-      <Projects gh={gh} />
+      <CareerSection jobs={jobs} schools={schools} />
 
-      {jobs.length > 0 && <ExperienceCards jobs={jobs} />}
+      <Projects gh={gh} extras={extras} onExtras={saveExtras} />
 
-      <Journey jobs={jobs} schools={schools} extras={extras} />
-
-      <HobbiesPreview hobbies={hobbies} />
+      <Journey jobs={jobs} schools={schools} extras={extras} onExtras={saveExtras} />
 
       <Contact profile={profile} />
 
       <SaveStatus />
-      {owner && editing && <ExtrasEditor value={extras} onClose={() => setEditing(false)} onSave={save} githubFallback={profile.github ?? ''} />}
+      <EditDock owner={owner} editing={editing} onToggle={toggle} />
     </div>
     </EditProvider>
   );
@@ -293,38 +287,6 @@ function Stats({ items }: { items: { value: number; label: string; suffix?: stri
 
 // ---------------------------------------------------------------- education
 
-function EducationCards({ schools }: { schools: School[] }) {
-  const { updateEducation } = useEducation();
-  return (
-    <section id="education" className="mx-auto max-w-6xl scroll-mt-24 px-5 pt-20 sm:px-8 md:pt-28">
-      <Reveal>
-        <h2 className="flex items-center justify-center gap-2 text-center text-[clamp(1.6rem,3.4vw,2.2rem)] font-bold tracking-tight">
-          <GraduationCap className="h-7 w-7 text-brand" /> Боловсрол
-        </h2>
-      </Reveal>
-      <div className="mx-auto mt-10 grid max-w-3xl gap-4 sm:grid-cols-2">
-        {schools.slice(0, 4).map((sc, i) => (
-          <Reveal key={sc.id ?? i} delay={i * 0.08}>
-            <div className="group h-full rounded-2xl border border-ink/10 bg-surface/70 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/70 hover:bg-[color-mix(in_srgb,var(--brand)_22%,var(--surface))] hover:shadow-[0_0_34px_-8px_var(--brand)]">
-              <Editable as="p" value={sc.degree} onSave={v => sc.id && updateEducation(sc.id, { degree: v })} className="block text-[15px] font-bold leading-snug" />
-              <p className="mt-2 flex items-center justify-between gap-3 text-[12px] text-ink/55 transition-colors group-hover:text-ink/80">
-                <span>
-                  {fmtMonth(sc.start)} — {sc.end ? fmtMonth(sc.end) : 'Одоо'}
-                </span>
-                {sc.score && (
-                  <span className="inline-flex items-center gap-1 font-semibold text-brand transition-colors group-hover:text-ink">
-                    <GraduationCap className="h-3.5 w-3.5" /> {sc.score}
-                  </span>
-                )}
-              </p>
-              <Editable as="p" value={sc.school} onSave={v => sc.id && updateEducation(sc.id, { school: v })} className="mt-6 block text-[12px] text-ink/50 transition-colors group-hover:text-ink/75" />
-            </div>
-          </Reveal>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 // ---------------------------------------------------------------- bento
 
@@ -336,12 +298,13 @@ function Card({ children, className, delay = 0 }: { children: ReactNode; classNa
   );
 }
 
-function Bento({ profile, extras, jobs, schools, stack, roles, hobbies }: { profile: Profile; extras: SiteExtras; jobs: Job[]; schools: School[]; stack: string[]; roles: string[]; hobbies: Hobby[] }) {
+function Bento({ profile, extras, jobs, schools, stack, roles, hobbies, onExtras }: { profile: Profile; extras: SiteExtras; jobs: Job[]; schools: School[]; stack: string[]; roles: string[]; hobbies: Hobby[]; onExtras: (p: Partial<SiteExtras>) => Promise<void> }) {
   const current = jobs.find(j => j.current) ?? jobs[0];
-  const cover = profile.homeHeroImage || hobbies.find(h => h.image)?.image || profile.aboutHeroImage || '';
+  const cover = extras.nowImage || profile.homeHeroImage || hobbies.find(h => h.image)?.image || profile.aboutHeroImage || '';
   const cert = extras.certifications[0];
   const school = schools[0];
   const [copied, setCopied] = useState(false);
+  const canEdit = useCanEdit();
 
   return (
     <section id="about" aria-label="Товч танилцуулга" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 sm:px-8 md:py-28">
@@ -354,17 +317,22 @@ function Bento({ profile, extras, jobs, schools, stack, roles, hobbies }: { prof
             <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,color-mix(in_srgb,var(--brand)_35%,transparent),transparent_55%),radial-gradient(circle_at_85%_80%,#4f46e555,transparent_50%)]" />
           )}
           <div aria-hidden className="absolute inset-0 bg-linear-to-t from-black/85 via-black/30 to-transparent" />
+          <ReplaceImage folder="now" onDone={url => onExtras({ nowImage: url })} className="absolute right-4 top-4 z-10" />
           <div className="absolute inset-x-0 bottom-0 p-7 md:p-9">
             <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-white/60">{current?.current ? 'Одоо' : 'Сүүлд'}</p>
-            <p className="mt-2 max-w-xl text-[clamp(1.4rem,3vw,2.2rem)] font-bold leading-tight text-white">
-              {current ? (
-                <>
-                  {current.title} <span className="text-brand">@</span> {current.company}
-                </>
-              ) : (
-                roles.join(' · ')
-              )}
-            </p>
+            {extras.nowTitle || canEdit ? (
+              <Editable as="p" value={extras.nowTitle || (current ? `${current.title} @ ${current.company}` : roles.join(' · '))} onSave={v => onExtras({ nowTitle: v })} className="mt-2 block max-w-xl text-[clamp(1.4rem,3vw,2.2rem)] font-bold leading-tight text-white" />
+            ) : (
+              <p className="mt-2 max-w-xl text-[clamp(1.4rem,3vw,2.2rem)] font-bold leading-tight text-white">
+                {current ? (
+                  <>
+                    {current.title} <span className="text-brand">@</span> {current.company}
+                  </>
+                ) : (
+                  roles.join(' · ')
+                )}
+              </p>
+            )}
           </div>
         </Card>
 
@@ -375,27 +343,42 @@ function Bento({ profile, extras, jobs, schools, stack, roles, hobbies }: { prof
               <span key={i}>{g}</span>
             ))}
           </div>
-          {extras.languages.length > 0 ? (
+          {extras.languages.length > 0 || canEdit ? (
             <>
               <p className="text-[13px] text-ink/60">Харилцдаг хэлүүд</p>
               <p className="mt-2 text-2xl font-bold text-brand">
                 <WordCycle words={GREETINGS.slice(0, 5)} />
               </p>
-              <ul className="mt-5 flex flex-wrap gap-2">
-                {extras.languages.map(l => (
-                  <li key={l} className="rounded-full border border-ink/15 bg-paper/70 px-3 py-1 text-[12px]">
-                    {l}
-                  </li>
-                ))}
-              </ul>
+              {canEdit ? (
+                <div className="mt-5 rounded-2xl border border-dashed border-ink/20 px-3 py-2 text-[12px]">
+                  <Editable value={extras.languages.join(', ')} placeholder="Монгол, English, 日本語" onSave={v => onExtras({ languages: v.split(',').map(x => x.trim()).filter(Boolean) })} />
+                </div>
+              ) : (
+                <ul className="mt-5 flex flex-wrap gap-2">
+                  {extras.languages.map(l => (
+                    <li key={l} className="rounded-full border border-ink/15 bg-paper/70 px-3 py-1 text-[12px]">
+                      {l}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {canEdit && (
+                <p className="mt-3 flex items-center gap-1.5 text-[12px] text-ink/60">
+                  <MapPin className="h-3.5 w-3.5 text-brand" /> <Editable value={extras.location} placeholder="Байршил" onSave={v => onExtras({ location: v })} />
+                </p>
+              )}
             </>
           ) : (
             <>
               <p className="text-[13px] text-ink/60">Байршил</p>
               <p className="mt-3 flex items-center gap-2 text-2xl font-bold">
-                <MapPin className="h-6 w-6 text-brand" /> {extras.location || 'Монгол Улс'}
+                <MapPin className="h-6 w-6 shrink-0 text-brand" /> <Editable value={extras.location || 'Монгол Улс'} onSave={v => onExtras({ location: v })} />
               </p>
-              {extras.status && <p className="mt-4 text-[13px] text-emerald-400">● {extras.status}</p>}
+              {(extras.status || canEdit) && (
+                <p className="mt-4 text-[13px] text-emerald-400">
+                  ● <Editable value={extras.status} placeholder="Одоогийн байдал…" onSave={v => onExtras({ status: v })} />
+                </p>
+              )}
             </>
           )}
         </Card>
@@ -404,7 +387,11 @@ function Bento({ profile, extras, jobs, schools, stack, roles, hobbies }: { prof
         <Card delay={0.12} className="md:col-span-2">
           <p className="text-[13px] text-ink/60">Гол ашигладаг</p>
           <p className="text-xl font-bold">технологиуд</p>
-          {stack.length > 0 ? (
+          {canEdit ? (
+            <div className="mt-5 rounded-2xl border border-dashed border-ink/20 px-3 py-2 text-[12px]">
+              <Editable multiline value={(extras.skills.length ? extras.skills : stack).join(', ')} placeholder="SQL, Power BI, Python, React…" onSave={v => onExtras({ skills: v.split(',').map(x => x.trim()).filter(Boolean).slice(0, 40) })} />
+            </div>
+          ) : stack.length > 0 ? (
             <ul className="mt-5 flex flex-wrap items-center gap-y-2">
               {stack.slice(0, 10).map((t, i) => (
                 <li key={t} className="flex items-center">
@@ -414,13 +401,31 @@ function Bento({ profile, extras, jobs, schools, stack, roles, hobbies }: { prof
               ))}
             </ul>
           ) : (
-            <p className="mt-4 text-[13px] text-ink/50">“Портфолио засах” хэсгээс ур чадвараа нэмнэ үү.</p>
+            <p className="mt-4 text-[13px] text-ink/50">—</p>
           )}
         </Card>
 
         {/* certificate or school */}
         <Card delay={0.04} className="md:col-span-2">
-          {cert ? (
+          {canEdit ? (
+            <>
+              <p className="text-[13px] text-ink/60">Гэрчилгээ</p>
+              <ul className="mt-3 space-y-2">
+                {extras.certifications.map((c, i) => (
+                  <li key={i} className="relative rounded-2xl border border-ink/10 bg-paper/60 p-3 pr-9 text-[12px]">
+                    <RemoveButton onClick={() => onExtras({ certifications: dropAt(extras.certifications, i) })} className="h-6 w-6" />
+                    <Editable as="p" value={c.name} placeholder="Гэрчилгээний нэр" onSave={v => onExtras({ certifications: setAt(extras.certifications, i, { name: v }) })} className="block text-[13px] font-bold" />
+                    <p className="mt-1 flex flex-wrap gap-x-2 text-ink/55">
+                      <Editable value={c.issuer} placeholder="Байгууллага" onSave={v => onExtras({ certifications: setAt(extras.certifications, i, { issuer: v }) })} />·
+                      <Editable value={c.year} placeholder="Он" onSave={v => onExtras({ certifications: setAt(extras.certifications, i, { year: v }) })} />
+                    </p>
+                    <Editable as="p" value={c.url} placeholder="https://… баталгаажуулах холбоос" onSave={v => onExtras({ certifications: setAt(extras.certifications, i, { url: v }) })} className="mt-1 block truncate text-[11px] text-ink/40" />
+                  </li>
+                ))}
+              </ul>
+              <AddButton label="Гэрчилгээ нэмэх" className="mt-3" onClick={() => onExtras({ certifications: [...extras.certifications, { name: 'Шинэ гэрчилгээ', issuer: '', year: '', url: '' }] })} />
+            </>
+          ) : cert ? (
             <>
               <Ripples className="-z-10 [&>span]:left-[48px] [&>span]:top-[52px]" />
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/15 text-sm font-extrabold text-brand ring-1 ring-brand/30">{cert.issuer && cert.issuer.length <= 4 ? cert.issuer.toUpperCase() : initials(cert.issuer || cert.name)}</span>
@@ -489,9 +494,7 @@ function Bento({ profile, extras, jobs, schools, stack, roles, hobbies }: { prof
           </pre>
           <p className="text-[13px] text-ink/60">Одоогийн</p>
           <p className="text-xl font-bold">ажил</p>
-          <p className="mt-4 text-[13px] leading-relaxed text-ink/75">
-            {extras.status || (current ? `${current.company}-д ${current.title.toLowerCase()} — өгөгдөл, систем, аудит.` : 'Шинэ төсөл, суралцах зүйлс.')}
-          </p>
+          <Editable as="p" multiline value={extras.status || (current ? `${current.company}-д ${current.title.toLowerCase()} — өгөгдөл, систем, аудит.` : 'Шинэ төсөл, суралцах зүйлс.')} onSave={v => onExtras({ status: v })} className="mt-4 block text-[13px] leading-relaxed text-ink/75" />
         </Card>
       </div>
     </section>
@@ -527,46 +530,12 @@ function jobIcon(title: string) {
   return Briefcase;
 }
 
-function ExperienceCards({ jobs }: { jobs: Job[] }) {
-  const canEdit = useCanEdit();
-  const { updateExperience } = useExperience();
-  return (
-    <section id="experience" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 sm:px-8 md:py-28">
-      <SectionHead title="Миний" accent="туршлага" />
-      <div className="grid gap-6 md:grid-cols-2">
-        {jobs.map((j, i) => {
-          const Icon = jobIcon(j.title);
-          return (
-            <Reveal key={j.id ?? i} delay={(i % 2) * 0.08}>
-              <GlowBorder className="group h-full" inner="relative isolate flex h-full gap-6 overflow-hidden p-6 md:p-7">
-              <div aria-hidden className="absolute -left-16 -top-16 -z-10 h-44 w-44 rounded-full bg-brand/25 blur-3xl transition-opacity duration-700 group-hover:opacity-100 md:opacity-70" />
-              <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-linear-to-br from-brand/90 to-[#7c3aed] text-white shadow-lg shadow-brand/25 motion-safe:group-hover:animate-[site-float_2.4s_ease-in-out_infinite]">
-                <Icon className="h-9 w-9" strokeWidth={1.6} />
-              </span>
-              <div className="min-w-0">
-                <Editable as="h3" value={j.title} onSave={v => j.id && updateExperience(j.id, { title: v })} className="block text-xl font-bold leading-snug tracking-tight" />
-                <Editable as="p" value={j.company} onSave={v => j.id && updateExperience(j.id, { company: v })} className="mt-1 block text-[13px] font-semibold text-brand" />
-                <p className="mt-1 text-[12px] text-ink/45">
-                  {fmtMonth(j.start)} — {j.current ? 'Одоог хүртэл' : fmtMonth(j.end)} · {duration(j.start, j.end)}
-                </p>
-                {(j.description || canEdit) && (
-                  <Editable as="p" multiline value={j.description ?? ''} onSave={v => j.id && updateExperience(j.id, { description: v })} placeholder="Юу хийсэн бэ…" className={cn('mt-3 block whitespace-pre-line text-[13px] leading-relaxed text-ink/70', !canEdit && 'line-clamp-4')} />
-                )}
-              </div>
-              </GlowBorder>
-            </Reveal>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
 
 // ---------------------------------------------------------------- journey
 
 type Event = { key: string; title: string; sub: string; text?: string; icon: typeof Briefcase; url?: string };
 
-function Journey({ jobs, schools, extras }: { jobs: Job[]; schools: School[]; extras: SiteExtras }) {
+function Journey({ jobs, schools, extras, onExtras }: { jobs: Job[]; schools: School[]; extras: SiteExtras; onExtras: (p: Partial<SiteExtras>) => Promise<void> }) {
   const groups = useMemo(() => {
     const by = new Map<string, Event[]>();
     const add = (year: string | number | undefined, e: Event) => {
@@ -577,23 +546,27 @@ function Journey({ jobs, schools, extras }: { jobs: Job[]; schools: School[]; ex
     jobs.forEach((j, i) => add(j.start?.getFullYear(), { key: `j${i}`, title: j.title, sub: `${j.company} · ${j.current ? 'одоо ч ажиллаж байна' : duration(j.start, j.end)}`, text: j.description, icon: jobIcon(j.title) }));
     schools.forEach((s, i) => add(s.start?.getFullYear(), { key: `s${i}`, title: s.degree, sub: [s.school, s.score].filter(Boolean).join(' · '), icon: GraduationCap }));
     extras.certifications.forEach((c, i) => add(c.year, { key: `c${i}`, title: c.name, sub: c.issuer, icon: BadgeCheck, url: c.url }));
+    extras.journey.forEach(j => {
+      const y = j.year.match(/\d{4}/)?.[0];
+      if (y && !by.has(y)) by.set(y, []);
+    });
     return [...by.entries()].sort((a, b) => Number(b[0]) - Number(a[0]));
-  }, [jobs, schools, extras.certifications]);
+  }, [jobs, schools, extras.certifications, extras.journey]);
 
   if (!groups.length) return null;
 
   return (
     <section id="journey" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 sm:px-8 md:py-28">
       <div className="md:pl-[9%]">
-        <SectionHead title="Он цагийн" accent="хэлхээс" sub="Ажил, сургууль, гэрчилгээгээ он дарааллаар нь нэг дор харуулав." />
+        <SectionHead title="Он цагийн" accent="хэлхээс" sub="Ажил, сургууль, гэрчилгээ, дурсамжаа он дарааллаар нь нэг дор харуулав." />
       </div>
-      <JourneyList groups={groups} />
+      <JourneyList groups={groups} extras={extras} onExtras={onExtras} />
     </section>
   );
 }
 
 /** The timeline itself: owns the scroll-linked trace so its ref always exists when the hook runs. */
-function JourneyList({ groups }: { groups: [string, Event[]][] }) {
+function JourneyList({ groups, extras, onExtras }: { groups: [string, Event[]][]; extras: SiteExtras; onExtras: (p: Partial<SiteExtras>) => Promise<void> }) {
   const listRef = useRef<HTMLOListElement>(null);
   const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 70%', 'end 60%'] });
   const trace = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
@@ -632,6 +605,7 @@ function JourneyList({ groups }: { groups: [string, Event[]][] }) {
                   </div>
                 </Reveal>
               ))}
+              <YearPhotos year={year} extras={extras} onExtras={onExtras} />
             </div>
           </li>
         ))}

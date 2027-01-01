@@ -44,7 +44,7 @@ export default function IrregularVerbsPage() {
       title="Verbs"
       description="Англи хэлний дүрмийн бус үйл үгс"
       breadcrumbs={[
-        { label: 'Хэрэгсэл', href: '/hub#tools' },
+        { label: 'Хэрэгсэл', href: '/dashboard#tools' },
         { label: 'Англи хэл', href: '/tools/english' },
         { label: 'Үйл үг' },
       ]}

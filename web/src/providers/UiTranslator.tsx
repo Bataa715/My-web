@@ -48,6 +48,43 @@ export default function UiTranslator() {
       return false;
     };
 
+    // While switching language, the elements whose text changed, so they can be animated in.
+    let changed: Set<Element> | null = null;
+    const reveal = (els: Set<Element>) => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      // a thin line sweeping across the top says "the page changed language"
+      const bar = document.createElement('div');
+      bar.setAttribute('aria-hidden', 'true');
+      bar.style.cssText = 'position:fixed;left:0;right:0;top:0;height:2px;z-index:9999;pointer-events:none;transform-origin:left;background:linear-gradient(90deg,transparent,var(--brand),#a855f7,transparent)';
+      document.body.appendChild(bar);
+      bar
+        .animate(
+          [
+            { transform: 'scaleX(0)', opacity: 1 },
+            { transform: 'scaleX(1)', opacity: 1, offset: 0.7 },
+            { transform: 'scaleX(1)', opacity: 0 },
+          ],
+          { duration: 700, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+        )
+        .finished.finally(() => bar.remove());
+      const vh = window.innerHeight;
+      let i = 0;
+      for (const el of els) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > vh || !r.width) continue;
+        // stagger top-to-bottom a little, like a wave passing over the page
+        const delay = Math.min(360, Math.max(0, r.top / vh) * 260 + (i++ % 6) * 12);
+        el.animate(
+          [
+            { opacity: 0, filter: 'blur(6px)', transform: 'translateY(0.35em)' },
+            { opacity: 1, filter: 'blur(0px)', transform: 'none' },
+          ],
+          { duration: 520, delay, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' }
+        );
+        if (i > 220) break;
+      }
+    };
+
     const processText = (node: Text) => {
       if (skipped(node.parentElement)) return;
       const cur = node.nodeValue ?? '';
@@ -59,7 +96,10 @@ export default function UiTranslator() {
       }
       const out = lang === 'mn' ? orig : (translateUi(orig, lang) ?? orig);
       textWritten.set(node, out);
-      if (out !== cur) node.nodeValue = out;
+      if (out !== cur) {
+        node.nodeValue = out;
+        if (changed && node.parentElement) changed.add(node.parentElement);
+      }
     };
 
     const processAttrs = (el: Element) => {
@@ -132,8 +172,14 @@ export default function UiTranslator() {
     });
 
     const onChange = () => {
-      lang = readLang();
+      const next = readLang();
+      if (next === lang) return;
+      lang = next;
+      changed = new Set();
       apply();
+      const els = changed;
+      changed = null;
+      reveal(els);
     };
     window.addEventListener(LANGUAGE_EVENT, onChange);
     window.addEventListener('storage', onChange);

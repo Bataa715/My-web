@@ -16,7 +16,7 @@ export default function EnglishVocabularyPage() {
       title="Vocabulary"
       description="Бэлэн сангаас үг нэм, өөрийн үгээ бич, дараа нь карт, тест, холбох тоглоомоор цээжил."
       breadcrumbs={[
-        { label: 'Хэрэгсэл', href: '/hub#tools' },
+        { label: 'Хэрэгсэл', href: '/dashboard#tools' },
         { label: 'Англи хэл', href: '/tools/english' },
         { label: 'Үгс' },
       ]}

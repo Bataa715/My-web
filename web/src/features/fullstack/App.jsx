@@ -2,7 +2,9 @@ import Problems from './components/Problems.jsx'
 import CodeLab from './components/CodeLab.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import JourneyMap from './components/JourneyMap.jsx'
+import CourseMap from './components/CourseMap.jsx'
+import { BarChart3, Flame, ListTree, NotebookText, Puzzle, Star, Target, TerminalSquare, Zap } from 'lucide-react'
+import LearningShell from '@/features/tools/LearningShell'
 import LessonSession from './components/LessonSession.jsx'
 import Practice from './components/Practice.jsx'
 import Library from './components/Library.jsx'
@@ -12,12 +14,12 @@ import { levelFor, ACHIEVEMENTS, PATH, UNITS } from './data/curriculum.js'
 import { setSoundEnabled, sfx } from './lib/sound.js'
 
 const TABS = [
-  { id: 'map', label: 'Аялал', icon: '🗺️' },
-  { id: 'practice', label: 'Дасгал', icon: '🎯' },
-  { id: 'problems', label: 'Бодлого', icon: '🧩' },
-  { id: 'lab', label: 'Лаб', icon: '💻' },
-  { id: 'library', label: 'Дэвтэр', icon: '📓' },
-  { id: 'profile', label: 'Профайл', icon: '🧑‍🚀' },
+  { id: 'map', label: 'Хөтөлбөр', icon: ListTree },
+  { id: 'practice', label: 'Дасгал', icon: Target },
+  { id: 'problems', label: 'Бодлого', icon: Puzzle },
+  { id: 'lab', label: 'Лаб', icon: TerminalSquare },
+  { id: 'library', label: 'Дэвтэр', icon: NotebookText },
+  { id: 'profile', label: 'Явц', icon: BarChart3 },
 ]
 
 function Toasts({ items }) {
@@ -43,7 +45,7 @@ function Toasts({ items }) {
 }
 
 export default function App() {
-  const { state, dispatch } = useStore()
+  const { state, dispatch, currentLesson, doneCount, totalCount } = useStore()
   const [tab, setTab] = useState('map')
   const [active, setActive] = useState(null) // явж буй хичээл
   const [toasts, setToasts] = useState([])
@@ -102,7 +104,7 @@ export default function App() {
   }, [state.streak, state.xp, state.completed, dispatch])
 
   const screens = {
-    map: <JourneyMap onOpen={setActive} />,
+    map: <CourseMap onOpen={setActive} />,
     practice: <Practice onOpen={setActive} />,
     problems: <Problems />,
     lab: <CodeLab />,
@@ -110,48 +112,39 @@ export default function App() {
     profile: <Profile />,
   }
 
+  const level = levelFor(state.xp)
+  const next = currentLesson && !state.completed[currentLesson.id] ? currentLesson : null
+
   return (
-    <div className="app">
-      <Toasts items={toasts} />
-
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={tab}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.18 }}
-          style={{ flex: 1, display: 'flex', flexDirection: 'column' }}
-        >
-          {screens[tab]}
-        </motion.div>
-      </AnimatePresence>
-
-      <nav className="nav">
-        <div className="nav-inner">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              className={`nav-btn${tab === t.id ? ' on' : ''}`}
-              onClick={() => {
-                sfx.tap()
-                setTab(t.id)
-              }}
-            >
-              <span className="ico">{t.icon}</span>
-              <span>{t.label}</span>
-            </button>
-          ))}
-        </div>
-      </nav>
-
-      <AnimatePresence>
-        {active && (
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }} transition={{ duration: 0.24 }}>
-            <LessonSession key={active.id} lesson={active} onExit={() => setActive(null)} />
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+    <LearningShell
+      title="Full Stack"
+      description="HTML, CSS, JavaScript, React, Node.js, Python — онол, дасгал, кодын лаб, бодлогоор алхам алхмаар."
+      progress={{ done: doneCount, total: totalCount, label: 'хичээл дууссан' }}
+      stats={[
+        { icon: Star, label: 'Түвшин', value: level.name, bar: level.progress },
+        { icon: Zap, label: 'Нийт XP', value: state.xp },
+        { icon: Flame, label: 'Цуврал', value: state.streak, unit: 'өдөр' },
+        { icon: Target, label: 'Өнөөдөр', value: state.todayXp, unit: `/ ${state.dailyGoal} XP`, bar: state.todayXp / Math.max(1, state.dailyGoal) },
+      ]}
+      next={next ? { kicker: 'Дараагийн хичээл', title: next.title, detail: next.unit?.title, onClick: () => setActive(next) } : null}
+      tabs={TABS}
+      tab={tab}
+      onTab={(t) => {
+        sfx.tap()
+        setTab(t)
+      }}
+    >
+      <div className="fs-root app">
+        <Toasts items={toasts} />
+        {screens[tab]}
+        <AnimatePresence>
+          {active && (
+            <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }} transition={{ duration: 0.24 }}>
+              <LessonSession key={active.id} lesson={active} onExit={() => setActive(null)} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </LearningShell>
   )
 }

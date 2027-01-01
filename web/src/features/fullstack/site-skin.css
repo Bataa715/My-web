@@ -75,3 +75,25 @@
     overflow: hidden;
   }
 }
+
+/* Inside the shared learning frame (LearningShell): the frame owns the page
+   header, tabs and width, so the course's own screen chrome steps back. */
+.fs-root.app {
+  min-height: 0;
+  background: transparent;
+  font-family: inherit;
+  font-weight: 400;
+  .screen,
+  .screen.screen-wide {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav,
+  .topbar {
+    display: none;
+  }
+  .h1 {
+    font-size: 1.25rem;
+  }
+}

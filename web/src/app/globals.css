@@ -1870,6 +1870,10 @@ html[data-edit-mode='true'] body::after {
 }
 @keyframes site-spin { to { transform: rotate(360deg); } }
 @keyframes site-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes site-scan { 0%, 100% { transform: translate(0, 0); } 33% { transform: translate(-22px, -30px); } 66% { transform: translate(-8px, -14px); } }
+@keyframes site-bars { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.55); } }
+@keyframes site-draw { 0% { stroke-dashoffset: 120; } 55%, 100% { stroke-dashoffset: 0; } }
+@keyframes site-type { 0% { transform: scaleX(0); } 60%, 100% { transform: scaleX(1); } }
 
 /* ── Motion kit for the site (beams, flowing connectors, spinning border, ripples, intro) ── */
 @keyframes site-beam { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }

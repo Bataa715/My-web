@@ -25,7 +25,7 @@ interface Action {
   minutes: number;
 }
 
-export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
+export default function TodayDashboard({ lang, hideStats }: { lang: CurriculumLang; hideStats?: boolean }) {
   const { firestore, user } = useSupabase();
   const study = useStudy(lang);
   const { done: lessonDone } = useCurriculumProgress(lang);
@@ -181,7 +181,8 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
   return (
     <section className="mb-12" aria-labelledby="today-heading">
       {/* Stat strip */}
-      <div className="grid grid-cols-3 border border-ink bg-surface">
+      {!hideStats && (
+      <div className="grid grid-cols-3 overflow-hidden rounded-3xl border border-ink/10 bg-surface/80">
         <Stat icon={Flame} label="Цуврал" value={`${days}`} unit="өдөр" accent={days > 0} />
         <Stat
           icon={Timer}
@@ -193,22 +194,23 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
         />
         <Stat icon={Target} label="Түвшин" value={d.placement?.level ?? '—'} unit={d.placement ? '' : 'тест өгөөгүй'} />
       </div>
+      )}
 
       <ReminderToggle />
 
       {/* Today plan */}
-      <div className="mt-8">
+      <div className={hideStats ? 'mt-6' : 'mt-8'}>
         <h2 id="today-heading" className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand">
           Өнөөдөр юу сурах вэ
         </h2>
-        <ol className="divide-y divide-ink/15 border border-ink bg-surface">
+        <ol className="divide-y divide-ink/10 overflow-hidden rounded-3xl border border-ink/10 bg-surface/80">
           {actions.map((a, i) => (
             <li key={a.id}>
-              <Link href={a.href} className="group flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-paper">
+              <Link href={a.href} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-ink/[0.04]">
                 <span
                   className={cn(
-                    'flex h-7 w-7 shrink-0 items-center justify-center border text-xs tabular-nums',
-                    a.done ? 'border-[#15803d] bg-[#15803d] text-white' : i === 0 ? 'border-brand text-brand' : 'border-ink/30 text-ink/60'
+                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs tabular-nums',
+                    a.done ? 'border-emerald-500 bg-emerald-500 text-white' : i === 0 ? 'border-brand text-brand' : 'border-ink/30 text-ink/60'
                   )}
                 >
                   {a.done ? <Check className="h-4 w-4" /> : i + 1}
@@ -227,7 +229,7 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
 
       {/* Progress */}
       <div className="mt-8 grid gap-4 md:grid-cols-2">
-        <div className="border border-ink bg-surface p-4">
+        <div className="rounded-3xl border border-ink/10 bg-surface/80 p-5">
           <div className="flex items-baseline justify-between">
             <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55">Сүүлийн 7 хоног</h3>
             <span className="text-[11px] tabular-nums text-ink/60">
@@ -242,7 +244,7 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
                 <div key={w.day} className="flex h-full flex-1 flex-col items-center gap-1">
                   <div className="relative w-full flex-1">
                     <div
-                      className={cn('absolute inset-x-0 bottom-0', m >= goal ? 'bg-[#15803d]' : m > 0 ? 'bg-brand' : 'bg-ink/10')}
+                      className={cn('absolute inset-x-0 bottom-0 rounded-md', m >= goal ? 'bg-emerald-500' : m > 0 ? 'bg-brand' : 'bg-ink/10')}
                       style={{ height: `${Math.max(3, (m / maxWeekMin) * 100)}%` }}
                       title={`${Math.round(m)} мин`}
                     />
@@ -255,7 +257,7 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
           <p className="mt-2 text-[10px] text-ink/60">Ногоон = өдрийн зорилго биелсэн. Хугацааг хуудас идэвхтэй үед л тоолно.</p>
         </div>
 
-        <div className="border border-ink bg-surface p-4">
+        <div className="rounded-3xl border border-ink/10 bg-surface/80 p-5">
           <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/55">Ур чадвар</h3>
           <div className="mt-3 space-y-3">
             <Meter label="Дүрмийн хичээл" value={grammarDone / lessons.length} text={`${grammarDone}/${lessons.length}${grammarAvg !== null ? ` · дундаж ${grammarAvg}%` : ''}`} />
@@ -271,13 +273,13 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
           </div>
           {weak.length > 0 && (
             <div className="mt-4 border-t border-ink/10 pt-3">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#b91c1c]">Давтагддаг алдаа</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-red-400">Давтагддаг алдаа</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {weak.map(w => (
                   <Link
                     key={w.topic}
                     href={`/tools/${lang}/tutor?mode=drill&topic=${encodeURIComponent(w.topic)}`}
-                    className="border border-[#b91c1c]/30 px-2 py-0.5 text-xs hover:border-[#b91c1c]"
+                    className="rounded-full border border-red-500/30 px-2.5 py-0.5 text-xs hover:border-red-500"
                   >
                     {w.topic} · {w.count}
                   </Link>
@@ -295,7 +297,7 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
           <select
             value={d.goalMinutes}
             onChange={e => study.setGoals({ goalMinutes: Number(e.target.value) })}
-            className="border border-ink/30 bg-surface px-1.5 py-1"
+            className="rounded-lg border border-ink/20 bg-surface px-2 py-1"
           >
             {[15, 30, 45, 60, 90].map(m => (
               <option key={m} value={m}>
@@ -309,7 +311,7 @@ export default function TodayDashboard({ lang }: { lang: CurriculumLang }) {
           <select
             value={d.newPerDay}
             onChange={e => study.setGoals({ newPerDay: Number(e.target.value) })}
-            className="border border-ink/30 bg-surface px-1.5 py-1"
+            className="rounded-lg border border-ink/20 bg-surface px-2 py-1"
           >
             {[5, 10, 15, 20, 30].map(n => (
               <option key={n} value={n}>
@@ -352,7 +354,7 @@ function Stat({
       </p>
       {bar !== undefined && (
         <div className="absolute inset-x-0 bottom-0 h-1 bg-ink/5">
-          <div className={cn('h-full', bar >= 1 ? 'bg-[#15803d]' : 'bg-brand')} style={{ width: `${bar * 100}%` }} />
+          <div className={cn('h-full', bar >= 1 ? 'bg-emerald-500' : 'bg-brand')} style={{ width: `${bar * 100}%` }} />
         </div>
       )}
     </div>
@@ -366,8 +368,8 @@ function Meter({ label, value, text, muted }: { label: string; value: number; te
         <span className={muted ? 'text-ink/55' : ''}>{label}</span>
         <span className="tabular-nums text-ink/55">{text}</span>
       </div>
-      <div className="mt-1 h-1.5 bg-ink/10">
-        <div className={cn('h-full', muted ? 'bg-ink/40' : 'bg-brand')} style={{ width: `${Math.min(100, value * 100)}%` }} />
+      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink/10">
+        <div className={cn('h-full rounded-full', muted ? 'bg-ink/40' : 'bg-brand')} style={{ width: `${Math.min(100, value * 100)}%` }} />
       </div>
     </div>
   );

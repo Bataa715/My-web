@@ -65,7 +65,7 @@ export default function JapaneseGrammarRulePage({
     <ToolPageShell
       title={rule?.title || 'Grammar'}
       breadcrumbs={[
-        { label: 'Хэрэгсэл', href: '/hub#tools' },
+        { label: 'Хэрэгсэл', href: '/dashboard#tools' },
         { label: 'Япон хэл', href: '/tools/japanese' },
         { label: 'Дүрэм', href: '/tools/japanese/grammar' },
         { label: rule?.title || 'Дүрэм' },

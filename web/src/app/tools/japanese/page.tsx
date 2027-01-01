@@ -1,21 +1,14 @@
 'use client';
 
-import ToolPageShell from '@/features/tools/ToolPageShell';
 import { CURRICULA } from '@/features/language/curriculum';
 import LanguageHub from '@/features/language/components/curriculum/LanguageHub';
 
 export default function JapaneseToolsPage() {
   return (
-    <ToolPageShell
-      title="Япон хэл"
-      description="Кана → дүрэм → үгсийн сан дарааллаар сур."
-      breadcrumbs={[
-        { label: 'Хэрэгсэл', href: '/hub#tools' },
-        { label: 'Япон хэл' },
-      ]}
-    >
-      <LanguageHub
+    <LanguageHub
         lang="japanese"
+        title="Япон хэл"
+        description="Кана → дүрэм → үгсийн сан дарааллаар сур."
         intro="Япон хэлийг эхнээс нь сурч байгаа бол эхлээд кана үсгээ (хирагана, катакана) цээжил, дараа нь дүрмийн хичээлүүдээр өгүүлбэр бүтээж сур. Хичээл бүр ромажи уншлагатай."
         steps={[
           {
@@ -98,6 +91,5 @@ export default function JapaneseToolsPage() {
           },
         ]}
       />
-    </ToolPageShell>
   );
 }

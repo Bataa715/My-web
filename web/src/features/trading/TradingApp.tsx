@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { BookOpen, Calculator as CalcIcon, ClipboardCheck, NotebookPen, Target } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import LearningShell, { type LearnTab } from '@/features/tools/LearningShell';
 import { AiDrill } from '@/features/learn-ai/AiHelp';
 import { DEMO, LESSON_BY_ID, LESSONS, QUESTIONS } from './curriculum';
 import { useTrading } from './store';
@@ -11,11 +13,11 @@ import { Calculator } from './components/Calculator';
 import { Journal } from './components/Journal';
 
 type Tab = 'lessons' | 'test' | 'calc' | 'journal';
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'lessons', label: '📚 Хичээл' },
-  { id: 'test', label: '✅ Тест' },
-  { id: 'calc', label: '🧮 Тооцоолуур' },
-  { id: 'journal', label: '📒 Журнал' },
+const TABS: LearnTab<Tab>[] = [
+  { id: 'lessons', label: 'Хичээл', icon: BookOpen },
+  { id: 'test', label: 'Тест', icon: ClipboardCheck },
+  { id: 'calc', label: 'Тооцоолуур', icon: CalcIcon },
+  { id: 'journal', label: 'Журнал', icon: NotebookPen },
 ];
 
 export function TradingApp() {
@@ -24,88 +26,93 @@ export function TradingApp() {
   // localStorage progress only exists in the browser: render after mount so markup matches.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  const done = useTrading(s => s.lessonsDone);
+  const qstats = useTrading(s => s.qstats);
+  const journal = useTrading(s => s.journal);
 
   const go = (id: string | null) => {
     setOpen(id);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const doneCount = mounted ? LESSONS.filter(l => done[l.id]).length : 0;
+  const answers = mounted ? Object.values(qstats) : [];
+  const right = answers.filter(q => q.last === 'correct').length;
+  const nextUp = mounted ? LESSONS.find(l => !done[l.id]) : undefined;
+
   return (
-    <div className="border border-ink bg-paper text-ink">
-      <nav className="flex overflow-x-auto border-b border-ink bg-surface">
-        {TABS.map(t => (
-          <button
-            key={t.id}
-            onClick={() => {
-              setTab(t.id);
-              setOpen(null);
-            }}
-            className={cn('whitespace-nowrap px-4 py-3 text-[13px] font-semibold transition', tab === t.id ? 'bg-ink text-paper' : 'text-ink/60 hover:text-ink')}
-          >
-            {t.label}
-          </button>
-        ))}
-      </nav>
-      <div className="mx-auto max-w-3xl p-4 sm:p-6">
-        {!mounted ? null : tab === 'lessons' ? (
-          open && LESSON_BY_ID[open] ? (
-            <LessonView key={open} lesson={LESSON_BY_ID[open]} onBack={() => go(null)} onOpen={go} />
-          ) : (
-            <LessonList onOpen={go} />
-          )
-        ) : tab === 'test' ? (
-          <TestTab />
-        ) : tab === 'calc' ? (
-          <Calculator />
+    <LearningShell
+      title="Трейдинг"
+      description="Тэгээс эхлэн трейд сурах: хичээл, MT5 demo дадлага, тооцоолуур, журнал, AI багш."
+      progress={{ done: doneCount, total: LESSONS.length, label: 'хичээл дууссан' }}
+      stats={[
+        { icon: BookOpen, label: 'Хичээл', value: doneCount, unit: `/ ${LESSONS.length}`, bar: LESSONS.length ? doneCount / LESSONS.length : 0 },
+        { icon: Target, label: 'Тестийн оноо', value: answers.length ? `${Math.round((right / answers.length) * 100)}%` : '—' },
+        { icon: ClipboardCheck, label: 'Хариулсан', value: answers.length, unit: 'асуулт' },
+        { icon: NotebookPen, label: 'Журнал', value: mounted ? journal.length : 0, unit: 'арилжаа' },
+      ]}
+      next={
+        nextUp
+          ? {
+              kicker: 'Дараагийн хичээл',
+              title: nextUp.title,
+              onClick: () => {
+                setTab('lessons');
+                go(nextUp.id);
+              },
+            }
+          : null
+      }
+      tabs={TABS}
+      tab={tab}
+      onTab={t => {
+        setTab(t);
+        setOpen(null);
+      }}
+    >
+      {!mounted ? null : tab === 'lessons' ? (
+        open && LESSON_BY_ID[open] ? (
+          <LessonView key={open} lesson={LESSON_BY_ID[open]} onBack={() => go(null)} onOpen={go} />
         ) : (
-          <Journal />
-        )}
-      </div>
-    </div>
+          <LessonList onOpen={go} />
+        )
+      ) : tab === 'test' ? (
+        <TestTab />
+      ) : tab === 'calc' ? (
+        <Calculator />
+      ) : (
+        <Journal />
+      )}
+    </LearningShell>
   );
 }
 
 function LessonList({ onOpen }: { onOpen: (id: string) => void }) {
   const done = useTrading(s => s.lessonsDone);
   const labs = useTrading(s => s.labs);
-  const count = LESSONS.filter(l => done[l.id]).length;
-  const nextUp = LESSONS.find(l => !done[l.id]);
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="border-2 border-ink bg-surface p-5">
+      <div className="rounded-3xl border border-ink/10 bg-surface/80 p-6">
         <h2 className="text-xl font-bold">📈 Трейдинг: тэгээс demo данс хүртэл</h2>
         <p className="mt-1 text-[13.5px] leading-relaxed text-ink/70">
           10 хичээл. Онол → MT5 demo дээр гараар дадлага → тест. Эхлээд эрсдэлээ удирдаж сур; ашиг дараа нь ирнэ. Бүх дадлагыг
           <b> demo данс</b> дээр хийнэ — бодит мөнгө эрсдэлд орохгүй.
         </p>
-        <div className="mt-3 h-2 w-full bg-ink/10">
-          <div className="h-full bg-brand transition-all" style={{ width: `${(count / LESSONS.length) * 100}%` }} />
-        </div>
-        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[12px] text-ink/60">
-          <span>
-            {count}/{LESSONS.length} хичээл судалсан
-          </span>
-          <a href={DEMO.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand underline">
-            MT5 demo terminal ↗
-          </a>
-        </div>
-        {nextUp && (
-          <button onClick={() => onOpen(nextUp.id)} className="mt-4 bg-ink px-5 py-2.5 text-[13px] font-semibold text-paper">
-            {count ? 'Үргэлжлүүлэх' : 'Эхлэх'}: {nextUp.title} →
-          </button>
-        )}
+        <a href={DEMO.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex text-[12.5px] font-semibold text-[color:var(--course)] underline-offset-4 hover:underline">
+          MT5 demo terminal ↗
+        </a>
         <p className="mt-3 text-[11.5px] text-ink/50">
           🔒 MT5 нууц үгээ хэнд ч, ямар ч чат эсвэл AI-д бүү өг. Энэ сайт таны данс руу нэвтрэхгүй — бүх дадлагыг та өөрөө terminal дээр хийнэ.
         </p>
       </div>
 
-      <ol className="flex flex-col gap-2">
+      <ol className="grid gap-3 sm:grid-cols-2">
         {LESSONS.map((l, i) => {
           const steps = labs[l.id]?.length ?? 0;
           return (
             <li key={l.id}>
-              <button onClick={() => onOpen(l.id)} className="flex w-full items-center gap-3 border border-ink/15 bg-surface p-4 text-left transition hover:border-ink">
+              <button onClick={() => onOpen(l.id)} className="flex h-full w-full items-center gap-4 rounded-3xl border border-ink/10 bg-surface/80 p-5 text-left transition hover:-translate-y-0.5 hover:border-[color:var(--course)]">
                 <span className="text-2xl">{l.icon}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[11px] text-ink/45">
@@ -114,7 +121,7 @@ function LessonList({ onOpen }: { onOpen: (id: string) => void }) {
                   <span className="block font-semibold">{l.title}</span>
                   <span className="block truncate text-[12.5px] text-ink/55">{l.en}</span>
                 </span>
-                {done[l.id] ? <span className="text-emerald-600">✓</span> : <span className="text-ink/30">→</span>}
+                {done[l.id] ? <span className="text-emerald-400">✓</span> : <span className="text-ink/30">→</span>}
               </button>
             </li>
           );

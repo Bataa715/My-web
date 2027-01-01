@@ -1,22 +1,15 @@
 'use client';
 
-import ToolPageShell from '@/features/tools/ToolPageShell';
 import { CURRICULA } from '@/features/language/curriculum';
 import LanguageHub from '@/features/language/components/curriculum/LanguageHub';
 
 export default function EnglishDashboardPage() {
   return (
-    <ToolPageShell
-      title="English"
-      description="Англи хэлийг дүрэм → үг → дадлага дарааллаар сур."
-      breadcrumbs={[
-        { label: 'Хэрэгсэл', href: '/hub#tools' },
-        { label: 'Англи хэл' },
-      ]}
-    >
-      <LanguageHub
+    <LanguageHub
         lang="english"
-        intro="Шинээр эхэлж байгаа бол дээрх «Өнөөдөр юу сурах вэ» жагсаалтыг дагаарай. Ахиц таны бүртгэлд хадгалагдах тул өөр төхөөрөмжөөс ороход ч алдагдахгүй."
+        title="Англи хэл"
+        description="Англи хэлийг дүрэм → үг → дадлага дарааллаар сур."
+        intro="Шинээр эхэлж байгаа бол «Өнөөдөр» хэсгийн төлөвлөгөөг дагаарай. Ахиц таны бүртгэлд хадгалагдах тул өөр төхөөрөмжөөс ороход ч алдагдахгүй."
         steps={[
           {
             id: 'grammar',
@@ -98,6 +91,5 @@ export default function EnglishDashboardPage() {
           },
         ]}
       />
-    </ToolPageShell>
   );
 }

@@ -1,104 +1,61 @@
 'use client';
 
+import { BookOpen, Brain, ShieldCheck } from 'lucide-react';
 import { LESSONS } from '@/features/cyber/curriculum/lessons';
-import { QUESTIONS, DOMAINS } from '@/features/cyber/quiz/questions';
+import { QUESTIONS, DOMAINS, type Domain } from '@/features/cyber/quiz/questions';
 import { useProgress } from '@/features/cyber/store/progress';
-import { readiness } from '@/features/cyber/curriculum/analytics';
+import { LearnHeading, ModuleGrid } from '@/features/tools/LearningShell';
 import type { PageProps } from './learnTypes';
 
-export function Home({ goTab }: Pick<PageProps, 'goTab'>) {
-  const s = useProgress();
-  const rd = readiness(s);
-  const answered = Object.values(s.qstats).reduce((a, q) => a + q.seen, 0);
+export function Home({ goTab, goLesson }: Pick<PageProps, 'goTab'> & { goLesson: (d: Domain) => void }) {
+  const done = useProgress(s => s.lessonsDone);
+  const qstats = useProgress(s => s.qstats);
   const lessonCount = Object.keys(LESSONS).length;
-  const lessonsDone = DOMAINS.filter((d) => s.lessonsDone[d]).length;
-  const hasProgress = answered > 0 || lessonsDone > 0;
+
+  // per-domain accuracy from the questions answered so far
+  const accuracy = (d: Domain) => {
+    let seen = 0;
+    let right = 0;
+    for (const q of QUESTIONS) {
+      if (q.domain !== d) continue;
+      const st = qstats[q.id];
+      if (!st) continue;
+      seen += st.seen;
+      right += st.correct;
+    }
+    return seen ? right / seen : undefined;
+  };
 
   return (
-    <div className="relative mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center px-6 pb-12 pt-10">
-      <p className="max-w-md text-center text-[15px] leading-relaxed text-txt-dim">
-        Кибер аюулгүй байдлыг <span className="text-txt">эхнээс нь, өндөр түвшинд</span> эзэмш.
-        Гүнзгий хичээл сурч, {QUESTIONS.length}+ асуултаар мэдлэгээ бат болго.
-      </p>
-
-      {/* Progress strip */}
-      {hasProgress && (
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 rounded-none border border-line bg-ink-800/60 px-6 py-3">
-          <Stat value={`${rd.score}%`} label="Бэлэн байдал" color={rd.color} />
-          <div className="h-8 w-px bg-line" />
-          <Stat value={`${lessonsDone}/${lessonCount}`} label="Хичээл" color="text-cspc" />
-          <div className="h-8 w-px bg-line" />
-          <Stat value={`🔥 ${s.streak.current}`} label="Дараалсан хоног" color="text-txt" />
-        </div>
-      )}
-
-      {/* Two entry cards */}
-      <div className="mt-10 grid w-full gap-4 sm:grid-cols-2">
-        <EntryCard
-          icon="📖"
-          title="Хичээл"
-          subtitle="Lessons"
-          desc={`${lessonCount} гүнзгий сэдэв — жишээ зүйрлэл, диаграм, халдлага→илрүүлэх→хамгаалах.`}
-          cspc=""
-          onClick={() => goTab('lessons')}
-        />
-        <EntryCard
-          icon="🧠"
-          title="Тест"
-          subtitle="Test"
-          desc={`${QUESTIONS.length} асуулт — сэдвээр дадлага, цаг хэмжсэн шалгалт, тайлбартай.`}
-          cspc=""
-          onClick={() => goTab('test')}
+    <div className="space-y-10">
+      <div>
+        <ModuleGrid
+          items={[
+            { id: 'lessons', title: 'Хичээл', text: `${lessonCount} гүнзгий сэдэв — зүйрлэл, диаграм, халдлага → илрүүлэх → хамгаалах.`, icon: BookOpen, onClick: () => goTab('lessons'), meta: 'Эхлэх' },
+            { id: 'test', title: 'Тест', text: `${QUESTIONS.length} асуулт — сэдвээр дадлага, цаг хэмжсэн шалгалт, тайлбартай.`, icon: Brain, onClick: () => goTab('test'), meta: 'Эхлэх' },
+          ]}
         />
       </div>
 
-      <p className="mt-auto pt-14 text-center text-[11px] text-txt-dim">
-        Боловсролын зорилготой. Явц энэ төхөөрөмжид хадгалагдана.
-      </p>
-    </div>
-  );
-}
-
-function Stat({ value, label, color }: { value: string; label: string; color: string }) {
-  return (
-    <div className="text-center">
-      <div className={`text-lg font-bold ${color}`}>{value}</div>
-      <div className="text-[10px] uppercase tracking-wider text-txt-dim">{label}</div>
-    </div>
-  );
-}
-
-function EntryCard({
-  icon, title, subtitle, desc, cspc, onClick, href, cta = 'Эхлэх', className = '',
-}: {
-  icon: string; title: string; subtitle: string; desc: string; cspc: string;
-  onClick?: () => void; href?: string; cta?: string; className?: string;
-}) {
-  const inner = (
-    <>
-      <span className="text-5xl">{icon}</span>
-      <div className="mt-4 flex items-baseline gap-2">
-        <h2 className="text-xl font-bold text-txt">{title}</h2>
-        <span className="text-xs text-txt-dim">{subtitle}</span>
+      <div>
+        <LearnHeading title="Сэдвүүд" sub="Сэдэв бүрийн явц, тестийн оноо." />
+        <ModuleGrid
+          numbered
+          items={DOMAINS.filter(d => LESSONS[d]).map(d => {
+            const acc = accuracy(d);
+            return {
+              id: d,
+              title: LESSONS[d].titleMn,
+              text: LESSONS[d].titleEn,
+              icon: ShieldCheck,
+              onClick: () => goLesson(d),
+              done: !!done[d],
+              progress: acc ?? (done[d] ? 1 : 0),
+              meta: acc !== undefined ? `${Math.round(acc * 100)}% зөв` : done[d] ? 'Судалсан' : 'Эхлээгүй',
+            };
+          })}
+        />
       </div>
-      <p className="mt-2 flex-1 text-[13px] leading-relaxed text-txt-dim">{desc}</p>
-      <div className="mt-5 flex items-center gap-1.5 text-sm font-semibold text-cspc opacity-80 transition group-hover:gap-3 group-hover:opacity-100">
-        {cta} <span>→</span>
-      </div>
-    </>
-  );
-  const cls = `group flex flex-col rounded-none border bg-surface border-ink hover:border-cspc p-6 text-left transition-all hover:-translate-y-1  ${cspc} ${className}`;
-
-  if (href) {
-    return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
-        {inner}
-      </a>
-    );
-  }
-  return (
-    <button onClick={onClick} className={cls}>
-      {inner}
-    </button>
+    </div>
   );
 }

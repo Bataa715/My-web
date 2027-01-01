@@ -9,7 +9,7 @@ describe('appearance', () => {
       accent: 'crimson',
       backdrop: 'snow',
       density: 'comfortable',
-      landing: '/hub',
+      landing: '/dashboard',
     });
     expect(sanitizeAppearance(null).mode).toBe('light');
   });

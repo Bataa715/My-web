@@ -37,7 +37,7 @@ export default function ToolPageShell({ title, description, eyebrow, breadcrumbs
   const tool = TOOLS.find(t => pathname === t.href || pathname.startsWith(t.href + '/'));
 
   // Back goes one level up: the nearest crumb with a link, else the tools list.
-  const back = [...breadcrumbs].reverse().find(c => c.href) ?? { label: 'Хэрэгсэл', href: '/hub#tools' };
+  const back = [...breadcrumbs].reverse().find(c => c.href) ?? { label: 'Хэрэгсэл', href: '/dashboard#tools' };
   const trail = breadcrumbs.filter(c => !c.href).slice(0, -1);
   const group = tool ? TOOL_GROUPS.find(g => g.id === tool.group)?.title : undefined;
   // parts stay separate text nodes so the UI translator can swap each one

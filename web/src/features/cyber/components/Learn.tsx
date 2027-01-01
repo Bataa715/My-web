@@ -1,7 +1,11 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import type { Domain } from '@/features/cyber/quiz/questions';
+import { BookOpen, Brain, Flame, Gauge, LayoutDashboard, Star } from 'lucide-react';
+import { DOMAINS, QUESTIONS, type Domain } from '@/features/cyber/quiz/questions';
+import { LESSONS } from '@/features/cyber/curriculum/lessons';
+import { readiness } from '@/features/cyber/curriculum/analytics';
+import LearningShell, { type LearnTab as LearnTabDef } from '@/features/tools/LearningShell';
 import { useProgress, type Lang } from '@/features/cyber/store/progress';
 import { QuizSession } from './QuizSession';
 import { Home } from './Home';
@@ -9,9 +13,10 @@ import { Lessons } from './Lessons';
 import { Test } from './Test';
 import type { LearnTab, SessionRequest } from './learnTypes';
 
-const TABS: { id: LearnTab; label: string; icon: string }[] = [
-  { id: 'lessons', label: 'Хичээл', icon: '📖' },
-  { id: 'test', label: 'Тест', icon: '🧠' },
+const TABS: LearnTabDef<LearnTab>[] = [
+  { id: 'home', label: 'Тойм', icon: LayoutDashboard },
+  { id: 'lessons', label: 'Хичээл', icon: BookOpen },
+  { id: 'test', label: 'Тест', icon: Brain },
 ];
 
 const LANGS: { id: Lang; label: string }[] = [
@@ -23,92 +28,79 @@ export function Learn() {
   const [tab, setTab] = useState<LearnTab>('home');
   const [lessonDomain, setLessonDomain] = useState<Domain | null>(null);
   const [session, setSession] = useState<{ req: SessionRequest; key: number } | null>(null);
-  const lang = useProgress((s) => s.lang);
-  const setLang = useProgress((s) => s.setLang);
-  const streak = useProgress((s) => s.streak.current);
+  const s = useProgress();
+  const lang = s.lang;
+  const setLang = s.setLang;
+  const rd = readiness(s);
+  const lessonsDone = DOMAINS.filter(d => s.lessonsDone[d]).length;
+  const nextDomain = DOMAINS.find(d => !s.lessonsDone[d] && LESSONS[d]);
 
   const config = useMemo(() => (session ? session.req.build() : null), [session]);
 
+  const goLesson = (d: Domain) => {
+    setSession(null);
+    setLessonDomain(d);
+    setTab('lessons');
+  };
   const pageProps = {
     launch: (req: SessionRequest) => setSession({ req, key: 0 }),
-    goTab: setTab,
-    goLesson: (d: Domain) => { setLessonDomain(d); setTab('lessons'); },
+    goTab: (t: LearnTab) => {
+      setSession(null);
+      setTab(t);
+    },
+    goLesson,
   };
 
-  // Quiz overlay (full screen)
-  if (session && config) {
-    return (
-      <div className="min-h-[80vh] border border-ink bg-surface text-txt">
-        <QuizSession
-          key={session.key}
-          config={config}
-          onExit={() => setSession(null)}
-          onRetry={() => setSession((s) => (s ? { ...s, key: s.key + 1 } : s))}
-          onFinish={(pct) => session.req.onFinish?.(pct)}
-          onLearn={(d) => { setSession(null); setLessonDomain(d); setTab('lessons'); }}
-        />
-      </div>
-    );
-  }
-
   return (
-    <div className="relative min-h-[80vh] border border-ink bg-surface text-txt">
-{tab === 'home' ? (
-        <div className="relative">
-          {/* minimal top-right controls on home */}
-          <div className="absolute right-4 top-4 z-10 flex items-center gap-2">
-            <LangToggle lang={lang} setLang={setLang} />
+    <LearningShell
+      title="Кибер аюулгүй байдал"
+      description={`Эхнээс нь өндөр түвшин хүртэл: гүнзгий хичээл, ${QUESTIONS.length}+ асуулт, цаг хэмжсэн шалгалт.`}
+      progress={{ done: lessonsDone, total: DOMAINS.length, label: 'сэдэв судалсан' }}
+      stats={[
+        { icon: Gauge, label: 'Бэлэн байдал', value: `${rd.score}%`, bar: rd.score / 100 },
+        { icon: BookOpen, label: 'Хичээл', value: lessonsDone, unit: `/ ${DOMAINS.length}` },
+        { icon: Flame, label: 'Цуврал', value: s.streak.current, unit: 'өдөр' },
+        { icon: Star, label: 'XP', value: s.xp },
+      ]}
+      next={nextDomain ? { kicker: 'Дараагийн сэдэв', title: LESSONS[nextDomain].titleMn, detail: LESSONS[nextDomain].titleEn, onClick: () => goLesson(nextDomain) } : null}
+      tabs={TABS}
+      tab={tab}
+      onTab={pageProps.goTab}
+      tools={<LangToggle lang={lang} setLang={setLang} />}
+    >
+      <div className="text-txt">
+        {session && config ? (
+          <div className="overflow-hidden rounded-3xl border border-ink/10 bg-surface/80">
+            <QuizSession
+              key={session.key}
+              config={config}
+              onExit={() => setSession(null)}
+              onRetry={() => setSession(x => (x ? { ...x, key: x.key + 1 } : x))}
+              onFinish={pct => session.req.onFinish?.(pct)}
+              onLearn={goLesson}
+            />
           </div>
-          <Home goTab={setTab} />
-        </div>
-      ) : (
-        <>
-          {/* Top bar */}
-          <header className="relative z-10 border-b border-ink bg-surface">
-            <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
-              <button onClick={() => setTab('home')} className="flex items-center gap-2">
-                <span className="text-sm font-semibold uppercase tracking-[0.18em] text-cspc">Cyber</span>
-              </button>
-              <div className="mx-auto flex gap-1 rounded-none border border-line bg-ink-800 p-1">
-                {TABS.map((t) => (
-                  <button
-                    key={t.id}
-                    onClick={() => setTab(t.id)}
-                    className={`rounded-none px-4 py-1.5 text-[13px] font-semibold transition ${tab === t.id ? 'bg-cspc/15 text-cspc' : 'text-txt-dim hover:text-txt'}`}
-                  >
-                    {t.icon} {t.label}
-                  </button>
-                ))}
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="hidden text-xs text-txt-dim sm:inline">🔥 {streak}</span>
-                <LangToggle lang={lang} setLang={setLang} />
-              </div>
-            </div>
-          </header>
-
-          {/* Page */}
-          <main className="relative mx-auto max-w-3xl px-4 py-7">
-            {tab === 'lessons' && <Lessons selected={lessonDomain} setSelected={setLessonDomain} launch={pageProps.launch} />}
-            {tab === 'test' && <Test {...pageProps} />}
-            <footer className="mt-14 pb-6 text-center text-[10px] text-txt-dim">
-              CSP · Cyber Security Practice — боловсролын зорилготой.
-            </footer>
-          </main>
-        </>
-      )}
-    </div>
+        ) : tab === 'home' ? (
+          <Home goTab={pageProps.goTab} goLesson={goLesson} />
+        ) : tab === 'lessons' ? (
+          <Lessons selected={lessonDomain} setSelected={setLessonDomain} launch={pageProps.launch} />
+        ) : (
+          <Test {...pageProps} />
+        )}
+        <p className="mt-14 text-center text-[11px] text-ink/40">Боловсролын зорилготой. Явц таны бүртгэлд хадгалагдана.</p>
+      </div>
+    </LearningShell>
   );
 }
 
 function LangToggle({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
   return (
-    <div className="flex overflow-hidden rounded-none border border-line text-[10px]">
+    <div className="flex overflow-hidden rounded-full border border-ink/15 bg-surface/80 p-0.5 text-[11px]">
       {LANGS.map((l) => (
         <button
           key={l.id}
           onClick={() => setLang(l.id)}
-          className={`px-2 py-1 transition ${lang === l.id ? 'bg-cspc/20 text-cspc' : 'text-txt-dim hover:text-txt'}`}
+          className={`rounded-full px-2.5 py-1 font-semibold transition ${lang === l.id ? 'bg-[color:var(--course)] text-white' : 'text-ink/55 hover:text-ink'}`}
         >
           {l.label}
         </button>

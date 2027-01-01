@@ -6,7 +6,7 @@
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type Density = 'comfortable' | 'compact';
-export type Landing = '/hub' | '/dashboard';
+export type Landing = '/dashboard';
 
 export interface Accent {
   id: string;
@@ -69,7 +69,7 @@ export interface Appearance {
   landing: Landing;
 }
 
-export const DEFAULT_APPEARANCE: Appearance = { mode: 'light', accent: 'crimson', backdrop: 'snow', density: 'comfortable', landing: '/hub' };
+export const DEFAULT_APPEARANCE: Appearance = { mode: 'light', accent: 'crimson', backdrop: 'snow', density: 'comfortable', landing: '/dashboard' };
 export const APPEARANCE_KEY = 'appearance';
 
 export function sanitizeAppearance(v: unknown): Appearance {
@@ -79,7 +79,7 @@ export function sanitizeAppearance(v: unknown): Appearance {
     accent: ACCENTS.some(a => a.id === o.accent) ? (o.accent as string) : 'crimson',
     backdrop: BACKDROPS.some(b => b.id === o.backdrop) ? (o.backdrop as string) : 'snow',
     density: o.density === 'compact' ? 'compact' : 'comfortable',
-    landing: o.landing === '/dashboard' ? '/dashboard' : '/hub',
+    landing: '/dashboard',
   };
 }
 

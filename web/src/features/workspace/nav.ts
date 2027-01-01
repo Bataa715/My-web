@@ -1,4 +1,4 @@
-import { Home, LayoutDashboard, Newspaper, Settings, Shapes, ShieldAlert, UserRound, type LucideIcon } from 'lucide-react';
+import { Home, LayoutDashboard, Newspaper, Settings, ShieldAlert, UserRound, type LucideIcon } from 'lucide-react';
 import { TOOLS, type ToolEntry } from '@/lib/tools';
 
 export interface NavItem {
@@ -29,7 +29,6 @@ export const WORKSPACE_NAV: NavGroup[] = [
     items: [
       { id: 'dashboard', title: 'Хянах самбар', href: '/dashboard', icon: LayoutDashboard, keywords: 'dashboard өнөөдөр analytics тайлан статистик report' },
       { id: 'news', title: 'Аюулгүй байдлын мэдээ', href: '/news', icon: ShieldAlert, keywords: 'security news cve vulnerability эмзэг байдал халдлага мэдээ' },
-      { id: 'hub', title: 'Хэрэгсэл', href: '/hub', icon: Shapes, keywords: 'tools hub хэрэгслүүд 3d' },
       { id: 'home', title: 'Портфолио', href: '/', icon: Home, keywords: 'portfolio нүүр home cv' },
       { id: 'about', title: 'Миний тухай', href: '/personal', icon: UserRound, keywords: 'about me профайл боловсрол education hobby' },
       { id: 'blog', title: 'Блог', href: '/blog', icon: Newspaper, keywords: 'blog post нийтлэл бичих' },

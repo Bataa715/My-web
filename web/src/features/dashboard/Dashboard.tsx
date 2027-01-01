@@ -3,11 +3,13 @@
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { ArrowUpRight, BookOpen, Globe2, GraduationCap, Heart, LayoutGrid, Lock, Newspaper, PencilLine, UserRound } from 'lucide-react';
+import { MousePointerClick, ArrowUpRight, BookOpen, Globe2, GraduationCap, Heart, LayoutGrid, Lock, Newspaper, PencilLine, UserRound } from 'lucide-react';
 import { useSupabase } from '@/supabase';
 import { doc, getDoc } from '@/supabase/db';
 import { TOOLS } from '@/lib/tools';
 import { useUserCollection } from './data';
+
+const Hub3D = dynamic(() => import('@/features/home/Hub3D'), { ssr: false, loading: () => <div className="h-full w-full" /> });
 
 const ControlPanel = dynamic(() => import('@/features/control/ControlPanel'), { ssr: false });
 
@@ -100,14 +102,14 @@ function ProfileHero() {
             <PencilLine className="h-4 w-4" /> Портфолио засах
           </Link>
           <Link href="/personal" className="fx-outline h-10 px-5 text-[13px]">
-            <UserRound className="h-4 w-4" /> Миний тухай
+            <UserRound className="h-4 w-4" /> Хувийн амьдрал
           </Link>
         </div>
       </div>
       {p && (
         <p className="relative mt-6 inline-flex flex-wrap items-center gap-2 rounded-full border border-ink/10 bg-paper/60 px-4 py-2 text-xs text-ink/65">
           {p.isPublic ? <Globe2 className="h-3.5 w-3.5 text-state-ok" aria-hidden /> : <Lock className="h-3.5 w-3.5" aria-hidden />}
-          «Миний тухай» хуудас {p.isPublic ? 'нийтэд нээлттэй — зочид харж чадна.' : 'хувийн — зөвхөн чи харна.'}
+          Портфолио {p.isPublic ? 'нийтэд нээлттэй — зочид харж чадна.' : 'хувийн — зөвхөн чи харна.'}
         </p>
       )}
     </section>
@@ -123,9 +125,9 @@ function MySite() {
   const posts = blog.docs.filter(d => d.data.published !== false).length;
 
   const tiles = [
-    { label: 'Хэрэгсэл', value: TOOLS.length, icon: LayoutGrid, href: '/hub#tools' },
+    { label: 'Хэрэгсэл', value: TOOLS.length, icon: LayoutGrid, href: '/dashboard#tools' },
     { label: 'Хобби', value: hobbies.docs.length, icon: Heart, href: '/personal', loading: hobbies.loading },
-    { label: 'Боловсрол, туршлага', value: education.docs.length + experiences.docs.length, icon: GraduationCap, href: '/#experience', loading: education.loading || experiences.loading },
+    { label: 'Боловсрол, туршлага', value: education.docs.length + experiences.docs.length, icon: GraduationCap, href: '/#education', loading: education.loading || experiences.loading },
     { label: 'Блог нийтлэл', value: posts, icon: blog.docs.length ? Newspaper : BookOpen, href: '/blog', loading: blog.loading },
   ];
 
@@ -150,27 +152,33 @@ function MySite() {
 /** One click into any tool. */
 function ToolLauncher() {
   return (
-    <section className={`${card} p-5 sm:p-6`}>
-      <div className="mb-4 flex items-center justify-between">
+    <section id="tools" className={`${card} scroll-mt-24 overflow-hidden p-5 sm:p-6`}>
+      <div className="mb-2 flex items-center justify-between">
         <h2 className="text-lg font-bold">Хэрэгсэл</h2>
-        <Link href="/hub#tools" className="text-[12px] font-semibold text-brand hover:underline">
-          Бүгдийг үзэх
-        </Link>
+        <p className="hidden items-center gap-2 text-[11.5px] text-ink/45 lg:flex">
+          <MousePointerClick className="h-4 w-4" /> Гараг дээр дарж нээ · хулганаар эргүүл
+        </p>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        {TOOLS.map(t => (
-          <Link
-            key={t.id}
-            href={t.href}
-            className="group flex flex-col items-start gap-3 rounded-2xl border border-ink/10 bg-paper/50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-[color:var(--c)]"
-            style={{ ['--c' as string]: t.color }}
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl text-white" style={{ background: `linear-gradient(135deg, ${t.color}, color-mix(in srgb, ${t.color} 55%, #000))` }}>
-              <t.icon className="h-5 w-5" aria-hidden />
-            </span>
-            <span className="text-[13px] font-semibold leading-tight">{t.title}</span>
-          </Link>
-        ))}
+      <div className="grid items-center gap-6 lg:grid-cols-[1.1fr_1fr]">
+        <div className="relative h-[320px] sm:h-[400px] lg:h-[440px]">
+          <div aria-hidden className="pointer-events-none absolute inset-[14%] rounded-full bg-brand/15 blur-3xl" />
+          <Hub3D dark />
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {TOOLS.map(t => (
+            <Link
+              key={t.id}
+              href={t.href}
+              className="group flex flex-col items-start gap-3 rounded-2xl border border-ink/10 bg-paper/50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-[color:var(--c)]"
+              style={{ ['--c' as string]: t.color }}
+            >
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl text-white transition group-hover:scale-110" style={{ background: `linear-gradient(135deg, ${t.color}, color-mix(in srgb, ${t.color} 55%, #000))` }}>
+                <t.icon className="h-5 w-5" aria-hidden />
+              </span>
+              <span className="text-[13px] font-semibold leading-tight">{t.title}</span>
+            </Link>
+          ))}
+        </div>
       </div>
     </section>
   );
