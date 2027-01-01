@@ -34,6 +34,7 @@ import { duration, fmtMonth, toDate, useExtras, useGithub, useProfile, usePublis
 import { Projects } from './Projects';
 import { HobbiesPreview, Photo } from './Hobbies';
 import { initials, PageGrid, SiteData, SiteFooter, socialLinks } from './shared';
+import { GlowBorder, HighlightLines } from '@/components/motion/fx';
 
 const ExtrasEditor = dynamic(() => import('./ExtrasEditor'), { ssr: false });
 
@@ -197,8 +198,11 @@ function Hero({ profile, roles, tagline, cert }: { profile: Profile; roles: stri
           <motion.span {...fade(0.08)} className="block">
             {profile.greeting || 'Сайн уу, би'}
           </motion.span>
-          <SplitText text={first} delay={0.2} className="block text-brand" />
-          {rest.length > 0 && <SplitText text={rest.join(' ')} delay={0.32} className="block text-brand" />}
+          <HighlightLines
+            lines={rest.length > 0 ? [first, rest.join(' ')] : [first]}
+            lineClassName="cursor-default text-brand"
+            render={(line, i) => <SplitText text={line} delay={0.2 + i * 0.12} />}
+          />
         </h1>
 
         {cert && (
@@ -226,17 +230,17 @@ function Hero({ profile, roles, tagline, cert }: { profile: Profile; roles: stri
 
         <motion.div {...fade(0.65)} className="mt-9 flex flex-wrap items-center gap-4">
           {profile.cvUrl ? (
-            <a href={profile.cvUrl} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-2 rounded-full border border-brand px-6 py-3 text-[12px] font-bold uppercase tracking-[0.14em] text-brand transition hover:bg-brand hover:text-white">
-              CV үзэх <ChevronRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            <a href={profile.cvUrl} target="_blank" rel="noopener noreferrer" className="fx-outline group h-[52px] px-8 text-[12px] font-semibold uppercase tracking-[2px]">
+              CV үзэх <ChevronRight className="h-4 w-4" />
             </a>
           ) : (
-            <a href="#projects" className="group inline-flex items-center gap-2 rounded-full border border-brand px-6 py-3 text-[12px] font-bold uppercase tracking-[0.14em] text-brand transition hover:bg-brand hover:text-white">
-              Төслүүд үзэх <ChevronRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            <a href="#projects" className="fx-outline group h-[52px] px-8 text-[12px] font-semibold uppercase tracking-[2px]">
+              Төслүүд үзэх <ChevronRight className="h-4 w-4" />
             </a>
           )}
           <span className="flex flex-wrap items-center gap-2.5">
             {socials.map(s => (
-              <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="flex h-11 w-11 items-center justify-center rounded-full border border-brand/60 text-brand transition hover:-translate-y-0.5 hover:bg-brand hover:text-white">
+              <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="fx-circle h-11 w-11">
                 <s.icon className="h-[18px] w-[18px]" />
               </a>
             ))}
@@ -505,7 +509,8 @@ function ExperienceCards({ jobs }: { jobs: Job[] }) {
         {jobs.map((j, i) => {
           const Icon = jobIcon(j.title);
           return (
-            <Card key={j.id ?? i} delay={(i % 2) * 0.08} className="flex gap-6">
+            <Reveal key={j.id ?? i} delay={(i % 2) * 0.08}>
+              <GlowBorder className="group h-full" inner="relative isolate flex h-full gap-6 overflow-hidden p-6 md:p-7">
               <div aria-hidden className="absolute -left-16 -top-16 -z-10 h-44 w-44 rounded-full bg-brand/25 blur-3xl transition-opacity duration-700 group-hover:opacity-100 md:opacity-70" />
               <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-linear-to-br from-brand/90 to-[#7c3aed] text-white shadow-lg shadow-brand/25 motion-safe:group-hover:animate-[site-float_2.4s_ease-in-out_infinite]">
                 <Icon className="h-9 w-9" strokeWidth={1.6} />
@@ -518,7 +523,8 @@ function ExperienceCards({ jobs }: { jobs: Job[] }) {
                 </p>
                 {j.description && <p className="mt-3 line-clamp-4 whitespace-pre-line text-[13px] leading-relaxed text-ink/70">{j.description}</p>}
               </div>
-            </Card>
+              </GlowBorder>
+            </Reveal>
           );
         })}
       </div>
@@ -611,7 +617,7 @@ function Contact({ profile }: { profile: Profile }) {
                 Надтай холбогдох <Send className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </ShimmerBorder>
           </Link>
-          <Link href="/personal" className="mt-6 inline-flex items-center gap-2 rounded-full border border-brand px-7 py-3 text-[13px] font-bold text-brand transition hover:bg-brand hover:text-white">
+          <Link href="/personal" className="fx-outline mt-6 h-[44px] px-7 text-[14px]">
             Хувийн амьдралаас минь сонирхох
           </Link>
         </Reveal>

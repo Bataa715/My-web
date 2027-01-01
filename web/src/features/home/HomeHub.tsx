@@ -74,16 +74,16 @@ export default function HomeHub() {
           </motion.p>
           <motion.div {...fade(0.24)} className="mt-8 flex flex-wrap gap-3">
             {user ? (
-              <Link href="/dashboard" className="group inline-flex items-center gap-2 bg-brand px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white hover:bg-brand-strong">
+              <Link href="/dashboard" className="group inline-flex h-[52px] items-center gap-2 rounded-full bg-brand px-7 text-[12px] font-semibold uppercase tracking-[2px] text-white transition-colors duration-200 hover:bg-brand-strong">
                 <LayoutDashboard className="h-4 w-4" /> Самбар
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                <ArrowRight className="h-4 w-4" />
               </Link>
             ) : (
-              <Link href="/login" className="group inline-flex items-center gap-2 bg-brand px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-white hover:bg-brand-strong">
-                Нэвтрэх <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              <Link href="/login" className="group inline-flex h-[52px] items-center gap-2 rounded-full bg-brand px-7 text-[12px] font-semibold uppercase tracking-[2px] text-white transition-colors duration-200 hover:bg-brand-strong">
+                Нэвтрэх <ArrowRight className="h-4 w-4" />
               </Link>
             )}
-            <Link href="/about" className="inline-flex items-center gap-2 border border-ink px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] hover:bg-ink hover:text-paper">
+            <Link href="/about" className="fx-outline h-[52px] px-7 text-[12px] uppercase tracking-[2px]">
               <UserRound className="h-4 w-4" /> Миний тухай
             </Link>
           </motion.div>

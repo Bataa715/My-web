@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, GitFork, Github, Star } from 'luci
 import { cn } from '@/lib/utils';
 import type { useGithub } from './data';
 import { EASE, Reveal, SectionHead } from './motion';
+import TiltCard from '@/components/motion/TiltCard';
 
 const PER_PAGE = 4;
 
@@ -110,7 +111,14 @@ export function Projects({ gh }: { gh: ReturnType<typeof useGithub> }) {
             >
               {shown.map(r => (
                 <article key={r.name} className="group relative flex flex-col overflow-hidden rounded-3xl border border-ink/10 bg-surface transition duration-500 hover:-translate-y-1 hover:border-brand/40">
-                  <Cover name={pretty(r.name)} lang={r.language} />
+                  <div className="relative">
+                    <TiltCard max={6}>
+                      <Cover name={pretty(r.name)} lang={r.language} />
+                    </TiltCard>
+                    <span className="pointer-events-none absolute left-1/2 top-4 z-10 max-w-[85%] -translate-x-1/2 translate-y-2 truncate rounded-full bg-zinc-950 px-4 py-0.5 text-[11px] text-white/85 opacity-0 ring-1 ring-white/10 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                      {(r.homepage || r.url).replace(/^https?:\/\//, '')}
+                    </span>
+                  </div>
                   <div className="flex flex-1 flex-col p-6 md:p-7">
                     <div className="flex items-start justify-between gap-4">
                       <h3 className="text-xl font-bold leading-tight tracking-tight">{pretty(r.name)}</h3>
@@ -144,7 +152,7 @@ export function Projects({ gh }: { gh: ReturnType<typeof useGithub> }) {
                         </a>
                         {r.homepage && (
                           <a href={r.homepage} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand">
-                            Сайт үзэх <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                            Сайт үзэх <ArrowUpRight className="h-4 w-4" />
                           </a>
                         )}
                       </span>
@@ -158,13 +166,13 @@ export function Projects({ gh }: { gh: ReturnType<typeof useGithub> }) {
           <Reveal className="mt-10 flex flex-wrap items-center justify-center gap-3">
             {pages > 1 && (
               <span className="flex items-center gap-2">
-                <button onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0} aria-label="Өмнөх" className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/20 transition hover:border-brand hover:text-brand disabled:opacity-30">
+                <button onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0} aria-label="Өмнөх" className="fx-arrow h-11 w-11">
                   <ArrowLeft className="h-4 w-4" />
                 </button>
                 <span className="min-w-14 text-center text-[12px] tabular-nums text-ink/55">
                   {page + 1} / {pages}
                 </span>
-                <button onClick={() => setPage(p => Math.min(pages - 1, p + 1))} disabled={page >= pages - 1} aria-label="Дараах" className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/20 transition hover:border-brand hover:text-brand disabled:opacity-30">
+                <button onClick={() => setPage(p => Math.min(pages - 1, p + 1))} disabled={page >= pages - 1} aria-label="Дараах" className="fx-arrow h-11 w-11">
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </span>
@@ -173,7 +181,7 @@ export function Projects({ gh }: { gh: ReturnType<typeof useGithub> }) {
               <a href={gh.data.user.url} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-3 rounded-full border border-ink/20 py-1.5 pl-1.5 pr-5 text-[13px] font-semibold transition hover:border-brand">
                 <Image src={gh.data.user.avatar} alt="" width={32} height={32} className="h-8 w-8 rounded-full" unoptimized />
                 Бүх төслийг GitHub дээр ({gh.data.user.repos})
-                <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                <ArrowUpRight className="h-4 w-4" />
               </a>
             )}
           </Reveal>

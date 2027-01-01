@@ -2080,3 +2080,112 @@ html[data-edit-mode='true'] body::after {
 .classic-ui .bg-ink:not(.gap-px) .text-white {
   color: var(--brand-fg);
 }
+
+/* ───────────────────────── FX kit: small interaction effects (button hovers etc.) */
+
+/* highlight wipe: a solid accent block sweeps over the text, shrinks to a cursor, then clears */
+.fx-hl-block {
+  position: absolute;
+  inset: -0.02em -0.08em;
+  padding: 0.02em 0.08em;
+  background: var(--brand);
+  color: var(--brand-fg);
+  white-space: nowrap;
+  pointer-events: none;
+  clip-path: inset(0 100% 0 0);
+  animation: fx-hl 1.15s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes fx-hl {
+  0% { clip-path: inset(0 100% 0 0); }
+  38% { clip-path: inset(0 0 0 0); }
+  52% { clip-path: inset(0 0 0 0); }
+  82% { clip-path: inset(0 calc(100% - 0.55em) 0 0); }
+  90% { clip-path: inset(0 calc(100% - 0.55em) 0 0); }
+  100% { clip-path: inset(0 100% 0 0); }
+}
+
+/* light that travels around a 1px border */
+.fx-glowborder { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.fx-glowborder-orb {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(300%, 900px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(from 0deg, transparent 0 62%, color-mix(in srgb, var(--brand) 35%, transparent) 76%, var(--brand) 88%, #fff 90%, var(--brand) 92%, transparent 98%);
+  animation: fx-orbit 5s linear infinite;
+  opacity: 1;
+}
+@keyframes fx-orbit { to { rotate: 1turn; } }
+
+/* outline accent pill → fills with the accent on hover (0.2s), its chevron nudges right */
+.fx-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--brand);
+  background: transparent;
+  color: var(--brand);
+  font-weight: 600;
+  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s, scale 0.15s;
+}
+.fx-outline:hover { background: var(--brand); color: var(--brand-fg); }
+
+/* circular icon button that slowly floods with the accent (0.5s) */
+.fx-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--brand);
+  color: var(--brand);
+  transition: background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1), color 0.5s cubic-bezier(0.4, 0, 0.2, 1), scale 0.15s;
+}
+.fx-circle:hover { background: var(--brand); color: var(--brand-fg); }
+
+/* dark round arrow (carousels, pagers) */
+.fx-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  background: #000;
+  color: var(--brand);
+  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s, scale 0.15s;
+}
+.fx-arrow:hover:not(:disabled) { background: color-mix(in srgb, var(--brand) 20%, #000); }
+.fx-arrow:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* chevrons / arrows inside any hovered control nudge in their direction */
+:is(a, button):is(:hover, :focus-visible) :is(svg.lucide-chevron-right, svg.lucide-arrow-right) { translate: 4px 0; }
+:is(a, button):is(:hover, :focus-visible) :is(svg.lucide-arrow-up-right, svg.lucide-external-link, svg.lucide-send) { translate: 2px -2px; }
+:is(a, button) :is(svg.lucide-chevron-right, svg.lucide-arrow-right, svg.lucide-arrow-up-right, svg.lucide-external-link, svg.lucide-send) {
+  transition: translate 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* every button gives a small press */
+button:not(:disabled):active,
+.fx-outline:active,
+.fx-circle:active,
+a[class*='rounded-full']:active { scale: 0.96; }
+
+/* inside tools: accent-outlined controls fill on hover like the site's pills */
+.classic-ui :is(button, a):is([class~='border-brand'], [class*='border-brand/']):is([class~='text-brand']):not(.bg-brand, [class~='bg-ink']):hover {
+  background-color: var(--brand);
+  border-color: var(--brand);
+  color: var(--brand-fg);
+}
+/* solid accent buttons: brighten + glow */
+.classic-ui :is(button, a).bg-brand:not(:disabled):hover {
+  filter: brightness(1.08);
+  box-shadow: 0 0 24px -8px var(--brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-hl-block, .fx-glowborder-orb { animation: none; display: none; }
+  button:not(:disabled):active { scale: none; }
+}

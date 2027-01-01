@@ -63,7 +63,7 @@ export function SiteFooter({ profile }: { profile: Profile }) {
       </p>
       <span className="flex items-center gap-3">
         {socials.map(s => (
-          <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="flex h-9 w-9 items-center justify-center rounded-full border border-brand/70 text-brand transition hover:bg-brand hover:text-white">
+          <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="fx-circle h-9 w-9">
             <s.icon className="h-4 w-4" />
           </a>
         ))}

@@ -198,10 +198,10 @@ function LifeCarousel({ nick, hobbies }: { nick: string; hobbies: Hobby[] }) {
       </div>
       {hobbies.length > 2 && (
         <div className="mx-auto mt-8 flex max-w-6xl justify-end gap-3 px-5 sm:px-8">
-          <button onClick={() => go(-1)} disabled={edge.start} aria-label="Өмнөх" className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-paper transition disabled:bg-ink/30">
+          <button onClick={() => go(-1)} disabled={edge.start} aria-label="Өмнөх" className="fx-arrow h-11 w-11">
             <ArrowLeft className="h-5 w-5" />
           </button>
-          <button onClick={() => go(1)} disabled={edge.end} aria-label="Дараах" className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-paper transition disabled:bg-ink/30">
+          <button onClick={() => go(1)} disabled={edge.end} aria-label="Дараах" className="fx-arrow h-11 w-11">
             <ArrowRight className="h-5 w-5" />
           </button>
         </div>

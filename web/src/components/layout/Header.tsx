@@ -43,6 +43,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuLabel,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
@@ -67,6 +68,7 @@ const Header = () => {
   const router = useRouter();
   const { t } = useTranslation();
   const { language, setLanguage, languages } = useLanguage();
+  const langCode = (language || 'mn').split('-')[0];
   useEffect(() => {
     const syncHash = () => setHash(window.location.hash);
     syncHash();
@@ -284,44 +286,25 @@ const Header = () => {
                   )}
                 >
                   <Globe className="h-[18px] w-[18px]" />
-                  <span className="hidden sm:inline">{languages.find(l => l.code === language)?.name ?? 'Монгол'}</span>
+                  <span className="hidden sm:inline">{languages.find(l => l.code === langCode)?.name ?? 'Монгол'}</span>
                   <ChevronDown className="h-3.5 w-3.5" />
                   <span className="sr-only">{t('common.settings')}</span>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-[200px]">
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
-                    <Globe className="h-4 w-4" />
-                    Хэл солих
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent className="min-w-[180px]">
-                    {languages.map(lang => (
-                      <DropdownMenuItem
-                        key={lang.code}
-                        onClick={() => setLanguage(lang.code)}
-                        className={cn(
-                          'flex items-center gap-3',
-                          language === lang.code && 'bg-primary/15'
-                        )}
-                      >
-                        <span
-                          className="text-xl leading-none font-emoji"
-                          style={{
-                            fontFamily:
-                              '"Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif',
-                          }}
-                        >
-                          {lang.flag}
-                        </span>
-                        <span className="flex-1">{lang.name}</span>
-                        {language === lang.code && (
-                          <Check className="h-4 w-4 text-primary" />
-                        )}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuSubContent>
-                </DropdownMenuSub>
+              <DropdownMenuContent align="end" sideOffset={8} className="min-w-[200px] rounded-xl border-brand/70 bg-[#0e0e17]/95 p-2 backdrop-blur-xl">
+                <DropdownMenuLabel className="px-3 pb-2 pt-1.5 text-[14px] font-bold">Хэл</DropdownMenuLabel>
+                {languages.map(lang => (
+                  <DropdownMenuItem
+                    key={lang.code}
+                    onClick={() => setLanguage(lang.code)}
+                    className="flex cursor-pointer items-center gap-4 rounded-lg px-3 py-2 text-[14px] transition-colors focus:bg-brand/15"
+                  >
+                    <LangFlag code={lang.code} />
+                    <span className="flex-1">{lang.name}</span>
+                    {langCode === lang.code && <Check className="h-4 w-4" />}
+                  </DropdownMenuItem>
+                ))}
+                {user && !isUserLoading && <DropdownMenuSeparator className="my-2" />}
                 {user && !isUserLoading && (
                   <DropdownMenuSub>
                     <DropdownMenuSubTrigger>
@@ -365,5 +348,43 @@ const Header = () => {
     </header>
   );
 };
+
+/** Small flat flags: emoji flags don't render on Windows. */
+function LangFlag({ code }: { code: string }) {
+  const cls = 'h-[14px] w-5 shrink-0 rounded-[2px] ring-1 ring-white/10';
+  if (code === 'mn')
+    return (
+      <svg viewBox="0 0 30 20" className={cls} aria-hidden>
+        <rect width="30" height="20" fill="#c4272f" />
+        <rect x="10" width="10" height="20" fill="#015197" />
+        <circle cx="5" cy="6" r="1.6" fill="#f9cf02" />
+        <rect x="3.4" y="8.5" width="3.2" height="7" fill="#f9cf02" />
+      </svg>
+    );
+  if (code === 'ja')
+    return (
+      <svg viewBox="0 0 30 20" className={cls} aria-hidden>
+        <rect width="30" height="20" fill="#fff" />
+        <circle cx="15" cy="10" r="6" fill="#bc002d" />
+      </svg>
+    );
+  if (code === 'ko')
+    return (
+      <svg viewBox="0 0 30 20" className={cls} aria-hidden>
+        <rect width="30" height="20" fill="#fff" />
+        <circle cx="15" cy="10" r="5" fill="#cd2e3a" />
+        <path d="M10 10a5 5 0 0 0 10 0a2.5 2.5 0 0 0-5 0a2.5 2.5 0 0 1-5 0" fill="#0047a0" />
+      </svg>
+    );
+  return (
+    <svg viewBox="0 0 30 20" className={cls} aria-hidden>
+      <rect width="30" height="20" fill="#b22234" />
+      {[1, 3, 5, 7, 9, 11].map(i => (
+        <rect key={i} y={(i * 20) / 13} width="30" height={20 / 13} fill="#fff" />
+      ))}
+      <rect width="13" height={(20 / 13) * 7} fill="#3c3b6e" />
+    </svg>
+  );
+}
 
 export default Header;

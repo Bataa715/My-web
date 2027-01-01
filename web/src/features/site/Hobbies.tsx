@@ -2,9 +2,9 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
 import type { Hobby } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { SwapPill } from '@/components/motion/fx';
 import { Reveal, SectionHead } from './motion';
 
 /** Hosts next/image may optimise (keep in step with next.config.ts). */
@@ -42,8 +42,8 @@ export function HobbiesPreview({ hobbies }: { hobbies: Hobby[] }) {
   return (
     <section id="life" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 sm:px-8 md:py-28">
       <SectionHead title="Ажлаас гадуурх" accent="сонирхол">
-        <Link href="/about" className="group inline-flex items-center gap-2 rounded-full border border-ink/20 px-4 py-2 text-[12px] font-semibold text-ink/75 transition hover:border-brand hover:text-brand">
-          Хувийн амьдрал <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        <Link href="/about" className="rounded-full">
+          <SwapPill hoverLabel="Үзэх">Хувийн амьдрал</SwapPill>
         </Link>
       </SectionHead>
       <div className="grid auto-rows-[220px] grid-cols-1 gap-3 sm:grid-cols-2 md:auto-rows-[240px] md:grid-cols-4">
