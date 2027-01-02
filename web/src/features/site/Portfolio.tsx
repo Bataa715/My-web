@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import TiltCard from '@/components/motion/TiltCard';
 import Link from 'next/link';
@@ -25,7 +25,7 @@ import type { Education, Experience, Hobby } from '@/lib/types';
 import type { SiteExtras } from '@/lib/site-extras';
 import { SITE_NAME } from '@/lib/brand';
 import { cn } from '@/lib/utils';
-import { CountUp, EASE, FlowLine, Magnetic, Reveal, Ripples, SectionHead, WordCycle } from './motion';
+import { CardTag, CountUp, EASE, FlowLine, Magnetic, Reveal, Ripples, SectionHead, SigCard, WordCycle } from './motion';
 import { duration, toDate, useExtras, useGithub, useProfile, usePublishSnapshot, yearsOfExperience, type Profile, type PublishState } from './data';
 import { Projects } from './Projects';
 import { Photo } from './Hobbies';
@@ -206,7 +206,7 @@ function Hero({ profile, roles, tagline, cert, headline, onProfile, onExtras }: 
             <WordCycle words={roles.length ? roles : ['Data Analyst']} />
           </Editable>
         </motion.p>
-        <h1 className="font-semibold leading-[0.86] tracking-[-0.06em] text-[clamp(3.4rem,12.5vw,11.5rem)]">
+        <h1 className="font-semibold leading-[0.86] tracking-[-0.06em] text-[clamp(2.9rem,9vw,8.2rem)]">
           {canEdit ? (
             <Editable as="span" value={name} onSave={v => onProfile({ name: v })} className="block" />
           ) : (
@@ -341,13 +341,15 @@ function Stats({ items }: { items: { value: number; label: string; suffix?: stri
   if (!shown.length) return null;
   return (
     <section aria-label="Товч үзүүлэлт" className="mx-auto max-w-6xl px-5 sm:px-8">
-      <div className={cn('grid gap-y-8', COLS[shown.length])}>
+      <div className={cn('grid border-t border-ink/10', COLS[shown.length])}>
         {shown.map((s, i) => (
-          <Reveal key={s.label} delay={i * 0.08} className="flex items-center gap-4">
-            <p className="text-[clamp(2.6rem,5.5vw,3.8rem)] font-extrabold leading-none tabular-nums">
+          <Reveal key={s.label} delay={i * 0.08} className="group border-b border-ink/10 py-7 pr-4 md:border-l md:pl-6 md:first:border-l-0 md:first:pl-0">
+            <p className="mono text-[10.5px] uppercase tracking-[0.22em] text-ink/45">
+              <span className="text-ink/75">[ {String(i + 1).padStart(2, '0')} ]</span> {s.label}
+            </p>
+            <p className="mt-4 text-[clamp(2.8rem,6vw,4.4rem)] font-semibold leading-none tracking-[-0.05em] tabular-nums transition-colors duration-500 group-hover:text-brand">
               <CountUp value={s.value} suffix={s.suffix} />
             </p>
-            <p className="max-w-[8.5rem] text-[13px] leading-snug text-ink/75">{s.label}</p>
           </Reveal>
         ))}
       </div>
@@ -355,18 +357,9 @@ function Stats({ items }: { items: { value: number; label: string; suffix?: stri
   );
 }
 
-// ---------------------------------------------------------------- education
-
-
 // ---------------------------------------------------------------- bento
 
-function Card({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
-  return (
-    <Reveal delay={delay} className={cn('group relative isolate overflow-hidden rounded-3xl border border-ink/10 bg-surface p-6 transition-colors duration-500 hover:border-brand/35 md:p-7', className)}>
-      {children}
-    </Reveal>
-  );
-}
+const TICKS = ['left-4 top-4 border-l border-t', 'right-4 top-4 border-r border-t', 'left-4 bottom-4 border-l border-b', 'right-4 bottom-4 border-r border-b'] as const;
 
 function Bento({ profile, extras, jobs, schools, stack, roles, hobbies, onExtras }: { profile: Profile; extras: SiteExtras; jobs: Job[]; schools: School[]; stack: string[]; roles: string[]; hobbies: Hobby[]; onExtras: (p: Partial<SiteExtras>) => Promise<void> }) {
   const current = jobs.find(j => j.current) ?? jobs[0];
@@ -375,48 +368,62 @@ function Bento({ profile, extras, jobs, schools, stack, roles, hobbies, onExtras
   const school = schools[0];
   const [copied, setCopied] = useState(false);
   const canEdit = useCanEdit();
+  const since = current?.start?.getFullYear();
 
   return (
     <section id="about" aria-label="Товч танилцуулга" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 sm:px-8 md:py-28">
-      <div className="grid auto-rows-[minmax(190px,auto)] gap-5 md:grid-cols-6">
-        {/* big picture card */}
-        <Card className="min-h-[340px] p-0 md:col-span-4 md:row-span-2 md:p-0">
+      <SectionHead index="01" label="Тойм" title="Товч" accent="танилцуулга" />
+      <div className="grid auto-rows-[minmax(200px,auto)] gap-4 md:grid-cols-6 md:gap-5">
+        {/* big picture: a framed plate with a HUD */}
+        <SigCard className="min-h-[380px] p-0 md:col-span-4 md:row-span-2 md:p-0">
           {cover ? (
-            <Photo src={cover} alt="" sizes="(min-width: 768px) 66vw, 100vw" className="object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]" />
+            <Photo src={cover} alt="" sizes="(min-width: 768px) 66vw, 100vw" className="object-cover grayscale-[40%] transition duration-[1.4s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04] group-hover:grayscale-0" />
           ) : (
-            <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,color-mix(in_srgb,var(--brand)_35%,transparent),transparent_55%),radial-gradient(circle_at_85%_80%,#4f46e555,transparent_50%)]" />
+            <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,color-mix(in_srgb,var(--brand)_35%,transparent),transparent_55%)]" />
           )}
-          <div aria-hidden className="absolute inset-0 bg-linear-to-t from-black/85 via-black/30 to-transparent" />
-          <ReplaceImage folder="now" onDone={url => onExtras({ nowImage: url })} className="absolute right-4 top-4 z-10" />
-          <div className="absolute inset-x-0 bottom-0 p-7 md:p-9">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-white/60">{current?.current ? 'Одоо' : 'Сүүлд'}</p>
+          <div aria-hidden className="absolute inset-0 bg-linear-to-t from-black/90 via-black/35 to-black/20" />
+          {TICKS.map(c => (
+            <span key={c} aria-hidden className={cn('absolute z-[1] h-4 w-4 border-white/60 transition-all duration-500 group-hover:h-6 group-hover:w-6', c)} />
+          ))}
+          <CardTag index="01" className="absolute inset-x-8 top-8 z-[2] text-white/70 [&_span]:text-white/85" aside={<span className="mono hidden text-white/60 sm:inline">{UB_COORDS}</span>}>
+            {current?.current ? 'Одоо' : 'Сүүлд'}
+          </CardTag>
+          <ReplaceImage folder="now" onDone={url => onExtras({ nowImage: url })} className="absolute right-8 top-16 z-10" />
+          <div className="absolute inset-x-0 bottom-0 z-[2] p-8 md:p-10">
+            {since && <p className="mono text-[11px] uppercase tracking-[0.22em] text-white/55">Since {since}</p>}
             {extras.nowTitle || canEdit ? (
-              <Editable as="p" value={extras.nowTitle || (current ? `${current.title} @ ${current.company}` : roles.join(' · '))} onSave={v => onExtras({ nowTitle: v })} className="mt-2 block max-w-xl text-[clamp(1.4rem,3vw,2.2rem)] font-bold leading-tight text-white" />
+              <Editable as="p" value={extras.nowTitle || (current ? `${current.title} @ ${current.company}` : roles.join(' · '))} onSave={v => onExtras({ nowTitle: v })} className="mt-3 block max-w-xl text-[clamp(1.7rem,3.6vw,2.9rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-white" />
             ) : (
-              <p className="mt-2 max-w-xl text-[clamp(1.4rem,3vw,2.2rem)] font-bold leading-tight text-white">
+              <p className="mt-3 max-w-xl text-[clamp(1.7rem,3.6vw,2.9rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-white">
                 {current ? (
                   <>
-                    {current.title} <span className="text-brand">@</span> {current.company}
+                    {current.title} <span className="text-white/45">@</span> {current.company}
                   </>
                 ) : (
                   roles.join(' · ')
                 )}
               </p>
             )}
+            <span aria-hidden className="mt-6 block h-px w-16 bg-white/50 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:w-40 group-hover:bg-brand" />
           </div>
-        </Card>
+        </SigCard>
 
         {/* languages / location */}
-        <Card delay={0.08} className="md:col-span-2">
-          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 flex flex-wrap content-center gap-x-4 gap-y-1 p-3 text-[26px] font-bold leading-tight text-ink/[0.05]">
+        <SigCard
+          delay={0.08}
+          index="02"
+          tag={extras.languages.length > 0 || canEdit ? 'Хэл' : 'Байршил'}
+          aside={extras.location && <span className="flex items-center gap-1.5 normal-case tracking-normal"><MapPin className="h-3 w-3 text-brand" />{extras.location}</span>}
+          className="md:col-span-2"
+        >
+          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 flex flex-wrap content-center gap-x-4 gap-y-1 p-3 text-[26px] font-semibold leading-tight text-ink/[0.04]">
             {[...GREETINGS, ...GREETINGS].map((g, i) => (
               <span key={i}>{g}</span>
             ))}
           </div>
           {extras.languages.length > 0 || canEdit ? (
             <>
-              <p className="text-[13px] text-ink/60">Харилцдаг хэлүүд</p>
-              <p className="mt-2 text-2xl font-bold text-brand">
+              <p className="text-[clamp(1.7rem,2.6vw,2.1rem)] font-semibold leading-tight tracking-[-0.03em] text-brand">
                 <WordCycle words={GREETINGS.slice(0, 5)} />
               </p>
               {canEdit ? (
@@ -424,10 +431,10 @@ function Bento({ profile, extras, jobs, schools, stack, roles, hobbies, onExtras
                   <Editable value={extras.languages.join(', ')} placeholder="Монгол, English, 日本語" onSave={v => onExtras({ languages: v.split(',').map(x => x.trim()).filter(Boolean) })} />
                 </div>
               ) : (
-                <ul className="mt-5 flex flex-wrap gap-2">
-                  {extras.languages.map(l => (
-                    <li key={l} className="rounded-full border border-ink/15 bg-paper/70 px-3 py-1 text-[12px]">
-                      {l}
+                <ul className="mt-6 flex flex-wrap gap-2">
+                  {extras.languages.map((l, i) => (
+                    <li key={l} className="mono flex items-center gap-2 rounded-full border border-ink/15 bg-paper/60 px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] text-ink/80">
+                      <span className="text-ink/40">{String(i + 1).padStart(2, '0')}</span> {l}
                     </li>
                   ))}
                 </ul>
@@ -440,9 +447,8 @@ function Bento({ profile, extras, jobs, schools, stack, roles, hobbies, onExtras
             </>
           ) : (
             <>
-              <p className="text-[13px] text-ink/60">Байршил</p>
-              <p className="mt-3 flex items-center gap-2 text-2xl font-bold">
-                <MapPin className="h-6 w-6 shrink-0 text-brand" /> <Editable value={extras.location || 'Монгол Улс'} onSave={v => onExtras({ location: v })} />
+              <p className="flex items-center gap-2 text-[1.9rem] font-semibold tracking-[-0.03em]">
+                <Editable value={extras.location || 'Монгол Улс'} onSave={v => onExtras({ location: v })} />
               </p>
               {(extras.status || canEdit) && (
                 <p className="mt-4 text-[13px] text-emerald-400">
@@ -451,36 +457,42 @@ function Bento({ profile, extras, jobs, schools, stack, roles, hobbies, onExtras
               )}
             </>
           )}
-        </Card>
+        </SigCard>
 
         {/* tech stack */}
-        <Card delay={0.12} className="md:col-span-2">
-          <p className="text-[13px] text-ink/60">Гол ашигладаг</p>
-          <p className="text-xl font-bold">технологиуд</p>
+        <SigCard delay={0.12} index="03" tag="Стек" aside={stack.length > 0 && <span>{String(Math.min(stack.length, 10)).padStart(2, '0')}</span>} className="md:col-span-2">
+          <p className="text-[1.35rem] font-semibold leading-tight tracking-[-0.02em]">
+            Гол ашигладаг <span className="text-ink/40">технологиуд</span>
+          </p>
           {canEdit ? (
             <div className="mt-5 rounded-2xl border border-dashed border-ink/20 px-3 py-2 text-[12px]">
               <Editable multiline value={(extras.skills.length ? extras.skills : stack).join(', ')} placeholder="SQL, Power BI, Python, React…" onSave={v => onExtras({ skills: v.split(',').map(x => x.trim()).filter(Boolean).slice(0, 40) })} />
             </div>
           ) : stack.length > 0 ? (
-            <ul className="mt-5 flex flex-wrap items-center gap-y-2">
+            <ul className="mt-6 flex flex-wrap items-center gap-y-2">
               {stack.slice(0, 10).map((t, i) => (
                 <li key={t} className="flex items-center">
                   {i > 0 && <FlowLine delay={(i % 4) * 0.22} />}
-                  <span className="rounded-[10px] border border-ink/15 bg-paper/70 px-2.5 py-1 text-[12px] transition group-hover:border-brand/40">{t}</span>
+                  <span className="mono rounded-full border border-ink/15 bg-paper/60 px-3 py-1.5 text-[11px] tracking-[0.04em] text-ink/85 transition duration-300 hover:border-brand hover:text-ink">{t}</span>
                 </li>
               ))}
             </ul>
           ) : (
             <p className="mt-4 text-[13px] text-ink/50">—</p>
           )}
-        </Card>
+        </SigCard>
 
         {/* certificate or school */}
-        <Card delay={0.04} className="md:col-span-2">
+        <SigCard
+          delay={0.04}
+          index="04"
+          tag={canEdit || cert ? 'Гэрчилгээ' : school ? 'Боловсрол' : 'Чиглэл'}
+          aside={!canEdit && cert && <span className="text-emerald-400">● Verified</span>}
+          className="md:col-span-2"
+        >
           {canEdit ? (
             <>
-              <p className="text-[13px] text-ink/60">Гэрчилгээ</p>
-              <ul className="mt-3 space-y-2">
+              <ul className="space-y-2">
                 {extras.certifications.map((c, i) => (
                   <li key={i} className="relative rounded-2xl border border-ink/10 bg-paper/60 p-3 pr-9 text-[12px]">
                     <RemoveButton onClick={() => onExtras({ certifications: dropAt(extras.certifications, i) })} className="h-6 w-6" />
@@ -497,22 +509,18 @@ function Bento({ profile, extras, jobs, schools, stack, roles, hobbies, onExtras
             </>
           ) : cert ? (
             <>
-              <Ripples className="-z-10 [&>span]:left-[48px] [&>span]:top-[52px]" />
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/15 text-sm font-extrabold text-brand ring-1 ring-brand/30">{cert.issuer && cert.issuer.length <= 4 ? cert.issuer.toUpperCase() : initials(cert.issuer || cert.name)}</span>
-              <p className="mt-4 text-lg font-bold leading-snug">{cert.name}</p>
-              <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-paper/70 px-4 py-3">
-                <span className="text-[12px] text-ink/60">
+              <Ripples className="-z-10 [&>span]:left-[52px] [&>span]:top-[96px]" />
+              <span className="mono grid h-12 w-12 place-items-center rounded-full border border-brand/40 bg-brand/10 text-[12px] font-semibold text-brand">{cert.issuer && cert.issuer.length <= 4 ? cert.issuer.toUpperCase() : initials(cert.issuer || cert.name)}</span>
+              <p className="mt-5 text-[1.2rem] font-semibold leading-snug tracking-[-0.02em]">{cert.name}</p>
+              <div className="mono mt-5 flex items-center justify-between gap-3 border-t border-ink/10 pt-4 text-[11px] uppercase tracking-[0.16em] text-ink/50">
+                <span>
                   {cert.issuer}
                   {cert.year && ` · ${cert.year}`}
                 </span>
-                {cert.url ? (
-                  <a href={cert.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[12px] font-bold text-emerald-400">
-                    <BadgeCheck className="h-4 w-4" /> Баталгаажсан
+                {cert.url && (
+                  <a href={cert.url} target="_blank" rel="noopener noreferrer" aria-label="Баталгаажсан" className="inline-flex items-center gap-1.5 text-ink/70 transition hover:text-brand">
+                    <BadgeCheck className="h-4 w-4 text-emerald-400" /> <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
-                ) : (
-                  <span className="inline-flex items-center gap-1 text-[12px] font-bold text-emerald-400">
-                    <BadgeCheck className="h-4 w-4" /> Баталгаажсан
-                  </span>
                 )}
               </div>
               {extras.certifications.length > 1 && <p className="mt-3 text-[12px] text-ink/45">+ {extras.certifications.length - 1} гэрчилгээ доорх аялалд</p>}
@@ -520,52 +528,57 @@ function Bento({ profile, extras, jobs, schools, stack, roles, hobbies, onExtras
           ) : school ? (
             <>
               <GraduationCap className="h-9 w-9 text-brand" />
-              <p className="mt-4 text-lg font-bold leading-snug">{school.degree}</p>
+              <p className="mt-4 text-lg font-semibold leading-snug">{school.degree}</p>
               <p className="mt-1 text-[13px] text-ink/60">{school.school}</p>
-              {school.score && <p className="mt-4 inline-block rounded-full border border-ink/15 px-3 py-1 text-[12px]">{school.score}</p>}
+              {school.score && <p className="mono mt-4 inline-block rounded-full border border-ink/15 px-3 py-1 text-[11px]">{school.score}</p>}
             </>
           ) : (
             <>
               <ShieldCheck className="h-9 w-9 text-brand" />
-              <p className="mt-4 text-lg font-bold">{roles[0]}</p>
+              <p className="mt-4 text-lg font-semibold">{roles[0]}</p>
             </>
           )}
-        </Card>
+        </SigCard>
 
-        {/* question card */}
-        <Reveal delay={0.1} className="relative overflow-hidden rounded-3xl bg-linear-to-br from-brand to-brand-strong p-6 text-white md:col-span-2 md:p-7">
-          <div aria-hidden className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/15 blur-2xl" />
-          <p className="relative text-xl font-bold leading-snug">Хамтарч ажиллах уу?</p>
-          <p className="relative mt-2 text-[13px] text-white/75">Аудит, дата анализ эсвэл вэб төслийн санал байвал имэйлээр бичээрэй.</p>
+        {/* the ask: an inverted card */}
+        <SigCard delay={0.1} index="05" tag="Хамтын ажил" tagClassName="text-paper/50 [&_span]:text-paper/70" className="border-ink bg-ink text-paper hover:border-ink md:col-span-2">
+          <span aria-hidden className="pointer-events-none absolute -bottom-12 -right-3 select-none text-[12rem] font-semibold leading-none tracking-[-0.08em] text-paper/[0.07] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-2 group-hover:rotate-[-6deg]">@</span>
+          <p className="relative text-[1.65rem] font-semibold leading-[1.05] tracking-[-0.035em]">Хамтарч ажиллах уу?</p>
+          <p className="relative mt-3 max-w-[26ch] text-[13px] leading-relaxed text-paper/60">Аудит, дата анализ эсвэл вэб төслийн санал байвал имэйлээр бичээрэй.</p>
           {profile.email ? (
             <button
+              type="button"
               onClick={() =>
                 navigator.clipboard?.writeText(profile.email!).then(() => {
                   setCopied(true);
                   setTimeout(() => setCopied(false), 1800);
                 })
               }
-              className="relative mt-6 inline-flex items-center gap-2 rounded-full bg-black/30 px-5 py-2.5 text-[12px] font-bold backdrop-blur transition hover:bg-black/45"
+              className="group/b relative mt-7 inline-flex items-center gap-3 rounded-full bg-paper py-1.5 pl-5 pr-1.5 text-[13px] font-medium text-ink transition hover:bg-white"
             >
-              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               {copied ? 'Хуулагдлаа!' : 'Имэйл хаягийг хуулах'}
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-brand text-white transition-transform duration-500 group-hover/b:rotate-[-12deg]">{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}</span>
             </button>
           ) : (
-            <a href="#contact" className="relative mt-6 inline-flex items-center gap-2 rounded-full bg-black/30 px-5 py-2.5 text-[12px] font-bold backdrop-blur transition hover:bg-black/45">
-              Холбогдох <ArrowUpRight className="h-4 w-4" />
-            </a>
+            <Link href="/contact" className="group/b relative mt-7 inline-flex items-center gap-3 rounded-full bg-paper py-1.5 pl-5 pr-1.5 text-[13px] font-medium text-ink transition hover:bg-white">
+              Холбогдох
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-brand text-white transition-transform duration-500 group-hover/b:rotate-45">
+                <ArrowUpRight className="h-4 w-4" />
+              </span>
+            </Link>
           )}
-        </Reveal>
+        </SigCard>
 
-        {/* code card */}
-        <Card delay={0.16} className="md:col-span-2">
-          <pre aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden p-5 pt-28 text-[11px] leading-5 text-ink/[0.09] transition-colors duration-700 [mask-image:linear-gradient(to_bottom,transparent,#000_45%)] group-hover:text-ink/[0.16]">
+        {/* now: a terminal */}
+        <SigCard delay={0.16} index="06" tag="Одоогийн ажил" aside={<span className="flex gap-1.5" aria-hidden><i className="h-2 w-2 rounded-full bg-ink/20" /><i className="h-2 w-2 rounded-full bg-ink/20" /><i className="h-2 w-2 rounded-full bg-brand" /></span>} className="md:col-span-2">
+          <pre aria-hidden className="mono pointer-events-none absolute inset-0 -z-10 overflow-hidden p-6 pt-44 text-[11px] leading-5 text-ink/[0.1] transition-colors duration-700 [mask-image:linear-gradient(to_bottom,transparent,#000_45%)] group-hover:text-ink/[0.2]">
             {codeCard(profile, roles, extras, stack, current)}
           </pre>
-          <p className="text-[13px] text-ink/60">Одоогийн</p>
-          <p className="text-xl font-bold">ажил</p>
-          <Editable as="p" multiline value={extras.status || (current ? `${current.company}-д ${current.title.toLowerCase()} — өгөгдөл, систем, аудит.` : 'Шинэ төсөл, суралцах зүйлс.')} onSave={v => onExtras({ status: v })} className="mt-4 block text-[13px] leading-relaxed text-ink/75" />
-        </Card>
+          <Editable as="p" multiline value={extras.status || (current ? `${current.company}-д ${current.title.toLowerCase()} — өгөгдөл, систем, аудит.` : 'Шинэ төсөл, суралцах зүйлс.')} onSave={v => onExtras({ status: v })} className="block text-[1.05rem] font-medium leading-snug tracking-[-0.01em] text-ink/85" />
+          <p className="mono mt-4 flex items-center gap-2 text-[11px] text-ink/45">
+            <span className="text-brand">$</span> whoami<span className="site-motion inline-block h-3.5 w-[7px] animate-pulse bg-brand/80" />
+          </p>
+        </SigCard>
       </div>
     </section>
   );
@@ -603,7 +616,7 @@ function jobIcon(title: string) {
 
 // ---------------------------------------------------------------- journey
 
-type Event = { key: string; title: string; sub: string; text?: string; icon: typeof Briefcase; url?: string };
+type Event = { key: string; kind: string; title: string; sub: string; text?: string; icon: typeof Briefcase; url?: string };
 
 function Journey({ jobs, schools, extras, onExtras }: { jobs: Job[]; schools: School[]; extras: SiteExtras; onExtras: (p: Partial<SiteExtras>) => Promise<void> }) {
   const groups = useMemo(() => {
@@ -613,9 +626,9 @@ function Journey({ jobs, schools, extras, onExtras }: { jobs: Job[]; schools: Sc
       if (!y) return;
       by.set(y, [...(by.get(y) ?? []), e]);
     };
-    jobs.forEach((j, i) => add(j.start?.getFullYear(), { key: `j${i}`, title: j.title, sub: `${j.company} · ${j.current ? 'одоо ч ажиллаж байна' : duration(j.start, j.end)}`, text: j.description, icon: jobIcon(j.title) }));
-    schools.forEach((s, i) => add(s.start?.getFullYear(), { key: `s${i}`, title: s.degree, sub: [s.school, s.score].filter(Boolean).join(' · '), icon: GraduationCap }));
-    extras.certifications.forEach((c, i) => add(c.year, { key: `c${i}`, title: c.name, sub: c.issuer, icon: BadgeCheck, url: c.url }));
+    jobs.forEach((j, i) => add(j.start?.getFullYear(), { key: `j${i}`, kind: 'Ажил', title: j.title, sub: `${j.company} · ${j.current ? 'одоо ч ажиллаж байна' : duration(j.start, j.end)}`, text: j.description, icon: jobIcon(j.title) }));
+    schools.forEach((s, i) => add(s.start?.getFullYear(), { key: `s${i}`, kind: 'Боловсрол', title: s.degree, sub: [s.school, s.score].filter(Boolean).join(' · '), icon: GraduationCap }));
+    extras.certifications.forEach((c, i) => add(c.year, { key: `c${i}`, kind: 'Гэрчилгээ', title: c.name, sub: c.issuer, icon: BadgeCheck, url: c.url }));
     extras.journey.forEach(j => {
       const y = j.year.match(/\d{4}/)?.[0];
       if (y && !by.has(y)) by.set(y, []);
@@ -627,9 +640,11 @@ function Journey({ jobs, schools, extras, onExtras }: { jobs: Job[]; schools: Sc
 
   return (
     <section id="journey" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 sm:px-8 md:py-28">
-      <div className="md:pl-[9%]">
-        <SectionHead index="05" label="Он цаг" title="Он цагийн" accent="хэлхээс" sub="Ажил, сургууль, гэрчилгээ, дурсамжаа он дарааллаар нь нэг дор харуулав." />
-      </div>
+      <SectionHead index="05" label="Он цаг" title="Он цагийн" accent="хэлхээс" sub="Ажил, сургууль, гэрчилгээ, дурсамжаа он дарааллаар нь нэг дор харуулав.">
+        <p className="mono text-[11px] uppercase tracking-[0.22em] text-ink/45">
+          {groups[groups.length - 1][0]} <span className="text-ink/25">—</span> {groups[0][0]}
+        </p>
+      </SectionHead>
       <JourneyList groups={groups} extras={extras} onExtras={onExtras} />
     </section>
   );
@@ -640,46 +655,65 @@ function JourneyList({ groups, extras, onExtras }: { groups: [string, Event[]][]
   const listRef = useRef<HTMLOListElement>(null);
   const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 70%', 'end 60%'] });
   const trace = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
-  const traceTip = useTransform(trace, v => `calc(${(v * 100).toFixed(2)}% - 4px)`);
+  const traceTip = useTransform(trace, v => `calc(${(v * 100).toFixed(2)}% - 5px)`);
+  let n = 0;
   return (
-      <ol ref={listRef} className="relative mt-10">
-        <span aria-hidden className="absolute bottom-0 left-[19px] top-2 w-px bg-linear-to-b from-ink/25 via-ink/15 to-transparent" />
-        <motion.span aria-hidden style={{ scaleY: trace }} className="fx-trace absolute bottom-0 left-[18.5px] top-2 w-[2px] rounded-full bg-linear-to-b from-[#a855f7] via-brand to-brand shadow-[0_0_12px_var(--brand)]" />
-        <motion.span aria-hidden style={{ top: traceTip }} className="absolute left-[19.5px] h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-brand shadow-[0_0_14px_3px_var(--brand)]" />
-        {groups.map(([year, events], gi) => (
-          <li key={year} className="relative grid gap-6 pb-20 pl-14 last:pb-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-12">
-            <span aria-hidden className="absolute left-0 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-black ring-1 ring-ink/10">
-              <span className={cn('h-3.5 w-3.5 rounded-full', gi === 0 ? 'bg-brand shadow-[0_0_14px_var(--brand)]' : 'bg-ink/40')} />
-            </span>
-            <Reveal>
-              <p className="text-[clamp(2.6rem,6vw,4rem)] font-bold leading-none tracking-tight text-ink/45 md:sticky md:top-28">{year}</p>
-            </Reveal>
-            <div className="space-y-5">
-              {events.map((e, i) => (
-                <Reveal key={e.key} delay={i * 0.06}>
-                  <div className="flex gap-4">
-                    <e.icon className="mt-1 h-5 w-5 shrink-0 text-brand" />
-                    <div className="min-w-0">
-                      <p className="text-[15px] font-bold leading-snug">
-                        {e.url ? (
-                          <a href={e.url} target="_blank" rel="noopener noreferrer" className="hover:text-brand">
-                            {e.title} <ArrowUpRight className="inline h-4 w-4" />
-                          </a>
-                        ) : (
-                          e.title
-                        )}
-                      </p>
-                      {e.sub && <p className="mt-0.5 text-[12.5px] text-ink/55">{e.sub}</p>}
-                      {e.text && <p className="mt-2 whitespace-pre-line text-[13.5px] leading-relaxed text-ink/75">{e.text}</p>}
-                    </div>
-                  </div>
-                </Reveal>
-              ))}
-              <YearPhotos year={year} extras={extras} onExtras={onExtras} />
+    <ol ref={listRef} className="relative">
+      <span aria-hidden className="absolute bottom-0 left-[11px] top-3 w-px bg-ink/12 md:left-[calc(30%+11px)]" />
+      <motion.span aria-hidden style={{ scaleY: trace }} className="absolute bottom-0 left-[10.5px] top-3 w-[2px] origin-top bg-linear-to-b from-brand via-brand to-brand/30 md:left-[calc(30%+10.5px)]" />
+      <motion.span aria-hidden style={{ top: traceTip }} className="absolute left-[11.5px] h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-brand shadow-[0_0_0_6px_color-mix(in_srgb,var(--brand)_18%,transparent),0_0_18px_var(--brand)] md:left-[calc(30%+11.5px)]" />
+      {groups.map(([year, events], gi) => (
+        <li key={year} className="relative grid gap-6 pb-16 pl-10 last:pb-0 md:grid-cols-[30%_minmax(0,1fr)] md:gap-0 md:pl-0">
+          {/* the year, sticky while its events scroll past */}
+          <Reveal className="md:pr-10">
+            <div className="md:sticky md:top-28">
+              <p className={cn('text-[clamp(3rem,7.5vw,5.6rem)] font-semibold leading-[0.9] tracking-[-0.06em] tabular-nums transition-colors', gi === 0 ? 'text-ink' : 'text-ink/20')}>{year}</p>
+              <p className="mono mt-3 text-[10.5px] uppercase tracking-[0.22em] text-ink/40">
+                {gi === 0 ? 'Сүүлийн' : `−${Number(groups[0][0]) - Number(year)} жил`} · {String(events.length).padStart(2, '0')} үйл явдал
+              </p>
             </div>
-          </li>
-        ))}
-      </ol>
+          </Reveal>
+          <span aria-hidden className="absolute left-0 top-3 grid h-[23px] w-[23px] place-items-center rounded-full border border-ink/20 bg-paper md:left-[30%]">
+            <span className={cn('h-2 w-2 rounded-full', gi === 0 ? 'bg-brand' : 'bg-ink/35')} />
+          </span>
+          <div className="md:pl-16">
+            {events.map((e, i) => {
+              const idx = String(++n).padStart(2, '0');
+              return (
+                <Reveal key={e.key} delay={i * 0.06}>
+                  <article className={cn('group relative py-6', i > 0 ? 'border-t border-ink/10' : 'pt-1')}>
+                    <div className="mono flex items-center gap-3 text-[10.5px] uppercase tracking-[0.22em] text-ink/40">
+                      <span className="text-ink/70">[ {idx} ]</span>
+                      <span aria-hidden className="h-px w-5 bg-ink/20 transition-all duration-500 group-hover:w-10 group-hover:bg-brand" />
+                      {e.kind}
+                    </div>
+                    <div className="mt-4 flex gap-4">
+                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-ink/15 text-ink/70 transition duration-500 group-hover:border-brand group-hover:bg-brand group-hover:text-white">
+                        <e.icon className="h-[18px] w-[18px]" />
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="text-[clamp(1.1rem,1.8vw,1.35rem)] font-semibold leading-snug tracking-[-0.02em] transition-transform duration-500 group-hover:translate-x-1">
+                          {e.url ? (
+                            <a href={e.url} target="_blank" rel="noopener noreferrer" className="hover:text-brand">
+                              {e.title} <ArrowUpRight className="inline h-4 w-4" />
+                            </a>
+                          ) : (
+                            e.title
+                          )}
+                        </h3>
+                        {e.sub && <p className="mt-1 text-[13px] text-ink/55">{e.sub}</p>}
+                        {e.text && <p className="mt-3 max-w-2xl whitespace-pre-line text-[14px] leading-relaxed text-ink/70">{e.text}</p>}
+                      </div>
+                    </div>
+                  </article>
+                </Reveal>
+              );
+            })}
+            <YearPhotos year={year} extras={extras} onExtras={onExtras} />
+          </div>
+        </li>
+      ))}
+    </ol>
   );
 }
 

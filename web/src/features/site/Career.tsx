@@ -278,9 +278,9 @@ export function YearPhotos({ year, extras, onExtras }: { year: string; extras: S
       {n > 0 && (
         <div className={cn('grid gap-3', n === 1 ? 'grid-cols-1' : n === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3')}>
           {entry.photos.map((src, i) => (
-            <Reveal key={src} delay={i * 0.05} className={cn('group relative overflow-hidden rounded-2xl border border-ink/10 bg-surface', n === 1 ? 'aspect-[16/9]' : n >= 3 && i === 0 ? 'aspect-square sm:col-span-2 sm:row-span-2 sm:aspect-auto' : 'aspect-square')}>
+            <Reveal key={src} delay={i * 0.05} className={cn('group relative overflow-hidden rounded-[20px] border border-ink/10 bg-surface', n === 1 ? 'aspect-[16/9]' : n >= 3 && i === 0 ? 'aspect-square sm:col-span-2 sm:row-span-2 sm:aspect-auto' : 'aspect-square')}>
               <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`${year} зураг ${i + 1}`}>
-                <Photo src={src} alt="" sizes="(min-width: 768px) 360px, 50vw" className="object-cover transition duration-700 group-hover:scale-[1.06]" />
+                <Photo src={src} alt="" sizes="(min-width: 768px) 360px, 50vw" className="object-cover grayscale-[35%] transition duration-700 group-hover:scale-[1.06] group-hover:grayscale-0" />
               </a>
               {canEdit && (
                 <button onClick={() => put({ ...entry, photos: entry.photos.filter(p => p !== src) })} aria-label="Зураг устгах" className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-black/60 text-white opacity-0 transition group-hover:opacity-100">

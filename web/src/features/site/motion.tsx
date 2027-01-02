@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
@@ -241,5 +241,44 @@ export function Magnetic({ children, strength = 0.28, className }: { children: R
     >
       {children}
     </motion.span>
+  );
+}
+
+/** The mono header row of a Signal card: `[ 01 ] LABEL` on the left, anything on the right. */
+export function CardTag({ index, children, aside, className }: { index?: string; children?: ReactNode; aside?: ReactNode; className?: string }) {
+  return (
+    <div className={cn('mono flex items-center justify-between gap-3 text-[10.5px] font-medium uppercase tracking-[0.22em] text-ink/45', className)}>
+      <span className="flex min-w-0 items-center gap-2.5">
+        {index && <span className="shrink-0 text-ink/75">[ {index} ]</span>}
+        {children && <span className="truncate">{children}</span>}
+      </span>
+      {aside}
+    </div>
+  );
+}
+
+/**
+ * The Signal card: a hairline panel that rises into view and carries a soft
+ * brand spotlight that follows the pointer. Pass `tag`/`index` for the mono
+ * header row.
+ */
+export function SigCard({ children, className, delay = 0, tag, index, aside, tagClassName }: { children: ReactNode; className?: string; delay?: number; tag?: ReactNode; index?: string; aside?: ReactNode; tagClassName?: string }) {
+  const reduce = useReducedMotion();
+  const move = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
+  };
+  const enter = reduce ? {} : { initial: { opacity: 0, y: 28 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '-12% 0px' }, transition: { duration: 0.9, ease: EASE, delay } };
+  return (
+    <motion.div onPointerMove={move} {...enter} className={cn('sig-card group relative isolate overflow-hidden rounded-[28px] border border-ink/10 bg-surface/60 p-6 backdrop-blur-[2px] transition-colors duration-500 hover:border-ink/25 md:p-7', className)}>
+      {(tag || index) && (
+        <CardTag index={index} aside={aside} className={cn('mb-6', tagClassName)}>
+          {tag}
+        </CardTag>
+      )}
+      {children}
+    </motion.div>
   );
 }

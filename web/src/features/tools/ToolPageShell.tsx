@@ -1,10 +1,12 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { TOOL_GROUPS, TOOLS } from '@/lib/tools';
+import { ToolHud, ToolTitle } from './LearningShell';
+
+const EASE = [0.16, 1, 0.3, 1] as const;
 
 export interface Breadcrumb {
   label: string;
@@ -33,6 +35,7 @@ interface ToolPageShellProps {
  */
 export default function ToolPageShell({ title, description, eyebrow, breadcrumbs = [], wide, className, children }: ToolPageShellProps) {
   const column = wide ? 'max-w-7xl' : 'max-w-5xl';
+  const reduce = useReducedMotion();
   const pathname = usePathname() ?? '';
   const tool = TOOLS.find(t => pathname === t.href || pathname.startsWith(t.href + '/'));
 
@@ -44,25 +47,32 @@ export default function ToolPageShell({ title, description, eyebrow, breadcrumbs
   const kicker: string[] = eyebrow ? [eyebrow] : ([group, tool && tool.title !== title ? tool.title : undefined, ...trail.map(c => c.label)].filter(Boolean) as string[]);
 
   return (
-    <div className="classic-ui relative min-h-screen pb-28 text-ink">
-      <header className={cn('mx-auto px-5 pt-6 sm:px-8 sm:pt-10', column)}>
-        <Link href={back.href!} className="group inline-flex items-center gap-2 text-[12.5px] text-ink/50 transition-colors hover:text-ink">
-          <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden />
-          {back.label}
-        </Link>
+    <div className="classic-ui relative min-h-screen pb-28 text-ink" style={tool ? { ['--course' as string]: tool.color } : undefined}>
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[460px] bg-[radial-gradient(50%_70%_at_85%_0%,color-mix(in_srgb,var(--course,var(--brand))_13%,transparent),transparent_70%)]" />
+      <header className={cn('mx-auto px-5 pt-6 sm:px-8 sm:pt-8', column)}>
+        <ToolHud back={{ label: back.label, href: back.href! }} right={tool && <span className="hidden sm:inline">{tool.tag}</span>} />
 
         {kicker.length > 0 && (
-          <p className="mt-8 text-[11px] font-bold uppercase tracking-[0.3em] text-brand">
+          <motion.p initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE }} className="mono mt-12 flex flex-wrap items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-ink/50 md:mt-16">
+            <span aria-hidden className="relative flex h-2 w-2">
+              <span className="site-motion absolute inset-0 animate-ping rounded-full bg-[color:var(--course,var(--brand))] opacity-60 [animation-duration:2.4s]" />
+              <span className="relative h-2 w-2 rounded-full bg-[color:var(--course,var(--brand))]" />
+            </span>
             {kicker.map((k, i) => (
-              <span key={`${k}-${i}`}>
-                {i > 0 && <span aria-hidden> · </span>}
-                <span>{k}</span>
+              <span key={`${k}-${i}`} className="flex items-center gap-3">
+                {i > 0 && <span aria-hidden className="h-px w-5 bg-ink/25" />}
+                <span className={i === 0 ? 'text-ink/80' : undefined}>{k}</span>
               </span>
             ))}
-          </p>
+          </motion.p>
         )}
-        <h1 className={cn('text-[clamp(2.1rem,5vw,3.4rem)] font-bold leading-[1.08] tracking-tight', kicker.length ? 'mt-3' : 'mt-8')}>{title}</h1>
-        {description && <p className="mt-5 max-w-2xl text-[14.5px] leading-relaxed text-ink/60">{description}</p>}
+        <ToolTitle title={title} className={cn('text-[clamp(2.3rem,6vw,4.6rem)]', kicker.length ? 'mt-6' : 'mt-12 md:mt-16')} />
+        {description && (
+          <motion.p initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.25 }} className="mt-6 max-w-2xl text-[clamp(0.98rem,1.4vw,1.08rem)] leading-relaxed text-ink/60">
+            {description}
+          </motion.p>
+        )}
+        <motion.span aria-hidden initial={reduce ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.4, ease: EASE, delay: 0.3 }} className="mt-10 block h-px origin-left bg-linear-to-r from-ink/20 via-ink/10 to-transparent" />
       </header>
 
       <div className={cn('mx-auto px-5 pt-10 sm:px-8', column, className)}>{children}</div>

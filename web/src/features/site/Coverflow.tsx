@@ -24,6 +24,8 @@ export function Coverflow<T>({
   paused = false,
   className,
   label = 'Слайд',
+  slideClassName = 'w-[min(86vw,560px)]',
+  stageClassName = 'h-[540px] sm:h-[560px]',
 }: {
   items: T[];
   getKey: (item: T) => string;
@@ -34,6 +36,10 @@ export function Coverflow<T>({
   paused?: boolean;
   className?: string;
   label?: string;
+  /** width of one slide */
+  slideClassName?: string;
+  /** height of the stage */
+  stageClassName?: string;
 }) {
   const reduce = useReducedMotion();
   const n = items.length;
@@ -91,7 +97,7 @@ export function Coverflow<T>({
           if (e.key === 'ArrowLeft') go(cur - 1);
         }}
         onPanEnd={paused ? undefined : onPanEnd}
-        className="relative h-[540px] touch-pan-y select-none outline-none [perspective:1800px] focus-visible:ring-2 focus-visible:ring-brand/60 sm:h-[560px]"
+        className={cn('relative touch-pan-y select-none outline-none [perspective:1800px] focus-visible:ring-2 focus-visible:ring-brand/60', stageClassName)}
       >
         {items.map((it, i) => {
           let o = i - cur;
@@ -107,7 +113,7 @@ export function Coverflow<T>({
               key={getKey(it)}
               aria-hidden={o !== 0}
               inert={o !== 0 ? true : undefined}
-              className="absolute left-1/2 top-0 h-full w-[min(86vw,560px)]"
+              className={cn('absolute left-1/2 top-0 h-full', slideClassName)}
               style={{ zIndex: 10 - a, transformStyle: 'preserve-3d' }}
               initial={false}
               animate={

@@ -2357,3 +2357,17 @@ a[class*='rounded-full']:active { scale: 0.96; }
 @keyframes sig-fill { from { width: 0%; } to { width: 100%; } }
 .sig-cursor[data-mode='hot'] { border-color: transparent; background: rgba(255, 255, 255, 0.14); }
 .sig-cursor[data-mode='drag'] { border-color: rgba(255, 255, 255, 0.8); background: rgba(255, 255, 255, 0.06); }
+
+/* Signal card: a brand spotlight that follows the pointer, under the content */
+.sig-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s;
+  background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--brand) 16%, transparent), transparent 62%);
+}
+.sig-card:hover::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .sig-card::after { display: none; } }
