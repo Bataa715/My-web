@@ -1,18 +1,14 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ArrowUpRight, GitFork, Github, Globe, Plus, Star, Tag, Trash2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { useMemo } from 'react';
+import { ArrowUpRight, GitFork, Github, Globe, Plus, Star, Tag, Trash2 } from 'lucide-react';
 import type { useGithub } from './data';
-import { EASE, Reveal, SectionHead } from './motion';
-import { PinCard } from '@/components/motion/fx';
+import { Reveal, SectionHead } from './motion';
+import { Coverflow } from './Coverflow';
 import type { Project, SiteExtras } from '@/lib/site-extras';
 import { Editable, useCanEdit } from './Editable';
 import { Photo } from './Hobbies';
 import { ReplaceImage } from './Career';
-
-const PER_PAGE = 4;
 
 /** GitHub's own language colours for the common ones. */
 const LANG_COLOR: Record<string, string> = {
@@ -51,6 +47,13 @@ const ago = (iso: string) => {
   if (day < 365) return `${Math.floor(day / 30)} сарын өмнө`;
   return `${Math.floor(day / 365)} жилийн өмнө`;
 };
+const initialsOf = (s: string) =>
+  s
+    .split(/[\s\-_.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(w => w[0]!.toUpperCase())
+    .join('') || '•';
 const pretty = (name: string) => name.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 
 type Repo = NonNullable<ReturnType<typeof useGithub>['data']>['repos'][number];
@@ -72,9 +75,7 @@ interface Card {
 const blank = (): Project => ({ id: `p${Date.now().toString(36)}`, repo: '', title: 'Шинэ төсөл', text: '', image: '', url: '', code: '', tags: [] });
 
 export function Projects({ gh, extras, onExtras }: { gh: ReturnType<typeof useGithub>; extras: SiteExtras; onExtras: (p: Partial<SiteExtras>) => Promise<void> }) {
-  const reduce = useReducedMotion();
   const canEdit = useCanEdit();
-  const [[page, dir], setPage] = useState<[number, number]>([0, 0]);
   const repos = useMemo(() => gh.data?.repos ?? [], [gh.data]);
 
   const cards: Card[] = useMemo(() => {
@@ -98,10 +99,6 @@ export function Projects({ gh, extras, onExtras }: { gh: ReturnType<typeof useGi
     return [...own, ...fromGh];
   }, [extras.projects, extras.hiddenRepos, repos]);
 
-  const pages = Math.max(1, Math.ceil(cards.length / PER_PAGE));
-  const cur = Math.min(page, pages - 1);
-  const shown = cards.slice(cur * PER_PAGE, cur * PER_PAGE + PER_PAGE);
-  const go = (n: number) => setPage(([p]) => [Math.max(0, Math.min(pages - 1, n)), n > p ? 1 : -1]);
 
   const save = (c: Card, patch: Partial<Project>) => {
     if (c.custom) return onExtras({ projects: extras.projects.map(p => (p.id === c.custom!.id ? { ...p, ...patch } : p)) });
@@ -117,7 +114,6 @@ export function Projects({ gh, extras, onExtras }: { gh: ReturnType<typeof useGi
   };
   const add = async () => {
     await onExtras({ projects: [blank(), ...extras.projects] });
-    setPage([0, -1]);
   };
 
   if (!cards.length && !canEdit && !gh.loading) return null;
@@ -125,7 +121,7 @@ export function Projects({ gh, extras, onExtras }: { gh: ReturnType<typeof useGi
   return (
     <section id="projects" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 sm:px-8 md:py-28">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <SectionHead title="Миний" accent="төслүүд" sub="Хийсэн ажлууд — өөрийн төсөл болон GitHub." />
+        <SectionHead index="04" label="Төслүүд" title="Миний" accent="төслүүд" sub="Хийсэн ажлууд — өөрийн төсөл болон GitHub." />
         {canEdit && (
           <span className="flex items-center gap-2 rounded-full border border-dashed border-ink/20 px-4 py-2 text-[12px] text-ink/60">
             <Github className="h-4 w-4" /> <Editable value={extras.github || gh.login || ''} placeholder="GitHub нэр" onSave={v => onExtras({ github: v })} />
@@ -148,55 +144,16 @@ export function Projects({ gh, extras, onExtras }: { gh: ReturnType<typeof useGi
       {gh.error && !cards.length && <p className="mt-10 rounded-2xl border border-ink/15 bg-surface p-6 text-sm text-ink/60">{gh.error}</p>}
 
       {cards.length > 0 && (
-        <>
-          <div className="relative mt-10 overflow-hidden">
-            <AnimatePresence mode="popLayout" initial={false} custom={dir}>
-              <motion.div
-                key={cur}
-                custom={dir}
-                variants={{
-                  enter: (d: number) => (reduce ? { opacity: 0 } : { opacity: 0, x: d >= 0 ? 80 : -80 }),
-                  center: { opacity: 1, x: 0 },
-                  exit: (d: number) => (reduce ? { opacity: 0 } : { opacity: 0, x: d >= 0 ? -80 : 80 }),
-                }}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ duration: 0.5, ease: EASE }}
-                drag={pages > 1 && !canEdit ? 'x' : false}
-                dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={0.15}
-                onDragEnd={(_, info) => {
-                  if (info.offset.x < -70) go(cur + 1);
-                  else if (info.offset.x > 70) go(cur - 1);
-                }}
-                className="grid gap-6 md:grid-cols-2"
-              >
-                {shown.map(c => (
-                  <ProjectCard key={c.key} card={c} canEdit={canEdit} onSave={p => save(c, p)} onRemove={() => remove(c)} />
-                ))}
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          <Reveal className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            {pages > 1 && (
-              <span className="flex items-center gap-3">
-                <button onClick={() => go(cur - 1)} disabled={cur === 0} aria-label="Өмнөх" className="fx-arrow h-11 w-11">
-                  <ArrowLeft className="h-4 w-4" />
-                </button>
-                <span className="flex items-center gap-1.5">
-                  {Array.from({ length: pages }, (_, i) => (
-                    <button key={i} onClick={() => go(i)} aria-label={`${i + 1}-р хуудас`} className={cn('h-2 rounded-full transition-all duration-500', i === cur ? 'w-7 bg-brand' : 'w-2 bg-ink/25 hover:bg-ink/50')} />
-                  ))}
-                </span>
-                <button onClick={() => go(cur + 1)} disabled={cur >= pages - 1} aria-label="Дараах" className="fx-arrow h-11 w-11">
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </span>
-            )}
-          </Reveal>
-        </>
+        <Reveal y={40} className="mt-4">
+          <Coverflow
+            items={cards}
+            getKey={c => c.key}
+            paused={canEdit}
+            label="Төсөл"
+            caption={c => (c.tags.length ? c.tags.slice(0, 4).join(' · ') : c.title)}
+            render={(c, { active }) => <ProjectCard card={c} canEdit={canEdit && active} onSave={p => save(c, p)} onRemove={() => remove(c)} />}
+          />
+        </Reveal>
       )}
     </section>
   );
@@ -205,12 +162,11 @@ export function Projects({ gh, extras, onExtras }: { gh: ReturnType<typeof useGi
 function ProjectCard({ card: c, canEdit, onSave, onRemove }: { card: Card; canEdit: boolean; onSave: (p: Partial<Project>) => unknown; onRemove: () => void }) {
   const r = c.repo;
   return (
-    <PinCard label={c.url || c.code || c.title}>
-      <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-ink/10 bg-surface transition-colors duration-500 hover:border-brand/40">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-[28px] border border-ink/12 bg-surface shadow-[0_50px_100px_-50px_rgba(0,0,0,0.95)] transition-colors duration-500 hover:border-ink/30">
         <div className="relative">
           {c.image ? (
-            <div className="relative h-52 overflow-hidden border-b border-ink/10 bg-paper">
-              <Photo src={c.image} alt="" sizes="(min-width: 768px) 560px, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+            <div className="relative h-60 overflow-hidden border-b border-ink/10 bg-paper">
+              <Photo src={c.image} alt="" sizes="(min-width: 768px) 560px, 100vw" className="object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]" />
             </div>
           ) : (
             <Cover name={c.title} lang={c.lang} />
@@ -226,7 +182,7 @@ function ProjectCard({ card: c, canEdit, onSave, onRemove }: { card: Card; canEd
         </div>
         <div className="flex flex-1 flex-col p-6 md:p-7">
           <div className="flex items-start justify-between gap-4">
-            <Editable as="h3" value={c.title} onSave={v => onSave({ title: v })} className="block text-xl font-bold leading-tight tracking-tight" />
+            <Editable as="h3" value={c.title} onSave={v => onSave({ title: v })} className="block text-[1.6rem] font-semibold leading-[1.05] tracking-[-0.03em]" />
             {r && (
               <span className="flex shrink-0 items-center gap-3 text-[12px] text-ink/50">
                 {r.stars > 0 && (
@@ -280,26 +236,23 @@ function ProjectCard({ card: c, canEdit, onSave, onRemove }: { card: Card; canEd
             </span>
           </div>
         </div>
-      </article>
-    </PinCard>
+    </article>
   );
 }
 
-/** A cover drawn from the repo itself: its name over a glow in the language colour. */
+/** A cover drawn from the repo itself: its name, huge, over a glow in the language colour. */
 function Cover({ name, lang }: { name: string; lang: string | null }) {
   const c = (lang && LANG_COLOR[lang]) || 'var(--brand)';
   return (
-    <div className="relative h-52 overflow-hidden border-b border-ink/10 bg-paper">
-      <div aria-hidden className="absolute inset-0 opacity-60 [background-image:linear-gradient(color-mix(in_srgb,var(--ink)_6%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_srgb,var(--ink)_6%,transparent)_1px,transparent_1px)] [background-size:28px_28px]" />
-      <div aria-hidden className="absolute -right-10 -top-16 h-64 w-64 rounded-full opacity-40 blur-3xl transition-opacity duration-700 group-hover:opacity-70" style={{ background: c }} />
-      <div aria-hidden className="absolute -bottom-20 left-6 h-48 w-48 rounded-full bg-brand/30 blur-3xl" />
-      <div className="relative flex h-full flex-col justify-between p-6">
-        <span className="flex gap-1.5" aria-hidden>
-          <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
-          <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
-          <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
+    <div className="relative h-60 overflow-hidden border-b border-ink/10 bg-paper">
+      <div aria-hidden className="absolute -right-16 -top-24 h-80 w-80 rounded-full opacity-45 blur-3xl transition-all duration-1000 group-hover:scale-125 group-hover:opacity-70" style={{ background: c }} />
+      <div aria-hidden className="absolute inset-0 opacity-40 [background-image:radial-gradient(color-mix(in_srgb,var(--ink)_40%,transparent)_1px,transparent_1.2px)] [background-size:14px_14px] [mask-image:linear-gradient(115deg,transparent_30%,#000_90%)]" />
+      <div className="relative flex h-full flex-col justify-between p-7">
+        <span className="mono flex items-center justify-between text-[10.5px] uppercase tracking-[0.2em] text-ink/45">
+          <span>{lang ?? 'Project'}</span>
+          <span aria-hidden>↗</span>
         </span>
-        <p className="line-clamp-2 text-[clamp(1.5rem,3vw,2.2rem)] font-bold leading-[1.05] tracking-tight text-ink/90 transition-transform duration-700 group-hover:translate-x-1">{name}</p>
+        <p aria-hidden className="text-[7rem] font-semibold leading-[0.8] tracking-[-0.07em] text-ink/[0.13] transition-all duration-700 group-hover:translate-x-1 group-hover:text-ink/25">{initialsOf(name)}</p>
       </div>
     </div>
   );

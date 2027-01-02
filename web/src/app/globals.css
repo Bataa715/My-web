@@ -16,14 +16,14 @@
 @theme {
   /* Body — Exo 2: futuristic sans, full Cyrillic coverage */
   --font-body:
-    var(--font-exo), ui-sans-serif, system-ui, sans-serif;
+    var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-sans:
-    var(--font-exo), ui-sans-serif, system-ui, sans-serif;
+    var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
   /* `font-mono` utility now maps to the sans too — dozens of UI labels use
      it as an accent class; real code (<pre>/<code>) keeps JetBrains via the
      explicit element rule in the base layer below. */
   --font-mono:
-    var(--font-exo), ui-sans-serif, system-ui, sans-serif;
+    var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
   /* Display face for big cosmic headlines — same Exo 2 family (bold weights)
      so Cyrillic headings match the rest of the site instead of falling back */
   --font-display:
@@ -437,8 +437,8 @@
     --ink: #111111;
     --paper: var(--paper-l, #f6f7f9);
     --surface: var(--surface-l, #ffffff);
-    --brand: var(--accent-l, #c41212);
-    --brand-strong: var(--accent-ls, #a50f0f);
+    --brand: var(--accent-l, #4f46e5);
+    --brand-strong: var(--accent-ls, #4338ca);
     /* alias for self-contained tools that redefine --surface (Full Stack) */
     --site-surface: var(--surface);
     color-scheme: light;
@@ -447,8 +447,8 @@
     --ink: #e8e6e1;
     --paper: var(--paper-d, #111214);
     --surface: var(--surface-d, #1a1b1f);
-    --brand: var(--accent-d, #ef4444);
-    --brand-strong: var(--accent-ds, #dc2626);
+    --brand: var(--accent-d, #5e66ff);
+    --brand-strong: var(--accent-ds, #4a52f0);
     --site-surface: var(--surface);
     color-scheme: dark;
 
@@ -488,7 +488,7 @@
   body {
     @apply text-foreground;
     font-family:
-      var(--font-exo), ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+      var(--font-grotesk), ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
       sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
       'Noto Color Emoji';
     font-feature-settings: 'liga' 1, 'calt' 1;
@@ -541,7 +541,7 @@
   select,
   textarea {
     font-family:
-      var(--font-exo), ui-sans-serif, system-ui, sans-serif;
+      var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
   }
   /* Real code contexts keep the mono face */
   pre,
@@ -1826,47 +1826,60 @@ html[data-edit-mode='true'] body::after {
    Unlayered, so it wins over the layered :root / :root.dark tokens above. */
 :root.site-dark,
 .site-dark {
-  --ink: #eceef4;
-  --paper: #0e0e17;
-  --surface: #151522;
-  --site-surface: #151522;
-  --brand: var(--accent-d, #ff4d57);
-  --brand-strong: var(--accent-ds, #e5323c);
-  --background: 240 24% 7%;
-  --foreground: 228 20% 94%;
-  --card: 240 22% 11%;
-  --card-foreground: 228 20% 94%;
-  --popover: 240 22% 11%;
-  --popover-foreground: 228 20% 94%;
+  /* "Signal": graphite, warm off-white ink, one electric accent */
+  --ink: #ededeb;
+  --paper: #09090b;
+  --surface: #121215;
+  --site-surface: #121215;
+  --brand: var(--accent-d, #5e66ff);
+  --brand-strong: var(--accent-ds, #4a52f0);
+  --brand-fg: var(--accent-dfg, #ffffff);
+  --background: 240 10% 4%;
+  --foreground: 60 4% 93%;
+  --card: 240 8% 8%;
+  --card-foreground: 60 4% 93%;
+  --popover: 240 8% 8%;
+  --popover-foreground: 60 4% 93%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 240 16% 16%;
-  --secondary-foreground: 228 20% 94%;
-  --muted: 240 16% 16%;
-  --muted-foreground: 230 10% 66%;
+  --secondary: 240 6% 13%;
+  --secondary-foreground: 60 4% 93%;
+  --muted: 240 6% 13%;
+  --muted-foreground: 240 4% 64%;
   --accent-foreground: 0 0% 100%;
-  --border: 240 14% 22%;
-  --input: 240 14% 22%;
+  --border: 240 5% 18%;
+  --input: 240 5% 18%;
   --radius: 0.75rem;
-  --font-sans: var(--font-jetbrainsMono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-body: var(--font-jetbrainsMono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrainsMono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-display: var(--font-jetbrainsMono), ui-monospace, SFMono-Regular, Menlo, monospace;
   color-scheme: dark;
   color: var(--ink);
-  font-family: var(--font-jetbrainsMono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: 'ss01', 'cv11';
 }
 :root.site-dark {
   background-color: var(--paper);
 }
 .site-dark body,
 .site-dark :is(input, textarea, select, button) {
-  font-family: var(--font-jetbrainsMono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+}
+.site-dark :is(h1, h2, h3) {
+  letter-spacing: -0.035em;
 }
 .site-dark .brand-mark {
+  font-family: var(--font-grotesk), ui-sans-serif, sans-serif;
+  letter-spacing: -0.04em;
+}
+/* small technical labels: indices, coordinates, eyebrows */
+.site-dark .mono, .font-mono {
   font-family: var(--font-jetbrainsMono), ui-monospace, monospace;
+  letter-spacing: 0;
 }
 .site-dark ::selection {
-  background: color-mix(in srgb, var(--brand) 40%, transparent);
+  background: color-mix(in srgb, var(--brand) 45%, transparent);
+  color: #fff;
 }
 @keyframes site-spin { to { transform: rotate(360deg); } }
 @keyframes site-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
@@ -2129,46 +2142,59 @@ html[data-edit-mode='true'] body::after {
 }
 @keyframes fx-orbit { to { rotate: 1turn; } }
 
-/* outline accent pill → fills with the accent on hover (0.2s), its chevron nudges right */
+/* outline pill (Signal): hairline ink border; ink rises from below on hover */
 .fx-outline {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   border-radius: 999px;
-  border: 1px solid var(--brand);
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
   background: transparent;
-  color: var(--brand);
-  font-weight: 600;
-  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s, scale 0.15s;
+  color: var(--ink);
+  font-weight: 500;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.5s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.5s, scale 0.15s;
 }
-.fx-outline:hover { background: var(--brand); color: var(--brand-fg); }
+.fx-outline::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+  transform: translateY(101%);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fx-outline:hover::before { transform: translateY(0); }
+.fx-outline:hover { color: var(--paper); border-color: var(--ink); }
 
-/* circular icon button that slowly floods with the accent (0.5s) */
+/* round icon button */
 .fx-circle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  border: 1px solid var(--brand);
-  color: var(--brand);
-  transition: background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1), color 0.5s cubic-bezier(0.4, 0, 0.2, 1), scale 0.15s;
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  color: color-mix(in srgb, var(--ink) 80%, transparent);
+  transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.fx-circle:hover { background: var(--brand); color: var(--brand-fg); }
+.fx-circle:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
-/* dark round arrow (carousels, pagers) */
+/* round arrow (carousels, pagers) */
 .fx-arrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  border: 1px solid rgb(255 255 255 / 0.2);
-  background: #000;
-  color: var(--brand);
-  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s, scale 0.15s;
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  background: transparent;
+  color: var(--ink);
+  transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.fx-arrow:hover:not(:disabled) { background: color-mix(in srgb, var(--brand) 20%, #000); }
-.fx-arrow:disabled { opacity: 0.35; cursor: not-allowed; }
+.fx-arrow:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+.fx-arrow:disabled { opacity: 0.3; cursor: not-allowed; }
 
 /* chevrons / arrows inside any hovered control nudge in their direction */
 :is(a, button):is(:hover, :focus-visible) :is(svg.lucide-chevron-right, svg.lucide-arrow-right) { translate: 4px 0; }
@@ -2270,3 +2296,64 @@ a[class*='rounded-full']:active { scale: 0.96; }
 .site-editable:hover { outline-color: color-mix(in srgb, var(--brand) 55%, transparent); }
 .site-editable:focus { outline: 2px solid var(--brand); background: color-mix(in srgb, var(--brand) 7%, transparent); }
 .site-editable:empty::before { content: attr(data-placeholder); color: color-mix(in srgb, var(--ink) 35%, transparent); }
+
+/* ── Signal buttons: pill with a round icon well; ink fill on hover, arrow turns ── */
+.sig-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  height: 52px;
+  padding: 0 6px 0 24px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.5s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.5s;
+}
+.sig-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ink);
+  transform: translateY(101%);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sig-btn:hover::before, .sig-btn:focus-visible::before { transform: translateY(0); }
+.sig-btn:hover, .sig-btn:focus-visible { color: var(--paper); border-color: var(--ink); }
+.sig-btn-icon {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  width: 40px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.5s, color 0.5s;
+}
+.sig-btn:hover .sig-btn-icon, .sig-btn:focus-visible .sig-btn-icon { transform: rotate(45deg); background: var(--brand); color: #fff; }
+.sig-btn-solid { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.sig-btn-solid::before { background: var(--brand); }
+.sig-btn-solid:hover, .sig-btn-solid:focus-visible { color: #fff; border-color: var(--brand); }
+.sig-btn-solid .sig-btn-icon { background: color-mix(in srgb, var(--paper) 12%, transparent); }
+.sig-btn-solid:hover .sig-btn-icon { background: #fff; color: var(--brand); }
+.sig-icon {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  width: 44px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sig-icon:hover, .sig-icon:focus-visible { color: var(--ink); border-color: color-mix(in srgb, var(--ink) 60%, transparent); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+:is(.sig-btn, .sig-icon):focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+@keyframes sig-fill { from { width: 0%; } to { width: 100%; } }
+.sig-cursor[data-mode='hot'] { border-color: transparent; background: rgba(255, 255, 255, 0.14); }
+.sig-cursor[data-mode='drag'] { border-color: rgba(255, 255, 255, 0.8); background: rgba(255, 255, 255, 0.06); }

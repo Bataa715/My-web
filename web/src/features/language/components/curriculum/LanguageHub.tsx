@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { BookA, BookOpen, Brain, CalendarCheck, ClipboardCheck, Ear, Flame, GraduationCap, Mic, PenLine, Repeat, Sparkles, Target, type LucideIcon } from 'lucide-react';
+import { BookA, BookOpen, CalendarCheck, Flame, GraduationCap, PenLine, Target, type LucideIcon } from 'lucide-react';
 import { CURRICULA, type CurriculumLang } from '@/features/language/curriculum';
 import { useCurriculumProgress } from './useCurriculumProgress';
 import { streak, useStudy } from '@/features/study/useStudy';
@@ -30,15 +30,7 @@ interface Props {
 const ICONS: Record<string, LucideIcon> = {
   grammar: BookOpen,
   vocabulary: BookA,
-  'irregular-verbs': Repeat,
-  mylingo: Sparkles,
-  listening: Ear,
-  speaking: Mic,
-  review: Brain,
   tutor: GraduationCap,
-  exam: ClipboardCheck,
-  writing: PenLine,
-  placement: Target,
   kana: BookA,
   kanji: PenLine,
 };
@@ -51,10 +43,8 @@ export default function LanguageHub({ lang, title, description, intro, steps }: 
 
   const d = study.data;
   const next = useMemo(() => {
-    const startIdx = Math.max(0, lessons.findIndex(l => l.id === d.placement?.startLessonId));
-    const ordered = [...lessons.slice(startIdx), ...lessons.slice(0, startIdx)];
-    return ordered.find(l => !(l.id in done));
-  }, [lessons, done, d.placement?.startLessonId]);
+    return lessons.find(l => !(l.id in done));
+  }, [lessons, done]);
 
   return (
     <LearningShell
@@ -63,7 +53,7 @@ export default function LanguageHub({ lang, title, description, intro, steps }: 
       progress={{ done: doneCount, total: lessons.length, label: 'дүрмийн хичээл' }}
       stats={[
         { icon: Flame, label: 'Цуврал', value: streak(d), unit: 'өдөр' },
-        { icon: Target, label: 'Түвшин', value: d.placement?.level ?? '—' },
+        { icon: Target, label: 'Үлдсэн', value: Math.max(0, lessons.length - doneCount), unit: 'хичээл' },
         { icon: CalendarCheck, label: 'Хичээл', value: doneCount, unit: `/ ${lessons.length}` },
       ]}
       next={next ? { kicker: 'Дараагийн хичээл', title: next.title, detail: next.titleMn, href: `/tools/${lang}/grammar/lesson/${next.id}` } : null}

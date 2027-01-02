@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { animate, motion, useInView, useReducedMotion } from 'framer-motion';
+import { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 export const EASE = [0.16, 1, 0.3, 1] as const;
@@ -91,17 +91,81 @@ export function WordCycle({ words, interval = 2200, className }: { words: string
   );
 }
 
-/** Section heading in the portfolio style: "Миний <accent>туршлага</accent>". */
-export function SectionHead({ title, accent, sub, center, children }: { title: string; accent?: string; sub?: string; center?: boolean; children?: ReactNode }) {
+/** One line of a headline that rises out of a mask when it scrolls into view. */
+export function MaskLine({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
+  const reduce = useReducedMotion();
   return (
-    <div className={cn('mb-12 flex flex-col gap-5 md:mb-14', center ? 'items-center text-center' : 'md:flex-row md:items-end md:justify-between')}>
-      <Reveal>
-        <h2 className="text-[clamp(1.9rem,4.4vw,3.2rem)] font-bold leading-[1.1] tracking-tight">
-          {title} {accent && <span className="text-brand">{accent}</span>}
-        </h2>
-        {sub && <p className={cn('mt-4 max-w-xl text-[14px] leading-relaxed text-ink/60', center && 'mx-auto')}>{sub}</p>}
-      </Reveal>
-      {children && <Reveal delay={0.1}>{children}</Reveal>}
+    <span className="block overflow-hidden pb-[0.06em]">
+      <motion.span
+        className={cn('block', className)}
+        initial={reduce ? false : { y: '105%', rotate: 2 }}
+        whileInView={{ y: '0%', rotate: 0 }}
+        viewport={{ once: true, margin: '-10% 0px' }}
+        transition={{ duration: 1.1, ease: EASE, delay }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
+
+/** Small technical label: "● 02 — Төслүүд". */
+export function Eyebrow({ index, children, className }: { index?: string; children?: ReactNode; className?: string }) {
+  return (
+    <p className={cn('mono flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.22em] text-ink/50', className)}>
+      <span aria-hidden className="relative flex h-2 w-2">
+        <span className="site-motion absolute inset-0 animate-ping rounded-full bg-brand/60 [animation-duration:2.4s]" />
+        <span className="relative h-2 w-2 rounded-full bg-brand" />
+      </span>
+      {index && <span className="text-ink/80">{index}</span>}
+      {index && children && <span aria-hidden className="h-px w-6 bg-ink/25" />}
+      {children}
+    </p>
+  );
+}
+
+/**
+ * Section heading of the "Signal" system: a numbered eyebrow, then a large
+ * two-tone headline (title in ink, accent in quiet grey) whose lines rise
+ * out of a mask, and a hairline that draws across underneath.
+ */
+export function SectionHead({ title, accent, sub, center, children, index, label }: { title: string; accent?: string; sub?: string; center?: boolean; children?: ReactNode; index?: string; label?: string }) {
+  const reduce = useReducedMotion();
+  return (
+    <div className={cn('mb-12 md:mb-16', center && 'text-center')}>
+      {(index || label) && (
+        <Reveal y={10}>
+          <Eyebrow index={index} className={cn(center && 'justify-center')}>
+            {label}
+          </Eyebrow>
+        </Reveal>
+      )}
+      <div className={cn('mt-6 flex flex-col gap-6', center ? 'items-center' : 'md:flex-row md:items-end md:justify-between')}>
+        <div>
+          <h2 className="text-[clamp(2.3rem,6vw,4.6rem)] font-semibold leading-[0.98] tracking-[-0.045em]">
+            <MaskLine>{title}</MaskLine>
+            {accent && (
+              <MaskLine delay={0.08} className="text-ink/35">
+                {accent}
+              </MaskLine>
+            )}
+          </h2>
+          {sub && (
+            <Reveal delay={0.15}>
+              <p className={cn('mt-6 max-w-xl text-[15px] leading-relaxed text-ink/60', center && 'mx-auto')}>{sub}</p>
+            </Reveal>
+          )}
+        </div>
+        {children && <Reveal delay={0.1}>{children}</Reveal>}
+      </div>
+      <motion.span
+        aria-hidden
+        className="mt-10 block h-px origin-left bg-linear-to-r from-ink/25 via-ink/10 to-transparent"
+        initial={reduce ? false : { scaleX: 0 }}
+        whileInView={{ scaleX: 1 }}
+        viewport={{ once: true, margin: '-10% 0px' }}
+        transition={{ duration: 1.4, ease: EASE, delay: 0.2 }}
+      />
     </div>
   );
 }
@@ -144,5 +208,38 @@ export function FlowLine({ vertical, delay = 0, className }: { vertical?: boolea
         style={{ animation: `${vertical ? 'site-flow-y' : 'site-flow-x'} 0.9s linear ${delay}s infinite` }}
       />
     </span>
+  );
+}
+
+/**
+ * Magnetic hover: the child drifts a little toward the pointer while it is
+ * over it and springs back on leave. Fine pointers only; off for reduced motion.
+ */
+export function Magnetic({ children, strength = 0.28, className }: { children: ReactNode; strength?: number; className?: string }) {
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLSpanElement>(null);
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const x = useSpring(mx, { stiffness: 220, damping: 16, mass: 0.4 });
+  const y = useSpring(my, { stiffness: 220, damping: 16, mass: 0.4 });
+  if (reduce) return <span className={cn('inline-flex', className)}>{children}</span>;
+  return (
+    <motion.span
+      ref={ref}
+      style={{ x, y }}
+      className={cn('inline-flex', className)}
+      onPointerMove={e => {
+        if (e.pointerType !== 'mouse') return;
+        const r = ref.current!.getBoundingClientRect();
+        mx.set((e.clientX - (r.left + r.width / 2)) * strength);
+        my.set((e.clientY - (r.top + r.height / 2)) * strength);
+      }}
+      onPointerLeave={() => {
+        mx.set(0);
+        my.set(0);
+      }}
+    >
+      {children}
+    </motion.span>
   );
 }

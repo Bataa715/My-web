@@ -18,8 +18,8 @@ import { EditProvider, Editable, SaveStatus, useCanEdit } from './Editable';
 import { ReplaceImage } from './Career';
 import { AddButton, AddWithImage, EditDock, RemoveButton, dropAt, setAt, useEditMode } from './Inline';
 import { Photo } from './Hobbies';
-import { PageGrid, SiteData, SiteFooter, SocialEdit, TopGlow, socialLinks } from './shared';
-import { GlowBorder, HighlightLines, RainPanel, Spotlights } from '@/components/motion/fx';
+import { NextPage, PageGrid, SiteData, SiteFooter, SocialEdit, TopGlow, socialLinks } from './shared';
+import { GlowBorder, HighlightLines, Spotlights } from '@/components/motion/fx';
 import TiltCard from '@/components/motion/TiltCard';
 
 /** "Хувийн амьдрал": the person behind the portfolio, in the same look as the rest of the site. */
@@ -58,18 +58,7 @@ function PersonalInner() {
         <Favorites items={extras.favorites} onSave={favorites => onExtras({ favorites })} />
         <Widgets extras={extras} onExtras={onExtras} />
 
-        <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
-          <Reveal>
-            <RainPanel tag={(profile.name || SITE_NAME).trim()} className="flex min-h-[420px] items-center justify-center rounded-3xl border border-ink/10 bg-linear-to-b from-surface/40 to-surface px-6 text-center">
-              <p className="text-[clamp(1.8rem,5vw,3.6rem)] font-bold leading-tight tracking-tight">
-                Дараа дахин
-                <br />
-                <span className="bg-linear-to-r from-[#a855f7] via-[#c026d3] to-brand bg-clip-text text-transparent">уулзъя</span>
-                <span className="text-brand">.</span>
-              </p>
-            </RainPanel>
-          </Reveal>
-        </section>
+        <NextPage href="/" label="Мэргэжлийн профайл" eyebrow="Буцах" />
 
         <SiteFooter profile={profile} />
         <SaveStatus />
@@ -177,7 +166,7 @@ function Facts({ info, onSave }: { info: InfoItem[]; onSave: (next: InfoItem[]) 
   if (!rows.length && !canEdit) return null;
   return (
     <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
-      <SectionHead title="Миний тухай" accent="товчхон" />
+      <SectionHead index="01" label="Танилцуулга" title="Миний тухай" accent="товчхон" />
       <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
         {rows.map(({ f, i }, k) => {
           const Icon = factIcon(f.label);
@@ -225,7 +214,7 @@ function LifeCarousel({ hobbies }: { hobbies: Hobby[] }) {
   return (
     <section className="py-16 md:py-20">
       <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-4 px-5 sm:px-8">
-        <SectionHead title="Чөлөөт" accent="цагаараа" sub="Ажлаас гадуур цагаа юунд зарцуулдаг вэ." />
+        <SectionHead index="02" label="Хобби" title="Чөлөөт" accent="цагаараа" sub="Ажлаас гадуур цагаа юунд зарцуулдаг вэ." />
         {!(edge.start && edge.end) && (
           <div className="flex gap-3">
             <button onClick={() => go(-1)} disabled={edge.start} aria-label="Өмнөх" className="fx-arrow h-11 w-11">
@@ -316,7 +305,7 @@ function Favorites({ items, onSave }: { items: Favorite[]; onSave: (next: Favori
   return (
     <section className="py-16">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <SectionHead title="Дуртай" accent="зүйлс" sub="Уншсан ном, үзсэн кино, тоглосон тоглоомоос." />
+        <SectionHead index="03" label="Дуртай" title="Дуртай" accent="зүйлс" sub="Уншсан ном, үзсэн кино, тоглосон тоглоомоос." />
       </div>
       {canEdit ? (
         // while editing the strip stands still so every cover can be reached
@@ -365,7 +354,7 @@ function Widgets({ extras, onExtras }: { extras: SiteExtras; onExtras: (p: Parti
 
   return (
     <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
-      <SectionHead title="Өдөр тутмын" accent="хэмнэл" />
+      <SectionHead index="04" label="Өдөр" title="Өдөр тутмын" accent="хэмнэл" />
       <div className="mt-10 grid gap-4 md:grid-cols-6">
         {has.day && (
           <Reveal className="rounded-3xl border border-ink/10 bg-surface/70 p-6 md:col-span-2 md:row-span-2">

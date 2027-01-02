@@ -97,7 +97,7 @@ export function ExpertiseSection({ extras, onExtras }: { extras: SiteExtras; onE
   const saveAt = (i: number, patch: Partial<Expertise>) => onExtras({ expertise: items.map((e, k) => (k === i ? { ...e, ...patch } : e)) });
   return (
     <section id="experience" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 sm:px-8 md:py-28">
-      <SectionHead title="Миний" accent="туршлага" sub="Өдөр тутам ажилладаг, суралцаж байгаа чиглэлүүд." />
+      <SectionHead index="02" label="Мэргэшил" title="Миний" accent="туршлага" sub="Өдөр тутам ажилладаг, суралцаж байгаа чиглэлүүд." />
       <div className="mt-10 grid gap-5 md:grid-cols-6">
         {items.map((e, i) => {
           const color = TONES[e.key] ?? 'var(--brand)';
@@ -164,7 +164,7 @@ export function CareerSection({ jobs, schools }: { jobs: Job[]; schools: School[
   return (
     <section id="education" className="mx-auto max-w-6xl scroll-mt-24 px-5 pb-10 pt-20 sm:px-8 md:pb-14 md:pt-28" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <SectionHead title="Ажил ба" accent="боловсрол" />
+        <SectionHead index="03" label="Карьер" title="Ажил ба" accent="боловсрол" />
         <div className="relative flex rounded-full border border-ink/15 bg-surface/70 p-1">
           {(['job', 'school'] as const)
             .filter(k => lists[k].length)

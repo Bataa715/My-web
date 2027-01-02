@@ -1,5 +1,6 @@
 import type { EnglishWord, JapaneseWord } from '@/lib/types';
-import { WORDS, LEVEL_LABELS, type MLWord } from './mylingo-words';
+import { LEVEL_LABELS, type MLWord } from './mylingo-words';
+import { ALL_ENGLISH_WORDS } from './words';
 import { JAPANESE_PACKS } from './japanese';
 
 export interface WordPack<W> {
@@ -14,12 +15,12 @@ type EnglishPackWord = Omit<EnglishWord, 'id' | 'memorized' | 'favorite'>;
 
 const LEVEL_ORDER: MLWord['level'][] = ['A1', 'A2', 'B1', 'B2', 'C1'];
 
-/** English packs: one per CEFR level, built from the MyLingo word list */
+/** English packs: one per CEFR level, 2000 words in all */
 export const ENGLISH_PACKS: WordPack<EnglishWord>[] = LEVEL_ORDER.map(level => ({
   id: `en-${level.toLowerCase()}`,
   title: LEVEL_LABELS[level] ?? level,
   level,
-  words: WORDS.filter(w => w.level === level).map(
+  words: ALL_ENGLISH_WORDS.filter(w => w.level === level).map(
     (w): EnglishPackWord => ({ word: w.word, translation: w.mn, definition: w.example })
   ),
 }));

@@ -1,5 +1,6 @@
 'use client';
 
+import CursorRing from '@/components/motion/CursorRing';
 import { usePathname, useRouter } from 'next/navigation';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
@@ -108,17 +109,6 @@ export default function MainLayout({
         Үндсэн агуулга руу очих
       </a>
       <div className="relative min-h-screen">
-        {/* Barely-there grid overlay for structure over the starfield */}
-        <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-          <div
-            className="absolute inset-0 opacity-[0.02]"
-            style={{
-              backgroundImage: `linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)`,
-              backgroundSize: '50px 50px',
-            }}
-          />
-        </div>
-
         <div className="relative z-50">
           <Header />
         </div>
@@ -130,6 +120,7 @@ export default function MainLayout({
         {!isSitePage && <Footer />}
         {(pathname === '/' || pathname === '/personal') && <SiteSwitch />}
       </div>
+      <CursorRing />
       {user && <CommandPalette />}
       {user && <AppearanceSync />}
       {user && <SyncIndicator />}

@@ -23,7 +23,7 @@ export interface Accent {
 }
 
 export const ACCENTS: Accent[] = [
-  { id: 'crimson', label: 'Улаан', light: '#c41212', lightStrong: '#a50f0f', dark: '#ef4444', darkStrong: '#dc2626', hsl: '0 78% 42%', darkFg: '#ffffff' },
+  { id: 'signal', label: 'Индиго', light: '#4f46e5', lightStrong: '#4338ca', dark: '#5e66ff', darkStrong: '#4a52f0', hsl: '243 75% 59%', darkFg: '#ffffff' },
   { id: 'blue', label: 'Цэнхэр', light: '#1d4ed8', lightStrong: '#1e40af', dark: '#60a5fa', darkStrong: '#3b82f6', hsl: '224 76% 48%', darkFg: '#0b1020' },
   { id: 'green', label: 'Ногоон', light: '#15803d', lightStrong: '#166534', dark: '#4ade80', darkStrong: '#22c55e', hsl: '142 72% 29%', darkFg: '#06140b' },
   { id: 'violet', label: 'Нил ягаан', light: '#6d28d9', lightStrong: '#5b21b6', dark: '#a78bfa', darkStrong: '#8b5cf6', hsl: '263 70% 50%', darkFg: '#120b24' },
@@ -69,14 +69,14 @@ export interface Appearance {
   landing: Landing;
 }
 
-export const DEFAULT_APPEARANCE: Appearance = { mode: 'light', accent: 'crimson', backdrop: 'snow', density: 'comfortable', landing: '/dashboard' };
+export const DEFAULT_APPEARANCE: Appearance = { mode: 'light', accent: 'signal', backdrop: 'snow', density: 'comfortable', landing: '/dashboard' };
 export const APPEARANCE_KEY = 'appearance';
 
 export function sanitizeAppearance(v: unknown): Appearance {
   const o = (v && typeof v === 'object' ? v : {}) as Partial<Appearance>;
   return {
     mode: o.mode === 'dark' || o.mode === 'system' ? o.mode : 'light',
-    accent: ACCENTS.some(a => a.id === o.accent) ? (o.accent as string) : 'crimson',
+    accent: ACCENTS.some(a => a.id === o.accent) ? (o.accent as string) : 'signal',
     backdrop: BACKDROPS.some(b => b.id === o.backdrop) ? (o.backdrop as string) : 'snow',
     density: o.density === 'compact' ? 'compact' : 'comfortable',
     landing: '/dashboard',

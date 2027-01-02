@@ -6,7 +6,7 @@ describe('appearance', () => {
   it('falls back to safe defaults for unknown values', () => {
     expect(sanitizeAppearance({ mode: 'neon', accent: 'pink', density: 'x', landing: '/evil' })).toEqual({
       mode: 'light',
-      accent: 'crimson',
+      accent: 'signal',
       backdrop: 'snow',
       density: 'comfortable',
       landing: '/dashboard',

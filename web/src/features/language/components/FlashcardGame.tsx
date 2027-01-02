@@ -321,7 +321,7 @@ export default function FlashcardGame({
           <Button
             variant="outline"
             size="icon"
-            className="mx-auto h-16 w-16 rounded-none border border-brand bg-transparent text-brand hover:bg-brand hover:text-white sm:h-20 sm:w-20 md:h-24 md:w-24"
+            className="mx-auto h-16 w-16 rounded-2xl border border-brand bg-transparent text-brand hover:bg-brand hover:text-white sm:h-20 sm:w-20 md:h-24 md:w-24"
             onClick={() => handleNextCard(false)}
           >
             <X className="h-6 w-6 sm:h-8 sm:w-8 md:h-10 md:w-10" />
@@ -329,7 +329,7 @@ export default function FlashcardGame({
           <Button
             variant="outline"
             size="icon"
-            className="mx-auto h-16 w-16 rounded-none border border-ink bg-transparent text-ink hover:bg-ink hover:text-paper sm:h-20 sm:w-20 md:h-24 md:w-24"
+            className="mx-auto h-16 w-16 rounded-2xl border border-ink/40 bg-transparent text-ink hover:bg-ink hover:text-paper sm:h-20 sm:w-20 md:h-24 md:w-24"
             onClick={() => handleNextCard(true)}
           >
             <Check className="h-6 w-6 sm:h-8 sm:w-8 md:h-10 md:w-10" />
@@ -341,14 +341,17 @@ export default function FlashcardGame({
         .card-face {
           width: 100%;
           height: 100%;
-          border: 1px solid #111;
-          background: #f3f1ee;
+          border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+          border-radius: 24px;
+          background: var(--surface);
+          color: var(--ink);
           position: relative;
           overflow: hidden;
+          box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.6);
         }
-        .card-front,
         .card-back {
-          background: #f3f1ee;
+          background: color-mix(in srgb, var(--brand) 8%, var(--surface));
+          border-color: color-mix(in srgb, var(--brand) 35%, transparent);
         }
       `}</style>
     </div>

@@ -41,7 +41,7 @@ export function HobbiesPreview({ hobbies }: { hobbies: Hobby[] }) {
   const list = hobbies.slice(0, 6);
   return (
     <section id="life" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 sm:px-8 md:py-28">
-      <SectionHead title="Чөлөөт" accent="цагаараа">
+      <SectionHead label="Хобби" title="Чөлөөт" accent="цагаараа">
         <Link href="/personal" className="rounded-full">
           <SwapPill hoverLabel="Үзэх">Хувийн амьдрал</SwapPill>
         </Link>

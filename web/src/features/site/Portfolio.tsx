@@ -1,6 +1,8 @@
 'use client';
 
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
+import TiltCard from '@/components/motion/TiltCard';
 import Link from 'next/link';
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import {
@@ -8,7 +10,6 @@ import {
   BadgeCheck,
   BarChart3,
   Briefcase,
-  ChevronRight,
   Check,
   Code2,
   Copy,
@@ -24,14 +25,15 @@ import type { Education, Experience, Hobby } from '@/lib/types';
 import type { SiteExtras } from '@/lib/site-extras';
 import { SITE_NAME } from '@/lib/brand';
 import { cn } from '@/lib/utils';
-import { CountUp, EASE, FlowLine, Reveal, Ripples, SectionHead, ShimmerBorder, SplitText, WordCycle } from './motion';
+import { CountUp, EASE, FlowLine, Magnetic, Reveal, Ripples, SectionHead, WordCycle } from './motion';
 import { duration, toDate, useExtras, useGithub, useProfile, usePublishSnapshot, yearsOfExperience, type Profile, type PublishState } from './data';
 import { Projects } from './Projects';
 import { Photo } from './Hobbies';
 import { AddButton, EditDock, RemoveButton, dropAt, setAt, useEditMode } from './Inline';
 import { CareerSection, ExpertiseSection, ReplaceImage, YearPhotos } from './Career';
-import { initials, PageGrid, SiteData, SiteFooter, SocialEdit, socialLinks } from './shared';
-import { HighlightLines } from '@/components/motion/fx';
+import { initials, LocalTime, NextPage, PageGrid, SiteData, SiteFooter, SocialEdit, socialLinks, UB_COORDS } from './shared';
+
+const SignalField = dynamic(() => import('./SignalField'), { ssr: false });
 import { EditProvider, Editable, SaveStatus, useCanEdit } from './Editable';
 
 
@@ -158,107 +160,175 @@ function ScrollBar() {
 function Hero({ profile, roles, tagline, cert, headline, onProfile, onExtras }: { profile: Profile; roles: string[]; tagline: string; cert?: string; headline: string; onProfile: (p: Profile) => Promise<void>; onExtras: (p: Partial<SiteExtras>) => Promise<void> }) {
   const canEdit = useCanEdit();
   const reduce = useReducedMotion();
-  const { scrollY } = useScroll();
-  const imgY = useTransform(scrollY, [0, 800], [0, reduce ? 0 : 70]);
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+  const fieldY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 160]);
+  const fieldScale = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 0.82]);
+  const nameY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -80]);
+  const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
   const name = (profile.name || SITE_NAME).trim();
-  const [first, ...rest] = name.split(/\s+/);
+  // "Б.Батмягмар" → a quiet "Б." and the given name; "First Last" → two lines
+  const initial = name.match(/^([^\s.]{1,3}\.)\s*(.+)$/);
+  const [first, ...rest] = initial ? [initial[2]] : name.split(/\s+/);
   const bio = tagline || profile.bio || '';
   const socials = socialLinks(profile);
-  const fade = (d: number) => ({ initial: reduce ? false : { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.8, ease: EASE, delay: d } });
+  const show3D = useDesktopMotion();
+  const enter = (d: number) => ({ initial: reduce ? false : { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, ease: EASE, delay: d } });
+  const rise = (d: number) => ({ initial: reduce ? false : { y: '108%' }, animate: { y: '0%' }, transition: { duration: 1.25, ease: EASE, delay: d } });
 
   return (
-    <section id="top" className="relative mx-auto grid min-h-[calc(100svh-80px)] max-w-6xl items-center gap-14 px-5 pb-16 pt-10 sm:px-8 lg:grid-cols-[1.25fr_1fr]">
-      <div className="order-2 lg:order-1">
-        <motion.p {...fade(0)} className="text-[15px] text-ink/80">
+    <section ref={ref} id="top" className="relative isolate mx-auto flex min-h-[calc(100svh-64px)] max-w-[1400px] flex-col px-5 pb-10 pt-6 sm:px-8 md:min-h-[calc(100svh-96px)]">
+      {/* the 3D data field, or a quiet dotted orb where 3D is off */}
+      <motion.div aria-hidden style={{ y: fieldY, scale: fieldScale }} className="pointer-events-none absolute inset-x-0 top-[6%] -z-10 mx-auto h-[min(92vw,760px)] w-[min(92vw,760px)] md:left-auto md:right-[-4%] md:top-[2%]">
+        {show3D ? <SignalField className="h-full w-full" /> : <DotOrb />}
+      </motion.div>
+
+      {/* HUD line */}
+      <motion.div {...enter(0.1)} className="mono flex flex-wrap items-center justify-between gap-3 text-[11px] uppercase tracking-[0.2em] text-ink/50">
+        <span className="flex items-center gap-3">
+          <span className="relative flex h-2 w-2">
+            <span className="site-motion absolute inset-0 animate-ping rounded-full bg-emerald-400/60 [animation-duration:2.4s]" />
+            <span className="relative h-2 w-2 rounded-full bg-emerald-400" />
+          </span>
+          Мэргэжлийн профайл · {new Date().getFullYear()}
+        </span>
+        <span className="hidden items-center gap-3 sm:flex">
+          <span>УБ · {UB_COORDS}</span>
+          <span aria-hidden className="h-px w-6 bg-ink/25" />
+          <LocalTime />
+        </span>
+      </motion.div>
+
+      <motion.div style={{ y: nameY, opacity: fade }} className="mt-auto pt-24 md:pt-32">
+        <motion.p {...enter(0.25)} className="mono mb-6 flex items-center gap-3 text-[12px] uppercase tracking-[0.22em] text-brand">
+          <span className="h-px w-10 bg-brand" />
           <Editable value={headline} onSave={v => onExtras({ headline: v })} placeholder="Мэргэжил (· тусгаарлана)">
-            {roles[0]}
+            <WordCycle words={roles.length ? roles : ['Data Analyst']} />
           </Editable>
         </motion.p>
-        <h1 className="mt-4 text-[clamp(2.5rem,6.6vw,5rem)] font-bold leading-[1.06] tracking-tight">
-          <motion.span {...fade(0.08)} className="block">
-            <Editable value={profile.greeting || 'Би бол'} onSave={v => onProfile({ greeting: v })} />
-          </motion.span>
+        <h1 className="font-semibold leading-[0.86] tracking-[-0.06em] text-[clamp(3.4rem,12.5vw,11.5rem)]">
           {canEdit ? (
-            <Editable as="span" value={name} onSave={v => onProfile({ name: v })} className="block text-brand" />
+            <Editable as="span" value={name} onSave={v => onProfile({ name: v })} className="block" />
           ) : (
-          <HighlightLines
-            lines={rest.length > 0 ? [first, rest.join(' ')] : [first]}
-            lineClassName="cursor-default text-brand"
-            render={(line, i) => <SplitText text={line} delay={0.2 + i * 0.12} />}
-          />
+            <>
+              <span className="block overflow-hidden pb-[0.04em]">
+                <motion.span {...rise(0.35)} className="block">
+                  {initial && <span className="text-ink/30">{initial[1]}</span>}
+                  {first}
+                  {!rest.length && <span className="text-brand">.</span>}
+                </motion.span>
+              </span>
+              {rest.length > 0 && (
+                <span className="block overflow-hidden pb-[0.06em]">
+                  <motion.span {...rise(0.48)} className="block text-ink/30">
+                    {rest.join(' ')}
+                    <span className="text-brand">.</span>
+                  </motion.span>
+                </span>
+              )}
+            </>
           )}
         </h1>
 
-        {cert && (
-          <motion.div {...fade(0.45)} className="mt-7">
-            <ShimmerBorder className="rounded-full" inner="gap-2 rounded-full bg-[color-mix(in_srgb,var(--brand)_10%,var(--paper))] px-4 py-1.5 text-[12px] font-semibold text-brand" speed={3.2}>
-              <BadgeCheck className="h-4 w-4" /> {cert}
-            </ShimmerBorder>
-          </motion.div>
-        )}
-        {roles.length > 1 && (
-          <motion.p {...fade(0.5)} className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink/60">
-            {roles.slice(1).map((r, i) => (
-              <span key={r} className="flex items-center gap-3">
-                {i > 0 && <span className="text-brand">/</span>}
-                {r}
+        <div className="mt-10 grid items-end gap-10 md:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="max-w-xl">
+            {cert && (
+              <motion.p {...enter(0.7)} className="mb-5 inline-flex items-center gap-2 rounded-full border border-ink/15 bg-surface/60 px-3.5 py-1.5 text-[12px] font-medium text-ink/80 backdrop-blur">
+                <BadgeCheck className="h-4 w-4 text-brand" /> {cert}
+              </motion.p>
+            )}
+            {(bio || canEdit) && (
+              <motion.p {...enter(0.78)} className="text-[clamp(1rem,1.5vw,1.2rem)] leading-relaxed text-ink/70">
+                <Editable value={bio} onSave={v => onExtras({ tagline: v })} multiline placeholder="Өөрийгөө товч танилцуул…" />
+              </motion.p>
+            )}
+            <motion.div {...enter(0.9)} className="mt-8 flex flex-wrap items-center gap-3">
+              <Magnetic>
+                <a href={profile.cvUrl || '#projects'} target={profile.cvUrl ? '_blank' : undefined} rel="noopener noreferrer" className="sig-btn sig-btn-solid group">
+                  <span>{profile.cvUrl ? 'CV үзэх' : 'Төслүүд үзэх'}</span>
+                  <span className="sig-btn-icon"><ArrowUpRight className="h-4 w-4" /></span>
+                </a>
+              </Magnetic>
+              <Magnetic>
+                <Link href="/contact" className="sig-btn group">
+                  <span>Холбогдох</span>
+                  <span className="sig-btn-icon"><ArrowUpRight className="h-4 w-4" /></span>
+                </Link>
+              </Magnetic>
+              <span className="ml-1 flex flex-wrap items-center gap-2">
+                {socials.map(s => (
+                  <Magnetic key={s.label} strength={0.4}>
+                    <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="sig-icon">
+                      <s.icon className="h-[17px] w-[17px]" />
+                    </a>
+                  </Magnetic>
+                ))}
+                <SocialEdit profile={profile} onProfile={onProfile} />
               </span>
-            ))}
-          </motion.p>
-        )}
-        {(bio || canEdit) && (
-          <motion.p {...fade(0.55)} className="mt-5 max-w-xl text-[14.5px] leading-relaxed text-ink/70">
-            <Editable value={bio} onSave={v => onExtras({ tagline: v })} multiline placeholder="Өөрийгөө товч танилцуул…" />
-          </motion.p>
-        )}
-
-        <motion.div {...fade(0.65)} className="mt-9 flex flex-wrap items-center gap-4">
-          {profile.cvUrl ? (
-            <a href={profile.cvUrl} target="_blank" rel="noopener noreferrer" className="fx-outline group h-[52px] px-8 text-[12px] font-semibold uppercase tracking-[2px]">
-              CV үзэх <ChevronRight className="h-4 w-4" />
-            </a>
-          ) : (
-            <a href="#projects" className="fx-outline group h-[52px] px-8 text-[12px] font-semibold uppercase tracking-[2px]">
-              Төслүүд үзэх <ChevronRight className="h-4 w-4" />
-            </a>
-          )}
-          <span className="flex flex-wrap items-center gap-2.5">
-            {socials.map(s => (
-              <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="fx-circle h-11 w-11">
-                <s.icon className="h-[18px] w-[18px]" />
-              </a>
-            ))}
-            <SocialEdit profile={profile} onProfile={onProfile} />
-          </span>
-        </motion.div>
-      </div>
-
-      <motion.div style={{ y: imgY }} className="order-1 mx-auto w-full max-w-[280px] sm:max-w-[360px] lg:order-2 lg:max-w-[420px]">
-        <Portrait src={profile.profileImage} name={name} />
+            </motion.div>
+          </div>
+          <motion.div {...enter(1)} className="justify-self-start md:justify-self-end">
+            <Portrait src={profile.profileImage} name={name} onProfile={onProfile} />
+          </motion.div>
+        </div>
       </motion.div>
+
+      <motion.a {...enter(1.2)} href="#about" aria-label="Доош гүйлгэх" className="mono mt-12 hidden items-center gap-3 self-start text-[11px] uppercase tracking-[0.22em] text-ink/45 transition hover:text-ink md:flex">
+        <span className="relative block h-10 w-px overflow-hidden bg-ink/15">
+          <span className="site-motion absolute inset-x-0 top-0 h-1/2 bg-ink/70 [animation:site-scrollcue_2.2s_cubic-bezier(0.65,0,0.35,1)_infinite]" />
+        </span>
+        Гүйлгэх
+      </motion.a>
     </section>
   );
 }
 
-/** Round photo inside two slowly turning dashed rings. */
-function Portrait({ src, name }: { src?: string; name: string }) {
-  const reduce = useReducedMotion();
+/** 3D only on wide screens with a fine pointer and motion allowed. */
+function useDesktopMotion() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const q = window.matchMedia('(min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    const set = () => setOn(q.matches);
+    set();
+    q.addEventListener('change', set);
+    return () => q.removeEventListener('change', set);
+  }, []);
+  return on;
+}
+
+/** The light fallback for the 3D field: a sphere drawn with dots, masked to a soft edge. */
+function DotOrb() {
   return (
-    <motion.div initial={reduce ? false : { opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.1, ease: EASE, delay: 0.75 }} className="relative aspect-square">
-      <svg aria-hidden viewBox="0 0 200 200" className="absolute inset-0 h-full w-full text-brand motion-safe:animate-[site-spin_28s_linear_infinite]">
-        <circle cx="100" cy="100" r="97" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="2 9 46 12 18 9 70 14" />
-      </svg>
-      <svg aria-hidden viewBox="0 0 200 200" className="absolute inset-0 h-full w-full text-brand/40 motion-safe:animate-[site-spin_40s_linear_infinite_reverse]">
-        <circle cx="100" cy="100" r="91" fill="none" stroke="currentColor" strokeWidth="0.8" strokeDasharray="1 6" />
-      </svg>
-      <div className="absolute inset-[9%] overflow-hidden rounded-full border border-ink/10 bg-surface shadow-[0_0_80px_-20px_var(--brand)]">
-        {src ? (
-          <Photo src={src} alt={name} priority sizes="(min-width: 1024px) 420px, 80vw" className="object-cover" />
-        ) : (
-          <div className="flex h-full items-center justify-center text-7xl font-bold text-ink/15">{initials(name)}</div>
-        )}
-      </div>
-    </motion.div>
+    <div className="relative h-full w-full">
+      <div className="absolute inset-[12%] rounded-full opacity-60 [background-image:radial-gradient(color-mix(in_srgb,var(--ink)_55%,transparent)_1px,transparent_1.3px)] [background-size:11px_11px] [mask-image:radial-gradient(circle,#000_30%,transparent_70%)]" />
+      <div className="absolute inset-[30%] rounded-full bg-brand/20 blur-3xl" />
+    </div>
+  );
+}
+
+/** The portrait as an ID card: photo in a framed plate with corner ticks, tilting with the pointer. */
+function Portrait({ src, name, onProfile }: { src?: string; name: string; onProfile: (p: Profile) => Promise<void> }) {
+  return (
+    <TiltCard max={7} radius="22px" className="w-[220px] sm:w-[250px]">
+      <figure className="relative overflow-hidden rounded-[22px] border border-ink/15 bg-surface/80 p-2 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.9)] backdrop-blur">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[16px] bg-ink/5">
+          {src ? (
+            <Photo src={src} alt={name} priority sizes="250px" className="object-cover grayscale-[35%] transition duration-700 hover:grayscale-0" />
+          ) : (
+            <div className="flex h-full items-center justify-center text-6xl font-semibold text-ink/15">{initials(name)}</div>
+          )}
+          <div aria-hidden className="absolute inset-0 bg-linear-to-t from-black/55 via-transparent to-transparent" />
+          {(['left-2 top-2 border-l border-t', 'right-2 top-2 border-r border-t', 'left-2 bottom-2 border-l border-b', 'right-2 bottom-2 border-r border-b'] as const).map(c => (
+            <span key={c} aria-hidden className={cn('absolute h-3 w-3 border-white/70', c)} />
+          ))}
+          <ReplaceImage folder="profile" onDone={url => onProfile({ profileImage: url })} className="absolute left-1/2 top-3 -translate-x-1/2" />
+        </div>
+        <figcaption className="mono flex items-center justify-between px-1.5 pb-0.5 pt-2.5 text-[10px] uppercase tracking-[0.2em] text-ink/50">
+          <span>ID · {initials(name)}</span>
+          <span className="text-brand">● Verified</span>
+        </figcaption>
+      </figure>
+    </TiltCard>
   );
 }
 
@@ -463,7 +533,7 @@ function Bento({ profile, extras, jobs, schools, stack, roles, hobbies, onExtras
         </Card>
 
         {/* question card */}
-        <Reveal delay={0.1} className="relative overflow-hidden rounded-3xl bg-linear-to-br from-brand via-[#8b3dff] to-[#3b2bd1] p-6 text-white md:col-span-2 md:p-7">
+        <Reveal delay={0.1} className="relative overflow-hidden rounded-3xl bg-linear-to-br from-brand to-brand-strong p-6 text-white md:col-span-2 md:p-7">
           <div aria-hidden className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/15 blur-2xl" />
           <p className="relative text-xl font-bold leading-snug">Хамтарч ажиллах уу?</p>
           <p className="relative mt-2 text-[13px] text-white/75">Аудит, дата анализ эсвэл вэб төслийн санал байвал имэйлээр бичээрэй.</p>
@@ -558,7 +628,7 @@ function Journey({ jobs, schools, extras, onExtras }: { jobs: Job[]; schools: Sc
   return (
     <section id="journey" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 sm:px-8 md:py-28">
       <div className="md:pl-[9%]">
-        <SectionHead title="Он цагийн" accent="хэлхээс" sub="Ажил, сургууль, гэрчилгээ, дурсамжаа он дарааллаар нь нэг дор харуулав." />
+        <SectionHead index="05" label="Он цаг" title="Он цагийн" accent="хэлхээс" sub="Ажил, сургууль, гэрчилгээ, дурсамжаа он дарааллаар нь нэг дор харуулав." />
       </div>
       <JourneyList groups={groups} extras={extras} onExtras={onExtras} />
     </section>
@@ -617,15 +687,8 @@ function JourneyList({ groups, extras, onExtras }: { groups: [string, Event[]][]
 
 function Contact({ profile }: { profile: Profile }) {
   return (
-    <section id="contact" className="relative scroll-mt-24 overflow-hidden">
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 [background-image:linear-gradient(color-mix(in_srgb,var(--ink)_5%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_srgb,var(--ink)_5%,transparent)_1px,transparent_1px)] [background-size:92px_92px] [mask-image:radial-gradient(ellipse_at_50%_60%,#000_10%,transparent_70%)]" />
-      <div className="mx-auto max-w-6xl px-5 pb-16 pt-16 text-center sm:px-8">
-        <Reveal>
-          <Link href="/personal" className="fx-outline h-[44px] px-7 text-[14px]">
-            Хувийн амьдралаас минь сонирхох
-          </Link>
-        </Reveal>
-      </div>
+    <section id="contact" className="relative scroll-mt-24">
+      <NextPage href="/personal" label="Хувийн амьдрал" />
       <SiteFooter profile={profile} />
     </section>
   );

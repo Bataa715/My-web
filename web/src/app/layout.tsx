@@ -10,7 +10,7 @@ import { I18nProvider } from '@/providers/I18nContext';
 import MotionProvider from '@/providers/MotionProvider';
 import UiTranslator from '@/providers/UiTranslator';
 import SiteBackground from '@/components/background/SiteBackground';
-import { JetBrains_Mono, Exo_2, Cormorant_Garamond } from 'next/font/google';
+import { JetBrains_Mono, Inter_Tight, Cormorant_Garamond } from 'next/font/google';
 import { SITE_NAME } from '@/lib/brand';
 import { prePaintScript } from '@/lib/appearance';
 import { SITE_DESCRIPTION, SITE_URL } from '@/lib/site';
@@ -26,10 +26,10 @@ const jetbrainsMono = JetBrains_Mono({
   preload: false,
 });
 
-// Main body font — futuristic sans with full Cyrillic support (Mongolian!)
-const exo2 = Exo_2({
+// Main face: a tight neo-grotesk with full Cyrillic (Mongolian) for headlines and body
+const grotesk = Inter_Tight({
   subsets: ['latin', 'cyrillic'],
-  variable: '--font-exo',
+  variable: '--font-grotesk',
   display: 'swap',
   preload: true,
 });
@@ -105,7 +105,7 @@ export default function RootLayout({
     <html
       lang="mn"
       suppressHydrationWarning
-      className={`site-dark dark ${exo2.variable} ${jetbrainsMono.variable} ${cormorant.variable}`}
+      className={`site-dark dark ${grotesk.variable} ${jetbrainsMono.variable} ${cormorant.variable}`}
     >
       <head>
         {/* Preconnect to critical external resources */}

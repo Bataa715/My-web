@@ -2,15 +2,8 @@
 
 import Link from 'next/link';
 import { SITE_NAME } from '@/lib/brand';
-import { Button } from '@/components/ui/button';
-import {
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-  SheetHeader,
-  SheetTitle,
-  SheetClose,
-} from '@/components/ui/sheet';
+import { AnimatePresence, motion } from 'framer-motion';
+import { LocalTime } from '@/components/motion/LocalTime';
 import {
   Briefcase,
   Mail,
@@ -21,6 +14,7 @@ import {
   LayoutDashboard,
   UserRound,
   ChevronDown,
+  X,
 } from 'lucide-react';
 import { ACCOUNT_LINKS, isActive } from '@/features/workspace/nav';
 import { useEditMode } from '@/providers/EditModeContext';
@@ -152,87 +146,37 @@ const Header = () => {
         <div
           className={cn(
             'flex h-16 items-center justify-between gap-3 border-b px-4 transition-[background-color,border-color,height] duration-500 md:px-9',
-            scrolled ? 'border-ink/10 bg-paper/75 backdrop-blur-xl md:h-20' : 'border-transparent bg-transparent md:h-24'
+            scrolled ? 'border-ink/[0.08] bg-paper/70 backdrop-blur-xl md:h-[72px]' : 'border-transparent bg-transparent md:h-24'
           )}
         >
           <div className="flex min-w-0 items-center gap-1 sm:gap-2">
-            <Sheet open={isOpen} onOpenChange={setIsOpen}>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="md:hidden">
-                  <Menu className="h-5 w-5" />
-                  <span className="sr-only">Toggle Menu</span>
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="pr-0">
-                <SheetHeader>
-                  <SheetTitle>
-                    <SheetClose asChild>
-                      <Link
-                        href="/"
-                        className="flex items-center space-x-2 text-left pl-4"
-                      >
-                        <span className="brand-mark text-xl">{SITE_NAME}</span>
-                      </Link>
-                    </SheetClose>
-                  </SheetTitle>
-                </SheetHeader>
-                <nav className="flex flex-col space-y-2 mt-6 pl-4">
-                  {mainLinks.map(link => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={event => handleNavClick(event, link.href)}
-                      className={cn(
-                        'flex items-center gap-3 rounded-lg px-3 py-2 text-lg transition-colors hover:text-primary',
-                        isLinkActive(link.href)
-                          ? 'bg-muted text-primary font-semibold'
-                          : 'text-muted-foreground'
-                      )}
-                    >
-                      <link.icon className="h-5 w-5" />
-                      {link.label}
-                    </Link>
-                  ))}
-                </nav>
-                {user && (
-                  <nav className="mt-4 space-y-4 overflow-y-auto pb-8 pl-4 pr-4" aria-label="Workspace">
-                    {[{ id: 'more', items: ACCOUNT_LINKS }].map(group => (
-                      <div key={group.id}>
-                        {group.items.map(item => (
-                          <SheetClose asChild key={item.id}>
-                            <Link
-                              href={item.href}
-                              className={cn(
-                                'flex items-center gap-3 px-3 py-2 text-base transition-colors',
-                                isActive(pathname, item.href) ? 'text-brand' : 'text-ink/70 hover:text-ink'
-                              )}
-                            >
-                              <item.icon className="h-4 w-4" />
-                              {item.title}
-                            </Link>
-                          </SheetClose>
-                        ))}
-                      </div>
-                    ))}
-                  </nav>
-                )}
-              </SheetContent>
-            </Sheet>
+            <button
+              type="button"
+              onClick={() => setIsOpen(true)}
+              aria-label="Цэс нээх"
+              aria-expanded={isOpen}
+              className="mono -ml-1 inline-flex h-10 items-center gap-2 rounded-full px-2 text-[11px] uppercase tracking-[0.2em] text-ink/80 md:hidden"
+            >
+              <Menu className="h-[18px] w-[18px]" />
+            </button>
             <Link
               href="/"
               onClick={onBrandClick}
-              className="brand-mark group flex select-none items-baseline gap-1.5 text-xl font-bold text-ink md:text-[28px]"
+              className="brand-mark group flex select-none items-baseline gap-1 text-[22px] font-semibold text-ink md:text-[26px]"
             >
               {SITE_NAME}
-              <span aria-hidden className="h-2 w-2 rounded-full bg-brand transition-transform duration-500 group-hover:scale-150" />
+              <span aria-hidden className="h-[7px] w-[7px] rounded-full bg-brand transition-transform duration-500 group-hover:scale-[1.8]" />
             </Link>
+            <span className="mono ml-4 hidden items-center gap-2 text-[10.5px] uppercase tracking-[0.2em] text-ink/40 lg:flex">
+              <span aria-hidden className="h-px w-5 bg-ink/25" /> УБ <LocalTime seconds={false} />
+            </span>
 
           </div>
 
 
           <div className="flex items-center gap-2">
-            <nav className="mr-2 hidden items-center gap-1 md:flex">
-              {mainLinks.map(link => {
+            <nav className="mr-3 hidden items-center gap-1 rounded-full border border-ink/10 bg-surface/40 p-1 backdrop-blur-md md:flex">
+              {mainLinks.map((link, li) => {
                 const isActive = isLinkActive(link.href);
                 return (
                   <Link
@@ -241,20 +185,12 @@ const Header = () => {
                     onClick={event => handleNavClick(event, link.href)}
                     aria-current={isActive ? 'page' : undefined}
                     className={cn(
-                      'group relative px-3 py-2 text-[14px] font-semibold transition-colors duration-300',
-                      isActive
-                        ? 'text-brand'
-                        : 'text-ink hover:text-brand'
+                      'group relative flex items-center gap-2 rounded-full px-4 py-2 text-[13.5px] font-medium transition-colors duration-300',
+                      isActive ? 'bg-ink text-paper' : 'text-ink/75 hover:bg-ink/[0.07] hover:text-ink'
                     )}
                   >
+                    <span className={cn('mono text-[9.5px] tracking-normal', isActive ? 'text-paper/50' : 'text-ink/35')}>0{li + 1}</span>
                     {link.label}
-                    <span
-                      aria-hidden
-                      className={cn(
-                        'absolute -bottom-0.5 left-3 right-3 h-[2px] origin-left bg-brand transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
-                        isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
-                      )}
-                    />
                   </Link>
                 );
               })}
@@ -264,17 +200,17 @@ const Header = () => {
                 <button
                   type="button"
                   className={cn(
-                    'relative inline-flex h-10 items-center gap-2 rounded-full bg-brand px-3.5 text-[13px] font-bold text-white shadow-[0_0_24px_-6px_var(--brand)] transition hover:brightness-110 sm:h-11 sm:px-5',
+                    'relative inline-flex h-10 items-center gap-2 rounded-full border border-ink/15 bg-surface/40 px-3 text-[13px] font-medium text-ink/85 backdrop-blur-md transition hover:border-ink/40 hover:text-ink sm:h-11 sm:px-4',
                     isEditMode && 'badge-pulse'
                   )}
                 >
                   <Globe className="h-[18px] w-[18px]" />
-                  <span className="hidden sm:inline">{languages.find(l => l.code === langCode)?.name ?? 'Монгол'}</span>
+                  <span className="mono hidden text-[11px] uppercase tracking-[0.16em] sm:inline">{langCode}</span>
                   <ChevronDown className="h-3.5 w-3.5" />
                   <span className="sr-only">Тохиргоо</span>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" sideOffset={8} className="min-w-[200px] rounded-xl border-brand/70 bg-[#0e0e17]/95 p-2 backdrop-blur-xl">
+              <DropdownMenuContent align="end" sideOffset={8} className="min-w-[210px] rounded-2xl border-ink/15 bg-surface/95 p-2 backdrop-blur-xl">
                 <DropdownMenuLabel className="px-3 pb-2 pt-1.5 text-[14px] font-bold">Хэл</DropdownMenuLabel>
                 {languages.map(lang => (
                   <DropdownMenuItem
@@ -308,9 +244,72 @@ const Header = () => {
           </div>
         </div>
       </div>
+      <MobileMenu
+        open={isOpen}
+        onClose={() => setIsOpen(false)}
+        links={mainLinks}
+        extra={user ? ACCOUNT_LINKS.map(i => ({ href: i.href, label: i.title })) : []}
+        isLinkActive={isLinkActive}
+        onNav={handleNavClick}
+      />
     </header>
   );
 };
+
+/** Full-screen index menu for phones: numbered links rise in one after another. */
+function MobileMenu({ open, onClose, links, extra, isLinkActive, onNav }: { open: boolean; onClose: () => void; links: { href: string; label: string }[]; extra: { href: string; label: string }[]; isLinkActive: (h: string) => boolean; onNav: (e: MouseEvent<HTMLAnchorElement>, h: string) => void }) {
+  const pathname = usePathname();
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', k);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', k);
+    };
+  }, [open, onClose]);
+  useEffect(() => onClose(), [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Цэс"
+          className="fixed inset-0 z-[70] flex flex-col bg-paper px-6 pb-8 pt-[calc(env(safe-area-inset-top,0px)+18px)] md:hidden"
+          initial={{ clipPath: 'inset(0 0 100% 0)' }}
+          animate={{ clipPath: 'inset(0 0 0% 0)' }}
+          exit={{ clipPath: 'inset(0 0 100% 0)' }}
+          transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
+        >
+          <div className="flex items-center justify-between">
+            <span className="brand-mark text-[22px] font-semibold">{SITE_NAME}<span className="text-brand">.</span></span>
+            <button type="button" onClick={onClose} className="mono inline-flex h-10 items-center gap-2 rounded-full border border-ink/15 px-4 text-[11px] uppercase tracking-[0.2em]">
+              Хаах <X className="h-4 w-4" />
+            </button>
+          </div>
+          <nav className="mt-14 flex flex-col">
+            {[...links, ...extra].map((l, i) => (
+              <span key={l.href} className="block overflow-hidden border-b border-ink/10">
+                <motion.span className="block" initial={{ y: '100%' }} animate={{ y: 0 }} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.25 + i * 0.06 }}>
+                  <Link href={l.href} onClick={e => { onNav(e, l.href); onClose(); }} className={cn('flex items-baseline gap-4 py-4 text-[2.1rem] font-semibold tracking-[-0.04em]', isLinkActive(l.href) ? 'text-ink' : 'text-ink/45')}>
+                    <span className="mono text-[11px] tracking-normal text-brand">[ {String(i + 1).padStart(2, '0')} ]</span>
+                    {l.label}
+                  </Link>
+                </motion.span>
+              </span>
+            ))}
+          </nav>
+          <div className="mono mt-auto flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-ink/45">
+            <span>УБ · 47°55′N</span>
+            <LocalTime />
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
 
 /** Small flat flags: emoji flags don't render on Windows. */
 function LangFlag({ code }: { code: string }) {

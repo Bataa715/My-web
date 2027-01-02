@@ -4,12 +4,26 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 
-const ROWS = 6;
 const EASE = [0.76, 0, 0.24, 1] as const;
-const ROW_DURATION = 0.42;
-const STAGGER = 0.055;
-/** time until the last row has finished moving */
-const SWEEP_MS = Math.round((ROW_DURATION + STAGGER * (ROWS - 1)) * 1000);
+const CURTAIN = 0.7;
+/** time until the curtain has fully covered the screen */
+const SWEEP_MS = Math.round(CURTAIN * 1000);
+
+/** What the curtain says while it covers the screen. */
+const PAGE_NAMES: [RegExp, string][] = [
+  [/^\/$/, 'Мэргэжлийн профайл'],
+  [/^\/personal/, 'Хувийн амьдрал'],
+  [/^\/contact/, 'Холбоо барих'],
+  [/^\/dashboard/, 'Самбар'],
+  [/^\/news/, 'Мэдээ'],
+  [/^\/settings/, 'Тохиргоо'],
+  [/^\/tools\/english/, 'Англи хэл'],
+  [/^\/tools\/japanese/, 'Япон хэл'],
+  [/^\/tools\/fullstack/, 'Full Stack'],
+  [/^\/tools\/cyber/, 'Кибер аюулгүй байдал'],
+  [/^\/tools\/trading/, 'Трейдинг'],
+];
+const nameFor = (path: string) => PAGE_NAMES.find(([re]) => re.test(path.split(/[?#]/)[0]))?.[1] ?? 'Batmyagmar';
 
 type Phase = 'idle' | 'cover' | 'hold' | 'reveal';
 
@@ -32,15 +46,17 @@ function shouldAnimate(e: MouseEvent, a: HTMLAnchorElement): string | null {
 }
 
 /**
- * Page transition: a thin accent progress line, then stepped rows sweep in
- * from the right to cover the screen, the route changes underneath, and the
- * rows sweep out to the left. It also plays the reveal half once on first load.
+ * Page transition: a graphite curtain with a curved leading edge rises over
+ * the page while the destination's name lifts out of a mask; the route
+ * changes underneath and the curtain carries on up and away. It also plays
+ * the reveal half once on first load.
  */
 export default function IntroOverlay() {
   const router = useRouter();
   const pathname = usePathname();
   const [phase, setPhase] = useState<Phase>('hold');
   const [cycle, setCycle] = useState(0);
+  const [label, setLabel] = useState('Batmyagmar');
   const lastPath = useRef(pathname);
   const timers = useRef<number[]>([]);
 
@@ -55,7 +71,7 @@ export default function IntroOverlay() {
   const reveal = useCallback(() => {
     clear();
     setPhase('reveal');
-    later(() => setPhase('idle'), SWEEP_MS + 40);
+    later(() => setPhase('idle'), 1050);
   }, [later, clear]);
 
   // First paint: start covered, then reveal.
@@ -79,6 +95,7 @@ export default function IntroOverlay() {
       e.preventDefault();
       clear();
       setCycle(c => c + 1);
+      setLabel(nameFor(href));
       setPhase('cover');
       later(() => {
         setPhase('hold');
@@ -100,34 +117,49 @@ export default function IntroOverlay() {
 
   if (phase === 'idle') return null;
 
+  const up = phase === 'reveal';
   return (
-    <div aria-hidden className="route-wipe pointer-events-none fixed inset-0 z-[101]" data-phase={phase}>
+    <div aria-hidden className="route-wipe pointer-events-none fixed inset-0 z-[101] overflow-hidden" data-phase={phase}>
+      <motion.div
+        key={`curtain-${cycle}`}
+        className="absolute inset-x-0 -bottom-[12vh] -top-[12vh] bg-[#050506]"
+        initial={phase === 'cover' ? { y: '100%', borderTopLeftRadius: '50% 12vh', borderTopRightRadius: '50% 12vh', borderBottomLeftRadius: '0% 0vh', borderBottomRightRadius: '0% 0vh' } : { y: '0%' }}
+        animate={
+          up
+            ? { y: '-100%', borderBottomLeftRadius: '50% 12vh', borderBottomRightRadius: '50% 12vh', borderTopLeftRadius: '0% 0vh', borderTopRightRadius: '0% 0vh' }
+            : { y: '0%', borderTopLeftRadius: '0% 0vh', borderTopRightRadius: '0% 0vh' }
+        }
+        transition={{ duration: up ? 0.85 : CURTAIN, ease: EASE, delay: up ? 0.12 : 0 }}
+      >
+        <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center">
+          <span className="block overflow-hidden">
+            <motion.span
+              className="block text-[clamp(2.2rem,7vw,6rem)] font-semibold tracking-[-0.05em] text-[#ededeb]"
+              initial={phase === 'cover' ? { y: '110%' } : { y: '0%' }}
+              animate={{ y: up ? '-110%' : '0%' }}
+              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: up ? 0 : 0.18 }}
+            >
+              {label}
+              <span className="text-brand">.</span>
+            </motion.span>
+          </span>
+          <motion.span
+            className="mono mt-5 block text-[11px] uppercase tracking-[0.3em] text-white/40"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: up ? 0 : 1 }}
+            transition={{ duration: 0.4, delay: up ? 0 : 0.3 }}
+          >
+            Ачаалж байна
+          </motion.span>
+        </div>
+      </motion.div>
       <motion.div
         key={`bar-${cycle}`}
-        className="absolute left-0 top-0 z-10 h-[2px] bg-brand shadow-[0_0_10px_var(--brand)]"
+        className="absolute left-0 top-0 z-10 h-[2px] bg-brand"
         initial={{ width: '0%', opacity: 1 }}
-        animate={phase === 'reveal' ? { width: '100%', opacity: 0 } : { width: '72%', opacity: 1 }}
-        transition={phase === 'reveal' ? { duration: 0.35 } : { duration: 1.6, ease: [0.1, 0.6, 0.2, 1] }}
+        animate={up ? { width: '100%', opacity: 0 } : { width: '72%', opacity: 1 }}
+        transition={up ? { duration: 0.35 } : { duration: 1.6, ease: [0.1, 0.6, 0.2, 1] }}
       />
-      {Array.from({ length: ROWS }, (_, i) => (
-        <motion.div
-          key={`${cycle}-${i}`}
-          className="absolute left-0 w-full"
-          style={{
-            top: `${(i * 100) / ROWS}%`,
-            height: `${100 / ROWS + 0.3}%`,
-            background: 'color-mix(in srgb, var(--brand) 62%, #0e0e17)',
-          }}
-          initial={phase === 'cover' ? { x: '101%' } : { x: '0%' }}
-          animate={{ x: phase === 'reveal' ? '-101%' : '0%' }}
-          transition={{
-            duration: ROW_DURATION,
-            ease: EASE,
-            // in: bottom row first; out: top row first (a stepped edge both ways)
-            delay: (phase === 'reveal' ? i : ROWS - 1 - i) * STAGGER,
-          }}
-        />
-      ))}
     </div>
   );
 }
