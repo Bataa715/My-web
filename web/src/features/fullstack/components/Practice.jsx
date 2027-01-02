@@ -53,7 +53,7 @@ function buildMix(pool, size, title, icon, subtitle) {
     ephemeral: true,
     unit: { town: 'Дасгалын талбай', hue: 200 },
     teach: {
-      lead: 'Энэ бол **дасгалын хичээл** — замын түгжээнд нөлөөлөхгүй, гэхдээ XP бүрэн олгоно.',
+      lead: 'Энэ бол **давталтын дасгал** — хичээлийн явцад нөлөөлөхгүй.',
       sections: [
         {
           h: 'Хэрхэн ажиллах вэ',
@@ -173,7 +173,7 @@ export default function Practice({ onOpen }) {
       <div className="eyebrow">Дасгал</div>
       <h1 className="h1">Давталтын талбай</h1>
       <p className="sub">
-        Дуусгасан зогсоолуудаас асуулт татаж давтана. Явцын түгжээнд нөлөөлөхгүй ч XP бүрэн олгоно.
+        Дуусгасан хичээлүүдээс асуулт татаж давтана. Хичээлийн явцад нөлөөлөхгүй.
       </p>
 
       <div className="grid-2 mt-24">

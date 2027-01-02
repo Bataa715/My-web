@@ -18,7 +18,7 @@ import { EditProvider, Editable, SaveStatus, useCanEdit } from './Editable';
 import { ReplaceImage } from './Career';
 import { AddButton, AddWithImage, EditDock, RemoveButton, dropAt, setAt, useEditMode } from './Inline';
 import { Photo } from './Hobbies';
-import { PageGrid, SiteData, SiteFooter, TopGlow, socialLinks } from './shared';
+import { PageGrid, SiteData, SiteFooter, SocialEdit, TopGlow, socialLinks } from './shared';
 import { GlowBorder, HighlightLines, RainPanel, Spotlights } from '@/components/motion/fx';
 import TiltCard from '@/components/motion/TiltCard';
 
@@ -42,7 +42,7 @@ function PersonalInner() {
   const { editing, toggle } = useEditMode(owner);
   // keep the public copy in step when the owner edits here too
   usePublishSnapshot({ enabled: owner, ready: !loading && !l1 && !l2 && !l3, profile, experiences: experiences as never, education: education as never, hobbies: hobbies as never });
-  const onExtras = (patch: Partial<SiteExtras>) => save({ ...extras, ...patch });
+  const onExtras = (patch: Partial<SiteExtras>) => save(patch);
   const info = profile.personalInfo ?? [];
 
   return (
@@ -132,12 +132,13 @@ function Hero({ profile, extras, onProfile, onExtras }: { profile: Profile; extr
               <s.icon className="h-4 w-4" />
             </a>
           ))}
+          <SocialEdit profile={profile} onProfile={onProfile} />
         </motion.div>
       </div>
 
       <motion.div {...(reduce ? {} : { initial: { opacity: 0, scale: 0.94 }, animate: { opacity: 1, scale: 1 }, transition: { duration: 1, ease: EASE, delay: 0.15 } })} className="relative mx-auto w-full max-w-[360px]">
-        <TiltCard max={8} className="relative">
-          <GlowBorder className="rounded-[28px]" inner="rounded-[26px] bg-surface p-2">
+        <TiltCard max={8} radius="28px" className="relative">
+          <GlowBorder className="rounded-[28px] [transform:translateZ(0)]" inner="rounded-[26px] bg-surface p-2">
             <div className="relative aspect-[4/5] overflow-hidden rounded-[22px] bg-ink/5">
               {photo ? <Photo src={photo} alt={name} sizes="360px" priority className="object-cover" /> : <div className="grid h-full place-items-center text-7xl font-bold text-ink/20">{name[0]}</div>}
               <div aria-hidden className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent" />

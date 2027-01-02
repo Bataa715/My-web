@@ -151,35 +151,17 @@ function MySite() {
 
 /** One click into any tool. */
 function ToolLauncher() {
+  // just the planets, centred, no frame: click one to open its tool
   return (
-    <section id="tools" className={`${card} scroll-mt-24 overflow-hidden p-5 sm:p-6`}>
-      <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-lg font-bold">Хэрэгсэл</h2>
-        <p className="hidden items-center gap-2 text-[11.5px] text-ink/45 lg:flex">
-          <MousePointerClick className="h-4 w-4" /> Гараг дээр дарж нээ · хулганаар эргүүл
-        </p>
+    <section id="tools" className="relative scroll-mt-24">
+      <h2 className="sr-only">Хэрэгсэл</h2>
+      <div className="relative mx-auto h-[360px] max-w-4xl sm:h-[460px] lg:h-[540px]">
+        <div aria-hidden className="pointer-events-none absolute inset-[22%] rounded-full bg-brand/15 blur-3xl" />
+        <Hub3D dark />
       </div>
-      <div className="grid items-center gap-6 lg:grid-cols-[1.1fr_1fr]">
-        <div className="relative h-[320px] sm:h-[400px] lg:h-[440px]">
-          <div aria-hidden className="pointer-events-none absolute inset-[14%] rounded-full bg-brand/15 blur-3xl" />
-          <Hub3D dark />
-        </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {TOOLS.map(t => (
-            <Link
-              key={t.id}
-              href={t.href}
-              className="group flex flex-col items-start gap-3 rounded-2xl border border-ink/10 bg-paper/50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-[color:var(--c)]"
-              style={{ ['--c' as string]: t.color }}
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl text-white transition group-hover:scale-110" style={{ background: `linear-gradient(135deg, ${t.color}, color-mix(in srgb, ${t.color} 55%, #000))` }}>
-                <t.icon className="h-5 w-5" aria-hidden />
-              </span>
-              <span className="text-[13px] font-semibold leading-tight">{t.title}</span>
-            </Link>
-          ))}
-        </div>
-      </div>
+      <p className="-mt-4 flex items-center justify-center gap-2 text-[11.5px] text-ink/45">
+        <MousePointerClick className="h-4 w-4" /> Гараг дээр дарж нээ · хулганаар эргүүл
+      </p>
     </section>
   );
 }

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import confetti from 'canvas-confetti'
 import Exercise, { emptyValue, isAnswered, isCorrect, correctText, isSelfChecked } from './Exercises.jsx'
 import Md from './Md.jsx'
 import LessonReader from './LessonReader.jsx'
@@ -10,7 +9,7 @@ import { useStore } from '../state/store.jsx'
 import { XP_PER_EXERCISE, XP_LESSON_BONUS, levelFor } from '../data/curriculum.js'
 import { comboMultiplier } from '../data/game.js'
 import { HeartsStat, OutOfHearts } from './Hearts.jsx'
-import { bossFor, CHEST_TIERS } from '../data/rewards.js'
+import { bossFor } from '../data/rewards.js'
 import { AiExplainWrong } from '@/features/learn-ai/AiHelp'
 
 /** The learner's answer as text, for the AI tutor. */
@@ -62,7 +61,8 @@ export default function LessonSession({ lesson, onExit }) {
   const progress = total === 0 ? 1 : pos / total
 
   const isBoss = lesson.kind === 'boss'
-  const battle = isBoss && !lesson.ephemeral
+  // plain lesson mode: exams are ordinary exercise sets, no battles
+  const battle = false
   const boss = battle ? bossFor(lesson.id) : null
   const bossMax = lesson.exercises.length
   const bossLeft = Math.max(0, bossMax - right)
@@ -223,25 +223,6 @@ export default function LessonSession({ lesson, onExit }) {
 
     setXp(totalXp)
     setPhase('done')
-    sfx.complete()
-    if (leveled) {
-      setTimeout(() => sfx.levelUp?.(), 350)
-      confetti({
-        particleCount: 220,
-        spread: 110,
-        startVelocity: 48,
-        origin: { y: 0.5 },
-        colors: ['#ffc800', '#ff4b4b', '#1cb0f6', '#58cc02', '#ce82ff'],
-        disableForReducedMotion: true,
-      })
-    }
-    confetti({
-      particleCount: perfect ? 160 : 90,
-      spread: 78,
-      origin: { y: 0.62 },
-      colors: ['#58cc02', '#ffc800', '#1cb0f6', '#ce82ff'],
-      disableForReducedMotion: true,
-    })
   }
 
   /* -------------------------------------------------------------- intro */
@@ -255,8 +236,6 @@ export default function LessonSession({ lesson, onExit }) {
             ✕
           </button>
           <div className="spacer" />
-          <HeartsStat infinite={!usesHearts} />
-          <span className="pill">{lesson.exercises.length} даалгавар</span>
         </div>
         <div className="lesson-body">
           <LessonReader lesson={lesson} />
@@ -278,8 +257,7 @@ export default function LessonSession({ lesson, onExit }) {
           <div className="feedback-inner">
             <div className="fb-text">
               <div className="row" style={{ gap: 8 }}>
-                <span className="pill amber">🔥 {state.streak} өдөр</span>
-                <span className="pill">{lesson.exercises.length} даалгавар</span>
+                <span className="pill">{lesson.exercises.length} дасгал</span>
               </div>
             </div>
             <button
@@ -293,7 +271,7 @@ export default function LessonSession({ lesson, onExit }) {
                 setPhase('quiz')
               }}
             >
-              Уншсан, дасгал руу
+              Дасгал хийх
             </button>
           </div>
         </div>
@@ -338,85 +316,40 @@ export default function LessonSession({ lesson, onExit }) {
 
   if (phase === 'done') {
     const acc = Math.round((right / Math.max(1, right + wrong)) * 100)
-    const chestTier = lesson.ephemeral ? null : isBoss ? 'silver' : wrong === 0 ? 'wood' : null
     return (
       <div className="lesson-shell">
         <div className="lesson-body">
-          <motion.div className="complete" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
-            <motion.div
-              className="complete-emoji"
-              initial={{ rotate: -14, y: 20 }}
-              animate={{ rotate: 0, y: 0 }}
-              transition={{ type: 'spring', stiffness: 220, damping: 12 }}
-            >
-              {battle || wrong === 0 ? '🏆' : '🏍️'}
-            </motion.div>
-            <h1 className="h1">
-              {battle ? `${boss.name} ялагдлаа!` : wrong === 0 ? 'Төгс давлаа!' : 'Зогсоол дуусгалаа!'}
-            </h1>
+          <motion.div className="complete" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+            <div className="complete-check" aria-hidden>
+              ✓
+            </div>
+            <h1 className="h1">Хичээл дууслаа</h1>
             <p className="sub">
-              {lesson.unit.town} · {lesson.title}
+              {lesson.unit.title} · {lesson.title}
             </p>
-
-            {levelUp && (
-              <motion.div
-                className="levelup"
-                initial={{ opacity: 0, y: 12, scale: 0.9 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ delay: 0.25, type: 'spring', stiffness: 260, damping: 18 }}
-                role="status"
-              >
-                <span aria-hidden>{levelUp.badge}</span> Шинэ түвшин: <b>{levelUp.name}</b>
-              </motion.div>
-            )}
-
             <div className="reward-row">
-              <div className="reward xp">
-                <div className="label">XP</div>
-                <div className="value">+{xp}</div>
+              <div className="reward acc">
+                <div className="label">Зөв хариулт</div>
+                <div className="value">
+                  {right} / {right + wrong}
+                </div>
               </div>
               <div className="reward acc">
                 <div className="label">Нарийвчлал</div>
                 <div className="value">{acc}%</div>
               </div>
-              <div className="reward combo">
-                <div className="label">Хамгийн урт цуваа</div>
-                <div className="value">{maxCombo}</div>
-              </div>
             </div>
-
-            {chestTier && (
-              <motion.div
-                className="chest-earned"
-                initial={{ opacity: 0, scale: 0.6, rotate: -8 }}
-                animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                transition={{ delay: 0.5, type: 'spring', stiffness: 220, damping: 12 }}
-                role="status"
-              >
-                <span className="chest-ico" aria-hidden>
-                  {CHEST_TIERS[chestTier].icon}
-                </span>
-                <span>
-                  <b>{CHEST_TIERS[chestTier].name}</b> олдлоо! «Цуглуулга» хэсгээс нээнэ.
-                </span>
-              </motion.div>
-            )}
-
-            {wrong > 0 && (
-              <p className="sub mt-16">
-                {wrong} алдаа «Алдаанууд» хэсэгт хадгалагдлаа — дараа нь давтаж болно.
-              </p>
-            )}
+            {wrong > 0 && <p className="sub mt-16">Алдсан дасгалууд «Дасгал» хэсэгт хадгалагдлаа — дараа нь давтаж болно.</p>}
           </motion.div>
         </div>
         <div className="feedback ok">
           <div className="feedback-inner">
             <div className="fb-text">
-              <div className="fb-title">Замаа үргэлжлүүлье</div>
-              <div className="fb-why">Дараагийн зогсоол нээгдлээ.</div>
+              <div className="fb-title">{wrong === 0 ? 'Бүгдийг зөв хийлээ' : 'Сайн байна'}</div>
+              <div className="fb-why">Дараагийн хичээл нээгдлээ.</div>
             </div>
             <button className="btn btn-green btn-lg fb-cta" onClick={onExit}>
-              Үргэлжлүүлэх
+              Хөтөлбөр рүү буцах
             </button>
           </div>
         </div>
@@ -443,7 +376,7 @@ export default function LessonSession({ lesson, onExit }) {
             transition={{ type: 'spring', stiffness: 160, damping: 24 }}
           />
         </div>
-        <HeartsStat infinite={!usesHearts} />
+        <span className="pill">{Math.min(pos + 1, total)} / {total}</span>
         {lesson.teach && (
           <button className="icon-btn" onClick={() => setPeek(true)} title="Хичээлээ эргэж харах">
             📖
@@ -487,35 +420,6 @@ export default function LessonSession({ lesson, onExit }) {
           </motion.div>
         </div>
       )}
-
-      <AnimatePresence>
-        {combo >= 3 && !checked && (
-          <motion.div
-            className="combo-chip"
-            initial={{ opacity: 0, y: -10, scale: 0.8 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-          >
-            ⚡ {combo} цуваа{comboMultiplier(combo) > 1 ? ` · ×${comboMultiplier(combo)} XP` : ''}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {pop && checked?.correct && (
-          <motion.div
-            key={pop.key}
-            className="xp-pop"
-            initial={{ opacity: 0, y: 10, scale: 0.8 }}
-            animate={{ opacity: 1, y: -34, scale: 1 }}
-            exit={{ opacity: 0, y: -60 }}
-            transition={{ duration: 0.7 }}
-            aria-hidden
-          >
-            +{pop.gain} XP{pop.mult > 1 ? ` ⚡×${pop.mult}` : ''}
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {gate && state.hearts <= 0 && <OutOfHearts onLeave={onExit} />}
 

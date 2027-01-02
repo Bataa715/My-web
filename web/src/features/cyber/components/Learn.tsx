@@ -100,7 +100,7 @@ function LangToggle({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void 
         <button
           key={l.id}
           onClick={() => setLang(l.id)}
-          className={`rounded-full px-2.5 py-1 font-semibold transition ${lang === l.id ? 'bg-[color:var(--course)] text-white' : 'text-ink/55 hover:text-ink'}`}
+          className={`rounded-full px-2.5 py-1 font-semibold transition ${lang === l.id ? 'bg-ink/15 text-ink' : 'text-ink/55 hover:text-ink'}`}
         >
           {l.label}
         </button>

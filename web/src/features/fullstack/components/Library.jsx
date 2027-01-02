@@ -5,7 +5,6 @@ import { GLOSSARY } from '../data/glossary.js'
 import { useStore } from '../state/store.jsx'
 import LessonReader from './LessonReader.jsx'
 import { sfx } from '../lib/sound.js'
-import Collection from './Collection.jsx'
 
 /* --------------------------------------------------------------- Хичээлүүд */
 
@@ -173,7 +172,7 @@ export default function Library() {
             setTab('notes')
           }}
         >
-          📓 Хичээлүүд
+          Хичээлүүд
         </button>
         <button
           className={`btn ${tab === 'glossary' ? 'btn-blue' : 'btn-ghost'}`}
@@ -183,21 +182,11 @@ export default function Library() {
             setTab('glossary')
           }}
         >
-          🔤 Толь
-        </button>
-        <button
-          className={`btn ${tab === 'cards' ? 'btn-blue' : 'btn-ghost'}`}
-          style={{ padding: '10px 8px', flex: 1 }}
-          onClick={() => {
-            sfx.tap()
-            setTab('cards')
-          }}
-        >
-          🎴 Цуглуулга
+          Толь
         </button>
       </div>
 
-      <div className="mt-16">{tab === 'notes' ? <Notes /> : tab === 'glossary' ? <Glossary /> : <Collection />}</div>
+      <div className="mt-16">{tab === 'glossary' ? <Glossary /> : <Notes />}</div>
     </div>
   )
 }

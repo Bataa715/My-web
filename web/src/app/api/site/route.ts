@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 const KEY = 'site:extras';
 
-export async function GET() {
+export async function GET(req: Request) {
   const r = await redis<string | null>([['GET', KEY]]);
   let extras = EMPTY_EXTRAS;
   try {
@@ -17,7 +17,9 @@ export async function GET() {
   } catch {
     /* ignore */
   }
-  return NextResponse.json({ extras }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=600' } });
+  // ?fresh → the owner, who must see their own saves at once; visitors get a short shared cache.
+  const fresh = new URL(req.url).searchParams.has('fresh');
+  return NextResponse.json({ extras }, { headers: { 'Cache-Control': fresh ? 'private, no-store' : 'public, s-maxage=15, stale-while-revalidate=30' } });
 }
 
 export async function POST(req: Request) {

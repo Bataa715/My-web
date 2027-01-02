@@ -95,23 +95,11 @@ export default function LearningShell<T extends string>({ title, description, pr
     <div className="classic-ui relative min-h-screen pb-28 text-ink" style={{ ['--course' as string]: course.color }}>
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(60%_80%_at_15%_0%,color-mix(in_srgb,var(--course)_22%,transparent),transparent_70%)]" />
       <div className="mx-auto max-w-6xl px-5 pt-6 sm:px-8 sm:pt-8">
-        {/* top row: back + course switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* top row: back */}
+        <div className="flex items-center">
           <Link href="/dashboard#tools" className="group inline-flex items-center gap-2 text-[12.5px] text-ink/50 transition-colors hover:text-ink">
             <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" aria-hidden /> Хэрэгсэл
           </Link>
-          <nav aria-label="Сургалтууд" className="flex gap-1 overflow-x-auto rounded-full border border-ink/10 bg-surface/70 p-1 backdrop-blur">
-            {COURSES.map(c => {
-              const on = c === course;
-              return (
-                <Link key={c.href} href={c.href} title={c.title} aria-current={on ? 'page' : undefined} className={cn('relative inline-flex h-8 shrink-0 items-center gap-2 rounded-full px-3 text-[12px] font-semibold transition-colors', on ? 'text-white' : 'text-ink/55 hover:text-ink')}>
-                  {on && <motion.span layoutId="course-pill" className="absolute inset-0 -z-10 rounded-full" style={{ background: c.color }} transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
-                  <CourseIcon icon={c.icon} className="h-4 w-4 text-[14px]" />
-                  <span className={cn(!on && 'hidden lg:inline')}>{c.title}</span>
-                </Link>
-              );
-            })}
-          </nav>
         </div>
 
         {/* hero dashboard */}

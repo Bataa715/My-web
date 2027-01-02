@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Image from 'next/image';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight, GitFork, Github, Globe, Plus, Star, Tag, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -195,13 +194,6 @@ export function Projects({ gh, extras, onExtras }: { gh: ReturnType<typeof useGi
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </span>
-            )}
-            {gh.data && (
-              <a href={gh.data.user.url} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-3 rounded-full border border-ink/20 py-1.5 pl-1.5 pr-5 text-[13px] font-semibold transition hover:border-brand">
-                <Image src={gh.data.user.avatar} alt="" width={32} height={32} className="h-8 w-8 rounded-full" unoptimized />
-                GitHub ({gh.data.user.repos})
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
             )}
           </Reveal>
         </>

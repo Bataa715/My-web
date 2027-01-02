@@ -14,7 +14,6 @@ import {
   Copy,
   GraduationCap,
   MapPin,
-  Send,
   ShieldCheck,
 } from 'lucide-react';
 import { useSupabase } from '@/supabase';
@@ -31,7 +30,7 @@ import { Projects } from './Projects';
 import { Photo } from './Hobbies';
 import { AddButton, EditDock, RemoveButton, dropAt, setAt, useEditMode } from './Inline';
 import { CareerSection, ExpertiseSection, ReplaceImage, YearPhotos } from './Career';
-import { initials, PageGrid, SiteData, SiteFooter, socialLinks } from './shared';
+import { initials, PageGrid, SiteData, SiteFooter, SocialEdit, socialLinks } from './shared';
 import { HighlightLines } from '@/components/motion/fx';
 import { EditProvider, Editable, SaveStatus, useCanEdit } from './Editable';
 
@@ -74,7 +73,7 @@ export interface PortfolioViewProps {
   owner: boolean;
   profile: Profile;
   extras: SiteExtras;
-  onSaveExtras: (v: SiteExtras) => Promise<void>;
+  onSaveExtras: (patch: Partial<SiteExtras>) => Promise<void>;
   onProfile?: (patch: Profile) => Promise<void>;
   experiences: Experience[];
   education: Education[];
@@ -89,7 +88,7 @@ type School = Education & { start: Date | null; end: Date | null };
 /** The page itself, from plain data (also used for previews). */
 export function PortfolioView({ owner, profile, onProfile, extras, onSaveExtras: save, experiences, education, hobbies, gh }: PortfolioViewProps) {
   const { editing, toggle } = useEditMode(owner);
-  const saveExtras = (patch: Partial<SiteExtras>) => save({ ...extras, ...patch });
+  const saveExtras = (patch: Partial<SiteExtras>) => save(patch);
   const saveProfile = async (patch: Profile) => {
     if (onProfile) await onProfile(patch);
   };
@@ -229,6 +228,7 @@ function Hero({ profile, roles, tagline, cert, headline, onProfile, onExtras }: 
                 <s.icon className="h-[18px] w-[18px]" />
               </a>
             ))}
+            <SocialEdit profile={profile} onProfile={onProfile} />
           </span>
         </motion.div>
       </div>
@@ -619,24 +619,12 @@ function Contact({ profile }: { profile: Profile }) {
   return (
     <section id="contact" className="relative scroll-mt-24 overflow-hidden">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 [background-image:linear-gradient(color-mix(in_srgb,var(--ink)_5%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_srgb,var(--ink)_5%,transparent)_1px,transparent_1px)] [background-size:92px_92px] [mask-image:radial-gradient(ellipse_at_50%_60%,#000_10%,transparent_70%)]" />
-      <div className="mx-auto max-w-6xl px-5 pb-10 pt-24 text-center sm:px-8 md:pt-32">
+      <div className="mx-auto max-w-6xl px-5 pb-16 pt-16 text-center sm:px-8">
         <Reveal>
-          <h2 className="text-[clamp(2.4rem,6vw,4rem)] font-bold tracking-tight">
-            Хамтдаа <span className="text-brand">бүтээе</span>
-          </h2>
-          <p className="mx-auto mt-6 max-w-2xl text-[14px] leading-relaxed text-ink/80">Ажлын санал, төсөл эсвэл зөвлөгөө хэрэгтэй бол доорх сувгаар холбогдоорой. Ихэвчлэн 1–2 өдрийн дотор хариулдаг.</p>
-        </Reveal>
-        <Reveal delay={0.1} className="mt-10 flex flex-col items-center gap-8">
-          <Link href="/contact" className="group rounded-[12px] transition hover:shadow-[0_0_30px_-6px_var(--brand)]">
-              <ShimmerBorder inner="gap-2.5 px-7 py-3.5 text-[13px] font-bold">
-                Надтай холбогдох <Send className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </ShimmerBorder>
-          </Link>
-          <Link href="/personal" className="fx-outline mt-6 h-[44px] px-7 text-[14px]">
+          <Link href="/personal" className="fx-outline h-[44px] px-7 text-[14px]">
             Хувийн амьдралаас минь сонирхох
           </Link>
         </Reveal>
-        <div className="mt-20" />
       </div>
       <SiteFooter profile={profile} />
     </section>

@@ -594,11 +594,12 @@
   }
 }
 
-/* Цайвар загварын үлдэгдэл: хуучин харанхуй загварт цагаан байсан тод (bold) бичиг, жагсаалт */
+/* Reading text on the dark site ground: bold words and lists stay bright. */
 .fs-root {
   .reader b,
   .reader strong {
-    color: #111;
+    color: var(--ink);
+    font-weight: 700;
   }
   .reader-p,
   .reader-list li,
@@ -606,17 +607,20 @@
   .reader-table td,
   .term-desc,
   .recap li {
-    color: #2b2a27;
+    color: color-mix(in srgb, var(--ink) 84%, transparent);
+  }
+  .reader-table td:first-child {
+    color: var(--ink);
   }
   .recap li b {
-    color: #14532d;
+    color: #4ade80;
   }
   .reader-p code,
   .reader-list code,
   .reader-ol code,
   .term-desc code,
   .recap code {
-    background: rgba(17, 17, 17, 0.07);
-    color: #8a3f06;
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
+    color: #fbbf24;
   }
 }

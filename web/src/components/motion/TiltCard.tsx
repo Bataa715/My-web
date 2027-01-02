@@ -14,11 +14,17 @@ export default function TiltCard({
   className,
   max = 10,
   glare = true,
+  depth = false,
+  radius,
 }: {
   children: ReactNode;
   className?: string;
   max?: number;
   glare?: boolean;
+  /** keep children in 3D (translateZ layers); off, rounded clipping stays exact */
+  depth?: boolean;
+  /** corner radius of the card, so the glare never spills past rounded corners */
+  radius?: string;
 }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
@@ -32,7 +38,7 @@ export default function TiltCard({
   const glareY = useTransform(sy, v => `${v * 100}%`);
   const glareBg = useTransform(
     [glareX, glareY] as never,
-    ([x, y]: string[]) => `radial-gradient(circle at ${x} ${y}, rgba(255,255,255,0.35), transparent 55%)`
+    ([x, y]: string[]) => `radial-gradient(circle at ${x} ${y}, rgba(255,255,255,0.22), transparent 55%)`
   );
 
   if (reduce) return <div className={className}>{children}</div>;
@@ -51,15 +57,15 @@ export default function TiltCard({
           px.set(0.5);
           py.set(0.5);
         }}
-        style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
+        style={{ rotateX, rotateY, borderRadius: radius, transformStyle: depth ? 'preserve-3d' : 'flat' }}
         className={cn('relative h-full w-full will-change-transform')}
       >
         {children}
         {glare && (
           <motion.div
             aria-hidden
-            className="pointer-events-none absolute inset-0 mix-blend-soft-light"
-            style={{ background: glareBg }}
+            className="pointer-events-none absolute inset-0 overflow-hidden mix-blend-soft-light"
+            style={{ background: glareBg, borderRadius: radius }}
           />
         )}
       </motion.div>

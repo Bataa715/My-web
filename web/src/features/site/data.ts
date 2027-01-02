@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSupabase } from '@/supabase';
 import { getSessionToken } from '@/supabase/client';
 import { doc, encode, getDoc, updateDoc } from '@/supabase/db';
@@ -100,25 +100,49 @@ export function usePublishSnapshot(opts: { enabled: boolean; ready: boolean; pro
   return { state, message };
 }
 
+/**
+ * Portfolio extras. `save(patch)` merges onto the latest saved copy, and saves
+ * run one after another, so two quick edits never overwrite each other.
+ */
 export function useExtras() {
   const [extras, setExtras] = useState<SiteExtras>(EMPTY_EXTRAS);
   const [loaded, setLoaded] = useState(false);
+  const latest = useRef<SiteExtras>(EMPTY_EXTRAS);
+  const ready = useRef<Promise<void>>(Promise.resolve());
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
   useEffect(() => {
-    fetch('/api/site')
+    // The owner reads past the shared cache, or a save seems to vanish on refresh.
+    const url = getSessionToken() ? `/api/site?fresh=${Date.now()}` : '/api/site';
+    ready.current = fetch(url, { cache: 'no-store' })
       .then(r => (r.ok ? r.json() : null))
-      .then(d => d?.extras && setExtras(d.extras))
+      .then(d => {
+        if (d?.extras) {
+          latest.current = d.extras;
+          setExtras(d.extras);
+        }
+      })
       .catch(() => {})
       .finally(() => setLoaded(true));
   }, []);
-  const save = useCallback(async (next: SiteExtras) => {
-    const res = await fetch('/api/site', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-session-token': getSessionToken() ?? '' },
-      body: JSON.stringify({ extras: next }),
-    });
-    const d = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(d.message || 'Хадгалж чадсангүй.');
-    setExtras(d.extras);
+  const save = useCallback((patch: Partial<SiteExtras>) => {
+    const run = async () => {
+      await ready.current;
+      const next = { ...latest.current, ...patch };
+      latest.current = next;
+      setExtras(next);
+      const res = await fetch('/api/site', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-session-token': getSessionToken() ?? '' },
+        body: JSON.stringify({ extras: next }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.message || 'Хадгалж чадсангүй.');
+      latest.current = d.extras;
+      setExtras(d.extras);
+    };
+    const p = queue.current.then(run, run);
+    queue.current = p.catch(() => {});
+    return p;
   }, []);
   return { extras, loaded, save };
 }

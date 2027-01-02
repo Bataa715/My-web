@@ -229,7 +229,7 @@ export default function PortfolioHero() {
           className="relative mx-auto w-full max-w-[220px] md:max-w-[340px]"
           style={{ transformPerspective: 1000 }}
         >
-          <TiltCard max={12}>
+          <TiltCard max={12} depth>
             <div style={{ transformStyle: 'preserve-3d' }} className="relative">
               <div
                 aria-hidden

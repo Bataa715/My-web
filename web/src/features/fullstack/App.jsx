@@ -1,14 +1,14 @@
 import Problems from './components/Problems.jsx'
 import CodeLab from './components/CodeLab.jsx'
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import CourseMap from './components/CourseMap.jsx'
-import { BarChart3, Flame, ListTree, NotebookText, Puzzle, Star, Target, TerminalSquare, Zap } from 'lucide-react'
+import { Code2, FileText, Layers, ListTree, NotebookText, Puzzle, Target, TerminalSquare } from 'lucide-react'
 import LearningShell from '@/features/tools/LearningShell'
 import LessonSession from './components/LessonSession.jsx'
 import Practice from './components/Practice.jsx'
 import Library from './components/Library.jsx'
-import Profile from './components/Profile.jsx'
 import { useStore } from './state/store.jsx'
 import { levelFor, ACHIEVEMENTS, PATH, UNITS } from './data/curriculum.js'
 import { setSoundEnabled, sfx } from './lib/sound.js'
@@ -19,7 +19,6 @@ const TABS = [
   { id: 'problems', label: 'Бодлого', icon: Puzzle },
   { id: 'lab', label: 'Лаб', icon: TerminalSquare },
   { id: 'library', label: 'Дэвтэр', icon: NotebookText },
-  { id: 'profile', label: 'Явц', icon: BarChart3 },
 ]
 
 function Toasts({ items }) {
@@ -52,7 +51,8 @@ export default function App() {
   const seenAch = useRef(new Set(Object.keys(state.achievements)))
   const seenLevel = useRef(levelFor(state.xp).index)
 
-  useEffect(() => setSoundEnabled(state.soundOn), [state.soundOn])
+  // lesson mode: no game sounds
+  useEffect(() => setSoundEnabled(false), [])
 
   const push = (icon, text) => {
     const id = Math.random().toString(36).slice(2)
@@ -109,10 +109,11 @@ export default function App() {
     problems: <Problems />,
     lab: <CodeLab />,
     library: <Library />,
-    profile: <Profile />,
   }
 
-  const level = levelFor(state.xp)
+  const modules = UNITS.filter((u) => u.lessons.every((l) => state.completed[l.id])).length
+  const codeAll = PATH.filter((l) => l.kind === 'code')
+  const codeDone = codeAll.filter((l) => state.completed[l.id]).length
   const next = currentLesson && !state.completed[currentLesson.id] ? currentLesson : null
 
   return (
@@ -121,10 +122,9 @@ export default function App() {
       description="HTML, CSS, JavaScript, React, Node.js, Python — онол, дасгал, кодын лаб, бодлогоор алхам алхмаар."
       progress={{ done: doneCount, total: totalCount, label: 'хичээл дууссан' }}
       stats={[
-        { icon: Star, label: 'Түвшин', value: level.name, bar: level.progress },
-        { icon: Zap, label: 'Нийт XP', value: state.xp },
-        { icon: Flame, label: 'Цуврал', value: state.streak, unit: 'өдөр' },
-        { icon: Target, label: 'Өнөөдөр', value: state.todayXp, unit: `/ ${state.dailyGoal} XP`, bar: state.todayXp / Math.max(1, state.dailyGoal) },
+        { icon: FileText, label: 'Хичээл', value: doneCount, unit: `/ ${totalCount}`, bar: doneCount / Math.max(1, totalCount) },
+        { icon: Layers, label: 'Модуль', value: modules, unit: `/ ${UNITS.length}` },
+        { icon: Code2, label: 'Кодын даалгавар', value: codeDone, unit: `/ ${codeAll.length}` },
       ]}
       next={next ? { kicker: 'Дараагийн хичээл', title: next.title, detail: next.unit?.title, onClick: () => setActive(next) } : null}
       tabs={TABS}
@@ -135,15 +135,20 @@ export default function App() {
       }}
     >
       <div className="fs-root app">
-        <Toasts items={toasts} />
         {screens[tab]}
-        <AnimatePresence>
-          {active && (
-            <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }} transition={{ duration: 0.24 }}>
+        {/* the lesson is a full-screen layer above the site header: portal it out of the animated frame */}
+        {typeof document !== 'undefined' && createPortal(
+          <div className="fs-root">
+            <AnimatePresence>
+              {active && (
+            <motion.div style={{ position: 'relative', zIndex: 60 }} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }} transition={{ duration: 0.24 }}>
               <LessonSession key={active.id} lesson={active} onExit={() => setActive(null)} />
             </motion.div>
-          )}
-        </AnimatePresence>
+              )}
+            </AnimatePresence>
+          </div>,
+          document.body,
+        )}
       </div>
     </LearningShell>
   )

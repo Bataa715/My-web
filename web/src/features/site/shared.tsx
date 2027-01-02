@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { Facebook, Github, Instagram, Linkedin, Mail } from 'lucide-react';
+import { Facebook, Github, Instagram, Linkedin, Mail, Pencil, X } from 'lucide-react';
+import { Editable, useCanEdit } from './Editable';
 import { useSupabase } from '@/supabase';
 import { PublicPortfolioProvider } from '@/features/portfolio/public';
 import HomeProviders from '@/features/portfolio/context/HomeProviders';
@@ -36,6 +37,54 @@ export function socialLinks(p: Profile) {
     { href: p.facebook, label: 'Facebook', icon: Facebook },
     { href: p.email ? `mailto:${p.email}` : '', label: 'Имэйл', icon: Mail },
   ].filter((s): s is { href: string; label: string; icon: typeof Github } => !!s.href);
+}
+
+/**
+ * The owner's pencil next to the social icons: opens a small panel where each
+ * link (GitHub, LinkedIn, Instagram, Facebook, email) is typed in place.
+ */
+export function SocialEdit({ profile, onProfile, className }: { profile: Profile; onProfile: (patch: Profile) => Promise<void> | unknown; className?: string }) {
+  const canEdit = useCanEdit();
+  const [open, setOpen] = useState(false);
+  if (!canEdit) return null;
+  const info = profile.personalInfo ?? [];
+  const li = info.findIndex(x => /linkedin/i.test(x.label) || /linkedin\.com/i.test(x.value));
+  const setLinkedin = (v: string) => {
+    const next = [...info];
+    if (li >= 0) {
+      if (v) next[li] = { ...next[li], value: v };
+      else next.splice(li, 1);
+    } else if (v) next.push({ label: 'LinkedIn', value: v });
+    return onProfile({ personalInfo: next });
+  };
+  const rows: { icon: typeof Github; label: string; value: string; placeholder: string; save: (v: string) => unknown }[] = [
+    { icon: Github, label: 'GitHub', value: profile.github ?? '', placeholder: 'https://github.com/…', save: v => onProfile({ github: v }) },
+    { icon: Linkedin, label: 'LinkedIn', value: li >= 0 ? info[li].value : '', placeholder: 'https://linkedin.com/in/…', save: setLinkedin },
+    { icon: Instagram, label: 'Instagram', value: profile.instagram ?? '', placeholder: 'https://instagram.com/…', save: v => onProfile({ instagram: v }) },
+    { icon: Facebook, label: 'Facebook', value: profile.facebook ?? '', placeholder: 'https://facebook.com/…', save: v => onProfile({ facebook: v }) },
+    { icon: Mail, label: 'Имэйл', value: profile.email ?? '', placeholder: 'name@example.com', save: v => onProfile({ email: v }) },
+  ];
+  const url = (v: string) => (!v || /^(https?:\/\/|[^\s@]+@[^\s@]+$)/.test(v) ? v : `https://${v}`);
+  return (
+    <span className={cn('relative inline-flex', className)}>
+      <button type="button" onClick={() => setOpen(o => !o)} aria-label="Холбоосуудыг засах" className="grid h-11 w-11 place-items-center rounded-full border border-dashed border-brand/60 text-brand transition hover:bg-brand/15">
+        {open ? <X className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
+      </button>
+      {open && (
+        <span className="absolute left-0 top-full z-40 mt-3 w-[min(86vw,340px)] rounded-2xl border border-ink/15 bg-surface p-3 text-left shadow-2xl">
+          <span className="block px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/50">Холбоосууд</span>
+          {rows.map(r => (
+            <span key={r.label} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-ink/5">
+              <r.icon className="h-4 w-4 shrink-0 text-brand" />
+              <span className="w-[70px] shrink-0 text-[12px] text-ink/60">{r.label}</span>
+              <Editable value={r.value} placeholder={r.placeholder} onSave={v => r.save(r.label === 'Имэйл' ? v : url(v))} className="min-w-0 flex-1 truncate text-[12.5px]" />
+            </span>
+          ))}
+          <span className="block px-1 pt-2 text-[11px] text-ink/45">Хоосон үлдээвэл тэр дүрс харагдахгүй.</span>
+        </span>
+      )}
+    </span>
+  );
 }
 
 /** The grid now lives in the global SiteBackground; kept so pages can still mark where it belongs. */

@@ -162,7 +162,7 @@ export function CareerSection({ jobs, schools }: { jobs: Job[]; schools: School[
   const Icon = tab === 'job' ? Briefcase : GraduationCap;
 
   return (
-    <section id="education" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 sm:px-8 md:py-28" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <section id="education" className="mx-auto max-w-6xl scroll-mt-24 px-5 pb-10 pt-20 sm:px-8 md:pb-14 md:pt-28" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <SectionHead title="Ажил ба" accent="боловсрол" />
         <div className="relative flex rounded-full border border-ink/15 bg-surface/70 p-1">
@@ -185,7 +185,7 @@ export function CareerSection({ jobs, schools }: { jobs: Job[]; schools: School[
         </div>
       </div>
 
-      <div className="mt-10 grid gap-6 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)]">
+      <div className="mt-10 grid items-start gap-6 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)]">
         <ol className="space-y-2">
           {list.map((it, i) => {
             const on = it === item;
@@ -205,7 +205,7 @@ export function CareerSection({ jobs, schools }: { jobs: Job[]; schools: School[
           })}
         </ol>
 
-        <div className="relative min-h-[320px] overflow-hidden rounded-3xl border border-ink/10 bg-surface/80">
+        <div className="relative min-h-[230px] overflow-hidden rounded-3xl border border-ink/10 bg-surface/80">
           <AnimatePresence mode="wait">
             {item && (
               <motion.div
@@ -216,7 +216,7 @@ export function CareerSection({ jobs, schools }: { jobs: Job[]; schools: School[
                 transition={{ duration: 0.5, ease: EASE }}
                 className="relative h-full p-7 md:p-9"
               >
-                <span aria-hidden className="pointer-events-none absolute -bottom-6 right-2 text-[9rem] font-bold leading-none text-ink/[0.04]">
+                <span aria-hidden className="pointer-events-none absolute -bottom-4 right-3 text-[6.5rem] font-bold leading-none text-ink/[0.04]">
                   {item.start?.getFullYear() ?? ''}
                 </span>
                 <span className="grid h-14 w-14 place-items-center rounded-2xl bg-linear-to-br from-brand to-[#7c3aed] text-white shadow-lg shadow-brand/25">
